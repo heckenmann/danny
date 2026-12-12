@@ -229,6 +229,10 @@ data class CanvasSnapshot(
     val viewRequests: List<de.heckenmann.visualagent.protocol.CanvasViewRequest> = emptyList(),
     val viewGeneration: Long = 0,
     val appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null,
+    val documentId: String =
+        java.util.UUID
+            .randomUUID()
+            .toString(),
 )
 
 /**
@@ -259,6 +263,10 @@ data class CanvasFigureSnapshot(
     val mindMapId: String? = null,
     val mindMapNodeId: String? = null,
     val mindMapRole: String? = null,
+    val id: String =
+        java.util.UUID
+            .randomUUID()
+            .toString(),
 )
 
 /**

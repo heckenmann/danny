@@ -33,12 +33,16 @@ internal fun InMemoryCanvasService.openCanvasDocument(
             try {
                 val content = workspaceFileService.resolveManagedPath(record.relativePath).readText(Charsets.UTF_8)
                 val document = CanvasDocumentCodec.decode(content)
-                val loaded = normalizeImageReferences(document.figures)
+                val loaded =
+                    normalizeImageReferences(document.figures).mapIndexed { index, figure ->
+                        if (document.version < 3) figure.copy(id = "${record.id}:$index") else figure
+                    }
                 toSnapshot()
                     .copy(
                         figureCount = loaded.size,
                         figures = loaded,
                         mindMaps = document.mindMaps,
+                        documentId = document.documentId.takeIf { document.version >= 3 } ?: record.id,
                         selectedFigureIndices = emptySet(),
                         revision = revision + 1,
                     )

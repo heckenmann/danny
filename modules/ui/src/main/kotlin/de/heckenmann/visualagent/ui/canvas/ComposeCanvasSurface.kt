@@ -144,4 +144,11 @@ internal fun Modifier.canvasSurfaceFrame(): Modifier {
         .background(MaterialTheme.colorScheme.surface)
 }
 
-internal fun CanvasSnapshot.deleteSelectionEdit(): CanvasEdit = CanvasEdit(revision, selectedFigureIndices, deleteSelection = true)
+internal fun CanvasSnapshot.deleteSelectionEdit(): CanvasEdit =
+    CanvasEdit(
+        revision = revision,
+        selection = selectedFigureIndices,
+        deleteSelection = true,
+        documentId = documentId,
+        selectionIds = selectedFigureIndices.mapNotNullTo(mutableSetOf()) { index -> figures.getOrNull(index)?.id },
+    )

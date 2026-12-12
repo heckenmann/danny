@@ -192,7 +192,9 @@ class CanvasMindMapTest {
                 service.applyEdit(
                     CanvasEdit(
                         revision = dragged.revision,
+                        documentId = dragged.documentId,
                         selection = setOf(latestSecond.index),
+                        selectionIds = setOf(latestSecond.id),
                         transforms =
                             listOf(
                                 CanvasFigureTransform(
@@ -201,6 +203,7 @@ class CanvasMindMapTest {
                                     y = latestFirst.y,
                                     width = latestSecond.width,
                                     height = latestSecond.height,
+                                    figureId = latestSecond.id,
                                 ),
                             ),
                     ),

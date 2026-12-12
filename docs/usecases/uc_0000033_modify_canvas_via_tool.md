@@ -59,7 +59,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 
 ### Shared editing and presentation
 
-- `undo` and `redo` use the shared history. `applyEdit` takes an `edit` object with the revision from `get`, selected indices in `selection`, and complete `transforms` for the affected figures. A stale revision fails without mutation.
+- `undo` and `redo` use the shared history. `applyEdit` takes the `revision` and `documentId` from `get`, selected stable IDs in `selectionIds`, and complete transforms addressed by `figureId`. Legacy index targets remain accepted when paired with the current document ID and revision. A stale revision or document ID fails without mutation.
 - `exportPng` creates a managed PNG under `canvas/` using the optional `name`. `captureImage` continues to attach a snapshot to the conversation.
 - `zoomIn`, `zoomOut`, `fitDrawing`, `resetView`, `panBy` (pixel distances `deltaX` and `deltaY`), `showGrid`, `hideGrid`, `selectMode`, `penMode` and `panMode` request changes in observing desktop sessions. The server queues up to 32 pending requests per document and rejects overflow. A response confirms queuing only. The desktop reports its applied sequence, camera, grid and mode through ReportView. Read appliedView with get to verify execution. Opening another document invalidates pending requests and late reports. Changes during gestures wait until release or cancellation.
 - Neither presentation requests nor tool grants are saved in the drawing. Local files still require explicit user import.

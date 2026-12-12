@@ -1,6 +1,7 @@
 package de.heckenmann.visualagent.desktop
 
 import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.visualagent.protocol.CanvasFigureTransform
 import de.heckenmann.visualagent.protocol.CanvasImageSnapshot
 import de.heckenmann.visualagent.protocol.CanvasPoint
 import de.heckenmann.visualagent.protocol.CanvasPort
@@ -30,7 +31,18 @@ class GrpcDesktopCanvasClientTest {
                 de.heckenmann.visualagent.protocol
                     .CanvasViewState(1, 2, 1.25f, 4f, 5f, false, "PAN")
             every { canvas.reportView(view) } returns true
-            val edit = CanvasEdit(7, setOf(0, 2), deleteSelection = true)
+            val edit =
+                CanvasEdit(
+                    revision = 7,
+                    selection = setOf(0, 2),
+                    transforms =
+                        listOf(
+                            CanvasFigureTransform(index = 2, x = 4.0, y = 5.0, width = 30.0, height = 40.0, figureId = "figure-2"),
+                        ),
+                    deleteSelection = true,
+                    documentId = "document-1",
+                    selectionIds = setOf("figure-1", "figure-2"),
+                )
             val points = listOf(CanvasPoint(1.0, 2.0), CanvasPoint(4.0, 7.0))
             val image = CanvasImageSnapshot("png", "image/png", byteArrayOf(0, 42, -1), 100, 50)
             every { canvas.snapshot() } returns snapshot

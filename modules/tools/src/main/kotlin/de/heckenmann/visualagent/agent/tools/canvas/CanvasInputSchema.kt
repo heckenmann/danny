@@ -57,8 +57,8 @@ private class CanvasInput(
     val action: String?,
     @ToolInputField(
         description =
-            "Required for applyEdit. Object with revision, selection (index array), " +
-                "transforms (array of index,x,y,width,height,rotation,points,bend). Use get first. Points are relative to the figure origin.",
+            "Required for applyEdit. Object with revision, optional documentId, selection indices or stable selectionIds, " +
+                "and transforms targeting index or figureId. Copy revision, documentId and figure IDs from get. Points are relative to the figure origin.",
     )
     val edit: CanvasEditInput?,
     @ToolInputField(description = "Required with y for drawText, drawRect and selectAt.")
@@ -143,16 +143,22 @@ private class CanvasInputPoint(
 private class CanvasEditInput(
     @ToolInputField(required = true, description = "Revision returned by get.")
     val revision: Long,
-    @ToolInputField(required = true, description = "Selected figure indices after applying the edit.")
-    val selection: List<Int>,
+    @ToolInputField(required = true, description = "Current document ID returned by get.")
+    val documentId: String?,
+    @ToolInputField(description = "Selected stable figure IDs after applying the edit.")
+    val selectionIds: List<String>?,
+    @ToolInputField(description = "Legacy selected indices after applying the edit.")
+    val selection: List<Int>?,
     @ToolInputField
     val transforms: List<CanvasTransformInput>?,
 )
 
 @ToolInputContract
 private class CanvasTransformInput(
-    @ToolInputField(required = true)
-    val index: Int,
+    @ToolInputField(description = "Legacy figure index. Prefer figureId.")
+    val index: Int?,
+    @ToolInputField(description = "Stable figure ID returned by get.")
+    val figureId: String?,
     @ToolInputField(required = true)
     val x: Double,
     @ToolInputField(required = true)

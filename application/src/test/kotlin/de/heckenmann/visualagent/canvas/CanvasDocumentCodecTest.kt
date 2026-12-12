@@ -33,6 +33,21 @@ class CanvasDocumentCodecTest {
         assertEquals(2, document.figures.size)
         assertEquals(listOf(0, 1), document.figures.map { it.index })
         assertEquals("Hi", document.figures[0].content)
+        assertEquals(snapshot.documentId, document.documentId)
+        assertEquals(figures.map { it.id }, document.figures.map { it.id })
+    }
+
+    @Test
+    fun `legacy documents receive repeatable document-scoped figure IDs`() {
+        val legacy =
+            """{"version":2,"zoomPercent":100,"gridVisible":true,"figures":[{"index":8,"type":"rectangle","x":1.0,"y":2.0,"width":30.0,"height":40.0}]}"""
+
+        val first = CanvasDocumentCodec.decode(legacy)
+        val reopened = CanvasDocumentCodec.decode(legacy)
+
+        assertEquals(first.documentId, reopened.documentId)
+        assertEquals(first.figures.map { it.id }, reopened.figures.map { it.id })
+        assertEquals("legacy-canvas:0", first.figures.single().id)
     }
 
     @Test
@@ -47,6 +62,25 @@ class CanvasDocumentCodecTest {
         val document = CanvasDocumentCodec.decode(CanvasDocumentCodec.encode(snapshot))
 
         assertEquals(listOf(0, 1), document.figures.map { it.index })
+    }
+
+    @Test
+    fun `decode rejects duplicate stable figure IDs`() {
+        val json =
+            """
+            {
+                "version": ${CanvasDocumentCodec.VERSION},
+                "documentId": "doc-1",
+                "zoomPercent": 100,
+                "gridVisible": true,
+                "figures": [
+                    {"id":"figure-1","index":0,"type":"rectangle","x":0,"y":0,"width":10,"height":10},
+                    {"id":"figure-1","index":1,"type":"rectangle","x":20,"y":0,"width":10,"height":10}
+                ]
+            }
+            """.trimIndent()
+
+        assertFailsWith<IllegalArgumentException> { CanvasDocumentCodec.decode(json) }
     }
 
     @Test

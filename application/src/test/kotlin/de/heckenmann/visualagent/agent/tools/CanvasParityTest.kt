@@ -15,8 +15,10 @@ class CanvasParityTest {
             val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace))
             val desktop = SpringCanvasPort(service)
             desktop.drawRect(20.0, 30.0, 50.0, 60.0, "#ff0000", null)
-            val edit = """{"action":"applyEdit","edit":{"revision":1,"selection":[0],"transforms":[
-                {"index":0,"x":40,"y":50,"width":50,"height":60,"rotation":45}]}}"""
+            val figure = desktop.snapshot().figures.single()
+            val edit =
+                """{"action":"applyEdit","edit":{"revision":1,"documentId":"${desktop.snapshot().documentId}","selectionIds":["${figure.id}"],"transforms":[
+                    {"figureId":"${figure.id}","x":40,"y":50,"width":50,"height":60,"rotation":45}]}}"""
             assertTrue(tool.execute(edit).success)
             assertFalse(tool.execute(edit).success)
             assertEquals(

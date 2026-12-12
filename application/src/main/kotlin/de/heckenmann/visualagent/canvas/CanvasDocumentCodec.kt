@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
  */
 internal object CanvasDocumentCodec {
     /** Current document format version. */
-    const val VERSION: Int = 2
+    const val VERSION: Int = 3
 
     /** Encodes the given canvas snapshot as stable UTF-8 text. */
     fun encode(snapshot: CanvasSnapshot): String =
@@ -21,6 +21,7 @@ internal object CanvasDocumentCodec {
                 gridVisible = snapshot.gridVisible,
                 figures = snapshot.figures,
                 mindMaps = snapshot.mindMaps,
+                documentId = snapshot.documentId,
             ),
         )
 
@@ -31,7 +32,17 @@ internal object CanvasDocumentCodec {
         document.mindMaps.forEach(CanvasMindMap::validate)
         val ordinary = document.figures.filter { it.mindMapId == null }
         val projected = ordinary + document.mindMaps.flatMap(CanvasMindMap::toFigures)
-        return document.copy(figures = projected.mapIndexed { index, figure -> figure.copy(index = index) })
+        val persistedIds = projected.map(CanvasFigureSnapshot::id)
+        require(persistedIds.none(String::isBlank) && persistedIds.distinct().size == persistedIds.size) {
+            "Canvas figure IDs must be non-empty and unique within a document."
+        }
+        return document.copy(
+            documentId = document.documentId.takeIf { document.version >= 3 } ?: "legacy-canvas",
+            figures =
+                projected.mapIndexed { index, figure ->
+                    figure.copy(index = index, id = figure.id.takeIf { document.version >= 3 } ?: "legacy-canvas:$index")
+                },
+        )
     }
 
     private val json =
@@ -52,4 +63,8 @@ internal data class CanvasDocument(
     val gridVisible: Boolean,
     val figures: List<CanvasFigureSnapshot>,
     val mindMaps: List<CanvasMindMap> = emptyList(),
+    val documentId: String =
+        java.util.UUID
+            .randomUUID()
+            .toString(),
 )

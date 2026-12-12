@@ -96,6 +96,7 @@ class InMemoryCanvasServiceTest {
                             CanvasFigureTransform(0, 30.0, 40.0, 20.0, 20.0),
                             CanvasFigureTransform(1, 45.0, 60.0, 40.0, 40.0, rotation = 20.0),
                         ),
+                    documentId = before.documentId,
                 )
             val updated = service.applyEdit(edit)
             val restored = InMemoryCanvasService(workspace).snapshot()
@@ -104,7 +105,7 @@ class InMemoryCanvasServiceTest {
             assertEquals("#0000ff", restored.figures.last().strokeColor)
             assertEquals(20.0, restored.figures.last().rotation)
 
-            val removed = service.applyEdit(CanvasEdit(updated.revision, setOf(0), deleteSelection = true))
+            val removed = service.applyEdit(CanvasEdit(updated.revision, setOf(0), deleteSelection = true, documentId = updated.documentId))
             assertEquals(0, removed.figures.single().index)
             assertFailsWith<CanvasOperationException> { service.applyEdit(edit) }
             assertEquals(removed, service.snapshot())
