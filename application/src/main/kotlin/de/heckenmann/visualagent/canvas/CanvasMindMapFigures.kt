@@ -33,6 +33,7 @@ internal fun CanvasMindMap.toFigures(): List<CanvasFigureSnapshot> {
                 mindMapId = id,
                 mindMapNodeId = node.id,
                 mindMapRole = "node-card",
+                id = "$id:${node.id}:node-card",
             )
         output +=
             CanvasFigureSnapshot(
@@ -52,6 +53,7 @@ internal fun CanvasMindMap.toFigures(): List<CanvasFigureSnapshot> {
                 mindMapId = id,
                 mindMapNodeId = node.id,
                 mindMapRole = "node-label",
+                id = "$id:${node.id}:node-label",
             )
     }
     return output
@@ -85,5 +87,6 @@ private fun CanvasMindMap.connector(
         mindMapId = id,
         mindMapNodeId = child.id,
         mindMapRole = "connector",
+        id = "$id:${parent.id}->${child.id}:connector",
     )
 }

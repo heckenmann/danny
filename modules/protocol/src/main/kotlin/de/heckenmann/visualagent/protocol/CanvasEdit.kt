@@ -15,15 +15,17 @@ data class CanvasViewRequest(
 @Serializable
 data class CanvasEdit(
     val revision: Long,
-    val selection: Set<Int>,
+    val selection: Set<Int> = emptySet(),
     val transforms: List<CanvasFigureTransform> = emptyList(),
     val deleteSelection: Boolean = false,
+    val documentId: String? = null,
+    val selectionIds: Set<String> = emptySet(),
 )
 
 /** Geometry of one existing figure, with points relative to its origin. */
 @Serializable
 data class CanvasFigureTransform(
-    val index: Int,
+    val index: Int = -1,
     val x: Double,
     val y: Double,
     val width: Double,
@@ -31,6 +33,7 @@ data class CanvasFigureTransform(
     val points: List<CanvasPoint> = emptyList(),
     val rotation: Double = 0.0,
     val bend: CanvasPoint? = null,
+    val figureId: String? = null,
 )
 
 /** Last applied desktop camera and presentation state for a server-issued document generation. */

@@ -4,6 +4,7 @@ import de.heckenmann.visualagent.error.CanvasOperationException
 import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
 import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
 import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.visualagent.protocol.CanvasFigureTransform
 import de.heckenmann.visualagent.workspace.WorkspaceFilePaths
 import de.heckenmann.visualagent.workspace.WorkspaceFileService
 import org.junit.jupiter.api.Test
@@ -40,7 +41,7 @@ class CanvasDocumentRevisionTest {
             val stroke = listOf(CanvasPoint(0.0, 0.0), CanvasPoint(8.0, 12.0))
 
             assertFailsWith<CanvasOperationException> {
-                service.applyEdit(CanvasEdit(before.revision, setOf(0), deleteSelection = true))
+                service.applyEdit(CanvasEdit(before.revision, setOf(0), deleteSelection = true, documentId = before.documentId))
             }
             val staleStroke =
                 assertFailsWith<CanvasOperationException> {
@@ -50,6 +51,50 @@ class CanvasDocumentRevisionTest {
             assertEquals(opened, service.snapshot())
             assertEquals(opened.figures, InMemoryCanvasService(workspace).snapshot().figures)
             assertEquals(2, service.drawStroke(stroke, "#ffffff", 2.0, expectedRevision = opened.revision).figureCount)
+        }
+
+    @Test
+    fun `stable figure IDs target the same element after reindexing and reject another document`() =
+        withCanvasService { service, _ ->
+            service.drawCircle(20.0, 20.0, 10.0, "#0f0")
+            val rectangle = service.drawRect(100.0, 100.0, 40.0, 30.0, "#f00", null).figures.last()
+            val beforeDelete = service.snapshot()
+            service.selectFigures(setOf(0))
+            service.deleteSelectedFigures()
+            val current = service.snapshot()
+
+            val moved =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = current.revision,
+                        documentId = current.documentId,
+                        selectionIds = setOf(rectangle.id),
+                        transforms =
+                            listOf(
+                                CanvasFigureTransform(x = 160.0, y = 180.0, width = 40.0, height = 30.0, figureId = rectangle.id),
+                            ),
+                    ),
+                )
+
+            assertEquals(rectangle.id, moved.figures.single().id)
+            assertEquals(160.0, moved.figures.single().x)
+            assertFailsWith<CanvasOperationException> {
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = moved.revision,
+                        documentId = moved.documentId,
+                        selectionIds = setOf(rectangle.id),
+                        transforms =
+                            listOf(
+                                CanvasFigureTransform(index = 1, x = 0.0, y = 0.0, width = 40.0, height = 30.0, figureId = rectangle.id),
+                            ),
+                    ),
+                )
+            }
+            assertEquals(moved, service.snapshot())
+            assertFailsWith<CanvasOperationException> {
+                service.applyEdit(CanvasEdit(moved.revision, documentId = "another-document", selectionIds = setOf(rectangle.id)))
+            }
         }
 }
 

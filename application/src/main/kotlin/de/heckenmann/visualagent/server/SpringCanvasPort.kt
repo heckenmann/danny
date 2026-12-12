@@ -147,6 +147,7 @@ private fun ApplicationCanvasSnapshot.toProtocol(): CanvasSnapshot =
         viewRequests = viewRequests,
         viewGeneration = viewGeneration,
         appliedView = appliedView,
+        documentId = documentId,
     )
 
 private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =
@@ -167,6 +168,7 @@ private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =
         mindMapId = mindMapId,
         mindMapNodeId = mindMapNodeId,
         mindMapRole = mindMapRole,
+        id = id,
     )
 
 private fun ApplicationCanvasPoint.toProtocol(): CanvasPoint = CanvasPoint(x, y)

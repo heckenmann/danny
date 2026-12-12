@@ -48,6 +48,14 @@ internal fun InMemoryCanvasService.requireFigure(index: Int): CanvasFigureSnapsh
             retryable = false,
         )
 
+internal fun InMemoryCanvasService.requireFigureId(id: String): CanvasFigureSnapshot =
+    figures.firstOrNull { it.id == id }
+        ?: throw CanvasOperationException(
+            summary = "Figure not found",
+            detail = "The requested canvas figure no longer exists. Refresh the canvas and try again.",
+            retryable = true,
+        )
+
 internal fun InMemoryCanvasService.reindexFigures() {
     for (index in figures.indices) {
         figures[index] = figures[index].copy(index = index)
@@ -68,6 +76,7 @@ internal fun InMemoryCanvasService.toSnapshot(): CanvasSnapshot =
         viewRequests = viewRequests.toList(),
         viewGeneration = viewGeneration,
         appliedView = appliedView,
+        documentId = documentId,
     )
 
 internal fun CanvasFigureSnapshot.contains(

@@ -18,6 +18,7 @@ class CanvasEditHistoryTest {
                         revision = drawn.revision,
                         selection = setOf(0),
                         transforms = listOf(CanvasFigureTransform(0, 80.0, 90.0, 40.0, 30.0)),
+                        documentId = drawn.documentId,
                     ),
                 )
 

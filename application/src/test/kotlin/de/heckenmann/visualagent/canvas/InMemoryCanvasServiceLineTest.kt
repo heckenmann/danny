@@ -34,6 +34,7 @@ class InMemoryCanvasServiceLineTest {
                                     points = listOf(ProtocolCanvasPoint(25.0, 0.0), ProtocolCanvasPoint(0.0, 25.0)),
                                 ),
                             ),
+                        documentId = service.snapshot().documentId,
                     ),
                 )
             val lines = edited.figures
@@ -54,9 +55,11 @@ class InMemoryCanvasServiceLineTest {
             assertEquals(lines, InMemoryCanvasService(workspace).snapshot().figures)
 
             val document = service.saveDocument("segments")
+            val savedDocumentId = service.snapshot().documentId
             service.clear()
-            val reopened = service.openDocument(document.id, null).figures
-            assertEquals(lines, reopened)
-            assertEquals(expectedPoints, reopened.map { it.points })
+            val reopened = service.openDocument(document.id, null)
+            assertEquals(savedDocumentId, reopened.documentId)
+            assertEquals(lines, reopened.figures)
+            assertEquals(expectedPoints, reopened.figures.map { it.points })
         }
 }

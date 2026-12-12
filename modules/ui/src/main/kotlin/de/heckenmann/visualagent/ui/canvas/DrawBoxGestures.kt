@@ -28,6 +28,8 @@ internal class DrawBoxGestures {
     val gestureActive: Boolean get() = original != null
     private var releasing = false
     private var deferredProjection: Pair<CanvasSnapshot, List<Element>>? = null
+    private var figureIdsByIndex: Map<Int, String> = emptyMap()
+    private var documentId: String? = null
 
     var state by mutableStateOf(State(mode = Mode.SELECT, strokeWidth = 3f))
         private set
@@ -94,6 +96,8 @@ internal class DrawBoxGestures {
         deferredProjection = null
         original = null
         revision = snapshot.revision
+        documentId = snapshot.documentId
+        figureIdsByIndex = snapshot.figures.associate { it.index to it.id }
         state =
             state.copy(
                 elements = elements,
@@ -194,7 +198,15 @@ internal class DrawBoxGestures {
                 .filter { (edited, original) -> edited != original }
                 .map { (edited, _) -> edited.toCanvasTransform() }
         if (changes.isNotEmpty() || before.selectedIds != after.selectedIds) {
-            applyEdit(CanvasEdit(revision, after.selectedIds.mapTo(mutableSetOf(), String::toInt), changes))
+            applyEdit(
+                CanvasEdit(
+                    revision = revision,
+                    selection = after.selectedIds.mapTo(mutableSetOf(), String::toInt),
+                    transforms = changes.map { it.copy(figureId = figureIdsByIndex[it.index]) },
+                    documentId = documentId,
+                    selectionIds = after.selectedIds.mapNotNullTo(mutableSetOf()) { id -> id.toIntOrNull()?.let(figureIdsByIndex::get) },
+                ),
+            )
         }
     }
 }

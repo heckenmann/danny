@@ -38,6 +38,7 @@ class InMemoryCanvasService(
     internal val figures = mutableListOf<CanvasFigureSnapshot>().apply { addAll(loadedDocument.figures) }
     internal val mindMaps = mutableListOf<CanvasMindMap>().apply { addAll(loadedDocument.mindMaps) }
     internal val selectedFigureIndices = mutableSetOf<Int>()
+    internal var documentId = loadedDocument.documentId
     private val undoStates = mutableListOf<CanvasSnapshot>()
     private val redoStates = mutableListOf<CanvasSnapshot>()
     internal final var revision = 0L
@@ -190,7 +191,19 @@ class InMemoryCanvasService(
                 },
             ) { "SVG contains invalid or excessive figure geometry." }
             val firstIndex = this.figures.size
-            this.figures += figures.mapIndexed { offset, figure -> figure.copy(index = firstIndex + offset) }
+            this.figures +=
+                figures.mapIndexed {
+                    offset,
+                    figure,
+                    ->
+                    figure.copy(
+                        index = firstIndex + offset,
+                        id =
+                            java.util.UUID
+                                .randomUUID()
+                                .toString(),
+                    )
+                }
             selectedFigureIndices.clear()
             selectedFigureIndices.addAll(firstIndex until this.figures.size)
             persistMutation()
@@ -243,7 +256,7 @@ class InMemoryCanvasService(
     override fun applyEdit(edit: CanvasEdit): CanvasSnapshot =
         synchronized(lock) {
             requireRevision(edit.revision)
-            applyMindMapDesktopEdit(edit)
+            applyMindMapDesktopEdit(resolveCanvasEdit(edit))
         }
 
     private fun requireRevision(expectedRevision: Long) {
@@ -272,6 +285,7 @@ class InMemoryCanvasService(
         figures.addAll(snapshot.figures)
         mindMaps.clear()
         mindMaps.addAll(snapshot.mindMaps)
+        documentId = snapshot.documentId
         selectedFigureIndices.clear()
         revision++
         return toSnapshot().also {

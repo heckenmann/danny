@@ -26,9 +26,18 @@ internal fun InMemoryCanvasService.moveCanvasFigure(
                 CanvasEdit(
                     revision = revision,
                     selection = setOf(figure.index),
+                    documentId = documentId,
+                    selectionIds = setOf(figure.id),
                     transforms =
                         listOf(
-                            CanvasFigureTransform(figure.index, figure.x + deltaX, figure.y + deltaY, figure.width, figure.height),
+                            CanvasFigureTransform(
+                                figure.index,
+                                figure.x + deltaX,
+                                figure.y + deltaY,
+                                figure.width,
+                                figure.height,
+                                figureId = figure.id,
+                            ),
                         ),
                 ),
             )

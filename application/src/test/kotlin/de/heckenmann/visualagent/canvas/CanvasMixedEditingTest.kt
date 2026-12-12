@@ -20,8 +20,10 @@ class CanvasMixedEditingTest {
         withCanvasService { service, workspace ->
             val map = service.applyMindMapCommand(create)
             val label = map.figures.last()
-            val drag = CanvasFigureTransform(label.index, label.x + 15, label.y + 20, label.width, label.height)
-            service.applyEdit(CanvasEdit(map.revision, setOf(label.index), listOf(drag)))
+            val drag = CanvasFigureTransform(label.index, label.x + 15, label.y + 20, label.width, label.height, figureId = label.id)
+            service.applyEdit(
+                CanvasEdit(map.revision, setOf(label.index), listOf(drag), documentId = map.documentId, selectionIds = setOf(label.id)),
+            )
             val restored = InMemoryCanvasService(workspace).snapshot()
             assertEquals(map.figures.first().x + 15, restored.figures.first().x)
             assertEquals(label.y + 20, restored.figures.last().y)
@@ -32,7 +34,15 @@ class CanvasMixedEditingTest {
         withCanvasService { service, _ ->
             val map = service.applyMindMapCommand(create)
             val rect = service.drawRect(420.0, 420.0, 40.0, 40.0, "#ff0000", null)
-            val moved = service.applyEdit(CanvasEdit(rect.revision, setOf(2), listOf(CanvasFigureTransform(2, 450.0, 420.0, 40.0, 40.0))))
+            val moved =
+                service.applyEdit(
+                    CanvasEdit(
+                        rect.revision,
+                        setOf(2),
+                        listOf(CanvasFigureTransform(2, 450.0, 420.0, 40.0, 40.0, figureId = rect.figures.last().id)),
+                        documentId = rect.documentId,
+                    ),
+                )
             assertEquals(setOf(0), moved.selectedFigureIndices)
             assertEquals(map.figures, service.deleteSelectedFigures().figures)
         }
@@ -42,7 +52,14 @@ class CanvasMixedEditingTest {
         withCanvasService { service, workspace ->
             val map = service.applyMindMapCommand(create)
             val card = map.figures.first()
-            service.applyEdit(CanvasEdit(map.revision, setOf(0), listOf(CanvasFigureTransform(0, card.x, card.y, 220.0, 110.0))))
+            service.applyEdit(
+                CanvasEdit(
+                    map.revision,
+                    setOf(0),
+                    listOf(CanvasFigureTransform(0, card.x, card.y, 220.0, 110.0, figureId = card.id)),
+                    documentId = map.documentId,
+                ),
+            )
             val moved = service.moveFigure(1, 80.0, 40.0)
             val restored = InMemoryCanvasService(workspace).snapshot()
             assertEquals(moved.figures, restored.figures)
