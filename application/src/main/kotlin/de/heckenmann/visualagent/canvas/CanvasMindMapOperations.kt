@@ -72,6 +72,8 @@ private fun CanvasMindMap.apply(command: CanvasMindMapCommand): CanvasMindMap {
                     notes = command.notes?.also(::requireNodeNotes) ?: node.notes,
                     marker = command.marker ?: node.marker,
                     style = command.style?.also(::requireNodeStyle) ?: node.style,
+                    outlineStyle = command.outlineStyle?.also(::requireNodeStyle) ?: node.outlineStyle,
+                    labelStyle = command.labelStyle?.also(::requireNodeStyle) ?: node.labelStyle,
                     widthOverride = command.widthOverride?.coerceIn(144.0, 260.0) ?: node.widthOverride,
                     heightOverride = command.heightOverride?.coerceIn(54.0, 1_000.0) ?: node.heightOverride,
                 )
@@ -275,13 +277,18 @@ private fun requireNodeNotes(notes: String) {
 }
 
 private fun requireNodeStyle(style: String) {
-    require(style.matches(Regex("#[0-9a-fA-F]{6}"))) { "Mind-map style must be a #RRGGBB color." }
+    require(style.matches(Regex("#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"))) { "Mind-map style must be a #RRGGBB or #AARRGGBB color." }
 }
 
 internal fun InMemoryCanvasService.rebuildMindMapFigures() {
+    val oldOrder = figures.mapIndexed { index, figure -> figure.id to index }.toMap()
     val retained = figures.filter { it.mindMapId == null }
     val projected = retained.toMutableList()
     mindMaps.forEach { map -> projected.addAll(map.toFigures()) }
     figures.clear()
-    figures.addAll(projected.mapIndexed { index, figure -> figure.copy(index = index) })
+    figures.addAll(
+        projected
+            .sortedBy { oldOrder[it.id] ?: Int.MAX_VALUE }
+            .mapIndexed { index, figure -> figure.copy(index = index) },
+    )
 }

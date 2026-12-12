@@ -13,6 +13,7 @@ compose = "1.13.0"
 skiko = "0.150.2"
 compose-material3 = "1.13.0"
 compose-material-icons = "1.7.3"
+color-picker = "2.0.0"
 cmp-clipboard = "3.5.43"
 h2 = "2.5.252"
 coroutines = "1.11.0"
@@ -93,6 +94,7 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "jun
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
 compose-material-icons = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose-material-icons" }
+color-picker-material3 = { module = "codes.side:colorpicker-material3", version.ref = "color-picker" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 cmp-clipboard = { module = "io.github.mobilebytelabs:cmp-clipboard", version.ref = "cmp-clipboard" }
 compose-ui-test-junit4-desktop = { module = "org.jetbrains.compose.ui:ui-test-junit4-desktop", version.ref = "compose" }

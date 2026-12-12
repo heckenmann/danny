@@ -657,7 +657,8 @@ named managed workspace file under `<server-data-root>/workspace/canvas/`.
 Each canvas document and figure has a stable ID. Canvas edits carry the observed
 document ID and revision so stale targets fail before mutation. Legacy documents
 receive deterministic IDs when loaded and are written in the current format on
-their next save.
+their next save. Canvas document version 4 records stable figure order IDs; style
+and stacking edits share the revision-checked edit path used by desktop gestures.
 
 Canvas captures use Skiko's AWT-free Skia CPU raster API, with the same pinned
 version as Compose. Glyph shaping, image decoding and PNG encoding stay server-owned;

@@ -41,6 +41,10 @@ class CanvasTool(
                     "- get: {\"action\":\"get\"}. Returns all figures on the canvas.\n" +
                     "- undo/redo change shared history. exportPng writes a managed PNG with optional name.\n" +
                     "- applyEdit: send edit with revision, selection and full transforms for rotation, bends or group moves.\n" +
+                    "- setStyle: send revision, documentId, selectionIds and color and/or strokeColor. Use #AARRGGBB for opacity; " +
+                    "color means fill, text or line color by figure type. Unsupported figures are listed in skippedIds.\n" +
+                    "- getLayers returns front-to-back layer summaries. Use bringToFront, bringForward, sendBackward or sendToBack " +
+                    "with revision, documentId and selectionIds.\n" +
                     "- zoomIn/zoomOut, panBy (deltaX, deltaY in pixels), fitDrawing/resetView, showGrid/hideGrid and " +
                     "selectMode/penMode/panMode queue changes. Use get to check appliedView and pending viewRequests.\n" +
                     "- clear: {\"action\":\"clear\"}. Removes all figures.\n" +
@@ -94,6 +98,12 @@ class CanvasTool(
                         CanvasToolConstants.TOOL_ID,
                         canvas.applyEdit(requireNotNull(input["edit"]) { "Provide edit." }.toString()),
                     )
+                "setStyle" -> canvas.setStyle(input)
+                "getLayers" -> canvas.layers()
+                "bringToFront" -> canvas.stack(input, "BRING_TO_FRONT")
+                "bringForward" -> canvas.stack(input, "BRING_FORWARD")
+                "sendBackward" -> canvas.stack(input, "SEND_BACKWARD")
+                "sendToBack" -> canvas.stack(input, "SEND_TO_BACK")
                 "exportPng" -> success(CanvasToolConstants.TOOL_ID, canvas.exportPng(input.string("name") ?: "canvas-capture.png"))
                 "panBy" ->
                     success(

@@ -45,6 +45,8 @@ data class CanvasMindMapCommand(
     val notes: String? = null,
     val marker: String? = null,
     val style: String? = null,
+    val outlineStyle: String? = null,
+    val labelStyle: String? = null,
     val widthOverride: Double? = null,
     val heightOverride: Double? = null,
 )
@@ -69,6 +71,8 @@ data class CanvasMindMapNode(
     val branch: Int = 0,
     val marker: String? = null,
     val style: String? = null,
+    val outlineStyle: String? = null,
+    val labelStyle: String? = null,
     val widthOverride: Double? = null,
     val heightOverride: Double? = null,
     val offsetX: Double = 0.0,

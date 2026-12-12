@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
  */
 internal object CanvasDocumentCodec {
     /** Current document format version. */
-    const val VERSION: Int = 3
+    const val VERSION: Int = 4
 
     /** Encodes the given canvas snapshot as stable UTF-8 text. */
     fun encode(snapshot: CanvasSnapshot): String =
@@ -22,6 +22,7 @@ internal object CanvasDocumentCodec {
                 figures = snapshot.figures,
                 mindMaps = snapshot.mindMaps,
                 documentId = snapshot.documentId,
+                figureOrderIds = snapshot.figures.map(CanvasFigureSnapshot::id),
             ),
         )
 
@@ -36,10 +37,18 @@ internal object CanvasDocumentCodec {
         require(persistedIds.none(String::isBlank) && persistedIds.distinct().size == persistedIds.size) {
             "Canvas figure IDs must be non-empty and unique within a document."
         }
+        val ordered =
+            if (document.version >= 4 && document.figureOrderIds.isNotEmpty()) {
+                val order = document.figureOrderIds.withIndex().associate { it.value to it.index }
+                projected.sortedWith(compareBy<CanvasFigureSnapshot> { order[it.id] ?: Int.MAX_VALUE })
+            } else {
+                projected
+            }
         return document.copy(
             documentId = document.documentId.takeIf { document.version >= 3 } ?: "legacy-canvas",
+            figureOrderIds = ordered.map(CanvasFigureSnapshot::id),
             figures =
-                projected.mapIndexed { index, figure ->
+                ordered.mapIndexed { index, figure ->
                     figure.copy(index = index, id = figure.id.takeIf { document.version >= 3 } ?: "legacy-canvas:$index")
                 },
         )
@@ -67,4 +76,5 @@ internal data class CanvasDocument(
         java.util.UUID
             .randomUUID()
             .toString(),
+    val figureOrderIds: List<String> = emptyList(),
 )

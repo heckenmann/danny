@@ -20,7 +20,11 @@ internal fun CanvasMindMap.validate() {
         require(node.id.isNotBlank()) { "Mind-map node ids cannot be blank." }
         require(node.text.isNotBlank() && node.text.length <= 500) { "Mind-map node text must contain 1 to 500 characters." }
         require(node.notes.length <= 4_000) { "Mind-map notes cannot exceed 4000 characters." }
-        node.style?.let { style -> require(style.matches(Regex("#[0-9a-fA-F]{6}"))) { "Mind-map styles must be #RRGGBB colors." } }
+        listOfNotNull(node.style, node.outlineStyle, node.labelStyle).forEach { style ->
+            require(style.matches(Regex("#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"))) {
+                "Mind-map styles must be #RRGGBB or #AARRGGBB colors."
+            }
+        }
         require(node.offsetX.isFinite() && node.offsetY.isFinite()) { "Mind-map offsets must be finite numbers." }
         node.widthOverride?.let { width ->
             require(width.isFinite() && width in 144.0..260.0) { "Mind-map width overrides must be between 144 and 260." }
