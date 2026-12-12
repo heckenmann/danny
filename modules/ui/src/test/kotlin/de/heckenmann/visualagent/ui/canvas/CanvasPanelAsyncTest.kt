@@ -1,11 +1,19 @@
 package de.heckenmann.visualagent.ui.canvas
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.model.CanvasMindMap
+import de.heckenmann.visualagent.model.CanvasMindMapNode
 import de.heckenmann.visualagent.protocol.ActivityPort
 import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
 import de.heckenmann.visualagent.protocol.CanvasPort
@@ -24,8 +32,98 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
 
 class CanvasPanelAsyncTest {
+    @Test
+    fun `desktop reports applied model sequence and later user camera changes off the UI thread`() {
+        val canvas = mockk<CanvasPort>()
+        val activity = mockk<ActivityPort>(relaxed = true)
+        val workspace = mockk<WorkspaceFilePort>()
+        val session = AtomicReference<CanvasPanelSession>()
+        val last = AtomicReference<de.heckenmann.visualagent.protocol.CanvasViewState>()
+        val reporter = AtomicReference<Thread>()
+        every { canvas.snapshot() } returns
+            CanvasSnapshot(
+                0,
+                100,
+                true,
+                figures = emptyList(),
+                viewGeneration = 3,
+                viewRequests =
+                    listOf(
+                        de.heckenmann.visualagent.protocol
+                            .CanvasViewRequest(1, "hideGrid", 0.0, 0.0),
+                    ),
+            )
+        every { canvas.reportView(any()) } answers {
+            reporter.set(Thread.currentThread())
+            last.set(firstArg())
+            true
+        }
+        compose.setContent {
+            MaterialTheme {
+                val current = rememberCanvasPanelSession(canvas, activity)
+                session.set(current)
+                CanvasPanel(canvas, workspace, ComposeModalRequester { }, activity, current)
+            }
+        }
+        compose.waitUntil(5000) { last.get()?.appliedSequence == 1L }
+        compose.runOnIdle {
+            assertNotSame(Thread.currentThread(), reporter.get())
+            assertEquals(false, last.get().gridVisible)
+            session.get().toggleGrid()
+            session.get().editor.zoomBy(1.25f)
+        }
+        compose.waitUntil(5000) { last.get().gridVisible && last.get().scale == 1.25f }
+        assertEquals(3L, last.get().generation)
+    }
+
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `mind map fits after projection and shrinking the canvas preserves its center`() {
+        val canvas = mockk<CanvasPort>()
+        val activity = mockk<ActivityPort>(relaxed = true)
+        val workspace = mockk<WorkspaceFilePort>()
+        val width = mutableStateOf(600)
+        val node = CanvasMindMapNode("root", "Topic")
+        val rectangle = CanvasFigureSnapshot(0, "rectangle", -200.0, -30.0, 400.0, 60.0)
+        every { canvas.snapshot() } returns
+            CanvasSnapshot(
+                1,
+                100,
+                true,
+                figures = listOf(rectangle),
+                revision = 3,
+                mindMaps = listOf(CanvasMindMap("map", "root", listOf(node))),
+            )
+        val current = AtomicReference<DrawBoxGestures>()
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.size(width.value.dp, 400.dp)) {
+                    val session = rememberCanvasPanelSession(canvas, activity)
+                    current.set(session.editor)
+                    CanvasPanel(canvas, workspace, ComposeModalRequester { }, activity, session)
+                }
+            }
+        }
+        compose.waitUntil(5000) {
+            current
+                .get()
+                ?.state
+                ?.viewport
+                ?.offset
+                ?.x
+                ?.let { it > 0f } == true
+        }
+        val editor = current.get()
+        val previous = editor.viewportSize.width
+        compose.runOnIdle { width.value = 320 }
+        compose.waitUntil(5000) {
+            val size = editor.viewportSize
+            size.width < previous && editor.state.viewport.worldToScreen(Offset.Zero) == Offset(size.width / 2f, size.height / 2f)
+        }
+        assertEquals(3L, editor.revision)
+    }
 
     @Test
     fun `blocked image reads leave canvas interactive and recomposition does not reread the file`() {

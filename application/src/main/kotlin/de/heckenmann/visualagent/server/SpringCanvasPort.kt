@@ -113,6 +113,11 @@ class SpringCanvasPort(
 
     override fun deleteSelectedFigures(): CanvasSnapshot = protocolBoundary { canvasOperations.deleteSelectedFigures().toProtocol() }
 
+    override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean =
+        protocolBoundary {
+            canvasOperations.reportView(view)
+        }
+
     override fun applyEdit(edit: CanvasEdit): CanvasSnapshot = protocolBoundary { canvasOperations.applyEdit(edit).toProtocol() }
 
     override fun saveDocument(requestedName: String): CanvasDocumentReference =
@@ -139,6 +144,9 @@ private fun ApplicationCanvasSnapshot.toProtocol(): CanvasSnapshot =
         mindMaps = mindMaps,
         canUndo = canUndo,
         canRedo = canRedo,
+        viewRequests = viewRequests,
+        viewGeneration = viewGeneration,
+        appliedView = appliedView,
     )
 
 private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =

@@ -6,16 +6,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import de.heckenmann.visualagent.protocol.ActivityPort
 import de.heckenmann.visualagent.protocol.CanvasPort
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
 import de.heckenmann.visualagent.protocol.CanvasSvgImportResult
+import de.heckenmann.visualagent.protocol.CanvasViewState
 import de.heckenmann.visualagent.ui.components.toUiErrorMessage
 import de.heckenmann.visualagent.ui.status.ToolEventRefreshEffect
 import io.ak1.drawbox.domain.model.Mode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,6 +67,62 @@ internal class CanvasPanelSession(
     val gridVisible: Boolean
         get() = gridOverride ?: snapshot?.gridVisible ?: true
 
+    private var lastViewSequence by mutableStateOf(0L)
+
+    suspend fun observeView() {
+        snapshotFlow {
+            val current = snapshot ?: return@snapshotFlow null
+            if (current.viewGeneration == 0L || editor.gestureActive || current.revision != editor.revision) return@snapshotFlow null
+            val viewport = editor.state.viewport
+            val activeMode =
+                when (mode) {
+                    Mode.PEN -> "PEN"
+                    Mode.PAN -> "PAN"
+                    else -> "SELECT"
+                }
+            CanvasViewState(
+                current.viewGeneration,
+                lastViewSequence,
+                viewport.scale,
+                viewport.offset.x,
+                viewport.offset.y,
+                gridVisible,
+                activeMode,
+            )
+        }.filterNotNull().distinctUntilChanged().conflate().collect { view ->
+            try {
+                withContext(Dispatchers.IO) { canvas.reportView(view) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                status = failure.toUiErrorMessage()
+            }
+        }
+    }
+
+    suspend fun applyViewRequests(
+        snapshot: CanvasSnapshot,
+        padding: Float,
+    ) {
+        for (request in snapshot.viewRequests) {
+            if (request.sequence <= lastViewSequence) continue
+            if (editor.gestureActive) return
+            when (request.action) {
+                "zoomIn" -> editor.zoomBy(1.25f)
+                "zoomOut" -> editor.zoomBy(0.8f)
+                "panBy" -> editor.panBy(request.deltaX.toFloat(), request.deltaY.toFloat())
+                "fitDrawing" -> if (!editor.fitDrawing(padding)) return
+                "resetView" -> editor.resetView()
+                "showGrid" -> gridOverride = true
+                "hideGrid" -> gridOverride = false
+                "selectMode" -> mode = Mode.SELECT
+                "penMode" -> mode = Mode.PEN
+                "panMode" -> mode = Mode.PAN
+            }
+            lastViewSequence = request.sequence
+        }
+    }
+
     fun toggleGrid() {
         gridOverride = !gridVisible
     }
@@ -99,7 +160,7 @@ internal class CanvasPanelSession(
                 } catch (failure: Exception) {
                     // A rejected gesture can mean the agent changed the scene in the meantime.
                     val latest = runCatching { canvas.snapshot() }.getOrNull()
-                    if (latest != null) withContext(Dispatchers.Main) { snapshot = latest }
+                    if (latest != null) withContext(Dispatchers.Main) { showSnapshot(latest) }
                     throw failure
                 }
             },
@@ -131,6 +192,22 @@ internal class CanvasPanelSession(
     }
 
     private fun showSnapshot(next: CanvasSnapshot) {
+        if (snapshot?.viewGeneration != next.viewGeneration) {
+            val view = next.appliedView
+            lastViewSequence = view?.appliedSequence ?: 0L
+            if (view == null) {
+                editor.resetView()
+            } else {
+                editor.restoreView(view)
+                gridOverride = view.gridVisible
+                mode =
+                    when (view.mode) {
+                        "PEN" -> Mode.PEN
+                        "PAN" -> Mode.PAN
+                        else -> Mode.SELECT
+                    }
+            }
+        }
         snapshot = next
         val count = next.selectedFigureIndices.size
         status = if (count == 0) "Figures: ${next.figureCount}" else "Figures: ${next.figureCount} · selected $count"

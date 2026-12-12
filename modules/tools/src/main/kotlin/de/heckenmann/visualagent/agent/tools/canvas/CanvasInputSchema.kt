@@ -13,6 +13,20 @@ private class CanvasInput(
         choices = [
             "get",
             "clear",
+            "undo",
+            "redo",
+            "exportPng",
+            "applyEdit",
+            "zoomIn",
+            "zoomOut",
+            "fitDrawing",
+            "resetView",
+            "showGrid",
+            "hideGrid",
+            "selectMode",
+            "penMode",
+            "panMode",
+            "panBy",
             "drawText",
             "drawRect",
             "drawLine",
@@ -41,6 +55,12 @@ private class CanvasInput(
         defaultValue = "get",
     )
     val action: String?,
+    @ToolInputField(
+        description =
+            "Required for applyEdit. Object with revision, selection (index array), " +
+                "transforms (array of index,x,y,width,height,rotation,points,bend). Use get first. Points are relative to the figure origin.",
+    )
+    val edit: CanvasEditInput?,
     @ToolInputField(description = "Required with y for drawText, drawRect and selectAt.")
     val x: Double?,
     @ToolInputField(description = "Canvas Y coordinate.")
@@ -85,11 +105,11 @@ private class CanvasInput(
     val index: Int?,
     @ToolInputField(description = "Select several indices instead of index.")
     val indices: List<Int>?,
-    @ToolInputField(description = "Horizontal movement; moveFigure requires deltaX and deltaY.")
+    @ToolInputField(description = "Horizontal movement; moveFigure or panBy requires deltaX and deltaY.")
     val deltaX: Double?,
     @ToolInputField
     val deltaY: Double?,
-    @ToolInputField(description = "Optional file name for saveDocument.")
+    @ToolInputField(description = "Optional file name for saveDocument or exportPng.")
     val name: String?,
     @ToolInputField(description = "Snapshot format for captureImage.", defaultValue = "png")
     val format: String?,
@@ -117,4 +137,34 @@ private class CanvasInputPoint(
     val x: Double,
     @ToolInputField(required = true)
     val y: Double,
+)
+
+@ToolInputContract
+private class CanvasEditInput(
+    @ToolInputField(required = true, description = "Revision returned by get.")
+    val revision: Long,
+    @ToolInputField(required = true, description = "Selected figure indices after applying the edit.")
+    val selection: List<Int>,
+    @ToolInputField
+    val transforms: List<CanvasTransformInput>?,
+)
+
+@ToolInputContract
+private class CanvasTransformInput(
+    @ToolInputField(required = true)
+    val index: Int,
+    @ToolInputField(required = true)
+    val x: Double,
+    @ToolInputField(required = true)
+    val y: Double,
+    @ToolInputField(required = true)
+    val width: Double,
+    @ToolInputField(required = true)
+    val height: Double,
+    @ToolInputField(description = "Rotation in degrees.")
+    val rotation: Double?,
+    @ToolInputField(description = "Relative line endpoints or freehand samples.")
+    val points: List<CanvasInputPoint>?,
+    @ToolInputField(description = "Line control point offset from the midpoint.")
+    val bend: CanvasInputPoint?,
 )

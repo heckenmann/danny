@@ -39,6 +39,10 @@ class CanvasTool(
             help =
                 "Inspect or edit the canvas (a 2D drawing board). Actions:\n" +
                     "- get: {\"action\":\"get\"}. Returns all figures on the canvas.\n" +
+                    "- undo/redo change shared history. exportPng writes a managed PNG with optional name.\n" +
+                    "- applyEdit: send edit with revision, selection and full transforms for rotation, bends or group moves.\n" +
+                    "- zoomIn/zoomOut, panBy (deltaX, deltaY in pixels), fitDrawing/resetView, showGrid/hideGrid and " +
+                    "selectMode/penMode/panMode queue changes. Use get to check appliedView and pending viewRequests.\n" +
                     "- clear: {\"action\":\"clear\"}. Removes all figures.\n" +
                     "- drawText: {\"action\":\"drawText\",\"text\":\"hello\",\"x\":100,\"y\":200,\"color\":\"#24292f\"}.\n" +
                     "- drawRect: {\"action\":\"drawRect\",\"x\":100,\"y\":200,\"width\":300,\"height\":150," +
@@ -82,8 +86,30 @@ class CanvasTool(
     ): ToolResult {
         val input = parseObject(inputJson)
         return runCatching {
-            when (input.string("action") ?: canvasInput.default("action")) {
+            when (val action = input.string("action") ?: canvasInput.default("action")) {
                 "get" -> snapshot()
+                "undo", "redo" -> success(CanvasToolConstants.TOOL_ID, canvas.history(action == "redo"))
+                "applyEdit" ->
+                    success(
+                        CanvasToolConstants.TOOL_ID,
+                        canvas.applyEdit(requireNotNull(input["edit"]) { "Provide edit." }.toString()),
+                    )
+                "exportPng" -> success(CanvasToolConstants.TOOL_ID, canvas.exportPng(input.string("name") ?: "canvas-capture.png"))
+                "panBy" ->
+                    success(
+                        CanvasToolConstants.TOOL_ID,
+                        canvas.changeView(action, input.requiredDouble("deltaX"), input.requiredDouble("deltaY")),
+                    )
+                "zoomIn",
+                "zoomOut",
+                "fitDrawing",
+                "resetView",
+                "showGrid",
+                "hideGrid",
+                "selectMode",
+                "penMode",
+                "panMode",
+                -> success(CanvasToolConstants.TOOL_ID, canvas.changeView(action, 0.0, 0.0))
                 "clear" -> success(CanvasToolConstants.TOOL_ID, canvas.clear())
                 "drawText" -> drawText(input)
                 "drawRect" -> drawRect(input)

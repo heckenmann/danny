@@ -9,6 +9,9 @@ import kotlinx.serialization.Serializable
  * Model-facing operations for inspecting and mutating the structured canvas.
  */
 interface CanvasOperations {
+    /** Accepts presentation state only for the current document. */
+    fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean = false
+
     /**
      * Reads the current canvas state.
      *
@@ -167,6 +170,13 @@ interface CanvasOperations {
     /** Applies one completed desktop gesture to the expected document revision. */
     fun applyEdit(edit: CanvasEdit): CanvasSnapshot
 
+    /** Queues a presentation request without changing the editable document. */
+    fun requestView(
+        action: String,
+        deltaX: Double,
+        deltaY: Double,
+    ): CanvasSnapshot = throw UnsupportedOperationException("No canvas view")
+
     /**
      * Saves the current editable canvas document into the managed workspace.
      *
@@ -216,6 +226,9 @@ data class CanvasSnapshot(
     val mindMaps: List<CanvasMindMap> = emptyList(),
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
+    val viewRequests: List<de.heckenmann.visualagent.protocol.CanvasViewRequest> = emptyList(),
+    val viewGeneration: Long = 0,
+    val appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null,
 )
 
 /**

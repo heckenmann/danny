@@ -17,6 +17,7 @@ import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
 import de.heckenmann.visualagent.protocol.CanvasPoint
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
+import de.heckenmann.visualagent.protocol.CanvasViewRequest
 import de.heckenmann.visualagent.protocol.WorkspaceFilePort
 import io.ak1.drawbox.domain.model.Element
 import io.ak1.drawbox.domain.model.Mode
@@ -29,8 +30,52 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class DrawBoxCanvasTest {
+    @Test
+    fun `fit during drag waits for release before consuming later actions`() =
+        runTest {
+            val session = CanvasPanelSession(mockk(), this)
+            val rectangle = CanvasFigureSnapshot(0, "rectangle", 0.0, 0.0, 400.0, 100.0)
+            val scene =
+                CanvasSnapshot(
+                    1,
+                    100,
+                    true,
+                    figures = listOf(rectangle),
+                    viewRequests =
+                        listOf(
+                            CanvasViewRequest(1, "fitDrawing", 0.0, 0.0),
+                            CanvasViewRequest(2, "hideGrid", 0.0, 0.0),
+                        ),
+                )
+            session.editor.viewportSize = IntSize(240, 240)
+            session.editor.project(scene, listOf(rectangle.toDrawBox(null, lightColorScheme())))
+            session.editor.begin()
+            session.applyViewRequests(scene, 20f)
+            assertTrue(session.gridVisible)
+            session.editor.cancel()
+            session.applyViewRequests(scene, 20f)
+            assertEquals(0.5f, session.editor.state.viewport.scale)
+            assertEquals(false, session.gridVisible)
+        }
+
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `model presentation actions run once per session across snapshot refreshes`() =
+        runTest {
+            val session = CanvasPanelSession(mockk(), this)
+            val requests =
+                listOf("penMode", "hideGrid", "zoomIn", "panBy").mapIndexed { index, action ->
+                    CanvasViewRequest(index + 1L, action, 10.0, 20.0)
+                }
+            val scene = CanvasSnapshot(0, 100, true, figures = emptyList(), viewRequests = requests)
+            repeat(2) { session.applyViewRequests(scene, 24f) }
+            assertEquals(Mode.PEN, session.mode)
+            assertEquals(false, session.gridVisible)
+            assertEquals(1.25f, session.editor.state.viewport.scale)
+            assertEquals(Offset(10f, 20f), session.editor.state.viewport.offset)
+        }
 
     @Test
     fun `drag sends one transform on release and cancelling restores the original position`() {

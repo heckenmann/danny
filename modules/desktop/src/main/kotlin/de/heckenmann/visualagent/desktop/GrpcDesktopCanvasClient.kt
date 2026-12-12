@@ -107,6 +107,13 @@ internal class GrpcDesktopCanvasClient(
 
     override fun deleteSelectedFigures(): CanvasSnapshot = Json.decodeFromString(call { it.deleteSelectedFigures(empty).json })
 
+    override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean =
+        Json.decodeFromString(
+            call {
+                it.reportView(payload(view)).json
+            },
+        )
+
     override fun applyEdit(edit: CanvasEdit): CanvasSnapshot = Json.decodeFromString(call { it.applyEdit(payload(edit)).json })
 
     override fun saveDocument(requestedName: String): CanvasDocumentReference =

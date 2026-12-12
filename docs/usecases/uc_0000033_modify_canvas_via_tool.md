@@ -56,3 +56,10 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - One `createMindMap` call creates and persists a complete nested hierarchy; other mind-map actions preserve stable node IDs and reject invalid parent changes without modifying the document.
 - `importSvg` accepts exactly one inline SVG, managed workspace file ID, or managed workspace path and returns the resulting snapshot with fidelity warnings.
 - SVG parsing rejects external entities, scripts, event handlers, and external resource references; bounded paths preserve separate subpaths as editable strokes.
+
+### Shared editing and presentation
+
+- `undo` and `redo` use the shared history. `applyEdit` takes an `edit` object with the revision from `get`, selected indices in `selection`, and complete `transforms` for the affected figures. A stale revision fails without mutation.
+- `exportPng` creates a managed PNG under `canvas/` using the optional `name`. `captureImage` continues to attach a snapshot to the conversation.
+- `zoomIn`, `zoomOut`, `fitDrawing`, `resetView`, `panBy` (pixel distances `deltaX` and `deltaY`), `showGrid`, `hideGrid`, `selectMode`, `penMode` and `panMode` request changes in observing desktop sessions. The server queues up to 32 pending requests per document and rejects overflow. A response confirms queuing only. The desktop reports its applied sequence, camera, grid and mode through ReportView. Read appliedView with get to verify execution. Opening another document invalidates pending requests and late reports. Changes during gestures wait until release or cancellation.
+- Neither presentation requests nor tool grants are saved in the drawing. Local files still require explicit user import.

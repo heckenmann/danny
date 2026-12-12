@@ -24,7 +24,8 @@ import kotlinx.coroutines.withContext
 
 internal class DrawBoxGestures {
     private val reducer = Reducer(UseCase())
-    private var original: State? = null
+    private var original by mutableStateOf<State?>(null)
+    val gestureActive: Boolean get() = original != null
     private var releasing = false
     private var deferredProjection: Pair<CanvasSnapshot, List<Element>>? = null
 
@@ -32,7 +33,7 @@ internal class DrawBoxGestures {
         private set
     var revision by mutableStateOf<Long?>(null)
         private set
-    var viewportSize: IntSize = IntSize.Zero
+    var viewportSize by mutableStateOf(IntSize.Zero)
 
     private val viewportCenter: Offset
         get() = Offset(viewportSize.width / 2f, viewportSize.height / 2f)
@@ -41,13 +42,24 @@ internal class DrawBoxGestures {
 
     fun zoomBy(factor: Float) = reduce(Intent.ZoomBy(factor, viewportCenter))
 
+    fun panBy(
+        x: Float,
+        y: Float,
+    ) = reduce(Intent.PanBy(Offset(x, y)))
+
     fun resetView() = reduce(Intent.ResetCamera)
 
-    suspend fun fitDrawing(padding: Float) {
-        val elements = state.elements
+    fun restoreView(view: de.heckenmann.visualagent.protocol.CanvasViewState) {
+        state = state.copy(viewport = Viewport(offset = Offset(view.offsetX, view.offsetY), scale = view.scale))
+    }
+
+    suspend fun fitDrawing(padding: Float): Boolean {
+        val projectedRevision = revision
         val viewport = state.viewport
         val size = viewportSize
-        if (elements.isEmpty() || size == IntSize.Zero) return
+        val elements = state.elements
+        if (gestureActive || size == IntSize.Zero) return false
+        if (elements.isEmpty()) return true
         val drawing =
             withContext(Dispatchers.Default) {
                 val bounds = elements.map(Element::cameraBounds)
@@ -58,7 +70,7 @@ internal class DrawBoxGestures {
                     bottom = bounds.maxOf { it.bottom },
                 )
             }
-        if (state.elements !== elements || state.viewport != viewport || viewportSize != size) return
+        if (revision != projectedRevision || original != null || state.viewport != viewport || viewportSize != size) return false
         val width = (size.width - 2 * padding).coerceAtLeast(1f)
         val height = (size.height - 2 * padding).coerceAtLeast(1f)
         val scale =
@@ -67,6 +79,7 @@ internal class DrawBoxGestures {
                 height / drawing.height.coerceAtLeast(1f),
             ).coerceIn(Viewport.MIN_SCALE, 1f)
         state = state.copy(viewport = Viewport(offset = viewportCenter - drawing.center * scale, scale = scale))
+        return true
     }
 
     fun project(
