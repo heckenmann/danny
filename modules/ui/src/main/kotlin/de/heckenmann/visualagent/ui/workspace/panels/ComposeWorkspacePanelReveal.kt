@@ -176,3 +176,30 @@ internal fun workspacePanelRevealDelta(
         panelStart + panelWidth > viewportEnd -> panelStart + panelWidth - viewportEnd
         else -> 0
     }
+
+/** Keeps the previously visible canvas body reachable when a smaller window clips the row. */
+@Composable
+internal fun PreserveVisibleCanvas(
+    horizontalScrollState: LazyListState,
+    onShrink: () -> Unit,
+) {
+    val density = LocalDensity.current
+    val current = androidx.compose.runtime.rememberUpdatedState(onShrink)
+    LaunchedEffect(horizontalScrollState, density) {
+        var previousWidth = 0
+        var canvasInView = false
+        snapshotFlow { horizontalScrollState.layoutInfo }.collect { layout ->
+            val width = layout.viewportSize.width
+            if (width < previousWidth && canvasInView) {
+                current.value()
+            }
+            previousWidth = width
+            canvasInView =
+                layout.visibleItemsInfo.any {
+                    it.key == "canvas" &&
+                        it.offset >= layout.viewportStartOffset &&
+                        it.offset + it.size - with(density) { workspacePanelChromePx(false) } <= layout.viewportEndOffset + 1
+                }
+        }
+    }
+}

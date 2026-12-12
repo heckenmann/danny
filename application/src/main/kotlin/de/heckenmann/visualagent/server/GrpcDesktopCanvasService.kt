@@ -136,6 +136,11 @@ class GrpcDesktopCanvasService(
         responseObserver: StreamObserver<DesktopCanvasValue>,
     ) = value(responseObserver) { canvas.deleteSelectedFigures() }
 
+    override fun reportView(
+        request: DesktopCanvasValue,
+        responseObserver: StreamObserver<DesktopCanvasValue>,
+    ) = value(responseObserver) { canvas.reportView(Json.decodeFromString(request.json)) }
+
     override fun applyEdit(
         request: DesktopCanvasValue,
         responseObserver: StreamObserver<DesktopCanvasValue>,

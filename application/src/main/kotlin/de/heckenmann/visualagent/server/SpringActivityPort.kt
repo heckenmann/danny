@@ -51,6 +51,7 @@ class SpringActivityPort(
             batchSequence = event.context["batchSequence"] as? Int,
             liveState = event.liveState,
             executionId = event.executionId,
+            changedArea = event.changedArea(),
         )
 
     override fun addAgentListener(listener: (AgentActivity) -> Unit): AutoCloseable =

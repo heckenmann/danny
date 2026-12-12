@@ -12,6 +12,9 @@ const val MAX_CANVAS_SVG_IMPORT_BYTES = 1_048_576
 
 /** Toolkit-neutral canvas operations exposed across the UI/application boundary. */
 interface CanvasPort {
+    /** Reports the requested presentation state for the current desktop canvas. */
+    fun reportView(view: CanvasViewState): Boolean
+
     /** Reads the current canvas snapshot. */
     fun snapshot(): CanvasSnapshot
 
@@ -139,6 +142,9 @@ data class CanvasSnapshot(
     val mindMaps: List<CanvasMindMap> = emptyList(),
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
+    val viewRequests: List<de.heckenmann.visualagent.protocol.CanvasViewRequest> = emptyList(),
+    val viewGeneration: Long = 0,
+    val appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null,
 )
 
 /** Immutable summary of one canvas figure. */

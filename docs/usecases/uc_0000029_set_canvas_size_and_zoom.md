@@ -48,3 +48,5 @@ Workspace panel resizing does not move drawings into inaccessible space or blur 
 - Zoom and grid controls remain available at compact widths.
 - Named documents preserve figure geometry; the current panel's camera and grid preferences are not serialized as live view state.
 - Opening a named document resets the camera. Reopening the panel in the same workspace session retains the camera unless the panel automatically fits the drawing. This fit can also change the camera after a document load that changes the mind maps.
+
+When the workspace shrinks, a fully visible Canvas panel stays in view within the minimum panel width. Its stored preferred width is preserved. The editor fits the drawing after the current revision is projected and measured. Compact edge hints leave the selection handles accessible.

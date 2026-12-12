@@ -678,7 +678,7 @@ navigation, selection, and drawing gestures. It projects server snapshots into
 DrawBox elements and sends completed gestures back through `CanvasPort`.
 Pointer samples remain in the presentation layer until release. The server
 checks the observed revision before committing a desktop transform or freehand
-stroke. Desktop sessions negotiate protocol v5 for these Canvas contracts.
+stroke. Desktop sessions negotiate protocol v6 for these Canvas contracts.
 The editor prepares aspect-preserving previews outside the Compose thread and
 hands DrawBox textures bounded to 512 pixels per side. The original managed
 images remain the source for server-side PNG export. PNG capture includes the

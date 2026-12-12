@@ -38,6 +38,7 @@ data class ToolActivity(
     val batchSequence: Int? = null,
     val liveState: ToolLiveState? = null,
     val executionId: String? = null,
+    val changedArea: String? = null,
 )
 
 /** Tool execution phase. */

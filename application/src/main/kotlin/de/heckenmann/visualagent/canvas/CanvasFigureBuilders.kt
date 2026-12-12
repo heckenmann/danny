@@ -57,14 +57,17 @@ internal fun InMemoryCanvasService.reindexFigures() {
 internal fun InMemoryCanvasService.toSnapshot(): CanvasSnapshot =
     CanvasSnapshot(
         figureCount = figures.size,
-        zoomPercent = 100,
-        gridVisible = true,
+        zoomPercent = appliedView?.let { kotlin.math.round(it.scale * 100).toInt() } ?: 100,
+        gridVisible = appliedView?.gridVisible ?: true,
         selectedFigureIndices = selectedFigureIndices.filter { it in figures.indices }.toSortedSet(),
         figures = figures.toList(),
         revision = revision,
         mindMaps = mindMaps.toList(),
         canUndo = canUndo,
         canRedo = canRedo,
+        viewRequests = viewRequests.toList(),
+        viewGeneration = viewGeneration,
+        appliedView = appliedView,
     )
 
 internal fun CanvasFigureSnapshot.contains(
@@ -96,7 +99,7 @@ internal fun InMemoryCanvasService.persistDefaultDocument(snapshot: CanvasSnapsh
     path.parent.createDirectories()
     val temporary = Files.createTempFile(path.parent, ".current-canvas-", ".tmp")
     try {
-        temporary.writeText(CanvasDocumentCodec.encode(snapshot), Charsets.UTF_8)
+        temporary.writeText(CanvasDocumentCodec.encode(snapshot.copy(zoomPercent = 100, gridVisible = true)), Charsets.UTF_8)
         try {
             Files.move(temporary, path, ATOMIC_MOVE, REPLACE_EXISTING)
         } catch (_: AtomicMoveNotSupportedException) {

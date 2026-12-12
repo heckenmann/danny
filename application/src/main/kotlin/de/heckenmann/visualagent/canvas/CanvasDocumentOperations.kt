@@ -9,7 +9,7 @@ internal fun InMemoryCanvasService.saveCanvasDocument(requestedName: String): Ca
         workspaceFileService.createManagedFile(
             directoryName = InMemoryCanvasService.CANVAS_DIRECTORY,
             requestedName = requestedName.ifBlank { InMemoryCanvasService.DEFAULT_EXPLICIT_DOCUMENT_NAME }.withCanvasExtension(),
-            bytes = CanvasDocumentCodec.encode(snapshot()).toByteArray(Charsets.UTF_8),
+            bytes = CanvasDocumentCodec.encode(snapshot().copy(zoomPercent = 100, gridVisible = true)).toByteArray(Charsets.UTF_8),
             mimeType = WorkspaceFilePaths.CANVAS_MIME_TYPE,
         )
     return CanvasDocumentReference(

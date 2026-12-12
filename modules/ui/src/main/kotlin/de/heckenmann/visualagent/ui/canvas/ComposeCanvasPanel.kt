@@ -68,15 +68,31 @@ internal fun CanvasPanel(
         session.mutate { canvasOperations.applyEdit(edit) }
     }
     LaunchedEffect(session) { session.loadIfNeeded() }
-    LaunchedEffect(snapshot?.mindMaps) {
-        val currentMindMaps = snapshot?.mindMaps ?: return@LaunchedEffect
-        val changed = previousMindMaps != null && previousMindMaps != currentMindMaps
-        val loadedWithMaps = previousMindMaps == null && currentMindMaps.isNotEmpty()
-        previousMindMaps = currentMindMaps
-        if (changed || loadedWithMaps) {
+    LaunchedEffect(session) { session.observeView() }
+    val size = editor.viewportSize
+    var previousSize by remember(editor) { mutableStateOf(size) }
+    LaunchedEffect(
+        editor,
+        editor.gestureActive,
+        editor.state.viewport,
+        snapshot?.viewGeneration,
+        snapshot?.viewRequests,
+        snapshot?.mindMaps,
+        size,
+        editor.revision,
+        editor.state.elements,
+    ) {
+        val current = snapshot ?: return@LaunchedEffect
+        if (editor.gestureActive || editor.revision != current.revision || size.width == 0 || size.height == 0) return@LaunchedEffect
+        val mapsChanged = previousMindMaps != current.mindMaps && current.mindMaps.isNotEmpty()
+        val shrunk = size.width < previousSize.width || size.height < previousSize.height
+        if (mapsChanged || shrunk) {
             withFrameNanos { }
-            editor.fitDrawing(fitPadding)
+            if (!editor.fitDrawing(fitPadding)) return@LaunchedEffect
         }
+        previousMindMaps = current.mindMaps
+        previousSize = size
+        session.applyViewRequests(current, fitPadding)
     }
 
     val imagePicker =

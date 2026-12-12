@@ -128,12 +128,31 @@ internal fun ComposeSplitWorkspace(
             emptyWorkspace()
         } else {
             val persistedWidths = rowPanelWidths(visibleWindows)
+            val canvasLimit =
+                with(density) {
+                    workspaceFitWidth(
+                        (viewport.width - WORKSPACE_PANEL_GAP).dp.roundToPx(),
+                        visibleWindows.lastOrNull()?.id == "canvas",
+                        minPanelWidth,
+                    )
+                }
+            PreserveVisibleCanvas(horizontalScrollState) {
+                if (activeResizePanelId == null && revealPanelId == null) revealPanelId = "canvas"
+            }
             val widthsById =
                 visibleWindows
                     .mapIndexed { index, window ->
                         window.id to (
                             previewWidths[window.id]
-                                ?: persistedWidths[index].coerceAtLeast(minPanelWidth)
+                                ?: persistedWidths[index].coerceAtLeast(minPanelWidth).let {
+                                    if (window.id ==
+                                        "canvas"
+                                    ) {
+                                        minOf(it, canvasLimit)
+                                    } else {
+                                        it
+                                    }
+                                }
                         )
                     }.toMap()
             val rowWidth = workspaceRowWidth(visibleWindows.map { widthsById.getValue(it.id) })
@@ -255,7 +274,7 @@ internal fun ComposeSplitWorkspace(
                         }
                     }
                     if (workspaceEdgeScrollingEnabled && canScroll) {
-                        WorkspaceEdgeIndicators(horizontalScrollState)
+                        WorkspaceEdgeIndicators(horizontalScrollState, compact = visibleWindows.any { it.id == "canvas" })
                     }
                 }
                 AnimatedVisibility(

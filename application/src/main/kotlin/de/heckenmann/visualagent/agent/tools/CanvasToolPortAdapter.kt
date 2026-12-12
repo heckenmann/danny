@@ -33,6 +33,30 @@ class CanvasToolPortAdapter(
 ) : CanvasToolPort {
     override fun snapshot(): String = encode(canvas.snapshot())
 
+    override fun history(redo: Boolean): String = encode(if (redo) canvas.redo() else canvas.undo())
+
+    override fun applyEdit(json: String): String {
+        val edit = Json.decodeFromString<de.heckenmann.visualagent.protocol.CanvasEdit>(json)
+        require(!edit.deleteSelection) { "Use deleteSelectedFigures to delete figures." }
+        return encode(canvas.applyEdit(edit))
+    }
+
+    override fun exportPng(name: String): String {
+        val image = canvas.captureImage("png")
+        val filename = if (name.endsWith(".png", true)) name else "$name.png"
+        val file = workspaceFiles.createManagedFile("canvas", filename, image.bytes, image.mimeType)
+        return buildJsonObject {
+            put("id", file.id)
+            put("relativePath", file.relativePath)
+        }.toString()
+    }
+
+    override fun changeView(
+        action: String,
+        deltaX: Double,
+        deltaY: Double,
+    ): String = encode(canvas.requestView(action, deltaX, deltaY))
+
     override fun clear(): String = encode(canvas.clear())
 
     override fun applyMindMapCommand(commandJson: String): String =

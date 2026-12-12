@@ -26,6 +26,10 @@ class GrpcDesktopCanvasClientTest {
         runBlocking {
             val canvas = mockk<CanvasPort>()
             val snapshot = CanvasSnapshot(0, 100, true, figures = emptyList())
+            val view =
+                de.heckenmann.visualagent.protocol
+                    .CanvasViewState(1, 2, 1.25f, 4f, 5f, false, "PAN")
+            every { canvas.reportView(view) } returns true
             val edit = CanvasEdit(7, setOf(0, 2), deleteSelection = true)
             val points = listOf(CanvasPoint(1.0, 2.0), CanvasPoint(4.0, 7.0))
             val image = CanvasImageSnapshot("png", "image/png", byteArrayOf(0, 42, -1), 100, 50)
@@ -49,6 +53,7 @@ class GrpcDesktopCanvasClientTest {
                         it.awaitReady()
                         val port = it.application.canvas
                         assertEquals(snapshot, port.snapshot())
+                        assertEquals(true, port.reportView(view))
                         assertEquals(snapshot, port.drawStroke(points, "black", 2.5, 6L))
                         assertEquals(snapshot, port.openDocument(null, "figure.canvas"))
                         assertEquals(snapshot.copy(revision = 8), port.applyEdit(edit))

@@ -20,6 +20,20 @@ class InMemoryCanvasService(
     internal val workspaceFileService: WorkspaceFileService,
 ) : CanvasOperations {
     internal val lock = Any()
+    internal val viewRequests = ArrayDeque<de.heckenmann.visualagent.protocol.CanvasViewRequest>()
+    internal final var viewSequence = 0L
+    internal final var viewGeneration = 1L
+        private set
+    internal final var appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null
+
+    override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean = acceptView(view)
+
+    override fun requestView(
+        action: String,
+        deltaX: Double,
+        deltaY: Double,
+    ): CanvasSnapshot = enqueueView(action, deltaX, deltaY)
+
     private val loadedDocument = loadDefaultCanvasDocument()
     internal val figures = mutableListOf<CanvasFigureSnapshot>().apply { addAll(loadedDocument.figures) }
     internal val mindMaps = mutableListOf<CanvasMindMap>().apply { addAll(loadedDocument.mindMaps) }
@@ -266,7 +280,8 @@ class InMemoryCanvasService(
         }
     }
 
-    internal fun CanvasSnapshot.historyCopy() = copy(selectedFigureIndices = emptySet(), canUndo = false, canRedo = false)
+    internal fun CanvasSnapshot.historyCopy() =
+        copy(selectedFigureIndices = emptySet(), canUndo = false, canRedo = false, viewRequests = emptyList())
 
     override fun saveDocument(requestedName: String): CanvasDocumentReference = saveCanvasDocument(requestedName)
 
@@ -278,6 +293,10 @@ class InMemoryCanvasService(
     override fun captureImage(format: String): CanvasImageSnapshot = captureCanvasImage(format)
 
     internal fun commitLoadedDocument(snapshot: CanvasSnapshot): CanvasSnapshot {
+        viewGeneration++
+        viewSequence = 0L
+        appliedView = null
+        viewRequests.clear()
         figures.clear()
         figures.addAll(snapshot.figures)
         mindMaps.clear()

@@ -5,6 +5,22 @@ interface CanvasToolPort {
     /** Serializes the current canvas snapshot. */
     fun snapshot(): String
 
+    /** Applies undo or redo to shared document history. */
+    fun history(redo: Boolean): String
+
+    /** Applies one revision-checked desktop geometry edit. */
+    fun applyEdit(json: String): String
+
+    /** Writes a PNG to the managed canvas directory. */
+    fun exportPng(name: String): String
+
+    /** Queues a view change for observing desktop sessions. */
+    fun changeView(
+        action: String,
+        deltaX: Double,
+        deltaY: Double,
+    ): String
+
     /** Clears and serializes the canvas. */
     fun clear(): String
 

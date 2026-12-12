@@ -120,3 +120,5 @@ without switching to other panels.
 - All indicators use only Material3 theme tokens and Compose-native animations.
 - No new global state holder is introduced; all indicators derive from
   `InFlightStateHolder` and the existing event buses.
+
+The workspace header identifies the area of the last successful agent edit, even when its panel is hidden. Reads and failed actions leave that label unchanged. The activity stream carries a fixed area label without tool arguments. A managed Canvas save or PNG export also refreshes Files.
