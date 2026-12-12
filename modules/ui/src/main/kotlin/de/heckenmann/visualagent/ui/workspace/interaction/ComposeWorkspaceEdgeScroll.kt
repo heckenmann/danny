@@ -179,7 +179,10 @@ internal fun workspaceEdgeScrollModifier(
 
 /** Draws decorative arrows without click, focus, or gesture handlers. */
 @Composable
-internal fun BoxScope.WorkspaceEdgeIndicators(scrollState: LazyListState) {
+internal fun BoxScope.WorkspaceEdgeIndicators(
+    scrollState: LazyListState,
+    compact: Boolean = false,
+) {
     val shape = RoundedCornerShape(10.dp)
     for (edge in WorkspaceEdge.entries) {
         val left = edge == WorkspaceEdge.LEFT
@@ -188,8 +191,8 @@ internal fun BoxScope.WorkspaceEdgeIndicators(scrollState: LazyListState) {
             modifier =
                 Modifier
                     .align(if (left) Alignment.CenterStart else Alignment.CenterEnd)
-                    .padding(start = if (left) 12.dp else 0.dp, end = if (left) 0.dp else 12.dp)
-                    .size(44.dp, 64.dp)
+                    .padding(start = if (left && !compact) 12.dp else 0.dp, end = if (!left && !compact) 12.dp else 0.dp)
+                    .size(if (compact) 14.dp else 44.dp, if (compact) 32.dp else 64.dp)
                     .testTag(if (left) "workspace-edge-left" else "workspace-edge-right")
                     .alpha(if (available) 1f else 0.35f)
                     .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f), shape)
