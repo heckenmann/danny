@@ -5,7 +5,9 @@ import de.heckenmann.visualagent.model.CanvasMindMapAction
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
 import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
 import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureTransform
+import de.heckenmann.visualagent.protocol.CanvasStackingAction
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
 import org.junit.jupiter.api.Test
@@ -14,6 +16,59 @@ import kotlin.test.assertTrue
 
 class CanvasMixedEditingTest {
     private val create = CanvasMindMapCommand(CanvasMindMapAction.CREATE, root = CanvasMindMapNodeInput("Root"))
+
+    @Test
+    fun `mind map node colors persist and the complete map moves as one stacking block`() =
+        withCanvasService { service, _ ->
+            val ordinary = service.drawRect(20.0, 20.0, 80.0, 60.0, "#eeeeee", null)
+            val created = service.applyMindMapCommand(create)
+            val card = created.figures.first { it.mindMapRole == "node-card" }
+            val label = created.figures.first { it.mindMapRole == "node-label" }
+            val styled =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = created.revision,
+                        documentId = created.documentId,
+                        selection = setOf(card.index, label.index),
+                        selectionIds = setOf(card.id, label.id),
+                        styleChanges =
+                            listOf(
+                                CanvasFigureStyleEdit(card.id, color = "#80123456", strokeColor = "#ABCDEF", updateStrokeColor = true),
+                                CanvasFigureStyleEdit(label.id, color = "#FEDCBA"),
+                            ),
+                    ),
+                )
+
+            val node =
+                styled.mindMaps
+                    .single()
+                    .nodes
+                    .single()
+            assertEquals("#80123456", node.style)
+            assertEquals("#ABCDEF", node.outlineStyle)
+            assertEquals("#FEDCBA", node.labelStyle)
+
+            val moved =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = styled.revision,
+                        documentId = styled.documentId,
+                        selection = setOf(0),
+                        selectionIds = setOf(ordinary.figures.single().id),
+                        stackingAction = CanvasStackingAction.BRING_TO_FRONT,
+                    ),
+                )
+            assertEquals(ordinary.figures.single().id, moved.figures.last().id)
+            val mapIndexes =
+                moved.figures.mapIndexedNotNull { index, figure ->
+                    index.takeIf {
+                        figure.mindMapId == node.id ||
+                            figure.mindMapId == styled.mindMaps.single().id
+                    }
+                }
+            assertTrue(mapIndexes.isNotEmpty())
+            assertTrue(mapIndexes.last() < moved.figures.lastIndex)
+        }
 
     @Test
     fun `desktop drag of only the label moves the persisted card`() =
@@ -43,7 +98,7 @@ class CanvasMixedEditingTest {
                         documentId = rect.documentId,
                     ),
                 )
-            assertEquals(setOf(0), moved.selectedFigureIndices)
+            assertEquals(rect.figures.last().id, moved.figures[moved.selectedFigureIndices.single()].id)
             assertEquals(map.figures, service.deleteSelectedFigures().figures)
         }
 

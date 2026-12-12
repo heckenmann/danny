@@ -204,17 +204,44 @@ internal fun InMemoryCanvasService.applyMindMapDesktopEdit(edit: CanvasEdit): Ca
                 map.reparent(movingNode, requireNotNull(parentId), beforeNodeId)
             }
     }
+    edit.styleChanges.forEach { style ->
+        val source = before.figures.firstOrNull { it.id == style.figureId } ?: return@forEach
+        val mapId = source.mindMapId ?: return@forEach
+        val nodeId = source.mindMapNodeId ?: return@forEach
+        val mapIndex = nextMaps.indexOfFirst { it.id == mapId }
+        if (mapIndex < 0) return@forEach
+        val map = nextMaps[mapIndex]
+        nextMaps[mapIndex] =
+            map.copy(
+                nodes =
+                    map.nodes.map { node ->
+                        if (node.id != nodeId) {
+                            node
+                        } else {
+                            when (source.mindMapRole) {
+                                "node-card" ->
+                                    node.copy(
+                                        style = style.color ?: node.style,
+                                        outlineStyle = if (style.updateStrokeColor) style.strokeColor else node.outlineStyle,
+                                    )
+                                "node-label" -> node.copy(labelStyle = style.color ?: node.labelStyle)
+                                else -> node
+                            }
+                        }
+                    },
+            )
+    }
     nextMaps.forEach(CanvasMindMap::validate)
     val ordinary = after.figures.filter { it.mindMapId == null }
-    val ordinaryFigures = ordinary.mapIndexed { index, figure -> figure.copy(index = index) }
-    val changed = nextMaps != mindMaps || ordinaryFigures != figures.filter { it.mindMapId == null }
+    val changed = nextMaps != mindMaps || after.figures != before.figures
     figures.clear()
-    figures.addAll(ordinaryFigures)
+    figures.addAll(after.figures)
     mindMaps.clear()
     mindMaps.addAll(nextMaps)
     rebuildMindMapFigures()
     selectedFigureIndices.clear()
-    ordinary.forEachIndexed { index, figure -> if (figure.index in after.selectedFigureIndices) selectedFigureIndices += index }
+    val selectedOrdinaryIds = ordinary.filter { it.index in after.selectedFigureIndices }.mapTo(hashSetOf(), CanvasFigureSnapshot::id)
+    figures.filter { it.id in selectedOrdinaryIds }.forEach { selectedFigureIndices += it.index }
     selectedMapNodes.forEach { (mapId, nodeId) ->
         figures.filter { it.mindMapId == mapId && it.mindMapNodeId == nodeId && it.mindMapRole != "connector" }.forEach {
             selectedFigureIndices += it.index

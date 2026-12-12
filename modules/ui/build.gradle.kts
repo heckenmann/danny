@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.cmp.clipboard)
     implementation(libs.reorderable)
     implementation(libs.drawbox)
+    implementation(libs.color.picker.material3)
     implementation(libs.filekit.dialogs.compose)
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)

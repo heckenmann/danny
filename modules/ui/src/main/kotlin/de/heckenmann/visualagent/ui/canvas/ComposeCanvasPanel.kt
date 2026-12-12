@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.model.CanvasMindMap
 import de.heckenmann.visualagent.protocol.ActivityPort
 import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit
 import de.heckenmann.visualagent.protocol.CanvasPort
 import de.heckenmann.visualagent.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
 import de.heckenmann.visualagent.protocol.WorkspaceFilePort
@@ -64,6 +65,10 @@ internal fun CanvasPanel(
     val shapeFill = scheme.primaryContainer.toHexString()
     val shapeStroke = scheme.primary.toHexString()
     val circleFill = scheme.secondary.toHexString()
+    var recentFill by remember(session) { mutableStateOf(shapeFill) }
+    var recentOutline by remember(session) { mutableStateOf(shapeStroke) }
+    var recentText by remember(session) { mutableStateOf(penColor) }
+    var recentStroke by remember(session) { mutableStateOf(penColor) }
     val onEdit = { edit: CanvasEdit ->
         session.mutate { canvasOperations.applyEdit(edit) }
     }
@@ -128,6 +133,7 @@ internal fun CanvasPanel(
             canDelete = snapshot?.selectedFigureIndices?.isNotEmpty() == true,
             canUndo = snapshot?.canUndo == true,
             canRedo = snapshot?.canRedo == true,
+            snapshot = snapshot,
             editor = editor,
             gridVisible = session.gridVisible,
             toggleGrid = session::toggleGrid,
@@ -136,7 +142,7 @@ internal fun CanvasPanel(
                 session.mode = Mode.SELECT
                 session.mutate {
                     val center = area.centerFor(120f, 80f)
-                    canvasOperations.drawRect(center.x - 60.0, center.y - 40.0, 120.0, 80.0, shapeFill, shapeStroke)
+                    canvasOperations.drawRect(center.x - 60.0, center.y - 40.0, 120.0, 80.0, recentFill, recentOutline)
                 }
             },
             insertCircle = {
@@ -144,7 +150,7 @@ internal fun CanvasPanel(
                 session.mode = Mode.SELECT
                 session.mutate {
                     val center = area.centerFor(96f, 96f)
-                    canvasOperations.drawCircle(center.x.toDouble(), center.y.toDouble(), 48.0, circleFill)
+                    canvasOperations.drawCircle(center.x.toDouble(), center.y.toDouble(), 48.0, recentFill.ifBlank { circleFill })
                 }
             },
             insertText = {
@@ -154,7 +160,7 @@ internal fun CanvasPanel(
                     session.mutate {
                         val width = (value.length * 8f).coerceAtLeast(80f)
                         val center = area.centerFor(width, 24f)
-                        canvasOperations.drawText(value, center.x - width / 2.0, center.y - 12.0, penColor)
+                        canvasOperations.drawText(value, center.x - width / 2.0, center.y - 12.0, recentText)
                     }
                 }
             },
@@ -178,6 +184,50 @@ internal fun CanvasPanel(
             delete = { snapshot?.deleteSelectionEdit()?.let(onEdit) },
             undo = { session.mutate(canvasOperations::undo) },
             redo = { session.mutate(canvasOperations::redo) },
+            changeColor = { ids, color ->
+                val selected = snapshot?.figures.orEmpty().filter { it.id in ids }
+                if (selected.any { it.type == "rectangle" || it.type == "circle" || it.mindMapRole == "node-card" }) recentFill = color
+                if (selected.any { it.type == "text" || it.mindMapRole == "node-label" }) recentText = color
+                if (selected.any { it.type == "line" || it.type == "stroke" }) recentStroke = color
+                snapshot?.let {
+                    onEdit(
+                        CanvasEdit(
+                            revision = it.revision,
+                            documentId = it.documentId,
+                            selectionIds = ids.toSet(),
+                            styleChanges = ids.map { id -> CanvasFigureStyleEdit(id, color = color) },
+                        ),
+                    )
+                }
+            },
+            changeOutline = { ids, color ->
+                if (color != null) recentOutline = color
+                snapshot?.let {
+                    onEdit(
+                        CanvasEdit(
+                            revision = it.revision,
+                            documentId = it.documentId,
+                            selectionIds = ids.toSet(),
+                            styleChanges =
+                                ids.map { id ->
+                                    CanvasFigureStyleEdit(id, strokeColor = color, updateStrokeColor = true)
+                                },
+                        ),
+                    )
+                }
+            },
+            changeStacking = { action ->
+                snapshot?.let {
+                    onEdit(
+                        CanvasEdit(
+                            revision = it.revision,
+                            documentId = it.documentId,
+                            selectionIds = it.selectedFigureIndices.mapNotNull { index -> it.figures.getOrNull(index)?.id }.toSet(),
+                            stackingAction = action,
+                        ),
+                    )
+                }
+            },
         )
         val surfaceModifier = Modifier.weight(1f).fillMaxWidth()
         if (snapshot != null) {
@@ -188,7 +238,7 @@ internal fun CanvasPanel(
                 editable = session.editable,
                 onEdit = onEdit,
                 onStroke = { points, width, revision ->
-                    session.mutate { canvasOperations.drawStroke(points, penColor, width.toDouble(), revision) }
+                    session.mutate { canvasOperations.drawStroke(points, recentStroke, width.toDouble(), revision) }
                 },
                 modifier = surfaceModifier,
                 editor = editor,

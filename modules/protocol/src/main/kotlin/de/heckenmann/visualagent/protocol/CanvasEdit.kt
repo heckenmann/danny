@@ -20,6 +20,8 @@ data class CanvasEdit(
     val deleteSelection: Boolean = false,
     val documentId: String? = null,
     val selectionIds: Set<String> = emptySet(),
+    val styleChanges: List<CanvasFigureStyleEdit> = emptyList(),
+    val stackingAction: CanvasStackingAction? = null,
 )
 
 /** Geometry of one existing figure, with points relative to its origin. */
@@ -34,6 +36,24 @@ data class CanvasFigureTransform(
     val rotation: Double = 0.0,
     val bend: CanvasPoint? = null,
     val figureId: String? = null,
+)
+
+/** Supported order changes, applied while preserving selected objects' relative order. */
+@Serializable
+enum class CanvasStackingAction {
+    BRING_FORWARD,
+    SEND_BACKWARD,
+    BRING_TO_FRONT,
+    SEND_TO_BACK,
+}
+
+/** Changes the effective color and/or outline of one stable figure. */
+@Serializable
+data class CanvasFigureStyleEdit(
+    val figureId: String,
+    val color: String? = null,
+    val strokeColor: String? = null,
+    val updateStrokeColor: Boolean = false,
 )
 
 /** Last applied desktop camera and presentation state for a server-issued document generation. */

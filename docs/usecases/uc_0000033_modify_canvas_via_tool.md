@@ -31,7 +31,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 
 ## Tool Calls
 
-- `canvas` actions: `get` (default), `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `saveDocument`, `openDocument`, `captureImage`.
+- `canvas` actions: `get` (default), `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `setStyle`, `getLayers`, `bringToFront`, `bringForward`, `sendBackward`, `sendToBack`, `undo`, `redo`, `saveDocument`, `openDocument`, `captureImage`.
 - Mind-map actions: `createMindMap` accepts a nested `root`; `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, and `clearMindMaps` use stable IDs from the returned hierarchy.
 - The shared generator derives coordinate and field types from the annotated Canvas input contract; Tool Help and the built-in manual provide examples.
 
@@ -46,6 +46,8 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - The main agent does not receive direct canvas tools.
 - Workspace image insertion rejects paths outside the managed workspace.
 - Figure selection, movement, resizing, and deletion return updated canvas snapshots.
+- `getLayers` returns stable figure IDs in front-to-back order and identifies style capabilities. `setStyle` uses the observed revision and document ID to update fill, text, line or freehand color and optional shape outline for stable selected IDs; unsupported figures are reported in `skippedIds`.
+- Stacking actions move one or more stable selected IDs atomically, preserve their relative order and keep mind-map figures grouped; undo/redo and named-document reopen preserve style and order.
 - `drawRect` preserves its fill color and optional stroke color separately in the returned snapshot and saved canvas document.
 - `drawCircle` preserves its requested fill color in the returned snapshot and saved canvas document.
 - `drawLine` preserves both supplied endpoints for diagonal, reversed, horizontal, and vertical segments through snapshots, endpoint edits, default-canvas restart, named-document save/open, and PNG capture.

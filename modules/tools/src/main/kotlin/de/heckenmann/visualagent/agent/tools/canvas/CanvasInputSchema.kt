@@ -17,6 +17,12 @@ private class CanvasInput(
             "redo",
             "exportPng",
             "applyEdit",
+            "setStyle",
+            "getLayers",
+            "bringToFront",
+            "bringForward",
+            "sendBackward",
+            "sendToBack",
             "zoomIn",
             "zoomOut",
             "fitDrawing",
@@ -89,11 +95,14 @@ private class CanvasInput(
     val radius: Double?,
     @ToolInputField(description = "Required for drawStroke.")
     val points: List<CanvasInputPoint>?,
-    @ToolInputField(description = "Optional color for text, line or stroke.")
+    @ToolInputField(
+        description =
+            "Optional color for text, line or stroke. For setStyle, changes the effective fill, text or stroke color by figure type.",
+    )
     val color: String?,
     @ToolInputField(description = "Optional fill for rectangle or circle.")
     val fillColor: String?,
-    @ToolInputField(description = "Optional rectangle outline.")
+    @ToolInputField(description = "Optional rectangle outline. For setStyle, applies to selected shapes.")
     val strokeColor: String?,
     @ToolInputField(description = "Managed file ID for insertImage or openDocument; alternatively use path.")
     val id: String?,
@@ -127,8 +136,16 @@ private class CanvasInput(
     val notes: String?,
     @ToolInputField(description = "Optional marker shown before a node title.")
     val marker: String?,
-    @ToolInputField(description = "Optional #RRGGBB node fill override.")
+    @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override.")
     val style: String?,
+    @ToolInputField(description = "Expected revision returned by get; required for style and stacking edits.")
+    val revision: Long?,
+    @ToolInputField(description = "Document ID returned by get; required for style and stacking edits.")
+    val documentId: String?,
+    @ToolInputField(description = "Stable figure IDs returned by get; required for style and stacking edits.")
+    val selectionIds: List<String>?,
+    @ToolInputField(description = "Set true to remove the selected shapes' outline.")
+    val clearStroke: Boolean?,
 )
 
 @ToolInputContract

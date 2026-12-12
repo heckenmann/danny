@@ -1,10 +1,14 @@
 package de.heckenmann.visualagent.agent.tools
 
+import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
 import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
 import de.heckenmann.visualagent.model.CanvasMindMapAction
 import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
@@ -21,6 +25,53 @@ class CanvasToolTest {
 
         assertTrue(result.success)
         assertEquals("0", content["figureCount"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `canvas tool exposes frontmost layers and revision checked style edits`() {
+        val port = mockk<CanvasToolPort>()
+        every { port.snapshot() } returns
+            """{"revision":8,"documentId":"doc-1","figures":[{"id":"shape-1","index":0,"type":"rectangle","content":""},{"id":"label-1","index":1,"type":"text","content":"Label"},{"id":"image-1","index":2,"type":"image","content":""}]}"""
+        var editJson: String? = null
+        every { port.applyEdit(any()) } answers {
+            editJson = firstArg()
+            "{}"
+        }
+        val tool = CanvasTool(port)
+
+        val layers = Json.parseToJsonElement(tool.execute("""{"action":"getLayers"}""").content).jsonObject
+        assertEquals(
+            "image-1",
+            layers["layers"]!!
+                .jsonArray
+                .first()
+                .jsonObject["id"]!!
+                .jsonPrimitive.content,
+        )
+
+        val result =
+            tool.execute(
+                """{"action":"setStyle","revision":8,"documentId":"doc-1","selectionIds":["shape-1","image-1"],"color":"#AABBCC","strokeColor":"#112233"}""",
+            )
+
+        assertTrue(result.success)
+        verify(exactly = 1) { port.applyEdit(any()) }
+        val edit = Json.parseToJsonElement(requireNotNull(editJson)).jsonObject
+        val style = edit["styleChanges"]!!.jsonArray.single().jsonObject
+        assertEquals("8", edit["revision"]!!.jsonPrimitive.content)
+        assertEquals("doc-1", edit["documentId"]!!.jsonPrimitive.content)
+        assertEquals(setOf("shape-1", "image-1"), edit["selectionIds"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet())
+        assertEquals("#AABBCC", style["color"]!!.jsonPrimitive.content)
+        assertEquals("#112233", style["strokeColor"]!!.jsonPrimitive.content)
+        assertEquals("true", style["updateStrokeColor"]!!.jsonPrimitive.content)
+        val response = Json.parseToJsonElement(result.content).jsonObject
+        assertEquals(
+            "image-1",
+            response["skippedIds"]!!
+                .jsonArray
+                .single()
+                .jsonPrimitive.content,
+        )
     }
 
     @Test
