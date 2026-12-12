@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -39,7 +38,7 @@ import de.heckenmann.visualagent.protocol.ConversationMessage as Message
 
 class ConversationPanelRowsTest {
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeTestRule = ImmediateMarkdownComposeRule()
 
     private fun mount(
         width: Int = 900,
