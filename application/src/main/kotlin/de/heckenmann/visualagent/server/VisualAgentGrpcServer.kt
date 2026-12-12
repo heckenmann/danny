@@ -12,6 +12,7 @@ class VisualAgentGrpcServer(
     private val sessionService: VisualAgentGrpcSessionService,
     @Value("\${visualagent.server.in-process-name:visual-agent-local}") private val inProcessName: String,
     private val desktopServices: List<DesktopOnlyGrpcService> = emptyList(),
+    private val changes: DesktopChangeInterceptor = DesktopChangeInterceptor(),
 ) : AutoCloseable {
     private var inProcessServer: Server? = null
 
@@ -23,6 +24,7 @@ class VisualAgentGrpcServer(
             InProcessServerBuilder
                 .forName(inProcessName)
                 .directExecutor()
+                .intercept(changes)
                 .addService(sessionService)
                 .apply { desktopServices.forEach { addService(it) } }
                 .build()

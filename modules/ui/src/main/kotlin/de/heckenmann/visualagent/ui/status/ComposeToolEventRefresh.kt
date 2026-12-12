@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import de.heckenmann.visualagent.protocol.ActivityPort
 import de.heckenmann.visualagent.protocol.ToolActivity
 import de.heckenmann.visualagent.protocol.ToolActivityPhase
@@ -46,12 +47,13 @@ internal fun ToolEventRefreshEffect(
     debounceMs: Long = 150L,
     onRefresh: () -> Unit,
 ) {
-    val events = remember { MutableSharedFlow<ToolActivity>(extraBufferCapacity = 64) }
-    DisposableEffect(activityPort) {
+    val latestRefresh = rememberUpdatedState(onRefresh)
+    val events = remember(activityPort, toolIds, requireSuccess) { MutableSharedFlow<ToolActivity>(extraBufferCapacity = 64) }
+    DisposableEffect(activityPort, events) {
         val handle =
             activityPort.addToolListener { event ->
                 if (event.phase == ToolActivityPhase.FINISHED &&
-                    event.toolId in toolIds &&
+                    (event.toolId in toolIds || (event.changedArea == "Files" && "workspace:file" in toolIds)) &&
                     (!requireSuccess || event.success)
                 ) {
                     events.tryEmit(event)
@@ -59,9 +61,9 @@ internal fun ToolEventRefreshEffect(
             }
         onDispose { handle.close() }
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(events, debounceMs) {
         events
             .debounce(debounceMs)
-            .collect { onRefresh() }
+            .collect { latestRefresh.value() }
     }
 }

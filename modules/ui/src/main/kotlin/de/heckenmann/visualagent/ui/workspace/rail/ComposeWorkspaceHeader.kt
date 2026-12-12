@@ -59,7 +59,9 @@ internal fun ComposeWorkspaceHeader(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Compose Multiplatform workspace",
+                    text = inFlight.lastAgentChange?.let { "Last agent update · $it" } ?: "Compose Multiplatform workspace",
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )

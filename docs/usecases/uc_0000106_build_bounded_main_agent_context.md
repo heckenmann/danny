@@ -99,3 +99,7 @@ Cache-friendly ordering does not imply less context-window usage or guaranteed s
 ## Task-contract integration
 
 Optional persisted task contracts, capability routing, scoped execution and evidence-backed acceptance are specified in [UC-0000149](uc_0000149_execute_task_contracts.md). Legacy description-only tasks retain their existing behavior. Contracted tasks carry the immutable revision through worker/reviewer requests and durable attempt records; editing scope invalidates stale completion. Existing Todo/Conversation details distinguish attempts, unchecked evidence and accepted output. No implicit agent creation or dependency scheduling is added.
+
+## Desktop change awareness
+
+Main requests and eligible sub-agent requests include a transient reference immediately before the last user message. The server keeps up to twelve recent successful desktop mutation calls in process memory, identified by sequence, service and operation. Reads, failures, drafts, arguments, file paths and results are excluded. Entries may repeat on later requests and indicate successful calls without proving a value changed. No background model call is triggered. Sub-agents only receive events for explicitly enabled canvas, todo, workspace layout or workspace file tools. Administrative events are reserved for the main agent. Agents must use their granted tools to inspect current details.

@@ -32,6 +32,7 @@ class ConfiguredLLMProvider(
     private val fetchCapabilities: (ProviderProfile) -> Mono<Map<String, Set<String>>> = ollamaClient::getModelCapabilitiesReactive,
     private val profiledAdapters: List<ProfiledProviderAdapter> = emptyList(),
     private val runtimeConfig: ProviderRuntimeConfig = DefaultProviderRuntimeConfig(),
+    private val desktopChanges: DesktopChangeReference? = null,
 ) : LLMProvider {
     override fun fileReactive(
         file: Media,
@@ -220,8 +221,14 @@ class ConfiguredLLMProvider(
 
     private fun resolveRequest(request: ChatRequestContext): Mono<ChatRequestContext> =
         Mono
-            .fromCallable { request.withRuntimeLimits().withTaskModelAssignment(providerCatalog).resolve() }
-            .subscribeOn(Schedulers.boundedElastic())
+            .fromCallable {
+                request
+                    .withDesktopChanges(
+                        desktopChanges,
+                    ).withRuntimeLimits()
+                    .withTaskModelAssignment(providerCatalog)
+                    .resolve()
+            }.subscribeOn(Schedulers.boundedElastic())
             .flatMap(::refreshModelContextLimit)
 
     private fun refreshModelContextLimit(request: ChatRequestContext): Mono<ChatRequestContext> {

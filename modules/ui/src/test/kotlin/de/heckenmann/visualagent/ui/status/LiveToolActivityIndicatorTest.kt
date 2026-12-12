@@ -8,6 +8,17 @@ import kotlin.test.assertTrue
 
 class LiveToolActivityIndicatorTest {
     @Test
+    fun `last agent change survives read activity without lighting the busy indicator`() {
+        val holder = InFlightStateHolder()
+        val change = ToolActivity("canvas", phase = ToolActivityPhase.FINISHED, changedArea = "Canvas")
+        holder.onToolEvent(change)
+        holder.onToolEvent(change.copy(changedArea = null))
+        holder.onToolEvent(change.copy(success = false, changedArea = "Files"))
+        assertEquals("Canvas", holder.state.value.lastAgentChange)
+        assertEquals(0, holder.state.value.totalActive)
+    }
+
+    @Test
     fun `finishing one concurrent invocation keeps the other invocation active`() {
         val holder = InFlightStateHolder()
         val first = ToolActivity("terminal", "request", ToolActivityPhase.STARTED, executionId = "first")
