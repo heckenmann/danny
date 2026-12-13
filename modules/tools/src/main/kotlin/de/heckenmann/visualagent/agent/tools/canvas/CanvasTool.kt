@@ -49,66 +49,85 @@ class CanvasTool(
         context: Map<String, Any>,
     ): ToolResult {
         val input = parseObject(inputJson)
+        val action = input.string("action") ?: canvasInput.default("action")
+        val compactMutation = input.string("resultMode") == "compact" && CanvasToolMutationResult.supports(action)
         return runCatching {
-            when (val action = input.string("action") ?: canvasInput.default("action")) {
-                "get" -> snapshot()
-                "undo", "redo" -> success(CanvasToolConstants.TOOL_ID, canvas.history(action == "redo"))
-                "applyEdit" ->
-                    success(
-                        CanvasToolConstants.TOOL_ID,
-                        canvas.applyEdit(requireNotNull(input["edit"]) { "Provide edit." }.toString()),
-                    )
-                "setStyle" -> canvas.setStyle(input)
-                "getLayers" -> canvas.layers()
-                "moveLayers" -> canvas.moveLayers(input)
-                "setLayerName" -> canvas.setLayerName(input)
-                "bringToFront" -> canvas.stack(input, "BRING_TO_FRONT")
-                "bringForward" -> canvas.stack(input, "BRING_FORWARD")
-                "sendBackward" -> canvas.stack(input, "SEND_BACKWARD")
-                "sendToBack" -> canvas.stack(input, "SEND_TO_BACK")
-                "exportPng" -> success(CanvasToolConstants.TOOL_ID, canvas.exportPng(input.string("name") ?: "canvas-capture.png"))
-                "panBy" ->
-                    success(
-                        CanvasToolConstants.TOOL_ID,
-                        canvas.changeView(action, input.requiredDouble("deltaX"), input.requiredDouble("deltaY")),
-                    )
-                "zoomIn",
-                "zoomOut",
-                "fitDrawing",
-                "resetView",
-                "showGrid",
-                "hideGrid",
-                "selectMode",
-                "penMode",
-                "panMode",
-                -> success(CanvasToolConstants.TOOL_ID, canvas.changeView(action, 0.0, 0.0))
-                "clear" -> success(CanvasToolConstants.TOOL_ID, canvas.clear())
-                "drawText" -> drawText(input)
-                "drawRect" -> drawRect(input)
-                "drawLine" -> drawLine(input)
-                "drawStroke" -> drawStroke(input)
-                "drawCircle" -> drawCircle(input)
-                "importSvg" -> importSvg(input)
-                "insertImage" -> insertImage(input)
-                "select" -> select(input)
-                "selectAt" -> selectAt(input)
-                "moveFigure" -> moveFigure(input)
-                "resizeFigure" -> resizeFigure(input)
-                "deleteSelectedFigures" -> deleteSelectedFigures()
-                "saveDocument" -> saveDocument(input)
-                "openDocument" -> openDocument(input)
-                "captureImage" -> CanvasCapture.captureImage(canvas, input, context)
-                "inspect" -> CanvasInspect.inspect(canvas, input, context)
-                "createMindMap" -> mindMap(input, CanvasMindMapAction.CREATE)
-                "addMindMapChild" -> mindMap(input, CanvasMindMapAction.ADD_CHILD)
-                "addMindMapSibling" -> mindMap(input, CanvasMindMapAction.ADD_SIBLING)
-                "updateMindMapNode" -> mindMap(input, CanvasMindMapAction.UPDATE_NODE)
-                "removeMindMapNode" -> mindMap(input, CanvasMindMapAction.REMOVE_NODE)
-                "reparentMindMapNode" -> mindMap(input, CanvasMindMapAction.REPARENT_NODE)
-                "toggleMindMapCollapsed" -> mindMap(input, CanvasMindMapAction.TOGGLE_COLLAPSED)
-                "relayoutMindMap" -> mindMap(input, CanvasMindMapAction.RELAYOUT)
-                "clearMindMaps" -> mindMap(input, CanvasMindMapAction.CLEAR)
-                else -> failure(CanvasToolConstants.TOOL_ID, "Unsupported canvas action")
+            val resultMode = input.string("resultMode")
+            require(resultMode == null || resultMode == "compact") { "resultMode must be compact when provided." }
+            require(resultMode != "compact" || CanvasToolMutationResult.supports(action)) {
+                "Compact results are supported only for drawing mutations."
+            }
+            val before = if (compactMutation) canvas.snapshot() else null
+            val result =
+                when (action) {
+                    "get" ->
+                        if (CanvasToolQuery.isRequested(input)) {
+                            CanvasToolQuery.execute(canvas, input)
+                        } else {
+                            snapshot()
+                        }
+                    "undo", "redo" -> success(CanvasToolConstants.TOOL_ID, canvas.history(action == "redo"))
+                    "applyEdit" ->
+                        success(
+                            CanvasToolConstants.TOOL_ID,
+                            canvas.applyEdit(requireNotNull(input["edit"]) { "Provide edit." }.toString()),
+                        )
+                    "setStyle" -> canvas.setStyle(input)
+                    "getLayers" -> canvas.layers()
+                    "moveLayers" -> canvas.moveLayers(input)
+                    "setLayerName" -> canvas.setLayerName(input)
+                    "bringToFront" -> canvas.stack(input, "BRING_TO_FRONT")
+                    "bringForward" -> canvas.stack(input, "BRING_FORWARD")
+                    "sendBackward" -> canvas.stack(input, "SEND_BACKWARD")
+                    "sendToBack" -> canvas.stack(input, "SEND_TO_BACK")
+                    "exportPng" -> success(CanvasToolConstants.TOOL_ID, canvas.exportPng(input.string("name") ?: "canvas-capture.png"))
+                    "panBy" ->
+                        success(
+                            CanvasToolConstants.TOOL_ID,
+                            canvas.changeView(action, input.requiredDouble("deltaX"), input.requiredDouble("deltaY")),
+                        )
+                    "zoomIn",
+                    "zoomOut",
+                    "fitDrawing",
+                    "resetView",
+                    "showGrid",
+                    "hideGrid",
+                    "selectMode",
+                    "penMode",
+                    "panMode",
+                    -> success(CanvasToolConstants.TOOL_ID, canvas.changeView(action, 0.0, 0.0))
+                    "clear" -> success(CanvasToolConstants.TOOL_ID, canvas.clear())
+                    "drawText" -> drawText(input)
+                    "drawRect" -> drawRect(input)
+                    "drawLine" -> drawLine(input)
+                    "drawStroke" -> drawStroke(input)
+                    "drawCircle" -> drawCircle(input)
+                    "importSvg" -> importSvg(input)
+                    "insertImage" -> insertImage(input)
+                    "select" -> select(input)
+                    "selectAt" -> selectAt(input)
+                    "moveFigure" -> moveFigure(input)
+                    "resizeFigure" -> resizeFigure(input)
+                    "deleteSelectedFigures" -> deleteSelectedFigures()
+                    "saveDocument" -> saveDocument(input)
+                    "openDocument" -> openDocument(input)
+                    "captureImage" -> CanvasCapture.captureImage(canvas, input, context)
+                    "inspect" -> CanvasInspect.inspect(canvas, input, context)
+                    "createMindMap" -> mindMap(input, CanvasMindMapAction.CREATE)
+                    "addMindMapChild" -> mindMap(input, CanvasMindMapAction.ADD_CHILD)
+                    "addMindMapSibling" -> mindMap(input, CanvasMindMapAction.ADD_SIBLING)
+                    "updateMindMapNode" -> mindMap(input, CanvasMindMapAction.UPDATE_NODE)
+                    "removeMindMapNode" -> mindMap(input, CanvasMindMapAction.REMOVE_NODE)
+                    "reparentMindMapNode" -> mindMap(input, CanvasMindMapAction.REPARENT_NODE)
+                    "toggleMindMapCollapsed" -> mindMap(input, CanvasMindMapAction.TOGGLE_COLLAPSED)
+                    "relayoutMindMap" -> mindMap(input, CanvasMindMapAction.RELAYOUT)
+                    "clearMindMaps" -> mindMap(input, CanvasMindMapAction.CLEAR)
+                    else -> failure(CanvasToolConstants.TOOL_ID, "Unsupported canvas action")
+                }
+            if (compactMutation && result.success) {
+                CanvasToolMutationResult.compact(requireNotNull(before), canvas.snapshot(), result)
+            } else {
+                result
             }
         }.getOrElse { error ->
             failure(CanvasToolConstants.TOOL_ID, error.message ?: error::class.simpleName.orEmpty())

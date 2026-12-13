@@ -18,19 +18,21 @@ Use this reference after `tool_help` lists `canvas`. Each JSON object is a separ
 
 | Actions | Inputs and behavior |
 | --- | --- |
-| `get`, `inspect` | `get` is read-only and is the default action. `inspect` is also read-only; optional `revision` rejects a stale preview. Optional `region` is `{x,y,width,height}` in full-capture pixels. Vision-capable models receive a bounded transient preview on the next model step; other models receive bounded geometry. |
+| `get`, `inspect` | `get` is read-only and is the default action. Keep the legacy full snapshot with no `query`; use `query:{detail:"summary"}`, `query:{detail:"selected",fields:[...]}`, or `query:{detail:"full"}` with optional filters and `limit` (1–100) for bounded pages. Filters include stable `ids`, `types`, `selectionOnly`, `nameContains`, `filterBounds:{x,y,width,height}` in canvas coordinates and deterministic `order:"drawOrder"|"id"`. Copy `nextCursor` unchanged to continue the same revision; a stale cursor or changed filter requires a fresh query. Summary includes a short text/name excerpt but omits freehand points; selected fields are restricted to the documented figure fields. Pages report total matches, returned count and truncation. `inspect` is also read-only; optional `revision` rejects a stale preview. Optional `region` is `{x,y,width,height}` in full-capture pixels. Vision-capable models receive a bounded transient preview on the next model step; other models receive bounded geometry. |
 | `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle` | Text and rectangles require `x,y`; rectangles also require `width,height`. Lines require `x1,y1,x2,y2`. Strokes require `points:[{x,y},...]`. Circles require `centerX,centerY,radius`. Defaults: text `#24292f`, line/stroke `#1f6feb`, rectangle/circle fill `#ffffff`, stroke width 2. |
 | `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures` | `select` uses `index` or `indices` from the latest `get`; `indices` takes precedence. `selectAt` needs `x,y`. `moveFigure` needs `index,deltaX,deltaY`. `resizeFigure` needs `index,width,height`. Delete acts on the current selection and is destructive. |
 | `applyEdit` | Requires `edit` with the current `revision`; include `documentId`, `selectionIds` and complete transforms as needed. A transform needs `x,y,width,height` and `figureId` (legacy `index` is accepted with the current revision/document). Optional rotation is in degrees; line/freehand points are relative to the figure origin and `bend` is relative to the line midpoint. |
 | `setStyle` | Requires current `revision`, `documentId`, non-empty stable `selectionIds`, and at least one of `color`, `strokeColor`, or `clearStroke`. `color` maps to fill/text/line color by figure type. Use `#AARRGGBB` for alpha. Set `clearStroke:true` to remove selected shape outlines. Unsupported figure IDs are returned in `skippedIds`. |
 | `getLayers`, `setLayerName`, `moveLayers` | `getLayers` lists front-to-back stable IDs and display names. Name/move calls require current `revision` and `documentId`; `setLayerName` also requires `figureId`. `displayName` is optional; an empty or omitted name clears it. `moveLayers` requires `selectionIds`; `beforeFigureId` inserts immediately in front of that layer, and omitted/null sends the selection to the back. |
 | `bringToFront`, `bringForward`, `sendBackward`, `sendToBack` | Require current `revision`, `documentId` and stable `selectionIds`. These change stacking order, preserving the selected objects' relative order. |
-| `undo`, `redo`, `clear` | Undo/redo use shared canvas history. `clear` removes all figures. |
+| `undo`, `redo`, `clear` | Undo/redo use shared canvas history. `clear` removes all figures. Add `resultMode:"compact"` to a supported drawing mutation to return only the new revision/document ID, changed and removed stable IDs, affected bounds and any warnings. Omit it to preserve the legacy full result. |
 | `zoomIn`, `zoomOut`, `fitDrawing`, `resetView`, `showGrid`, `hideGrid`, `selectMode`, `penMode`, `panMode`, `panBy` | Queue a request for observing desktop sessions; a successful response confirms queuing, not application. `panBy` requires `deltaX,deltaY` in canvas pixels. Use `get` to verify applied state and pending requests. |
 | `importSvg` | Supply exactly one of inline `svg`, managed workspace `id`, or managed relative `path`. One call appends all converted figures and returns fidelity warnings. Supported geometry is `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`; `svg`, `g` and `tspan` are traversed. |
 | `insertImage` | Supply a managed workspace `id` or relative `path`. Paths outside the managed workspace are rejected. |
 | `saveDocument`, `openDocument`, `exportPng`, `captureImage` | `saveDocument` writes editable `.canvas` JSON under `workspace/canvas/`; optional `name` defaults to `canvas.canvas`. `openDocument` takes a managed `id` or `path`. `exportPng` writes a managed PNG file; optional `name` defaults to `canvas-capture.png`. `captureImage` saves an immutable image attachment to conversation history; optional `format` defaults to `png`. These are distinct destinations and effects. |
 | `createMindMap`, `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, `clearMindMaps` | Create with nested `root:{text,notes?,marker?,style?,children?}`. Other targeted actions use stable `mindMapId`/`nodeId` returned by `get`; add actions also need `text`, and reparent needs `parentId`. Update changes only supplied `text`, `notes`, `marker`, or `style`. Remove deletes that node and descendants. Collapse/relayout target the supplied map, or the only map when `mindMapId` is omitted; clear removes all maps. The server assigns node IDs and deterministic layout. |
+
+Selectable figure fields are `type`, `x`, `y`, `width`, `height`, `content`, `color`, `strokeWidth`, `points`, `strokeColor`, `rotation`, `bend`, `mindMapId`, `mindMapNodeId`, `mindMapRole` and `displayName`. `id` and `index` are always included for selective pages. Detailed pages cap each string at 2,000 characters and each point list at 256 points; the result reports truncation and the original point count when points were clipped.
 
 ### SVG fidelity and safety
 
@@ -44,6 +46,14 @@ Read before editing, then create and verify a rectangle:
 {"action":"drawRect","x":100,"y":80,"width":240,"height":120,"fillColor":"#FFDCEBFA","strokeColor":"#FF2563EB"}
 {"action":"get"}
 ```
+
+Query a large drawing and request a compact mutation result:
+```json
+{"action":"get","query":{"detail":"summary","types":["stroke","text"],"selectionOnly":true,"limit":20}}
+{"action":"get","query":{"detail":"selected","fields":["type","x","y","width","height","color"],"ids":["figure-1"]}}
+{"action":"moveFigure","index":3,"deltaX":20,"deltaY":0,"resultMode":"compact"}
+```
+For the next page, send another `get` with the exact `nextCursor` returned by the preceding query.
 
 Other primitive and geometry edits:
 ```json

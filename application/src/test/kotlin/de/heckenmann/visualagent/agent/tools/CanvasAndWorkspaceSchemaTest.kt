@@ -108,6 +108,37 @@ class CanvasAndWorkspaceSchemaTest {
                 .getValue("type")
                 .jsonPrimitive.content,
         )
+        val query =
+            props
+                .getValue("query")
+                .jsonObject
+                .getValue("properties")
+                .jsonObject
+        assertTrue(
+            query.keys.containsAll(
+                setOf("detail", "fields", "ids", "types", "nameContains", "selectionOnly", "filterBounds", "order", "limit", "cursor"),
+            ),
+        )
+        assertEquals(
+            setOf("summary", "selected", "full"),
+            query
+                .getValue("detail")
+                .jsonObject
+                .getValue("enum")
+                .jsonArray
+                .map { it.jsonPrimitive.content }
+                .toSet(),
+        )
+        assertEquals(
+            setOf("compact"),
+            props
+                .getValue("resultMode")
+                .jsonObject
+                .getValue("enum")
+                .jsonArray
+                .map { it.jsonPrimitive.content }
+                .toSet(),
+        )
         assertTrue(schema["required"]?.jsonArray.orEmpty().none { it.jsonPrimitive.content == "action" })
     }
 

@@ -26,6 +26,14 @@ Enabled sub-agent.
 5. For document actions, the service reads or writes managed `.canvas` workspace files.
 6. The tool returns the updated, inspected, saved, or loaded canvas state.
 
+For large drawings, the model can request a bounded `get` page by detail level,
+stable IDs, selection, type, text/name or canvas-space bounds. It follows the
+revision-bound cursor until the requested figures are returned. Summary reads
+include a short text/name excerpt and omit freehand samples; selected-field
+reads include only the requested figure fields. Mutation calls may opt into
+compact results with changed/removed IDs, affected bounds, revision and import
+warnings.
+
 For revision-checked edits, the model uses `revision`, `documentId` and stable figure IDs from the same `get` result. If another actor changes the document, the stale edit fails without redirecting it to a new figure. The model calls `get`, reconciles the intended change against the latest state, and submits a new edit.
 
 ## Result
@@ -61,6 +69,8 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - Invalid programmatic freehand strokes return a typed Canvas validation error, which remains a Canvas error across desktop gRPC mapping.
 - Save and open actions use managed workspace canvas files.
 - Tool responses summarize canvas state or mutation results.
+- Legacy `get` and mutation response shapes remain the default. Selective reads use the nested `query` input and are bounded by 100 figures and 28,000 result characters; cursors are bound to the document revision and query filters. A stale cursor requires a fresh query. Long text and point arrays are clipped in bounded detailed pages and report truncation.
+- `resultMode:"compact"` returns the new revision/document ID, changed and removed stable figure IDs, affected bounds and any fidelity warnings without returning unrelated figures or stroke samples.
 - One `createMindMap` call creates and persists a complete nested hierarchy; other mind-map actions preserve stable node IDs and reject invalid parent changes without modifying the document.
 - `importSvg` accepts exactly one inline SVG, managed workspace file ID, or managed workspace path and returns the resulting snapshot with fidelity warnings.
 - SVG import supports `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`, with nested groups and translate/scale/rotate/matrix transforms. Paths become editable strokes, filled paths lose their fill, text uses a Canvas font fallback, group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. External entities, scripts, event handlers, external references, oversized input and excessive geometry are rejected without fetching resources.
