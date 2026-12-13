@@ -9,18 +9,22 @@ internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
     val transforms = edit.transforms.associateBy(CanvasFigureTransform::index)
     val styles = edit.styleChanges.associateBy { it.figureId }
     val names = edit.nameChanges.associateBy { it.figureId }
+    val texts = edit.textChanges.associateBy { it.figureId }
     val layerMove = edit.layerMove
     if (edit.selection.any { it !in figures.indices } ||
         transforms.size != edit.transforms.size ||
         transforms.keys.any { it !in figures.indices } ||
         styles.size != edit.styleChanges.size ||
         names.size != edit.nameChanges.size ||
+        texts.size != edit.textChanges.size ||
         styles.keys.any { id -> figures.none { it.id == id } }
     ) {
         throw CanvasOperationException("Invalid canvas edit", "Select existing figures and try again.")
     }
-    if (edit.deleteSelection && (edit.styleChanges.isNotEmpty() || edit.nameChanges.isNotEmpty() || edit.stackingAction != null)) {
-        throw CanvasOperationException("Invalid canvas edit", "Delete, style and stacking changes must be separate edits.")
+    if (edit.deleteSelection &&
+        (edit.styleChanges.isNotEmpty() || edit.nameChanges.isNotEmpty() || edit.textChanges.isNotEmpty() || edit.stackingAction != null)
+    ) {
+        throw CanvasOperationException("Invalid canvas edit", "Delete, text, style and stacking changes must be separate edits.")
     }
     if (layerMove != null &&
         (
@@ -28,6 +32,7 @@ internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
                 transforms.isNotEmpty() ||
                 styles.isNotEmpty() ||
                 names.isNotEmpty() ||
+                texts.isNotEmpty() ||
                 edit.stackingAction != null ||
                 edit.selection.isEmpty()
         )
@@ -48,7 +53,10 @@ internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
         if (edit.deleteSelection) {
             figures.filterNot { it.index in edit.selection }.mapIndexed { index, figure -> figure.copy(index = index) }
         } else {
-            figures.map { figure -> transforms[figure.index]?.let(figure::transformed) ?: figure }
+            figures.map { figure ->
+                val transformed = transforms[figure.index]?.let(figure::transformed) ?: figure
+                texts[figure.id]?.let { transformed.copy(content = it.text) } ?: transformed
+            }
         }
     val styled = edited.map { figure -> styles[figure.id]?.let(figure::styled) ?: figure }
     val named =

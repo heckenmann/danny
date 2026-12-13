@@ -87,6 +87,7 @@ internal fun CanvasToolbar(
     insertCircle: () -> Unit,
     insertText: () -> Unit,
     mindMapActions: @Composable () -> Unit,
+    textActions: @Composable () -> Unit,
     importImage: () -> Unit,
     importSvg: () -> Unit,
     saveDocument: () -> Unit,
@@ -125,6 +126,7 @@ internal fun CanvasToolbar(
                     CanvasMenuItem(Icons.Filled.Image, "Import SVG", close, importSvg)
                 }
                 mindMapActions()
+                textActions()
                 CanvasStyleActions(snapshot, editable, changeColor, changeOutline, changeStacking)
                 ActionIconButton(
                     Icons.Filled.Layers,

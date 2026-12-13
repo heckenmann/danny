@@ -24,7 +24,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * Tool that lets sub-agents inspect and edit the structured canvas.
  *
- * Use cases: UC-0000032, UC-0000033, UC-0000161.
+ * Use cases: UC-0000028, UC-0000032, UC-0000033, UC-0000161, UC-0000162.
  */
 @AgentTool
 class CanvasTool(
@@ -112,10 +112,12 @@ class CanvasTool(
                     "connectorMode",
                     -> success(CanvasToolConstants.TOOL_ID, canvas.changeView(action, 0.0, 0.0))
                     "clear" -> success(CanvasToolConstants.TOOL_ID, canvas.clear())
-                    "drawText" -> drawText(input)
+                    "drawText" -> canvas.drawText(input)
                     "drawRect" -> drawRect(input)
                     "drawLine" -> drawLine(input)
                     "editConnector" -> canvas.applyConnectorEdit(input)
+                    "updateText" -> canvas.updateText(input)
+                    "measureText" -> canvas.measureText(input)
                     "drawStroke" -> drawStroke(input)
                     "drawCircle" -> drawCircle(input)
                     "importSvg" -> importSvg(input)
@@ -168,17 +170,6 @@ class CanvasTool(
     }
 
     private fun snapshot(): ToolResult = success(CanvasToolConstants.TOOL_ID, canvas.snapshot())
-
-    private fun drawText(input: JsonObject): ToolResult =
-        success(
-            CanvasToolConstants.TOOL_ID,
-            canvas.drawText(
-                text = input.requiredString("text"),
-                x = input.requiredDouble("x"),
-                y = input.requiredDouble("y"),
-                color = input.string("color") ?: CanvasToolConstants.DEFAULT_TEXT_COLOR,
-            ),
-        )
 
     private fun drawRect(input: JsonObject): ToolResult =
         success(

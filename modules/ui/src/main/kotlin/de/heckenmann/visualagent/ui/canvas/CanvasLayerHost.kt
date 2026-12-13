@@ -37,6 +37,9 @@ internal fun CanvasLayerHost(
     onCloseLayers: () -> Unit,
     recentStroke: String,
     onEdit: (CanvasEdit) -> Unit,
+    textEditRequest: CanvasTextEditRequest?,
+    onStartTextEdit: (String) -> Unit,
+    onFinishTextEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val editor = session.editor
@@ -118,6 +121,9 @@ internal fun CanvasLayerHost(
                         mode = session.mode,
                         editable = session.editable,
                         onEdit = onEdit,
+                        textEditRequest = textEditRequest,
+                        onStartTextEdit = onStartTextEdit,
+                        onFinishTextEdit = onFinishTextEdit,
                         onStroke = { points, width, revision ->
                             session.mutate { canvasOperations.drawStroke(points, recentStroke, width.toDouble(), revision) }
                         },
@@ -134,6 +140,9 @@ internal fun CanvasLayerHost(
                     mode = session.mode,
                     editable = session.editable,
                     onEdit = onEdit,
+                    textEditRequest = textEditRequest,
+                    onStartTextEdit = onStartTextEdit,
+                    onFinishTextEdit = onFinishTextEdit,
                     onStroke = { points, width, revision ->
                         session.mutate { canvasOperations.drawStroke(points, recentStroke, width.toDouble(), revision) }
                     },

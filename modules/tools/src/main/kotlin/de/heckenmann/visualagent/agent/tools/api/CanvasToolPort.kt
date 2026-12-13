@@ -15,6 +15,13 @@ interface CanvasToolPort {
     /** Runs read-only layout diagnostics against the current revision. */
     fun validateLayout(requestJson: String): String = throw UnsupportedOperationException("Canvas layout diagnostics are not available")
 
+    /** Measures bounded text with the renderer's default font fallback and metrics. */
+    fun measureText(
+        text: String,
+        width: Double?,
+        fontSize: Double,
+    ): String = throw UnsupportedOperationException("Canvas text measurement is not available")
+
     /** Applies undo or redo to shared document history. */
     fun history(redo: Boolean): String
 

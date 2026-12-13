@@ -24,6 +24,14 @@ data class CanvasEdit(
     val stackingAction: CanvasStackingAction? = null,
     val layerMove: CanvasLayerMove? = null,
     val nameChanges: List<CanvasFigureNameEdit> = emptyList(),
+    val textChanges: List<CanvasFigureTextEdit> = emptyList(),
+)
+
+/** Replaces the text content of one stable text figure or mind-map node. */
+@Serializable
+data class CanvasFigureTextEdit(
+    val figureId: String,
+    val text: String,
 )
 
 /** Moves selected figures immediately in front of one stable layer in front-to-back order. */

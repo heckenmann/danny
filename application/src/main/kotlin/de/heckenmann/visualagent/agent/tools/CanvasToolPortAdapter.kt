@@ -11,6 +11,7 @@ import de.heckenmann.visualagent.canvas.CanvasLayoutValidationRequest
 import de.heckenmann.visualagent.canvas.CanvasOperations
 import de.heckenmann.visualagent.canvas.CanvasPoint
 import de.heckenmann.visualagent.canvas.CanvasPreviewRegion
+import de.heckenmann.visualagent.canvas.CanvasTextRasterizer
 import de.heckenmann.visualagent.canvas.svg.SvgImportService
 import de.heckenmann.visualagent.knowledge.ConversationStore
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
@@ -44,6 +45,12 @@ class CanvasToolPortAdapter(
     override fun validateLayout(requestJson: String): String =
         encode(canvas.validateLayout(JSON.decodeFromString<CanvasLayoutValidationRequest>(requestJson)))
 
+    override fun measureText(
+        text: String,
+        width: Double?,
+        fontSize: Double,
+    ): String = encode(CanvasTextRasterizer.measure(text, width, fontSize))
+
     override fun history(redo: Boolean): String =
         modelChange(if (redo) "redo" else "undo") {
             encode(if (redo) canvas.redo() else canvas.undo())
@@ -62,6 +69,7 @@ class CanvasToolPortAdapter(
             when {
                 edit.styleChanges.isNotEmpty() -> "style"
                 edit.nameChanges.isNotEmpty() -> "renameLayer"
+                edit.textChanges.isNotEmpty() -> "updateText"
                 edit.layerMove != null || edit.stackingAction != null -> "reorderLayers"
                 else -> "edit"
             }

@@ -51,6 +51,8 @@ class CanvasAndWorkspaceSchemaTest {
                 "connectorMode",
                 "panBy",
                 "drawText",
+                "updateText",
+                "measureText",
                 "drawRect",
                 "drawLine",
                 "editConnector",
