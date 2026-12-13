@@ -1,0 +1,37 @@
+package de.heckenmann.visualagent.model
+
+/** Request-scoped image supplied to exactly one transient provider continuation. */
+data class ModelContinuationMedia(
+    val mimeType: String,
+    val bytes: ByteArray,
+    val prompt: String,
+)
+
+/** Bounded holder shared by one provider prompt and its native tool callbacks. */
+class ModelContinuationMediaCollector {
+    private val lock = Any()
+    private val queued = mutableListOf<ModelContinuationMedia>()
+
+    /** Adds one bounded image; previews never enter serialized tool results or conversation rows. */
+    fun add(media: ModelContinuationMedia) {
+        require(media.mimeType == "image/png") { "Canvas previews must be PNG images" }
+        require(media.bytes.size in 1..MAX_CONTINUATION_IMAGE_BYTES) { "Canvas preview exceeds the continuation image limit" }
+        synchronized(lock) {
+            require(queued.isEmpty()) { "Only one canvas preview can be attached per model step" }
+            queued += media.copy(bytes = media.bytes.clone())
+        }
+    }
+
+    /** Atomically consumes queued previews for the next provider continuation. */
+    fun take(): List<ModelContinuationMedia> =
+        synchronized(lock) {
+            queued.toList().also { queued.clear() }
+        }
+
+    companion object {
+        const val CONTEXT_KEY = "modelContinuationMediaCollector"
+        const val VISION_SUPPORTED_CONTEXT_KEY = "modelSupportsVisionInput"
+        const val PREVIEW_MESSAGE_METADATA_KEY = "visualAgentCanvasPreview"
+        const val MAX_CONTINUATION_IMAGE_BYTES = 8 * 1024 * 1024
+    }
+}

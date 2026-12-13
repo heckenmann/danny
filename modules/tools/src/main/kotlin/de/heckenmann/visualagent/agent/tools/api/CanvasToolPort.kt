@@ -121,6 +121,12 @@ interface CanvasToolPort {
     /** Captures an immutable image. */
     fun captureImage(format: String): ToolCanvasImage
 
+    /** Captures a revision-checked, optionally cropped image without storing it. */
+    fun inspectPreview(
+        expectedRevision: Long?,
+        region: ToolCanvasRegion?,
+    ): ToolCanvasPreview
+
     /** Persists a captured image in conversation history. */
     fun saveCapture(
         sessionId: String,
@@ -142,4 +148,19 @@ data class ToolCanvasImage(
     val bytes: ByteArray,
     val width: Int,
     val height: Int,
+)
+
+/** Crop in the full capture's pixel coordinate space. */
+data class ToolCanvasRegion(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+)
+
+/** Image and source revision produced by a read-only inspection. */
+data class ToolCanvasPreview(
+    val image: ToolCanvasImage,
+    val revision: Long,
+    val region: ToolCanvasRegion?,
 )

@@ -3,6 +3,8 @@ package de.heckenmann.visualagent.agent.tools
 import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
 import de.heckenmann.visualagent.agent.tools.api.ToolId
 import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.visualagent.model.ModelContinuationMedia
+import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
@@ -69,6 +71,28 @@ class ToolRegistryTest {
         assertEquals(1, events[1].round)
         assertEquals(2, events[1].sequence)
         assertTrue(events[1].result.success)
+    }
+
+    @Test
+    fun `ephemeral provider image collector is excluded from lifecycle event context`() {
+        val events = mutableListOf<ToolCallEvent>()
+        val bus = ToolEventBus()
+        bus.addListener { events += it }
+        val registry = ToolRegistry(listOf(FakeTool("context")), bus) { timeoutSeconds }
+        val collector =
+            ModelContinuationMediaCollector().also {
+                it.add(ModelContinuationMedia("image/png", byteArrayOf(1, 2, 3), "private preview"))
+            }
+
+        registry.executeBlocking(
+            registry.resolve(setOf(ToolId("context"))).single(),
+            "{}",
+            mapOf(ModelContinuationMediaCollector.CONTEXT_KEY to collector),
+        )
+
+        assertEquals(2, events.size)
+        assertTrue(events.all { ModelContinuationMediaCollector.CONTEXT_KEY !in it.context })
+        assertTrue(events.all { it.result.content != "private preview" })
     }
 
     @Test

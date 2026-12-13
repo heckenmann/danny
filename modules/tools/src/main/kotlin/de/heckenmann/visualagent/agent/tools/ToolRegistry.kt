@@ -4,6 +4,7 @@ import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
 import de.heckenmann.visualagent.agent.tools.api.ToolId
 import de.heckenmann.visualagent.agent.tools.api.ToolResult
 import de.heckenmann.visualagent.agent.tools.api.toProviderJson
+import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
 import java.time.Instant
@@ -295,7 +296,7 @@ class ToolRegistry(
                 parentAssistantTurnId = context["parentAssistantTurnId"] as? String,
                 phase = phase,
                 inputJson = functionInput,
-                context = context,
+                context = context - ModelContinuationMediaCollector.CONTEXT_KEY,
                 result = result,
                 startedAtUtc = startedAt,
                 finishedAtUtc = finishedAt,

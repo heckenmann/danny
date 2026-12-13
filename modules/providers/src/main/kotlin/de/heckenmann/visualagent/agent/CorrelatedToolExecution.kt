@@ -1,7 +1,10 @@
 package de.heckenmann.visualagent.agent
 
+import de.heckenmann.visualagent.agent.VisionSupport
 import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
 import org.springframework.ai.chat.messages.ToolResponseMessage
+import org.springframework.ai.chat.messages.UserMessage
 import org.springframework.ai.chat.model.ChatResponse
 import org.springframework.ai.chat.prompt.Prompt
 import org.springframework.ai.model.tool.DefaultToolExecutionResult
@@ -63,7 +66,19 @@ internal fun executeCorrelatedToolsReactive(
                     ToolResponseMessage.ToolResponse(call.id, call.functionName, results[index])
                 }
             val toolMessage = ToolResponseMessage.builder().responses(responses).build()
-            val history = prompt.instructions + requireNotNull(response.result).output + toolMessage
+            val previewMedia =
+                ((context + toolContext)[ModelContinuationMediaCollector.CONTEXT_KEY] as? ModelContinuationMediaCollector)
+                    ?.take()
+                    .orEmpty()
+            val history =
+                prompt.instructions + requireNotNull(response.result).output + toolMessage +
+                    previewMedia.map { preview ->
+                        UserMessage
+                            .builder()
+                            .text(preview.prompt)
+                            .media(VisionSupport.media(preview.bytes))
+                            .build()
+                    }
             DefaultToolExecutionResult(
                 history,
                 callbacks

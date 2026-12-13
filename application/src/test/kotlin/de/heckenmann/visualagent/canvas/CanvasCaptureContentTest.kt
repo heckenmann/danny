@@ -25,6 +25,28 @@ class CanvasCaptureContentTest {
     }
 
     @Test
+    fun `requested preview region is cropped in full capture coordinates`() {
+        val rectangle = CanvasFigureSnapshot(0, "rectangle", 100.0, 100.0, 40.0, 30.0, color = "#ffffff")
+        val canvas = CanvasSnapshot(1, 100, true, figures = listOf(rectangle))
+
+        pixels(CanvasPngRenderer.renderRegion(canvas, CanvasPreviewRegion(80.0, 80.0, 80.0, 70.0))) { image ->
+            assertEquals(80, image.width)
+            assertEquals(70, image.height)
+            assertEquals(0xFFFFFFFF.toInt(), image.getColor(30, 30))
+            assertEquals(BACKGROUND, image.getColor(10, 10))
+        }
+    }
+
+    @Test
+    fun `requested preview region obeys raster dimension limits`() {
+        val canvas = CanvasSnapshot(figureCount = 0, zoomPercent = 100, gridVisible = true, figures = emptyList())
+
+        assertFailsWith<CanvasOperationException> {
+            CanvasPngRenderer.renderRegion(canvas, CanvasPreviewRegion(0.0, 0.0, 4097.0, 1.0))
+        }
+    }
+
+    @Test
     fun `PNG preserves a falling line and distinct rectangle and circle colors`() {
         val figures =
             listOf(

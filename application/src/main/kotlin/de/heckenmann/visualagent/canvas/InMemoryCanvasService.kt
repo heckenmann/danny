@@ -294,9 +294,6 @@ class InMemoryCanvasService(
         }
     }
 
-    internal fun CanvasSnapshot.historyCopy() =
-        copy(selectedFigureIndices = emptySet(), canUndo = false, canRedo = false, viewRequests = emptyList())
-
     override fun saveDocument(requestedName: String): CanvasDocumentReference = saveCanvasDocument(requestedName)
 
     override fun openDocument(
@@ -305,6 +302,11 @@ class InMemoryCanvasService(
     ): CanvasSnapshot = openCanvasDocument(id, path)
 
     override fun captureImage(format: String): CanvasImageSnapshot = captureCanvasImage(format)
+
+    override fun capturePreview(
+        expectedRevision: Long?,
+        region: CanvasPreviewRegion?,
+    ): CanvasPreviewSnapshot = captureCanvasPreview(expectedRevision, region)
 
     internal fun commitLoadedDocument(snapshot: CanvasSnapshot): CanvasSnapshot {
         viewGeneration++

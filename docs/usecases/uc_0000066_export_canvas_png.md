@@ -26,6 +26,8 @@ Desktop user.
 
 The current canvas can be inspected and reused as a PNG image in the managed workspace.
 
+Model-only visual inspection uses the read-only `canvas` `inspect` action in UC-0000033. It does not create an exported workspace file; `captureImage` remains the explicit conversation-history attachment action in UC-0000032.
+
 ## Tool Calls
 
 - None.

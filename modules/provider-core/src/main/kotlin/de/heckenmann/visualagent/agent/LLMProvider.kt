@@ -284,6 +284,15 @@ fun ChatRequestContext.supportsToolCalling(): Boolean =
         modelCapabilityOverrides,
     ) != CapabilitySupport.UNSUPPORTED
 
+/** Image input is enabled only when the selected model has affirmative capability evidence. */
+fun ChatRequestContext.supportsVisionInput(): Boolean =
+    capabilitySupport(
+        "vision",
+        modelCapabilities,
+        modelCapabilitiesComplete,
+        modelCapabilityOverrides,
+    ) == CapabilitySupport.SUPPORTED
+
 /**
  * Context limits known for one provider request.
  *

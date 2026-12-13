@@ -204,7 +204,28 @@ interface CanvasOperations {
      * @return Rendered image snapshot
      */
     fun captureImage(format: String): CanvasImageSnapshot
+
+    /** Captures one revision without changing view, selection, history, or saved workspace state. */
+    fun capturePreview(
+        expectedRevision: Long?,
+        region: CanvasPreviewRegion?,
+    ): CanvasPreviewSnapshot = throw UnsupportedOperationException("Canvas previews are not available")
 }
+
+/** Optional crop in the full canvas capture's pixel coordinates. */
+data class CanvasPreviewRegion(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+)
+
+/** Bounded image bytes and the exact document revision rendered for model inspection. */
+data class CanvasPreviewSnapshot(
+    val image: CanvasImageSnapshot,
+    val revision: Long,
+    val region: CanvasPreviewRegion?,
+)
 
 /**
  * Serializable canvas state exposed to model tools.

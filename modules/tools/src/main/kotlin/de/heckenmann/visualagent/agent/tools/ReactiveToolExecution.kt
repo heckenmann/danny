@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.agent.tools
 
 import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
 import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
 import de.heckenmann.visualagent.model.ToolLiveState
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
@@ -237,7 +238,7 @@ internal class ReactiveToolExecution(
             parentAssistantTurnId = context["parentAssistantTurnId"] as? String,
             phase = phase,
             inputJson = functionInput,
-            context = context,
+            context = context - ModelContinuationMediaCollector.CONTEXT_KEY,
             result = result,
             startedAtUtc = startedAt,
             finishedAtUtc = finishedAt,

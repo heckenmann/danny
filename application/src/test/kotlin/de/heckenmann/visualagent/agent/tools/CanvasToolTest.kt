@@ -1,8 +1,12 @@
 package de.heckenmann.visualagent.agent.tools
 
 import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
+import de.heckenmann.visualagent.agent.tools.api.ToolCanvasImage
+import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPreview
+import de.heckenmann.visualagent.agent.tools.api.ToolCanvasRegion
 import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
 import de.heckenmann.visualagent.model.CanvasMindMapAction
+import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
 import de.heckenmann.visualagent.workspace.WorkspaceFileService
 import io.mockk.every
 import io.mockk.mockk
@@ -16,6 +20,55 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CanvasToolTest {
+    @Test
+    fun `vision inspection attaches bounded preview only to transient continuation`() {
+        val port = mockk<CanvasToolPort>()
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 1, 2, 3)
+        val region = ToolCanvasRegion(10.0, 20.0, 120.0, 80.0)
+        every { port.inspectPreview(12L, region) } returns
+            ToolCanvasPreview(ToolCanvasImage("png", "image/png", png, 120, 80), 12, region)
+        val collector = ModelContinuationMediaCollector()
+        val tool = CanvasTool(port)
+
+        val result =
+            tool.execute(
+                """{"action":"inspect","revision":12,"region":{"x":10,"y":20,"width":120,"height":80}}""",
+                mapOf(
+                    ModelContinuationMediaCollector.VISION_SUPPORTED_CONTEXT_KEY to true,
+                    ModelContinuationMediaCollector.CONTEXT_KEY to collector,
+                ),
+            )
+        val response = Json.parseToJsonElement(result.content).jsonObject
+        val media = collector.take().single()
+
+        assertTrue(result.success)
+        assertEquals("true", response["previewAttachedToNextModelStep"]!!.jsonPrimitive.content)
+        assertEquals(12, response["revision"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1.0, response["renderScale"]!!.jsonPrimitive.content.toDouble())
+        assertTrue(response["renderWarnings"]!!.jsonArray.isEmpty())
+        assertEquals(png.toList(), media.bytes.toList())
+        assertTrue(result.content.length < 300)
+        verify(exactly = 0) { port.saveCapture(any(), any(), any()) }
+    }
+
+    @Test
+    fun `text only inspection returns bounded geometry without rendering or storing an image`() {
+        val port = mockk<CanvasToolPort>()
+        every { port.snapshot() } returns
+            """{"revision":4,"documentId":"doc","figures":[{"id":"shape","type":"rectangle","x":10,"y":12,"width":30,"height":20,"points":[1,2]}]}"""
+
+        val result = CanvasTool(port).execute("""{"action":"inspect","revision":4}""")
+        val response = Json.parseToJsonElement(result.content).jsonObject
+        val figure = response["figures"]!!.jsonArray.single().jsonObject
+
+        assertTrue(result.success)
+        assertEquals("false", response["visionInputSupported"]!!.jsonPrimitive.content)
+        assertEquals("shape", figure["id"]!!.jsonPrimitive.content)
+        assertEquals(false, "points" in figure)
+        verify(exactly = 0) { port.inspectPreview(any(), any()) }
+        verify(exactly = 0) { port.saveCapture(any(), any(), any()) }
+    }
+
     @Test
     fun `get returns current canvas snapshot`() {
         val tool = newCanvasTool()
