@@ -22,7 +22,7 @@ Enabled sub-agent.
 1. The model calls the canvas tool.
 2. The tool validates the requested action and inputs.
 3. If the native schema is omitted to fit the request context, the model discovers `canvas` with `tool_help` and reads its action reference before calling it.
-4. The canvas service applies the requested operation to the current canvas state; `importSvg` converts one complete SVG into a single appended Canvas mutation.
+4. The canvas service applies the requested operation to the current canvas state; `importSvg` converts one complete SVG into a single appended Canvas mutation, and `applyBatch` stages multiple ordered edits and commits them atomically.
 5. For document actions, the service reads or writes managed `.canvas` workspace files.
 6. The tool returns the updated, inspected, saved, or loaded canvas state.
 
@@ -42,7 +42,8 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 
 ## Tool Calls
 
-- `canvas` actions: `get` (default), `inspect`, `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `setStyle`, `getLayers`, `moveLayers`, `bringToFront`, `bringForward`, `sendBackward`, `sendToBack`, `undo`, `redo`, `saveDocument`, `openDocument`, `captureImage`.
+- `canvas` actions: `get` (default), `inspect`, `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `applyBatch`, `setStyle`, `getLayers`, `moveLayers`, `bringToFront`, `bringForward`, `sendBackward`, `sendToBack`, `undo`, `redo`, `saveDocument`, `openDocument`, `captureImage`.
+- `applyBatch` applies 1–50 ordered create, move, resize, delete, style, or stacking operations from one observed revision/document ID. A create declares a unique `localId` that later operations may reference with `localRef`; any invalid operation or persistence failure leaves the document unchanged. A successful batch advances the revision and undo history once and returns the resolved local IDs.
 - `inspect` is read-only. For a confirmed vision-capable selected model, it sends a bounded PNG (optionally cropped in full-capture pixel coordinates) only in the next provider continuation. It reports the render scale and warnings (currently none). For text-only or unknown capability, it returns a bounded geometry summary. Its image is not persisted in chat history, tool results, logs, or the workspace. An optional expected revision rejects stale requests.
 - `saveDocument` writes editable `.canvas` JSON under `workspace/canvas/`; `exportPng` writes a managed PNG file; `captureImage` saves an immutable image attachment to conversation history. These actions have different destinations and side effects.
 - Mind-map actions: `createMindMap` accepts a nested `root`; `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, and `clearMindMaps` use stable IDs from the returned hierarchy.
@@ -80,6 +81,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 ### Shared editing and presentation
 
 - `undo` and `redo` use the shared history. `applyEdit` takes the `revision` and `documentId` from `get`, selected stable IDs in `selectionIds`, and complete transforms addressed by `figureId`. Legacy index targets remain accepted when paired with the current document ID and revision. A stale revision or document ID fails without mutation.
+- `applyBatch` reports the 1-based failed operation and leaves both memory and the persisted document unchanged. Mixed create/move/resize/style/delete/stack operations commit as one revision and one undo step.
 - `exportPng` creates a managed PNG under `canvas/` using the optional `name`. `captureImage` continues to attach a snapshot to the conversation.
 - `zoomIn`, `zoomOut`, `fitDrawing`, `resetView`, `panBy` (pixel distances `deltaX` and `deltaY`), `showGrid`, `hideGrid`, `selectMode`, `penMode` and `panMode` request changes in observing desktop sessions. The server queues up to 32 pending requests per document and rejects overflow. A response confirms queuing only. The desktop reports its applied sequence, camera, grid and mode through ReportView. Read appliedView with get to verify execution. Opening another document invalidates pending requests and late reports. Changes during gestures wait until release or cancellation.
 - Neither presentation requests nor tool grants are saved in the drawing. Local files still require explicit user import.

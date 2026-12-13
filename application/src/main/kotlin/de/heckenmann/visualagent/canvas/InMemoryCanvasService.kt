@@ -43,7 +43,7 @@ class InMemoryCanvasService(
     private val redoStates = mutableListOf<CanvasSnapshot>()
     internal final var revision = 0L
         internal set
-    private var lastCommittedSnapshot = toSnapshot().historyCopy()
+    internal var lastCommittedSnapshot = toSnapshot().historyCopy()
     internal val canUndo: Boolean
         get() = undoStates.isNotEmpty()
     internal val canRedo: Boolean
@@ -258,6 +258,8 @@ class InMemoryCanvasService(
             requireRevision(edit.revision)
             applyMindMapDesktopEdit(resolveCanvasEdit(edit))
         }
+
+    override fun applyBatch(edit: de.heckenmann.visualagent.protocol.CanvasBatchEdit): CanvasBatchResult = applyCanvasBatch(edit)
 
     private fun requireRevision(expectedRevision: Long) {
         if (expectedRevision != revision) {

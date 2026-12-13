@@ -11,6 +11,9 @@ interface CanvasToolPort {
     /** Applies one revision-checked desktop geometry edit. */
     fun applyEdit(json: String): String
 
+    /** Applies a revision-checked atomic batch and returns its resulting snapshot. */
+    fun applyBatch(json: String): String
+
     /** Writes a PNG to the managed canvas directory. */
     fun exportPng(name: String): String
 

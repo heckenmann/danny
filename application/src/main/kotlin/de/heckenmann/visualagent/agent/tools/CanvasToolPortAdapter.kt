@@ -12,6 +12,7 @@ import de.heckenmann.visualagent.canvas.CanvasPreviewRegion
 import de.heckenmann.visualagent.canvas.svg.SvgImportService
 import de.heckenmann.visualagent.knowledge.ConversationStore
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
+import de.heckenmann.visualagent.protocol.CanvasBatchEdit
 import de.heckenmann.visualagent.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
 import de.heckenmann.visualagent.workspace.WorkspaceFileService
 import kotlinx.serialization.decodeFromString
@@ -43,6 +44,8 @@ class CanvasToolPortAdapter(
         require(!edit.deleteSelection) { "Use deleteSelectedFigures to delete figures." }
         return encode(canvas.applyEdit(edit))
     }
+
+    override fun applyBatch(json: String): String = encode(canvas.applyBatch(Json.decodeFromString<CanvasBatchEdit>(json)))
 
     override fun exportPng(name: String): String {
         val image = canvas.captureImage("png")
