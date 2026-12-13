@@ -33,6 +33,19 @@ internal fun InMemoryCanvasService.resolveCanvasEdit(edit: CanvasEdit): CanvasEd
     if (edit.nameChanges.any { (it.displayName?.length ?: 0) > 120 }) {
         throw CanvasOperationException("Invalid layer name", "Layer names must be 120 characters or fewer.")
     }
+    val textIds = edit.textChanges.map { it.figureId }
+    if (textIds.distinct().size != textIds.size) {
+        throw CanvasOperationException("Invalid text edit", "Each figure may be edited only once per edit.")
+    }
+    edit.textChanges.forEach { change ->
+        val figure = requireFigureId(change.figureId)
+        if (figure.type != "text" && figure.mindMapRole !in setOf("node-card", "node-label")) {
+            throw CanvasOperationException("Unsupported text edit", "Only text figures and mind-map labels can be edited.")
+        }
+        if (change.text.length > 32_768) {
+            throw CanvasOperationException("Text is too long", "Canvas text must be 32,768 characters or fewer.")
+        }
+    }
     edit.layerMove?.beforeFigureId?.let(::requireFigureId)
     val selection = if (edit.selectionIds.isEmpty()) edit.selection else selectedById
     return edit.copy(selection = selection, transforms = transforms)

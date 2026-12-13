@@ -232,6 +232,18 @@ internal fun InMemoryCanvasService.applyMindMapDesktopEdit(edit: CanvasEdit): Ca
                     },
             )
     }
+    edit.textChanges.forEach { change ->
+        val source = before.figures.firstOrNull { it.id == change.figureId } ?: return@forEach
+        val mapId = source.mindMapId ?: return@forEach
+        val nodeId = source.mindMapNodeId ?: return@forEach
+        val mapIndex = nextMaps.indexOfFirst { it.id == mapId }
+        if (mapIndex < 0) return@forEach
+        val map = nextMaps[mapIndex]
+        nextMaps[mapIndex] =
+            map.copy(
+                nodes = map.nodes.map { node -> if (node.id == nodeId) node.copy(text = change.text.trim()) else node },
+            )
+    }
     nextMaps.forEach(CanvasMindMap::validate)
     val ordinary = after.figures.filter { it.mindMapId == null }
     val changed = nextMaps != mindMaps || after.figures != before.figures

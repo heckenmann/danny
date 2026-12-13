@@ -43,6 +43,8 @@ private class CanvasInput(
             "drawRect",
             "drawLine",
             "editConnector",
+            "updateText",
+            "measureText",
             "drawStroke",
             "drawCircle",
             "importSvg",
@@ -70,7 +72,7 @@ private class CanvasInput(
     )
     val action: String?,
     @ToolInputField(
-        description = "Required for applyEdit; use current IDs/revision from get. Points are figure-relative.",
+        description = "applyEdit payload; use current IDs/revision. Points are figure-relative.",
     )
     val edit: CanvasEditInput?,
     @ToolInputField(
@@ -81,10 +83,12 @@ private class CanvasInput(
         description = "Canvas-space y; required with x for drawText, drawRect and selectAt.",
     )
     val y: Double?,
-    @ToolInputField(description = "Required for drawText; text is placed at x,y.")
+    @ToolInputField(description = "Text for drawing, editing, or measuring; capped at 32,768 characters.")
     val text: String?,
+    @ToolInputField(description = "measureText font size, 1–256 (default 16).")
+    val fontSize: Double?,
     @ToolInputField(
-        description = "drawRect/resizeFigure width (required with height); optional line/stroke width (default 2).",
+        description = "drawRect/resizeFigure width; optional measureText wrap width or line/stroke width (default 2).",
     )
     val width: Double?,
     @ToolInputField(description = "Required with width for drawRect and resizeFigure.")
@@ -130,12 +134,11 @@ private class CanvasInput(
     )
     val strokeColor: String?,
     @ToolInputField(
-        description =
-            "Managed workspace ID for insertImage/openDocument or one importSvg source.",
+        description = "Managed workspace ID for insertImage, openDocument or importSvg.",
     )
     val id: String?,
     @ToolInputField(
-        description = "Managed relative workspace path for insertImage/openDocument or importSvg.",
+        description = "Managed relative workspace path for insertImage, openDocument or importSvg.",
     )
     val path: String?,
     @ToolInputField(
@@ -188,13 +191,12 @@ private class CanvasInput(
     @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override for createMindMap/updateMindMapNode.")
     val style: String?,
     @ToolInputField(
-        description =
-            "Revision from get; required by style/stack/layer edits and optional for inspect. Stale edits fail; call get again.",
+        description = "Current revision for edits; optional for inspect. Stale edits fail.",
     )
     val revision: Long?,
     @ToolInputField(description = "Optional inspect crop in full-capture pixels: {x,y,width,height}; bounded by preview limits.")
     val region: CanvasPreviewRegionInput?,
-    @ToolInputField(description = "Document ID from the same get as revision; required for style/stack/layer edits.")
+    @ToolInputField(description = "Current document ID required with revision for edits.")
     val documentId: String?,
     @ToolInputField(description = "Cursor; start at 0, resume with nextSequence.")
     val afterSequence: Long?,
@@ -205,7 +207,7 @@ private class CanvasInput(
             "Optional getLayers ID before which to insert the selection; omit/null sends it to the back.",
     )
     val beforeFigureId: String?,
-    @ToolInputField(description = "Stable figure ID returned by getLayers for setLayerName.")
+    @ToolInputField(description = "Stable figure ID from current get.")
     val figureId: String?,
     @ToolInputField(
         description = "Optional name for setLayerName; requires figureId. An empty or omitted name clears it.",
@@ -227,46 +229,6 @@ private class CanvasInput(
     @ToolInputField(description = "Revisioned atomic batch; see tool_help for details.")
     val batch: JsonObject?,
     val validation: JsonObject?,
-)
-
-@ToolInputContract
-private class CanvasQueryInput(
-    @ToolInputField(
-        description =
-            "summary omits content and point arrays; selected returns requested fields; full returns complete fields within output bounds.",
-        choices = ["summary", "selected", "full"],
-    )
-    val detail: String?,
-    @ToolInputField(description = "Required for selected detail; figure fields to return.")
-    val fields: List<String>?,
-    @ToolInputField(description = "Stable figure IDs to include.")
-    val ids: List<String>?,
-    @ToolInputField(description = "Figure types to include.")
-    val types: List<String>?,
-    @ToolInputField(description = "Include figures whose names or text contain this value.")
-    val nameContains: String?,
-    @ToolInputField(description = "Include only selected figures.")
-    val selectionOnly: Boolean?,
-    @ToolInputField(description = "Include figures intersecting these canvas-space bounds.")
-    val filterBounds: CanvasPreviewRegionInput?,
-    @ToolInputField(description = "Deterministic ordering.", choices = ["drawOrder", "id"])
-    val order: String?,
-    @ToolInputField(description = "Page size from 1 to 100.")
-    val limit: Int?,
-    @ToolInputField(description = "Opaque continuation cursor returned by the previous page.")
-    val cursor: String?,
-)
-
-@ToolInputContract
-private class CanvasPreviewRegionInput(
-    @ToolInputField(required = true)
-    val x: Double,
-    @ToolInputField(required = true)
-    val y: Double,
-    @ToolInputField(required = true)
-    val width: Double,
-    @ToolInputField(required = true)
-    val height: Double,
 )
 
 @ToolInputContract

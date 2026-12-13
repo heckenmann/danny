@@ -30,6 +30,7 @@ internal object CanvasToolMutationResult {
             "sendToBack",
             "clear",
             "drawText",
+            "updateText",
             "drawRect",
             "drawLine",
             "editConnector",

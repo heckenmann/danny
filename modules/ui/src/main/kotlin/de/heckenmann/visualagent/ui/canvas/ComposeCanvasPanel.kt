@@ -72,6 +72,7 @@ internal fun CanvasPanel(
     var recentText by remember(session) { mutableStateOf(penColor) }
     var recentStroke by remember(session) { mutableStateOf(penColor) }
     var layersOpen by remember(session) { mutableStateOf(false) }
+    var textEditRequest by remember(session) { mutableStateOf<CanvasTextEditRequest?>(null) }
     val onEdit = { edit: CanvasEdit ->
         session.mutate { canvasOperations.applyEdit(edit) }
     }
@@ -186,6 +187,13 @@ internal fun CanvasPanel(
                     session.mutate { canvasOperations.applyMindMapCommand(command) }
                 }
             },
+            textActions = {
+                CanvasTextActions(snapshot, session.editable) { figure ->
+                    snapshot?.let { current ->
+                        textEditRequest = CanvasTextEditRequest(figure.id, current.revision, current.documentId, figure.content)
+                    }
+                }
+            },
             importImage = { imagePicker.launch() },
             importSvg = { svgPicker.launch() },
             saveDocument = documentActions::saveDocument,
@@ -255,6 +263,13 @@ internal fun CanvasPanel(
             onCloseLayers = { layersOpen = false },
             recentStroke = recentStroke,
             onEdit = onEdit,
+            textEditRequest = textEditRequest,
+            onStartTextEdit = { figureId ->
+                snapshot?.figures?.firstOrNull { it.id == figureId }?.let { figure ->
+                    textEditRequest = CanvasTextEditRequest(figure.id, snapshot.revision, snapshot.documentId, figure.content)
+                }
+            },
+            onFinishTextEdit = { textEditRequest = null },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
