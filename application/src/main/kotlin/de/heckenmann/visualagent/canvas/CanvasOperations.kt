@@ -267,6 +267,8 @@ data class CanvasFigureSnapshot(
         java.util.UUID
             .randomUUID()
             .toString(),
+    /** Optional presentation-only layer label. */
+    val displayName: String? = null,
 )
 
 /**

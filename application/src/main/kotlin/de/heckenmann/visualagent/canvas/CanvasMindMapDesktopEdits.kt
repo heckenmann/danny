@@ -117,6 +117,7 @@ internal fun InMemoryCanvasService.applyMindMapDesktopEdit(edit: CanvasEdit): Ca
     }
     val before = toSnapshot()
     val after = before.applyDesktopEdit(edit)
+    if (edit.nameChanges.isNotEmpty() && after.figures == before.figures) return toSnapshot()
     val selectedMapNodes =
         edit.selection
             .mapNotNull { before.figures.getOrNull(it) }

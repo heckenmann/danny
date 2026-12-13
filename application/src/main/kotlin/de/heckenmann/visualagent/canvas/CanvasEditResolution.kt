@@ -20,6 +20,20 @@ internal fun InMemoryCanvasService.resolveCanvasEdit(edit: CanvasEdit): CanvasEd
         throw CanvasOperationException("Invalid canvas edit", "Each figure may be transformed only once per edit.")
     }
     val transforms = edit.transforms.map(::resolveCanvasTransform)
+    val nameIds = edit.nameChanges.map { it.figureId }
+    if (nameIds.distinct().size != nameIds.size) {
+        throw CanvasOperationException("Invalid canvas edit", "Each figure may be renamed only once per edit.")
+    }
+    nameIds.forEach { id ->
+        val figure = requireFigureId(id)
+        if (figure.mindMapId != null) {
+            throw CanvasOperationException("Unsupported layer name", "Rename mind-map nodes through their node text.")
+        }
+    }
+    if (edit.nameChanges.any { (it.displayName?.length ?: 0) > 120 }) {
+        throw CanvasOperationException("Invalid layer name", "Layer names must be 120 characters or fewer.")
+    }
+    edit.layerMove?.beforeFigureId?.let(::requireFigureId)
     val selection = if (edit.selectionIds.isEmpty()) edit.selection else selectedById
     return edit.copy(selection = selection, transforms = transforms)
 }

@@ -169,6 +169,7 @@ private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =
         mindMapNodeId = mindMapNodeId,
         mindMapRole = mindMapRole,
         id = id,
+        displayName = displayName,
     )
 
 private fun ApplicationCanvasPoint.toProtocol(): CanvasPoint = CanvasPoint(x, y)

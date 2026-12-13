@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.GridOff
 import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -77,6 +78,8 @@ internal fun CanvasToolbar(
     editor: DrawBoxGestures,
     gridVisible: Boolean,
     toggleGrid: () -> Unit,
+    layersOpen: Boolean,
+    toggleLayers: () -> Unit,
     insertRectangle: () -> Unit,
     insertCircle: () -> Unit,
     insertText: () -> Unit,
@@ -120,6 +123,12 @@ internal fun CanvasToolbar(
                 }
                 mindMapActions()
                 CanvasStyleActions(snapshot, editable, changeColor, changeOutline, changeStacking)
+                ActionIconButton(
+                    Icons.Filled.Layers,
+                    if (layersOpen) "Hide layers" else "Show layers",
+                    onClick = toggleLayers,
+                    selected = layersOpen,
+                )
                 CanvasViewActions(editor, inlineZoom, gridVisible, toggleGrid)
                 Spacer(Modifier.weight(1f))
                 if (showZoomPercentage) {

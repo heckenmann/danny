@@ -30,6 +30,8 @@ class CanvasAndWorkspaceSchemaTest {
                 "applyEdit",
                 "setStyle",
                 "getLayers",
+                "moveLayers",
+                "setLayerName",
                 "bringToFront",
                 "bringForward",
                 "sendBackward",

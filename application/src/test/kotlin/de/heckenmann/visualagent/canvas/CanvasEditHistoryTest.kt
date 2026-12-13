@@ -2,8 +2,10 @@ package de.heckenmann.visualagent.canvas
 
 import de.heckenmann.visualagent.error.CanvasOperationException
 import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.visualagent.protocol.CanvasFigureNameEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureTransform
+import de.heckenmann.visualagent.protocol.CanvasLayerMove
 import de.heckenmann.visualagent.protocol.CanvasStackingAction
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -12,6 +14,163 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CanvasEditHistoryTest {
+    private fun CanvasSnapshot.editName(
+        id: String,
+        name: String?,
+    ): CanvasEdit = CanvasEdit(revision = revision, documentId = documentId, nameChanges = listOf(CanvasFigureNameEdit(id, name)))
+
+    @Test
+    fun `layer names are revision checked undoable and persist without changing figure content`() =
+        withCanvasService { service, _ ->
+            val initial = service.drawText("Original text", 10.0, 20.0, "#111111")
+            val figure = initial.figures.single()
+            val renamed =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = initial.revision,
+                        documentId = initial.documentId,
+                        nameChanges = listOf(CanvasFigureNameEdit(figure.id, "Header")),
+                    ),
+                )
+
+            assertEquals("Header", renamed.figures.single().displayName)
+            assertEquals(figure.content, renamed.figures.single().content)
+            assertEquals(
+                null,
+                service
+                    .undo()
+                    .figures
+                    .single()
+                    .displayName,
+            )
+            assertEquals(
+                "Header",
+                service
+                    .redo()
+                    .figures
+                    .single()
+                    .displayName,
+            )
+            val saved = service.saveDocument("named-layer")
+            assertEquals(
+                "Header",
+                service
+                    .openDocument(saved.id, null)
+                    .figures
+                    .single()
+                    .displayName,
+            )
+            val clear = service.snapshot()
+            assertEquals(
+                null,
+                service
+                    .applyEdit(clear.editName(figure.id, null))
+                    .figures
+                    .single()
+                    .displayName,
+            )
+        }
+
+    @Test
+    fun `stale and no-op layer name edits do not create history`() =
+        withCanvasService { service, _ ->
+            val initial = service.drawRect(0.0, 0.0, 20.0, 20.0, "#111111", null)
+            val figure = initial.figures.single()
+            val noOp = service.applyEdit(initial.editName(figure.id, null))
+            assertEquals(initial.revision, noOp.revision)
+            assertEquals(initial.canUndo, noOp.canUndo)
+
+            val newer = service.applyEdit(initial.editName(figure.id, "Fresh"))
+            assertFailsWith<CanvasOperationException> { service.applyEdit(initial.editName(figure.id, "Stale")) }
+            assertEquals(
+                "Fresh",
+                service
+                    .snapshot()
+                    .figures
+                    .single()
+                    .displayName,
+            )
+            assertTrue(newer.canUndo)
+        }
+
+    @Test
+    fun `layer move is revision checked undoable and persists through document reopen`() =
+        withCanvasService { service, _ ->
+            val initial =
+                (0 until 4).map { index -> service.drawRect(index * 20.0, 0.0, 30.0, 30.0, "#$index$index$index", null) }.last()
+            val ids = initial.figures.map { it.id }
+            val moved =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = initial.revision,
+                        documentId = initial.documentId,
+                        selectionIds = setOf(ids[0], ids[1]),
+                        layerMove = CanvasLayerMove(beforeFigureId = ids[3]),
+                    ),
+                )
+
+            assertEquals(listOf(ids[2], ids[3], ids[0], ids[1]), moved.figures.map { it.id })
+            assertEquals(setOf(2, 3), moved.selectedFigureIndices)
+            val saved = service.saveDocument("reordered-layers")
+            assertEquals(moved.figures.map { it.id }, service.openDocument(saved.id, null).figures.map { it.id })
+            assertEquals(moved.figures.map { it.id }, service.undo().figures.map { it.id })
+            assertEquals(ids, service.undo().figures.map { it.id })
+            assertEquals(moved.figures.map { it.id }, service.redo().figures.map { it.id })
+        }
+
+    @Test
+    fun `no-op and stale layer moves do not create or redirect history`() =
+        withCanvasService { service, _ ->
+            val initial = service.drawRect(0.0, 0.0, 20.0, 20.0, "#111", null)
+            val first = initial.figures.single().id
+            val noOp =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = initial.revision,
+                        documentId = initial.documentId,
+                        selectionIds = setOf(first),
+                        layerMove = CanvasLayerMove(),
+                    ),
+                )
+            assertEquals(initial.revision, noOp.revision)
+            assertEquals(initial.canUndo, noOp.canUndo)
+
+            val next = service.drawRect(40.0, 0.0, 20.0, 20.0, "#222", null)
+            val second = next.figures.last().id
+            assertFailsWith<CanvasOperationException> {
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = initial.revision,
+                        documentId = initial.documentId,
+                        selectionIds = setOf(first),
+                        layerMove = CanvasLayerMove(beforeFigureId = second),
+                    ),
+                )
+            }
+            assertEquals(next.figures.map { it.id }, service.snapshot().figures.map { it.id })
+            assertTrue(service.snapshot().canUndo)
+        }
+
+    @Test
+    fun `layer move preserves the relative order of a discontiguous selection`() =
+        withCanvasService { service, _ ->
+            val initial =
+                (0 until 5).map { index -> service.drawRect(index * 20.0, 0.0, 30.0, 30.0, "#$index$index$index", null) }.last()
+            val ids = initial.figures.map { it.id }
+
+            val moved =
+                service.applyEdit(
+                    CanvasEdit(
+                        revision = initial.revision,
+                        documentId = initial.documentId,
+                        selectionIds = setOf(ids[0], ids[2]),
+                        layerMove = CanvasLayerMove(beforeFigureId = ids[4]),
+                    ),
+                )
+
+            assertEquals(listOf(ids[1], ids[3], ids[4], ids[0], ids[2]), moved.figures.map { it.id })
+        }
+
     @Test
     fun `multi-selection order remains stable and stale stacking edits are rejected`() =
         withCanvasService { service, _ ->

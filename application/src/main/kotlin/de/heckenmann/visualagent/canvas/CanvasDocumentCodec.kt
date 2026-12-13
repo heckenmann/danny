@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
  */
 internal object CanvasDocumentCodec {
     /** Current document format version. */
-    const val VERSION: Int = 4
+    const val VERSION: Int = 5
 
     /** Encodes the given canvas snapshot as stable UTF-8 text. */
     fun encode(snapshot: CanvasSnapshot): String =

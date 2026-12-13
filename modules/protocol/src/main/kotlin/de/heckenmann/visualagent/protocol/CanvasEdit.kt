@@ -22,6 +22,15 @@ data class CanvasEdit(
     val selectionIds: Set<String> = emptySet(),
     val styleChanges: List<CanvasFigureStyleEdit> = emptyList(),
     val stackingAction: CanvasStackingAction? = null,
+    val layerMove: CanvasLayerMove? = null,
+    val nameChanges: List<CanvasFigureNameEdit> = emptyList(),
+)
+
+/** Moves selected figures immediately in front of one stable layer in front-to-back order. */
+@Serializable
+data class CanvasLayerMove(
+    /** Null places the selection at the back of the drawing. */
+    val beforeFigureId: String? = null,
 )
 
 /** Geometry of one existing figure, with points relative to its origin. */
@@ -54,6 +63,13 @@ data class CanvasFigureStyleEdit(
     val color: String? = null,
     val strokeColor: String? = null,
     val updateStrokeColor: Boolean = false,
+)
+
+/** Sets or clears the presentation-only name of one stable figure. */
+@Serializable
+data class CanvasFigureNameEdit(
+    val figureId: String,
+    val displayName: String? = null,
 )
 
 /** Last applied desktop camera and presentation state for a server-issued document generation. */

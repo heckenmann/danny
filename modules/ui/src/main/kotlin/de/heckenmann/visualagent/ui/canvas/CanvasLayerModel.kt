@@ -1,0 +1,86 @@
+package de.heckenmann.visualagent.ui.canvas
+
+import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
+import de.heckenmann.visualagent.protocol.CanvasSnapshot
+
+internal data class CanvasLayerRow(
+    val id: String,
+    val figureIds: List<String>,
+    val type: String,
+    val label: String,
+    val frontmostIndex: Int,
+)
+
+internal fun CanvasSnapshot.canvasLayers(): List<CanvasLayerRow> {
+    val groups = figures.groupBy { figure -> figure.mindMapId?.let { "mind-map:$it" } ?: "figure:${figure.id}" }
+    return groups.values
+        .map { members ->
+            val mindMapId = members.first().mindMapId
+            val title =
+                members.firstOrNull { it.mindMapRole == "node-card" && it.content.isNotBlank() }?.content
+                    ?: members.firstOrNull { it.mindMapRole == "node-label" && it.content.isNotBlank() }?.content
+            CanvasLayerRow(
+                id = mindMapId?.let { "mind-map:$it" } ?: "figure:${members.first().id}",
+                figureIds = members.sortedBy(CanvasFigureSnapshot::index).map(CanvasFigureSnapshot::id),
+                type = if (mindMapId == null) members.first().type else "mind-map",
+                label = if (mindMapId != null) "Mind map · ${title ?: "Untitled"}" else members.first().layerLabel(),
+                frontmostIndex = members.maxOf(CanvasFigureSnapshot::index),
+            )
+        }.sortedByDescending(CanvasLayerRow::frontmostIndex)
+}
+
+internal fun CanvasFigureSnapshot.layerLabel(): String =
+    displayName?.trim()?.takeIf(String::isNotEmpty) ?: when (type.lowercase()) {
+        "text" -> "Text"
+        "image" -> "Image"
+        "rectangle", "rect" -> "Rectangle"
+        "circle" -> "Circle"
+        "line" -> "Line"
+        "stroke" -> "Freehand drawing"
+        else -> type.replaceFirstChar(Char::uppercase)
+    }
+
+internal fun List<CanvasLayerRow>.move(
+    fromIndex: Int,
+    toIndex: Int,
+): List<CanvasLayerRow> {
+    if (fromIndex !in indices || toIndex !in indices || fromIndex == toIndex) return this
+    val moved = toMutableList()
+    moved.add(toIndex, moved.removeAt(fromIndex))
+    return moved
+}
+
+internal fun List<CanvasLayerRow>.moveSelection(
+    fromIndex: Int,
+    toIndex: Int,
+    selectedFigureIds: Set<String>,
+): List<CanvasLayerRow> {
+    val singleMove = move(fromIndex, toIndex)
+    val draggedId = getOrNull(fromIndex)?.id ?: return singleMove
+    val selectedRows = filter { row -> row.figureIds.any(selectedFigureIds::contains) }
+    if (selectedRows.size < 2 || selectedRows.none { it.id == draggedId }) return singleMove
+
+    val previewIndex = singleMove.indexOfFirst { it.id == draggedId }
+    val anchorId =
+        singleMove
+            .drop(previewIndex + 1)
+            .firstOrNull { row -> row.figureIds.none(selectedFigureIds::contains) }
+            ?.id
+    val remaining = filterNot { row -> row.figureIds.any(selectedFigureIds::contains) }.toMutableList()
+    val insertionIndex = anchorId?.let { id -> remaining.indexOfFirst { it.id == id } } ?: remaining.size
+    remaining.addAll(insertionIndex, selectedRows)
+    return remaining
+}
+
+/** Returns the layer immediately behind the moved selection, in front-to-back order. */
+internal fun List<CanvasLayerRow>.beforeFigureId(
+    movedRowId: String,
+    movedFigureIds: Set<String>,
+): String? {
+    val index = indexOfFirst { it.id == movedRowId }
+    if (index < 0) return null
+    return drop(index + 1)
+        .firstOrNull { row -> row.figureIds.none(movedFigureIds::contains) }
+        ?.figureIds
+        ?.firstOrNull()
+}

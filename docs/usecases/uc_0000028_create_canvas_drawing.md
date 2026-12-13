@@ -28,6 +28,7 @@ Desktop user.
 11. Showing the Canvas panel leaves focus with the active control; clicking the canvas gives it keyboard focus for canvas shortcuts.
 12. The user chooses an SVG from the file picker or the Files panel; the shared server importer converts supported elements to editable Canvas figures and reports any reduced-fidelity features.
 13. The user chooses **Mind map actions** to create a root topic, then adds child or sibling nodes, edits titles or notes, collapses branches, reorders by dropping a node onto another node, relayouts, or removes a selected subtree.
+14. The user opens **Layers** to select and reorder figures from a front-to-back list. Wide panels show the manager beside the drawing; narrow panels show it as a dismissible overlay. Dragging or using the move buttons creates one revision-checked edit, preserves mind-map groups, and can be canceled with Escape.
 
 ## Result
 
@@ -74,3 +75,6 @@ The canvas remains editable during resize and after object insertion.
 - Importing an SVG uses the same server conversion path as the model tool, fits its viewBox to the canvas, and appends all converted figures in one saved mutation.
 - Supported translate, scale, rotate, and matrix transforms are applied across nested groups; unsupported SVG resources are rejected or reported.
 - Mind-map nodes keep stable IDs and parent/order relationships across edits, restart, and named-document save/open; all visible nodes are editable figures and appear in PNG capture.
+- The layer manager labels figures meaningfully, groups each mind map into one row, supports additive selection and selection replacement, reveals selected rows, and remains usable in narrow and wide panel sizes.
+- Layer drag and move-button actions preserve selected relative order, update rendering and hit testing together, create one undoable edit, and reject stale edits. Canceling a drag or making no change does not add history.
+- Layer names are presentation metadata, support rename and clear in the layer list, and persist with undo/redo and named-document save/open without changing rendered content.
