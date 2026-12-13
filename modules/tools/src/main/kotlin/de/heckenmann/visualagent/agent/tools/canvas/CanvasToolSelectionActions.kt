@@ -32,6 +32,7 @@ internal fun CanvasToolPort.layers(): ToolResult {
                 put("type", type)
                 figure["mindMapId"]?.let { put("mindMapId", it) }
                 figure["mindMapNodeId"]?.let { put("mindMapNodeId", it) }
+                figure["groupId"]?.let { put("groupId", it) }
                 role?.let { put("role", it) }
                 put("supportsColor", type != "image" && role != "connector")
                 put("supportsOutline", type in SHAPE_TYPES && role != "connector")

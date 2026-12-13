@@ -238,7 +238,7 @@ class InMemoryCanvasService(
     override fun selectFigures(indices: Set<Int>): CanvasSnapshot =
         synchronized(lock) {
             selectedFigureIndices.clear()
-            selectedFigureIndices.addAll(indices.filter { it in figures.indices })
+            selectedFigureIndices.addAll(expandGroupedSelection(indices.filter { it in figures.indices }.toSet()))
             toSnapshot()
         }
 
@@ -251,8 +251,7 @@ class InMemoryCanvasService(
             figures
                 .asReversed()
                 .firstOrNull { it.contains(x, y) }
-                ?.index
-                ?.let(selectedFigureIndices::add)
+                ?.let { figure -> selectedFigureIndices.addAll(expandGroupedSelection(setOf(figure.index))) }
             toSnapshot()
         }
 
@@ -276,7 +275,13 @@ class InMemoryCanvasService(
     override fun applyEdit(edit: CanvasEdit): CanvasSnapshot =
         synchronized(lock) {
             requireRevision(edit.revision)
-            applyMindMapDesktopEdit(resolveCanvasEdit(edit))
+            val resolved = resolveCanvasEdit(edit)
+            if (resolved.selectionOperation != null) {
+                selectedFigureIndices.clear()
+                selectedFigureIndices.addAll(resolved.selection)
+                return@synchronized applyCanvasSelectionOperation(resolved)
+            }
+            applyMindMapDesktopEdit(resolved)
         }
 
     override fun applyBatch(edit: de.heckenmann.visualagent.protocol.CanvasBatchEdit): CanvasBatchResult = applyCanvasBatch(edit)

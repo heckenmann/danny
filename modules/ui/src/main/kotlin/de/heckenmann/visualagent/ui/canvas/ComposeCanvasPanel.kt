@@ -253,6 +253,22 @@ internal fun CanvasPanel(
                     )
                 }
             },
+            selectionOperation = { operation ->
+                snapshot?.let { current ->
+                    onEdit(
+                        CanvasEdit(
+                            revision = current.revision,
+                            documentId = current.documentId,
+                            selectionIds =
+                                current.selectedFigureIndices
+                                    .mapNotNull { index ->
+                                        current.figures.getOrNull(index)?.id
+                                    }.toSet(),
+                            selectionOperation = operation,
+                        ),
+                    )
+                }
+            },
         )
         CanvasLayerHost(
             snapshot = snapshot,

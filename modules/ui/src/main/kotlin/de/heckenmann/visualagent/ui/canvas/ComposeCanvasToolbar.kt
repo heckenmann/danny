@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.protocol.CanvasSelectionOperation
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
 import de.heckenmann.visualagent.protocol.CanvasStackingAction
 import de.heckenmann.visualagent.ui.components.ActionIconButton
@@ -100,6 +101,7 @@ internal fun CanvasToolbar(
     changeColor: (List<String>, String) -> Unit,
     changeOutline: (List<String>, String?) -> Unit,
     changeStacking: (CanvasStackingAction) -> Unit,
+    selectionOperation: (CanvasSelectionOperation) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
@@ -128,6 +130,7 @@ internal fun CanvasToolbar(
                 mindMapActions()
                 textActions()
                 CanvasStyleActions(snapshot, editable, changeColor, changeOutline, changeStacking)
+                CanvasSelectionActions(snapshot, editable, selectionOperation)
                 ActionIconButton(
                     Icons.Filled.Layers,
                     if (layersOpen) "Hide layers" else "Show layers",
@@ -255,7 +258,7 @@ private fun CanvasToolbarDivider() {
 }
 
 @Composable
-private fun CanvasMenu(
+internal fun CanvasMenu(
     icon: ImageVector,
     label: String,
     enabled: Boolean = true,
@@ -270,7 +273,7 @@ private fun CanvasMenu(
 }
 
 @Composable
-private fun CanvasMenuItem(
+internal fun CanvasMenuItem(
     icon: ImageVector,
     label: String,
     close: () -> Unit,

@@ -326,6 +326,8 @@ data class CanvasFigureSnapshot(
     val endBinding: String? = null,
     /** Stroke pattern for line and arrow figures: solid, dashed, or dotted. */
     val strokeStyle: String = "solid",
+    /** Shared editable group identity; null for an ungrouped figure. */
+    val groupId: String? = null,
 )
 
 /**

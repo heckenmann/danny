@@ -3,6 +3,7 @@ package de.heckenmann.visualagent.canvas
 import de.heckenmann.visualagent.error.CanvasOperationException
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureTransform
+import de.heckenmann.visualagent.protocol.CanvasPoint as ProtocolCanvasPoint
 
 internal fun InMemoryCanvasService.resolveCanvasEdit(edit: CanvasEdit): CanvasEdit {
     if (edit.documentId != documentId) {
@@ -48,7 +49,72 @@ internal fun InMemoryCanvasService.resolveCanvasEdit(edit: CanvasEdit): CanvasEd
     }
     edit.layerMove?.beforeFigureId?.let(::requireFigureId)
     val selection = if (edit.selectionIds.isEmpty()) edit.selection else selectedById
-    return edit.copy(selection = selection, transforms = transforms)
+    val expandedSelection = expandGroupedSelection(selection)
+    val expandedTransforms = expandGroupedTransforms(transforms)
+    if (edit.selectionOperation != null &&
+        (
+            edit.deleteSelection ||
+                transforms.isNotEmpty() ||
+                edit.styleChanges.isNotEmpty() ||
+                edit.nameChanges.isNotEmpty() ||
+                edit.textChanges.isNotEmpty() ||
+                edit.stackingAction != null ||
+                edit.layerMove != null
+        )
+    ) {
+        throw CanvasOperationException("Invalid selection operation", "Selection operations must be submitted as a separate edit.")
+    }
+    return edit.copy(selection = expandedSelection, transforms = expandedTransforms)
+}
+
+internal fun InMemoryCanvasService.expandGroupedSelection(selection: Set<Int>): Set<Int> {
+    val groupIds = selection.mapNotNullTo(hashSetOf()) { index -> figures.getOrNull(index)?.groupId }
+    if (groupIds.isEmpty()) return selection
+    return selection + figures.mapNotNull { figure -> figure.index.takeIf { figure.groupId in groupIds } }
+}
+
+private fun InMemoryCanvasService.expandGroupedTransforms(transforms: List<CanvasFigureTransform>): List<CanvasFigureTransform> {
+    val supplied = transforms.associateBy(CanvasFigureTransform::index)
+    if (supplied.size != transforms.size) {
+        throw CanvasOperationException("Invalid canvas edit", "Each figure may be transformed only once per edit.")
+    }
+    val result = transforms.toMutableList()
+    val groups =
+        transforms
+            .mapNotNull { transform ->
+                figures.getOrNull(transform.index)?.groupId?.let { it to transform }
+            }.groupBy({ it.first }, { it.second })
+    groups.forEach { (groupId, groupTransforms) ->
+        val members = figures.filter { it.groupId == groupId }
+        val deltas =
+            groupTransforms.map { transform ->
+                val source = requireFigure(transform.index)
+                (transform.x - source.x) to (transform.y - source.y)
+            }
+        val delta = deltas.first()
+        val isTranslation = deltas.all { (x, y) -> kotlin.math.abs(x - delta.first) < 1e-8 && kotlin.math.abs(y - delta.second) < 1e-8 }
+        if (isTranslation) {
+            val suppliedIds = groupTransforms.mapNotNullTo(hashSetOf()) { transform -> figures.getOrNull(transform.index)?.id }
+            members.filterNot { it.id in suppliedIds }.forEach { member ->
+                result +=
+                    CanvasFigureTransform(
+                        index = member.index,
+                        x = member.x + delta.first,
+                        y = member.y + delta.second,
+                        width = member.width,
+                        height = member.height,
+                        points = member.points.map { ProtocolCanvasPoint(it.x, it.y) },
+                        rotation = member.rotation,
+                        bend = member.bend?.let { ProtocolCanvasPoint(it.x, it.y) },
+                        figureId = member.id,
+                        startBinding = member.startBinding,
+                        endBinding = member.endBinding,
+                        strokeStyle = member.strokeStyle,
+                    )
+            }
+        }
+    }
+    return result
 }
 
 private fun InMemoryCanvasService.resolveCanvasTransform(transform: CanvasFigureTransform): CanvasFigureTransform {

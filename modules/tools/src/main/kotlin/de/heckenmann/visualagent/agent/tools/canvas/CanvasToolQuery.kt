@@ -51,6 +51,7 @@ internal object CanvasToolQuery {
             "mindMapNodeId",
             "mindMapRole",
             "displayName",
+            "groupId",
         )
     private val json = Json { encodeDefaults = true }
 

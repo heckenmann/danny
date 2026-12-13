@@ -12,18 +12,32 @@ internal data class CanvasLayerRow(
 )
 
 internal fun CanvasSnapshot.canvasLayers(): List<CanvasLayerRow> {
-    val groups = figures.groupBy { figure -> figure.mindMapId?.let { "mind-map:$it" } ?: "figure:${figure.id}" }
+    val groups =
+        figures.groupBy { figure ->
+            figure.mindMapId?.let { "mind-map:$it" } ?: figure.groupId?.let { "group:$it" } ?: "figure:${figure.id}"
+        }
     return groups.values
         .map { members ->
             val mindMapId = members.first().mindMapId
+            val groupId = members.first().groupId
             val title =
                 members.firstOrNull { it.mindMapRole == "node-card" && it.content.isNotBlank() }?.content
                     ?: members.firstOrNull { it.mindMapRole == "node-label" && it.content.isNotBlank() }?.content
             CanvasLayerRow(
-                id = mindMapId?.let { "mind-map:$it" } ?: "figure:${members.first().id}",
+                id = mindMapId?.let { "mind-map:$it" } ?: groupId?.let { "group:$it" } ?: "figure:${members.first().id}",
                 figureIds = members.sortedBy(CanvasFigureSnapshot::index).map(CanvasFigureSnapshot::id),
-                type = if (mindMapId == null) members.first().type else "mind-map",
-                label = if (mindMapId != null) "Mind map · ${title ?: "Untitled"}" else members.first().layerLabel(),
+                type =
+                    when {
+                        mindMapId != null -> "mind-map"
+                        groupId != null -> "group"
+                        else -> members.first().type
+                    },
+                label =
+                    when {
+                        mindMapId != null -> "Mind map · ${title ?: "Untitled"}"
+                        groupId != null -> "Group · ${members.size} layers"
+                        else -> members.first().layerLabel()
+                    },
                 frontmostIndex = members.maxOf(CanvasFigureSnapshot::index),
             )
         }.sortedByDescending(CanvasLayerRow::frontmostIndex)

@@ -178,6 +178,7 @@ private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =
         startBinding = startBinding,
         endBinding = endBinding,
         strokeStyle = strokeStyle,
+        groupId = groupId,
     )
 
 private fun ApplicationCanvasPoint.toProtocol(): CanvasPoint = CanvasPoint(x, y)
