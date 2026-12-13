@@ -5,13 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -264,14 +266,42 @@ internal fun CanvasLayerDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            Modifier.widthIn(max = 420.dp).fillMaxWidth(0.92f).fillMaxHeight(0.82f),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shadowElevation = 12.dp,
-        ) {
-            CanvasLayerManager(snapshot, editable, onSelect, onMove, onRename, onDismiss)
+        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val maxPanelWidth = ((maxWidth * 0.92f) - LAYER_DIALOG_RESIZER_WIDTH).value.coerceAtLeast(1f)
+            val minPanelWidth = MIN_LAYER_DIALOG_WIDTH.coerceAtMost(maxPanelWidth)
+            var panelWidth by remember { mutableFloatStateOf(DEFAULT_LAYER_DIALOG_WIDTH) }
+            val visiblePanelWidth = panelWidth.coerceIn(minPanelWidth, maxPanelWidth)
+            Surface(
+                Modifier
+                    .width((visiblePanelWidth + LAYER_DIALOG_RESIZER_WIDTH.value).dp)
+                    .fillMaxHeight(0.82f),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 12.dp,
+            ) {
+                Row {
+                    CanvasLayerManager(
+                        snapshot,
+                        editable,
+                        onSelect,
+                        onMove,
+                        onRename,
+                        onDismiss,
+                        Modifier.width(visiblePanelWidth.dp).fillMaxHeight(),
+                    )
+                    CanvasLayerWidthResizer(
+                        width = visiblePanelWidth,
+                        minWidth = minPanelWidth,
+                        maxWidth = maxPanelWidth,
+                        onWidthChange = { panelWidth = it },
+                    )
+                }
+            }
         }
     }
 }
+
+private const val DEFAULT_LAYER_DIALOG_WIDTH = 408f
+private const val MIN_LAYER_DIALOG_WIDTH = 180f
+private val LAYER_DIALOG_RESIZER_WIDTH = 12.dp

@@ -111,6 +111,27 @@ class CanvasLayerManagerTest {
     }
 
     @Test
+    fun `compact layer dialog width can be adjusted by dragging the divider`() {
+        compose.setContent {
+            MaterialTheme {
+                CanvasLayerDialog(snapshot(), true, { _, _ -> }, { _, _, _, _ -> }, { _, _, _, _ -> }, {})
+            }
+        }
+        compose.waitForIdle()
+
+        val manager = compose.onNodeWithTag("Canvas layer manager")
+        val initialWidth = manager.fetchSemanticsNode().boundsInRoot.width
+        compose.onNodeWithTag("Canvas layer width resizer").performTouchInput {
+            down(center)
+            moveBy(Offset(x = 120f, y = 0f), delayMillis = 100)
+            up()
+        }
+        compose.waitForIdle()
+
+        assertTrue(manager.fetchSemanticsNode().boundsInRoot.width > initialWidth)
+    }
+
+    @Test
     fun `layer panel width can be adjusted with the keyboard`() {
         var width by mutableFloatStateOf(280f)
         compose.setContent {
