@@ -36,9 +36,9 @@ import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
 import de.heckenmann.visualagent.ui.modal.ComposeContentModal
 import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
 import de.heckenmann.visualagent.ui.modal.requestConfirmation
-import de.heckenmann.visualagent.ui.status.PanelStatus
 import de.heckenmann.visualagent.ui.theme.toHexString
 import io.ak1.drawbox.domain.model.Mode
+import io.ak1.drawbox.domain.model.Viewport
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 
@@ -83,6 +83,7 @@ internal fun CanvasPanel(
     }
     val size = editor.viewportSize
     var previousSize by remember(editor) { mutableStateOf(size) }
+    var fittedViewport by remember(editor) { mutableStateOf<Viewport?>(null) }
     LaunchedEffect(
         editor,
         editor.gestureActive,
@@ -98,9 +99,11 @@ internal fun CanvasPanel(
         if (editor.gestureActive || editor.revision != current.revision || size.width == 0 || size.height == 0) return@LaunchedEffect
         val mapsChanged = previousMindMaps != current.mindMaps && current.mindMaps.isNotEmpty()
         val shrunk = size.width < previousSize.width || size.height < previousSize.height
-        if (mapsChanged || shrunk) {
+        if (editor.state.viewport != fittedViewport) fittedViewport = null
+        if (mapsChanged || shrunk || (size != previousSize && fittedViewport != null)) {
             withFrameNanos { }
             if (!editor.fitDrawing(fitPadding)) return@LaunchedEffect
+            fittedViewport = editor.state.viewport.takeIf { editor.state.elements.isNotEmpty() }
         }
         previousMindMaps = current.mindMaps
         previousSize = size
@@ -290,7 +293,7 @@ internal fun CanvasPanel(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
-                PanelStatus(session.status)
+                CanvasStatus(session.status)
             }
             if (session.changedModelFigureIds.isNotEmpty()) {
                 TextButton(onClick = session::locateModelChanges) { androidx.compose.material3.Text("Locate changes") }

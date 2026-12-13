@@ -215,6 +215,14 @@ class CanvasPanelAsyncTest {
             val size = editor.viewportSize
             size.width < previous && editor.state.viewport.worldToScreen(Offset.Zero) == Offset(size.width / 2f, size.height / 2f)
         }
+        val compactScale = editor.state.viewport.scale
+        compose.runOnIdle { width.value = 600 }
+        compose.waitUntil(5000) { editor.state.viewport.scale > compactScale }
+        compose.runOnIdle { editor.zoomBy(0.5f) }
+        val manualScale = editor.state.viewport.scale
+        compose.runOnIdle { width.value = 680 }
+        compose.waitForIdle()
+        assertEquals(manualScale, editor.state.viewport.scale)
         assertEquals(3L, editor.revision)
     }
 

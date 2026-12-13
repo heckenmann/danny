@@ -21,7 +21,7 @@ class SvgImportService {
             "SVG import bounds must be finite and positive."
         }
         val root = SvgXmlReader.parse(source)
-        val viewBox = numbers(root.getAttribute("viewBox"))
+        val viewBox = if (root.hasAttribute("viewBox")) parseViewBox(root.getAttribute("viewBox")) else emptyList()
         val sourceWidth = viewBox.getOrNull(2) ?: number(root, "width") ?: 300.0
         val sourceHeight = viewBox.getOrNull(3) ?: number(root, "height") ?: 150.0
         require(sourceWidth > 0 && sourceHeight > 0) { "SVG dimensions must be positive." }
@@ -72,11 +72,18 @@ class SvgImportService {
         if (name == "g" && element.getAttribute("id").isNotBlank()) {
             warnings += "SVG group IDs were not retained; child figures remain independently editable."
         }
+        val firstIndex = figures.size
         figures += SvgFigureFactory.create(element, name, figures.size, coordinates, fill, stroke, width, warnings)
         var child = element.firstChild
         while (child != null) {
             if (child.nodeType == Node.ELEMENT_NODE) visit(child as Element, coordinates, figures, warnings)
             child = child.nextSibling
+        }
+        if (name in setOf("g", "svg") &&
+            figures.size - firstIndex > 1 &&
+            SvgStyles.localProperty(element, "opacity")?.toDoubleOrNull()?.let { it > 0 && it < 1 } == true
+        ) {
+            warnings += "SVG group opacity was applied per figure. Overlapping areas may appear more opaque."
         }
     }
 
@@ -91,9 +98,16 @@ class SvgImportService {
             .toDoubleOrNull()
             ?.takeIf(Double::isFinite)
 
-    private fun numbers(source: String): List<Double> = source.trim().split(Regex("[\\s,]+")).mapNotNull(String::toDoubleOrNull)
+    private fun parseViewBox(source: String): List<Double> {
+        val parts = source.trim().split(Regex("\\s*,\\s*|\\s+"), limit = 5)
+        require(parts.size == 4 && parts.all { SVG_NUMBER.matches(it) && it.toDouble().isFinite() }) {
+            "SVG viewBox requires four finite numbers."
+        }
+        return parts.map(String::toDouble)
+    }
 
     private companion object {
+        val SVG_NUMBER = Regex("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?")
         val UNSUPPORTED_CONTAINERS =
             setOf("defs", "clipPath", "mask", "filter", "linearGradient", "radialGradient", "pattern", "marker", "style")
     }

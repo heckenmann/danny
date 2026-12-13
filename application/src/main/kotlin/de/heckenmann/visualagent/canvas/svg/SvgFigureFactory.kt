@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.canvas.svg
 
 import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot
 import de.heckenmann.visualagent.canvas.CanvasPoint
+import de.heckenmann.visualagent.canvas.CanvasTextRasterizer
 import org.w3c.dom.Element
 import kotlin.math.max
 import kotlin.math.min
@@ -187,16 +188,20 @@ internal object SvgFigureFactory {
         warnings: MutableSet<String>,
     ): CanvasFigureSnapshot? {
         val value = e.textContent?.takeIf(String::isNotBlank) ?: return null
+        if (e.getElementsByTagNameNS("*", "tspan").length > 0) {
+            warnings += "SVG <tspan> content was combined into one editable label. Individual positions and styles were lost."
+        }
         val size = (SvgStyles.property(e, "font-size")?.removeSuffix("px")?.toDoubleOrNull() ?: 16.0) * map.fontScale()
         if (!SvgStyles.property(e, "font-family").isNullOrBlank()) warnings += "SVG font-family was replaced by the Canvas font fallback."
         val origin = map.point(number(e, "x") ?: 0.0, number(e, "y") ?: 0.0)
+        val metrics = CanvasTextRasterizer.measure(value, null)
         return CanvasFigureSnapshot(
             i,
             "text",
             origin.x,
-            origin.y,
-            max(80.0, value.length * size * 0.6),
-            size * 2,
+            origin.y - metrics.baseline,
+            max(metrics.width, max(80.0, value.length * size * 0.6)),
+            max(metrics.height, size * 2),
             content = value,
             color = color,
         )

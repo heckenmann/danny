@@ -209,7 +209,7 @@ internal class CanvasPanelSession(
                     if (result.warnings.isEmpty()) {
                         "Imported SVG with ${result.snapshot.figureCount} figures"
                     } else {
-                        "Imported SVG with warnings: ${result.warnings.joinToString("; ")}"
+                        SVG_WARNING_PREFIX + result.warnings.joinToString("\n")
                     }
             },
             progress = "Importing SVG…",
