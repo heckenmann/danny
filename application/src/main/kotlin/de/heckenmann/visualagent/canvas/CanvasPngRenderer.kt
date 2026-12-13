@@ -19,15 +19,42 @@ object CanvasPngRenderer {
     ): ByteArray {
         CanvasCaptureLimits.validateSize(width, height)
         val frame = CanvasCaptureLimits.frame(snapshot)
-        return Surface.makeRasterN32Premul(width, height).use { surface ->
+        return render(snapshot, width, height, frame.dx, frame.dy, imageBytes)
+    }
+
+    /** Renders a bounded crop in the full capture's pixel coordinate space. */
+    fun renderRegion(
+        snapshot: CanvasSnapshot,
+        region: CanvasPreviewRegion,
+        imageBytes: (String) -> ByteArray = { throw IllegalArgumentException("No managed image resolver was supplied") },
+    ): ByteArray {
+        require(region.x.isFinite() && region.y.isFinite() && region.width.isFinite() && region.height.isFinite()) {
+            "Preview region values must be finite"
+        }
+        require(region.width > 0 && region.height > 0) { "Preview region dimensions must be positive" }
+        val width = kotlin.math.ceil(region.width).toInt()
+        val height = kotlin.math.ceil(region.height).toInt()
+        CanvasCaptureLimits.validateSize(width, height)
+        val frame = CanvasCaptureLimits.frame(snapshot)
+        return render(snapshot, width, height, frame.dx - region.x.toFloat(), frame.dy - region.y.toFloat(), imageBytes)
+    }
+
+    private fun render(
+        snapshot: CanvasSnapshot,
+        width: Int,
+        height: Int,
+        dx: Float,
+        dy: Float,
+        imageBytes: (String) -> ByteArray,
+    ): ByteArray =
+        Surface.makeRasterN32Premul(width, height).use { surface ->
             surface.canvas.clear(0xFF191A21.toInt())
-            surface.canvas.translate(frame.dx, frame.dy)
+            surface.canvas.translate(dx, dy)
             snapshot.figures.forEach { drawFigure(surface.canvas, it, imageBytes) }
             surface.makeImageSnapshot().use { image ->
                 checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).use { it.bytes }
             }
         }
-    }
 
     private fun drawFigure(
         canvas: Canvas,

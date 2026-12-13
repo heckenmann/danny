@@ -4,8 +4,11 @@ import de.heckenmann.visualagent.agent.ConversationContextPolicy
 import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
 import de.heckenmann.visualagent.agent.tools.api.ToolCanvasImage
 import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPoint
+import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPreview
+import de.heckenmann.visualagent.agent.tools.api.ToolCanvasRegion
 import de.heckenmann.visualagent.canvas.CanvasOperations
 import de.heckenmann.visualagent.canvas.CanvasPoint
+import de.heckenmann.visualagent.canvas.CanvasPreviewRegion
 import de.heckenmann.visualagent.canvas.svg.SvgImportService
 import de.heckenmann.visualagent.knowledge.ConversationStore
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
@@ -168,6 +171,28 @@ class CanvasToolPortAdapter(
 
     override fun captureImage(format: String): ToolCanvasImage =
         canvas.captureImage(format).let { ToolCanvasImage(it.format, it.mimeType, it.bytes, it.width, it.height) }
+
+    override fun inspectPreview(
+        expectedRevision: Long?,
+        region: ToolCanvasRegion?,
+    ): ToolCanvasPreview =
+        canvas
+            .capturePreview(
+                expectedRevision,
+                region?.let { CanvasPreviewRegion(it.x, it.y, it.width, it.height) },
+            ).let { preview ->
+                ToolCanvasPreview(
+                    ToolCanvasImage(
+                        preview.image.format,
+                        preview.image.mimeType,
+                        preview.image.bytes,
+                        preview.image.width,
+                        preview.image.height,
+                    ),
+                    preview.revision,
+                    preview.region?.let { ToolCanvasRegion(it.x, it.y, it.width, it.height) },
+                )
+            }
 
     override fun saveCapture(
         sessionId: String,

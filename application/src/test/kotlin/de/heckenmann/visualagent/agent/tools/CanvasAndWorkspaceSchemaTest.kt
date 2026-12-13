@@ -61,6 +61,7 @@ class CanvasAndWorkspaceSchemaTest {
                 "saveDocument",
                 "openDocument",
                 "captureImage",
+                "inspect",
                 "createMindMap",
                 "addMindMapChild",
                 "addMindMapSibling",

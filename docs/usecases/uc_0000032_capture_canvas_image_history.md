@@ -27,6 +27,7 @@ The conversation contains a durable visual snapshot that can be persisted and re
 ## Tool Calls
 
 - `canvas` with action `captureImage` stores an immutable canvas image in conversation history.
+- `canvas` with action `inspect` is a separate transient preview path for model visual inspection. It is not a history attachment and does not create a workspace file; text-only or unknown-capability models receive geometry instead.
 
 ## Code Entry Points
 
@@ -43,6 +44,7 @@ The conversation contains a durable visual snapshot that can be persisted and re
 - Captured image history entries survive restart.
 - Later canvas mutations do not change existing history images.
 - Captured images are rendered from toolkit-neutral canvas data instead of a JavaFX or Compose node snapshot.
+- `inspect` renders the requested document revision atomically, enforces the same dimension, pixel and encoded-byte budgets, and can crop to a bounded rectangle in full-capture pixel coordinates. It leaves document history, selection, camera, conversation attachments and workspace files unchanged.
 - History image previews shrink to the available conversation row width instead of overflowing narrow workspace panels.
 - Actual text glyphs and imported managed image pixels appear in captures. Missing,
   external, malformed or oversized image references fail explicitly, never as a

@@ -19,7 +19,7 @@ Enabled agent with the Canvas tool.
 2. The agent calls `canvas` with `action=importSvg` and exactly one of inline `svg`, managed workspace `id`, or managed workspace `path`.
 3. The server validates and converts supported SVG elements using the same importer as the desktop UI.
 4. The server appends the figures in one persisted mutation and returns the new snapshot and fidelity warnings.
-5. The agent inspects the result and may use low-level Canvas actions for targeted edits.
+5. The agent may call `inspect` to review a transient rendered preview when its selected model supports vision, then use low-level Canvas actions for targeted edits.
 
 ## Result
 
@@ -29,6 +29,7 @@ The agent creates a multi-element drawing with one import action while each supp
 
 - `canvas` with `action=importSvg` and exactly one of `svg`, `id`, or `path`.
 - Optional `canvas` with `action=get` to inspect the resulting composition before further edits.
+- Optional `canvas` with `action=inspect` to send a bounded, revision-labeled preview to the next model step without creating a conversation attachment or workspace file.
 
 ## Code Entry Points
 

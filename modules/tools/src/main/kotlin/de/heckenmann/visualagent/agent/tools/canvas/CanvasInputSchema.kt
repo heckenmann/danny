@@ -50,6 +50,7 @@ private class CanvasInput(
             "saveDocument",
             "openDocument",
             "captureImage",
+            "inspect",
             "createMindMap",
             "addMindMapChild",
             "addMindMapSibling",
@@ -140,8 +141,10 @@ private class CanvasInput(
     val marker: String?,
     @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override.")
     val style: String?,
-    @ToolInputField(description = "Expected revision returned by get; required for style, stacking and layer moves.")
+    @ToolInputField(description = "Expected revision returned by get; optional for inspect, required for style, stacking and layer moves.")
     val revision: Long?,
+    @ToolInputField(description = "Optional crop in full capture pixels: {x,y,width,height}, subject to capture limits.")
+    val region: CanvasPreviewRegionInput?,
     @ToolInputField(description = "Document ID returned by get; required for style, stacking and layer moves.")
     val documentId: String?,
     @ToolInputField(description = "Stable figure IDs returned by get; required for style, stacking and layer moves.")
@@ -158,6 +161,18 @@ private class CanvasInput(
     val displayName: String?,
     @ToolInputField(description = "Set true to remove the selected shapes' outline.")
     val clearStroke: Boolean?,
+)
+
+@ToolInputContract
+private class CanvasPreviewRegionInput(
+    @ToolInputField(required = true)
+    val x: Double,
+    @ToolInputField(required = true)
+    val y: Double,
+    @ToolInputField(required = true)
+    val width: Double,
+    @ToolInputField(required = true)
+    val height: Double,
 )
 
 @ToolInputContract

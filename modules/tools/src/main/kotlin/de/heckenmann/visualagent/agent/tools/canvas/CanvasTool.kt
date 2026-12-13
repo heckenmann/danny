@@ -35,10 +35,13 @@ class CanvasTool(
             id = ToolId(CanvasToolConstants.TOOL_ID),
             name = ToolId(CanvasToolConstants.TOOL_ID).toFunctionName(),
             description =
-                "Inspect or edit the canvas. Use one importSvg call for a complete complex drawing, then use get before layout-sensitive edits. captureImage creates a conversation image attachment.",
+                "Inspect or edit the canvas. Use one importSvg call for a complete complex drawing, then use get before layout-sensitive edits. inspect supplies an ephemeral preview to vision-capable models; captureImage creates a conversation image attachment.",
             help =
                 "Inspect or edit the canvas (a 2D drawing board). Actions:\n" +
                     "- get: {\"action\":\"get\"}. Returns all figures on the canvas.\n" +
+                    "- inspect accepts an optional revision and {x,y,width,height} crop in full-capture pixels. " +
+                    "It sends a bounded PNG only to the next model step when vision is supported. " +
+                    "Text-only models receive a bounded geometry summary. Crop coordinates use full-capture pixels.\n" +
                     "- undo/redo change shared history. exportPng writes a managed PNG with optional name.\n" +
                     "- applyEdit: send edit with revision, selection and full transforms for rotation, bends or group moves.\n" +
                     "- setStyle: send revision, documentId, selectionIds and color and/or strokeColor. Use #AARRGGBB for opacity; " +
@@ -138,6 +141,7 @@ class CanvasTool(
                 "saveDocument" -> saveDocument(input)
                 "openDocument" -> openDocument(input)
                 "captureImage" -> CanvasCapture.captureImage(canvas, input, context)
+                "inspect" -> CanvasInspect.inspect(canvas, input, context)
                 "createMindMap" -> mindMap(input, CanvasMindMapAction.CREATE)
                 "addMindMapChild" -> mindMap(input, CanvasMindMapAction.ADD_CHILD)
                 "addMindMapSibling" -> mindMap(input, CanvasMindMapAction.ADD_SIBLING)

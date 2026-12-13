@@ -31,7 +31,9 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 
 ## Tool Calls
 
-- `canvas` actions: `get` (default), `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `setStyle`, `getLayers`, `moveLayers`, `bringToFront`, `bringForward`, `sendBackward`, `sendToBack`, `undo`, `redo`, `saveDocument`, `openDocument`, `captureImage`.
+- `canvas` actions: `get` (default), `inspect`, `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `setStyle`, `getLayers`, `moveLayers`, `bringToFront`, `bringForward`, `sendBackward`, `sendToBack`, `undo`, `redo`, `saveDocument`, `openDocument`, `captureImage`.
+- `inspect` is read-only. For a confirmed vision-capable selected model, it sends a bounded PNG (optionally cropped in full-capture pixel coordinates) only in the next provider continuation. It reports the render scale and warnings (currently none). For text-only or unknown capability, it returns a bounded geometry summary. Its image is not persisted in chat history, tool results, logs, or the workspace. An optional expected revision rejects stale requests.
+- `captureImage` remains the explicit action that stores an immutable PNG in conversation history; `exportPng` remains the action that creates a managed workspace file.
 - Mind-map actions: `createMindMap` accepts a nested `root`; `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, and `clearMindMaps` use stable IDs from the returned hierarchy.
 - The shared generator derives coordinate and field types from the annotated Canvas input contract; Tool Help and the built-in manual provide examples.
 

@@ -11,6 +11,8 @@ import de.heckenmann.visualagent.agent.VisionSupport
 import de.heckenmann.visualagent.agent.nativeResponseSchema
 import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
 import de.heckenmann.visualagent.agent.supportsToolCalling
+import de.heckenmann.visualagent.agent.supportsVisionInput
+import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.messages.SystemMessage
 import org.springframework.ai.chat.messages.UserMessage
@@ -74,10 +76,15 @@ class OllamaPromptFactory(
         val schema = request.nativeResponseSchema()
         val budgetRequest = request.copy(responseSchema = schema)
         val supportsTools = request.supportsToolCalling()
+        val mediaCollector = ModelContinuationMediaCollector()
         val toolContext =
             request.metadata +
                 mapOf("model" to selectedModel) +
                 ("enabledTools" to request.enabledTools.mapTo(linkedSetOf()) { it.value }) +
+                mapOf(
+                    ModelContinuationMediaCollector.CONTEXT_KEY to mediaCollector,
+                    ModelContinuationMediaCollector.VISION_SUPPORTED_CONTEXT_KEY to request.supportsVisionInput(),
+                ) +
                 (request.cancellationToken?.let { mapOf("cancellationToken" to it) } ?: emptyMap())
         // Stable schema order permits prefix-cache reuse without widening the allowlist; see docs/context-transport.md.
         val callbacks =
