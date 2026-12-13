@@ -19,6 +19,8 @@ private class CanvasInput(
             "applyEdit",
             "setStyle",
             "getLayers",
+            "moveLayers",
+            "setLayerName",
             "bringToFront",
             "bringForward",
             "sendBackward",
@@ -138,12 +140,22 @@ private class CanvasInput(
     val marker: String?,
     @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override.")
     val style: String?,
-    @ToolInputField(description = "Expected revision returned by get; required for style and stacking edits.")
+    @ToolInputField(description = "Expected revision returned by get; required for style, stacking and layer moves.")
     val revision: Long?,
-    @ToolInputField(description = "Document ID returned by get; required for style and stacking edits.")
+    @ToolInputField(description = "Document ID returned by get; required for style, stacking and layer moves.")
     val documentId: String?,
-    @ToolInputField(description = "Stable figure IDs returned by get; required for style and stacking edits.")
+    @ToolInputField(description = "Stable figure IDs returned by get; required for style, stacking and layer moves.")
     val selectionIds: List<String>?,
+    @ToolInputField(
+        description =
+            "Optional stable layer ID from getLayers. moveLayers places the selection immediately in front of this layer; " +
+                "omit or pass null to move it to the back.",
+    )
+    val beforeFigureId: String?,
+    @ToolInputField(description = "Stable figure ID returned by getLayers for setLayerName.")
+    val figureId: String?,
+    @ToolInputField(description = "Optional display name for setLayerName. Pass an empty string to clear it.")
+    val displayName: String?,
     @ToolInputField(description = "Set true to remove the selected shapes' outline.")
     val clearStroke: Boolean?,
 )

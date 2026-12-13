@@ -100,6 +100,8 @@ class CanvasTool(
                     )
                 "setStyle" -> canvas.setStyle(input)
                 "getLayers" -> canvas.layers()
+                "moveLayers" -> canvas.moveLayers(input)
+                "setLayerName" -> canvas.setLayerName(input)
                 "bringToFront" -> canvas.stack(input, "BRING_TO_FRONT")
                 "bringForward" -> canvas.stack(input, "BRING_FORWARD")
                 "sendBackward" -> canvas.stack(input, "SEND_BACKWARD")

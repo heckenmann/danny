@@ -168,6 +168,8 @@ data class CanvasFigureSnapshot(
     val mindMapNodeId: String? = null,
     val mindMapRole: String? = null,
     val id: String = "",
+    /** Optional presentation-only label for this layer. */
+    val displayName: String? = null,
 )
 
 /** Point used by freehand canvas strokes. */

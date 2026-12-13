@@ -31,7 +31,7 @@ class CanvasToolTest {
     fun `canvas tool exposes frontmost layers and revision checked style edits`() {
         val port = mockk<CanvasToolPort>()
         every { port.snapshot() } returns
-            """{"revision":8,"documentId":"doc-1","figures":[{"id":"shape-1","index":0,"type":"rectangle","content":""},{"id":"label-1","index":1,"type":"text","content":"Label"},{"id":"image-1","index":2,"type":"image","content":""}]}"""
+            """{"revision":8,"documentId":"doc-1","figures":[{"id":"shape-1","index":0,"type":"rectangle","content":""},{"id":"label-1","index":1,"type":"text","content":"Label"},{"id":"image-1","index":2,"type":"image","content":"","displayName":"Backdrop"}]}"""
         var editJson: String? = null
         every { port.applyEdit(any()) } answers {
             editJson = firstArg()
@@ -46,6 +46,14 @@ class CanvasToolTest {
                 .jsonArray
                 .first()
                 .jsonObject["id"]!!
+                .jsonPrimitive.content,
+        )
+        assertEquals(
+            "Backdrop",
+            layers["layers"]!!
+                .jsonArray
+                .first()
+                .jsonObject["displayName"]!!
                 .jsonPrimitive.content,
         )
 
@@ -72,6 +80,52 @@ class CanvasToolTest {
                 .single()
                 .jsonPrimitive.content,
         )
+    }
+
+    @Test
+    fun `canvas tool moves stable selected layers before a current layer anchor`() {
+        val port = mockk<CanvasToolPort>()
+        var editJson: String? = null
+        every { port.applyEdit(any()) } answers {
+            editJson = firstArg()
+            "{}"
+        }
+        val tool = CanvasTool(port)
+
+        val result =
+            tool.execute(
+                """{"action":"moveLayers","revision":17,"documentId":"doc-2","selectionIds":["shape-1","shape-2"],"beforeFigureId":"shape-3"}""",
+            )
+
+        assertTrue(result.success)
+        val edit = Json.parseToJsonElement(requireNotNull(editJson)).jsonObject
+        assertEquals("17", edit["revision"]!!.jsonPrimitive.content)
+        assertEquals("doc-2", edit["documentId"]!!.jsonPrimitive.content)
+        assertEquals(setOf("shape-1", "shape-2"), edit["selectionIds"]!!.jsonArray.map { it.jsonPrimitive.content }.toSet())
+        assertEquals("shape-3", edit["layerMove"]!!.jsonObject["beforeFigureId"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `canvas tool renames a layer by stable figure ID`() {
+        val port = mockk<CanvasToolPort>()
+        every { port.snapshot() } returns
+            """{"revision":8,"documentId":"doc-1","figures":[{"id":"shape-1","index":0,"type":"rectangle","content":""}]}"""
+        var editJson: String? = null
+        every { port.applyEdit(any()) } answers {
+            editJson = firstArg()
+            "{}"
+        }
+        val tool = CanvasTool(port)
+
+        val named =
+            tool.execute(
+                """{"action":"setLayerName","revision":8,"documentId":"doc-1","figureId":"shape-1","displayName":"Header"}""",
+            )
+        assertTrue(named.success)
+        val edit = Json.parseToJsonElement(requireNotNull(editJson)).jsonObject
+        val change = edit["nameChanges"]!!.jsonArray.single().jsonObject
+        assertEquals("shape-1", change["figureId"]!!.jsonPrimitive.content)
+        assertEquals("Header", change["displayName"]!!.jsonPrimitive.content)
     }
 
     @Test

@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -31,7 +27,6 @@ import de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit
 import de.heckenmann.visualagent.protocol.CanvasPort
 import de.heckenmann.visualagent.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
 import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.ui.components.ActionIconButton
 import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
 import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
 import de.heckenmann.visualagent.ui.modal.requestConfirmation
@@ -69,6 +64,7 @@ internal fun CanvasPanel(
     var recentOutline by remember(session) { mutableStateOf(shapeStroke) }
     var recentText by remember(session) { mutableStateOf(penColor) }
     var recentStroke by remember(session) { mutableStateOf(penColor) }
+    var layersOpen by remember(session) { mutableStateOf(false) }
     val onEdit = { edit: CanvasEdit ->
         session.mutate { canvasOperations.applyEdit(edit) }
     }
@@ -137,6 +133,8 @@ internal fun CanvasPanel(
             editor = editor,
             gridVisible = session.gridVisible,
             toggleGrid = session::toggleGrid,
+            layersOpen = layersOpen,
+            toggleLayers = { layersOpen = !layersOpen },
             insertRectangle = {
                 val area = editor.insertionArea()
                 session.mode = Mode.SELECT
@@ -229,30 +227,17 @@ internal fun CanvasPanel(
                 }
             },
         )
-        val surfaceModifier = Modifier.weight(1f).fillMaxWidth()
-        if (snapshot != null) {
-            CanvasSurface(
-                snapshot = snapshot,
-                workspace = workspaceFileService,
-                mode = session.mode,
-                editable = session.editable,
-                onEdit = onEdit,
-                onStroke = { points, width, revision ->
-                    session.mutate { canvasOperations.drawStroke(points, recentStroke, width.toDouble(), revision) }
-                },
-                modifier = surfaceModifier,
-                editor = editor,
-                gridVisible = session.gridVisible,
-            )
-        } else {
-            Box(surfaceModifier.canvasSurfaceFrame(), contentAlignment = Alignment.Center) {
-                if (session.busy) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                } else {
-                    ActionIconButton(Icons.Filled.Refresh, "Retry loading canvas", onClick = session::loadIfNeeded)
-                }
-            }
-        }
+        CanvasLayerHost(
+            snapshot = snapshot,
+            session = session,
+            canvasOperations = canvasOperations,
+            workspaceFileService = workspaceFileService,
+            layersOpen = layersOpen,
+            onCloseLayers = { layersOpen = false },
+            recentStroke = recentStroke,
+            onEdit = onEdit,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
             PanelStatus(session.status)
         }

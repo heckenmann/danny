@@ -18,6 +18,7 @@ class CanvasDocumentCodecTest {
                     height = 24.0,
                     content = "Hi",
                     color = "#fff",
+                    displayName = "Greeting",
                 ),
                 CanvasFigureSnapshot(index = 1, type = "rectangle", x = 0.0, y = 0.0, width = 50.0, height = 50.0, color = "#000"),
             )
@@ -33,6 +34,7 @@ class CanvasDocumentCodecTest {
         assertEquals(2, document.figures.size)
         assertEquals(listOf(0, 1), document.figures.map { it.index })
         assertEquals("Hi", document.figures[0].content)
+        assertEquals("Greeting", document.figures[0].displayName)
         assertEquals(snapshot.documentId, document.documentId)
         assertEquals(figures.map { it.id }, document.figures.map { it.id })
     }

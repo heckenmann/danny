@@ -8,18 +8,42 @@ import de.heckenmann.visualagent.protocol.CanvasStackingAction
 internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
     val transforms = edit.transforms.associateBy(CanvasFigureTransform::index)
     val styles = edit.styleChanges.associateBy { it.figureId }
+    val names = edit.nameChanges.associateBy { it.figureId }
+    val layerMove = edit.layerMove
     if (edit.selection.any { it !in figures.indices } ||
         transforms.size != edit.transforms.size ||
         transforms.keys.any { it !in figures.indices } ||
         styles.size != edit.styleChanges.size ||
+        names.size != edit.nameChanges.size ||
         styles.keys.any { id -> figures.none { it.id == id } }
     ) {
         throw CanvasOperationException("Invalid canvas edit", "Select existing figures and try again.")
     }
-    if (edit.deleteSelection && (edit.styleChanges.isNotEmpty() || edit.stackingAction != null)) {
+    if (edit.deleteSelection && (edit.styleChanges.isNotEmpty() || edit.nameChanges.isNotEmpty() || edit.stackingAction != null)) {
         throw CanvasOperationException("Invalid canvas edit", "Delete, style and stacking changes must be separate edits.")
     }
+    if (layerMove != null &&
+        (
+            edit.deleteSelection ||
+                transforms.isNotEmpty() ||
+                styles.isNotEmpty() ||
+                names.isNotEmpty() ||
+                edit.stackingAction != null ||
+                edit.selection.isEmpty()
+        )
+    ) {
+        throw CanvasOperationException("Invalid canvas edit", "Move selected layers as a separate edit.")
+    }
     val selectedIds = edit.selection.mapTo(linkedSetOf()) { index -> figures[index].id }
+    if (layerMove != null) {
+        val moved = figures.moveBefore(edit.selection.toSet(), layerMove.beforeFigureId)
+        val selectedIndices = moved.mapIndexedNotNullTo(linkedSetOf()) { index, figure -> index.takeIf { figure.id in selectedIds } }
+        return copy(
+            figureCount = moved.size,
+            figures = moved.mapIndexed { index, figure -> figure.copy(index = index) },
+            selectedFigureIndices = selectedIndices,
+        )
+    }
     val edited =
         if (edit.deleteSelection) {
             figures.filterNot { it.index in edit.selection }.mapIndexed { index, figure -> figure.copy(index = index) }
@@ -27,7 +51,12 @@ internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
             figures.map { figure -> transforms[figure.index]?.let(figure::transformed) ?: figure }
         }
     val styled = edited.map { figure -> styles[figure.id]?.let(figure::styled) ?: figure }
-    val reordered = edit.stackingAction?.let { styled.reorder(edit.selection.toSet(), it) } ?: styled
+    val named =
+        styled.map { figure ->
+            names[figure.id]?.let { figure.copy(displayName = it.displayName?.trim()?.takeIf(String::isNotEmpty)) }
+                ?: figure
+        }
+    val reordered = edit.stackingAction?.let { named.reorder(edit.selection.toSet(), it) } ?: named
     val selectedIndices = reordered.mapIndexedNotNullTo(linkedSetOf()) { index, figure -> index.takeIf { figure.id in selectedIds } }
     return copy(
         figureCount = reordered.size,
@@ -101,6 +130,42 @@ private fun List<CanvasFigureSnapshot>.reorder(
             }
     }
     return reordered.flatten()
+}
+
+/** `beforeFigureId` is in front-to-back order; the stored list itself is back-to-front. */
+private fun List<CanvasFigureSnapshot>.moveBefore(
+    selectedIndices: Set<Int>,
+    beforeFigureId: String?,
+): List<CanvasFigureSnapshot> {
+    val blocks = layerBlocks()
+    val selectedIds = selectedIndices.mapNotNullTo(hashSetOf()) { index -> getOrNull(index)?.id }
+    val selectedBlocks = blocks.filter { block -> block.any { it.id in selectedIds } }.toSet()
+    if (selectedBlocks.isEmpty()) return this
+    val target =
+        beforeFigureId?.let { id -> blocks.firstOrNull { block -> block.any { it.id == id } } }
+            ?: if (beforeFigureId == null) {
+                null
+            } else {
+                throw CanvasOperationException("Layer not found", "Refresh the layer list and try again.", retryable = true)
+            }
+    if (target in selectedBlocks) return this
+
+    val reordered = blocks.toMutableList()
+    val moving = reordered.filter { it in selectedBlocks }
+    reordered.removeAll(selectedBlocks)
+    val insertionIndex = if (target == null) 0 else reordered.indexOf(target) + 1
+    reordered.addAll(insertionIndex, moving)
+    return reordered.flatten()
+}
+
+private fun List<CanvasFigureSnapshot>.layerBlocks(): List<List<CanvasFigureSnapshot>> {
+    val blocks = mutableListOf<MutableList<CanvasFigureSnapshot>>()
+    val blockByKey = mutableMapOf<String, MutableList<CanvasFigureSnapshot>>()
+    for (figure in this) {
+        val key = figure.mindMapId?.let { "mind-map:$it" } ?: "figure:${figure.id}"
+        blockByKey.getOrPut(key) { mutableListOf<CanvasFigureSnapshot>().also(blocks::add) } += figure
+    }
+    return blocks
 }
 
 private fun CanvasFigureSnapshot.transformed(transform: CanvasFigureTransform): CanvasFigureSnapshot {

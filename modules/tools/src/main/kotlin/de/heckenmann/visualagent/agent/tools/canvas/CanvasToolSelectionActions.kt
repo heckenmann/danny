@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.agent.tools.canvas
 
 import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
 import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.visualagent.agent.tools.string
 import de.heckenmann.visualagent.agent.tools.success
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -27,6 +28,7 @@ internal fun CanvasToolPort.layers(): ToolResult {
                 put("index", figure["index"]?.jsonPrimitive?.content?.toIntOrNull() ?: -1)
                 val type = figure["type"]?.jsonPrimitive?.content.orEmpty()
                 val role = figure["mindMapRole"]?.jsonPrimitive?.content
+                figure["displayName"]?.jsonPrimitive?.content?.let { put("displayName", it) }
                 put("type", type)
                 figure["mindMapId"]?.let { put("mindMapId", it) }
                 figure["mindMapNodeId"]?.let { put("mindMapNodeId", it) }
@@ -104,6 +106,56 @@ internal fun CanvasToolPort.stack(
 ): ToolResult {
     require(action in STACKING_ACTIONS) { "Unsupported stacking action." }
     return success(CanvasToolConstants.TOOL_ID, applyEdit(selectionEdit(input).with("stackingAction", JsonPrimitive(action)).toString()))
+}
+
+internal fun CanvasToolPort.moveLayers(input: JsonObject): ToolResult {
+    val layerMove =
+        buildJsonObject {
+            put("beforeFigureId", input.string("beforeFigureId"))
+        }
+    return success(
+        CanvasToolConstants.TOOL_ID,
+        applyEdit(selectionEdit(input).with("layerMove", layerMove).toString()),
+    )
+}
+
+internal fun CanvasToolPort.setLayerName(input: JsonObject): ToolResult {
+    val id = input.string("figureId") ?: error("Provide the stable figureId returned by getLayers.")
+    val current = Json.parseToJsonElement(snapshot()).jsonObject
+    val revision = input["revision"]?.jsonPrimitive?.longOrNull ?: error("Provide the revision returned by get.")
+    val documentId = input.string("documentId") ?: error("Provide the documentId returned by get.")
+    require(current["revision"]?.jsonPrimitive?.longOrNull == revision && current.string("documentId") == documentId) {
+        "Canvas changed. Call get and retry with the current revision, documentId and figureId."
+    }
+    val figure =
+        current["figures"]
+            ?.jsonArray
+            .orEmpty()
+            .firstOrNull { it.jsonObject.string("id") == id }
+            ?.jsonObject
+    require(figure != null) { "The layer no longer exists. Call getLayers and retry with a current figureId." }
+    require(figure["mindMapId"] == null) { "Rename mind-map nodes through their node text; grouped map layers cannot be renamed." }
+    val name = input.string("displayName")?.trim()?.takeIf(String::isNotEmpty)
+    return success(
+        CanvasToolConstants.TOOL_ID,
+        applyEdit(
+            buildJsonObject {
+                put("revision", revision)
+                put("documentId", documentId)
+                put(
+                    "nameChanges",
+                    buildJsonArray {
+                        add(
+                            buildJsonObject {
+                                put("figureId", id)
+                                name?.let { put("displayName", it) }
+                            },
+                        )
+                    },
+                )
+            }.toString(),
+        ),
+    )
 }
 
 private fun selectionEdit(input: JsonObject): JsonObject {
