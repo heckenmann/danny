@@ -113,6 +113,7 @@ class SpringSettingsPort(
             showPanelLabels = settings.showPanelLabels
             autoRevealWorkspacePanels = settings.autoRevealWorkspacePanels
             workspaceEdgeScrollingEnabled = settings.workspaceEdgeScrollingEnabled
+            autoOpenCanvasOnModelDraw = settings.autoOpenCanvasOnModelDraw
             contextLength = settings.contextLength
             loadLimit = settings.loadLimit
             maxParallelSubAgents = settings.maxParallelSubAgents
@@ -148,6 +149,7 @@ private fun AppConfigBean.toProtocol(providerCatalog: ProviderCatalogService): S
         showPanelLabels = showPanelLabels,
         autoRevealWorkspacePanels = autoRevealWorkspacePanels,
         workspaceEdgeScrollingEnabled = workspaceEdgeScrollingEnabled,
+        autoOpenCanvasOnModelDraw = autoOpenCanvasOnModelDraw,
         contextLength = contextLength,
         loadLimit = loadLimit,
         maxParallelSubAgents = maxParallelSubAgents,

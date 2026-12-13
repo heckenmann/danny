@@ -67,6 +67,7 @@ internal fun WindowBody(
             CanvasPanel(
                 canvasOperations = panelServices.canvas,
                 workspaceFileService = panelServices.workspaceFiles,
+                settingsPort = panelServices.settings,
                 modalRequester = panelServices.modalRequester,
                 activityPort = panelServices.activity,
                 session = canvasWorkspace.session,

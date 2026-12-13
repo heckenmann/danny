@@ -43,6 +43,9 @@ class AppConfigPersistenceBinder(
         appConfigBean.workspaceEdgeScrollingEnabled =
             preferenceStore.getPreference(AppConfigBean.KEY_UI_WORKSPACE_EDGE_SCROLLING)?.toBooleanStrictOrNull()
                 ?: appConfigBean.workspaceEdgeScrollingEnabled
+        appConfigBean.autoOpenCanvasOnModelDraw =
+            preferenceStore.getPreference(AppConfigBean.KEY_UI_AUTO_OPEN_CANVAS_ON_MODEL_DRAW)?.toBooleanStrictOrNull()
+                ?: appConfigBean.autoOpenCanvasOnModelDraw
         appConfigBean.conversationInputPlacement =
             ConversationInputPlacement.fromString(
                 preferenceStore.getPreference(AppConfigBean.KEY_UI_CONVERSATION_INPUT_PLACEMENT),

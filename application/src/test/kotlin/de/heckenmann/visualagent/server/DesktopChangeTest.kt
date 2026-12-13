@@ -53,12 +53,16 @@ class DesktopChangeTest {
                 "canvas",
                 inputJson = """{"action":"drawText","text":"private"}""",
                 context = emptyMap(),
-                result = ToolResult("canvas", true, ""),
+                result = ToolResult("canvas", true, "", canvasVisibleChange = true),
                 startedAtUtc = Instant.EPOCH,
                 finishedAtUtc = Instant.EPOCH,
                 durationMillis = 0,
             )
         assertEquals("Canvas", event.changedArea())
+        assertNull(event.copy(result = event.result.copy(canvasVisibleChange = false)).changedArea())
+        assertNull(
+            event.copy(inputJson = """{"action":"setLayerName"}""", result = event.result.copy(canvasVisibleChange = false)).changedArea(),
+        )
         assertNull(event.copy(inputJson = """{"action":"get"}""").changedArea())
         assertNull(event.copy(result = event.result.copy(success = false)).changedArea())
         assertEquals("Todos", event.copy(toolId = "todos", inputJson = """{"action":"add"}""").changedArea())

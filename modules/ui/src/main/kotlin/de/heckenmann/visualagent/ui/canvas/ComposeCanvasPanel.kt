@@ -30,8 +30,10 @@ import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit
 import de.heckenmann.visualagent.protocol.CanvasPort
 import de.heckenmann.visualagent.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
+import de.heckenmann.visualagent.protocol.SettingsPort
 import de.heckenmann.visualagent.protocol.WorkspaceFilePort
 import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
+import de.heckenmann.visualagent.ui.modal.ComposeContentModal
 import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
 import de.heckenmann.visualagent.ui.modal.requestConfirmation
 import de.heckenmann.visualagent.ui.status.PanelStatus
@@ -54,6 +56,7 @@ internal fun CanvasPanel(
     activityPort: ActivityPort,
     session: CanvasPanelSession = rememberCanvasPanelSession(canvasOperations, activityPort),
     openFiles: (() -> Unit)? = null,
+    settingsPort: SettingsPort? = null,
 ) {
     val snapshot = session.snapshot
     val editor = session.editor
@@ -142,6 +145,15 @@ internal fun CanvasPanel(
             toggleGrid = session::toggleGrid,
             layersOpen = layersOpen,
             toggleLayers = { layersOpen = !layersOpen },
+            openSettings = {
+                settingsPort?.let { port ->
+                    modalRequester.request(
+                        ComposeContentModal("Canvas Settings") { dismiss ->
+                            CanvasSettingsContent(port, dismiss)
+                        },
+                    )
+                }
+            },
             insertRectangle = {
                 val area = editor.insertionArea()
                 session.mode = Mode.SELECT

@@ -37,4 +37,19 @@ class AppConfigPersistenceBinderTest {
 
         assertNull(invalid.uiScalePercent)
     }
+
+    @Test
+    fun `canvas auto-open preference defaults on and restores an explicit off value`() {
+        val preferences = NoOpPreferenceStore()
+        val fresh = AppConfigBean()
+        AppConfigPersistenceBinder(preferences, fresh, "test.db").bind()
+        assertEquals(true, fresh.autoOpenCanvasOnModelDraw)
+
+        AppConfigBean(preferences).apply { autoOpenCanvasOnModelDraw = false }.save()
+        val restored = AppConfigBean()
+        AppConfigPersistenceBinder(preferences, restored, "test.db").bind()
+
+        assertEquals("false", preferences.getPreference(AppConfigBean.KEY_UI_AUTO_OPEN_CANVAS_ON_MODEL_DRAW))
+        assertEquals(false, restored.autoOpenCanvasOnModelDraw)
+    }
 }

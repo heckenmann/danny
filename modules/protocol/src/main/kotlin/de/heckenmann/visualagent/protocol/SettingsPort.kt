@@ -50,6 +50,7 @@ interface SettingsPort {
 /** Ownership boundaries for explicit, independently saved settings drafts. */
 enum class SettingsSection {
     APPEARANCE,
+    CANVAS,
     CONVERSATION,
     AGENT,
     MODEL,
@@ -85,6 +86,7 @@ data class SettingsSnapshot(
     val maxAgentTurns: Int = DEFAULT_MAX_AGENT_TURNS,
     val autoRevealWorkspacePanels: Boolean = true,
     val workspaceEdgeScrollingEnabled: Boolean = true,
+    val autoOpenCanvasOnModelDraw: Boolean = true,
 )
 
 /**

@@ -71,6 +71,15 @@ class SettingsSectionUpdatesTest {
         verify(exactly = 0) { catalog.setActiveSelection(any(), any()) }
     }
 
+    @Test fun `canvas preference defaults on and saves an explicit off value without touching appearance settings`() {
+        config.fontSize = 19
+        assertTrue(port.snapshot().autoOpenCanvasOnModelDraw)
+        port.saveSection(SettingsSection.CANVAS, SettingsSnapshot(autoOpenCanvasOnModelDraw = false))
+        assertEquals(false, port.snapshot().autoOpenCanvasOnModelDraw)
+        assertEquals(19, config.fontSize)
+        assertEquals(mapOf("ui.canvas.auto.open.on.model.draw" to "false"), store.values)
+    }
+
     @Test fun `agent and conversation sections preserve each others values`() {
         config.contextLength = 65536
         config.followUpSuggestionCount = 5

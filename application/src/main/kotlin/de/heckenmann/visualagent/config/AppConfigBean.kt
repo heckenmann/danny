@@ -41,6 +41,9 @@ class AppConfigBean(
 
     /** Whether hovering near a horizontal workspace edge scrolls the panel row. */
     var workspaceEdgeScrollingEnabled: Boolean = true
+
+    /** Whether a successful model drawing change opens the Canvas workspace panel. */
+    var autoOpenCanvasOnModelDraw: Boolean = true
     var conversationInputPlacement: ConversationInputPlacement = ConversationInputPlacement.CONVERSATION_MESSAGE
     var browserDefault: String = "firefox"
     override var contextLength: Int = 4096
@@ -178,6 +181,7 @@ class AppConfigBean(
         preferenceStore.setPreference(KEY_UI_CONVERSATION_INPUT_PLACEMENT, conversationInputPlacement.name)
         preferenceStore.setPreference(KEY_UI_AUTO_REVEAL_WORKSPACE_PANELS, autoRevealWorkspacePanels.toString())
         preferenceStore.setPreference(KEY_UI_WORKSPACE_EDGE_SCROLLING, workspaceEdgeScrollingEnabled.toString())
+        preferenceStore.setPreference(KEY_UI_AUTO_OPEN_CANVAS_ON_MODEL_DRAW, autoOpenCanvasOnModelDraw.toString())
         preferenceStore.setPreference(KEY_BROWSER_DEFAULT, browserDefault)
         preferenceStore.setPreference(KEY_SESSION_CONTEXT_LENGTH, contextLength.toString())
         preferenceStore.setPreference(KEY_SESSION_LOAD_LIMIT, loadLimit.toString())
@@ -225,6 +229,7 @@ class AppConfigBean(
             KEY_UI_SHOW_PANEL_LABELS to showPanelLabels.toString(),
             KEY_UI_AUTO_REVEAL_WORKSPACE_PANELS to autoRevealWorkspacePanels.toString(),
             KEY_UI_WORKSPACE_EDGE_SCROLLING to workspaceEdgeScrollingEnabled.toString(),
+            KEY_UI_AUTO_OPEN_CANVAS_ON_MODEL_DRAW to autoOpenCanvasOnModelDraw.toString(),
             KEY_UI_CONVERSATION_INPUT_PLACEMENT to conversationInputPlacement.name,
             KEY_BROWSER_DEFAULT to browserDefault,
             KEY_SESSION_CONTEXT_LENGTH to contextLength.toString(),
@@ -262,6 +267,7 @@ class AppConfigBean(
         internal const val KEY_UI_SHOW_PANEL_LABELS = "ui.navigation.show.panel.labels"
         internal const val KEY_UI_AUTO_REVEAL_WORKSPACE_PANELS = "ui.workspace.auto.reveal.panels"
         internal const val KEY_UI_WORKSPACE_EDGE_SCROLLING = "ui.workspace.edge.scrolling"
+        internal const val KEY_UI_AUTO_OPEN_CANVAS_ON_MODEL_DRAW = "ui.canvas.auto.open.on.model.draw"
         internal const val KEY_UI_CONVERSATION_INPUT_PLACEMENT = "ui.conversation.input.placement"
         internal const val KEY_BROWSER_DEFAULT = "browser.default"
         internal const val KEY_SESSION_CONTEXT_LENGTH = "session.context.length"
