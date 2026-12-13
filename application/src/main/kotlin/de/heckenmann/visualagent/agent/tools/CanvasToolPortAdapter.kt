@@ -119,6 +119,11 @@ class CanvasToolPortAdapter(
         width: Double,
     ): String = modelChange("drawLine") { encode(canvas.drawLine(x1, y1, x2, y2, color, width)) }
 
+    override fun applyConnectorEdit(json: String): String =
+        modelChange("connectorEdit") {
+            encode(canvas.applyConnectorEdit(Json.decodeFromString<de.heckenmann.visualagent.protocol.CanvasConnectorEdit>(json)))
+        }
+
     override fun drawStroke(
         points: List<ToolCanvasPoint>,
         color: String,

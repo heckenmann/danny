@@ -11,7 +11,7 @@ import kotlinx.serialization.json.Json
  */
 internal object CanvasDocumentCodec {
     /** Current document format version. */
-    const val VERSION: Int = 6
+    const val VERSION: Int = 7
     const val MAX_CHANGE_RECORDS: Int = 500
 
     /** Encodes the given canvas snapshot as stable UTF-8 text. */
@@ -53,6 +53,10 @@ internal object CanvasDocumentCodec {
                 projected
             }
         val resolvedDocumentId = document.documentId.takeIf { document.version >= 3 } ?: "legacy-canvas"
+        val bindableIds =
+            ordered
+                .filter { it.type in setOf("rectangle", "circle", "triangle") && it.mindMapRole != "connector" }
+                .mapTo(hashSetOf(), CanvasFigureSnapshot::id)
         require(document.changes.size <= MAX_CHANGE_RECORDS) { "Canvas document contains too many change records." }
         require(
             document.changes.all { change ->
@@ -77,7 +81,13 @@ internal object CanvasDocumentCodec {
             figureOrderIds = ordered.map(CanvasFigureSnapshot::id),
             figures =
                 ordered.mapIndexed { index, figure ->
-                    figure.copy(index = index, id = figure.id.takeIf { document.version >= 3 } ?: "legacy-canvas:$index")
+                    val id = figure.id.takeIf { document.version >= 3 } ?: "legacy-canvas:$index"
+                    figure.copy(
+                        index = index,
+                        id = id,
+                        startBinding = figure.startBinding?.takeIf { it in bindableIds },
+                        endBinding = figure.endBinding?.takeIf { it in bindableIds },
+                    )
                 },
         )
     }

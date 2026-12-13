@@ -80,7 +80,19 @@ class CanvasParityTest {
         withCanvasService { service, workspace ->
             val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace))
             val actions =
-                listOf("zoomIn", "zoomOut", "fitDrawing", "resetView", "showGrid", "hideGrid", "selectMode", "penMode", "panMode", "panBy")
+                listOf(
+                    "zoomIn",
+                    "zoomOut",
+                    "fitDrawing",
+                    "resetView",
+                    "showGrid",
+                    "hideGrid",
+                    "selectMode",
+                    "penMode",
+                    "panMode",
+                    "connectorMode",
+                    "panBy",
+                )
             actions.forEach { action ->
                 assertTrue(tool.execute("""{"action":"$action","deltaX":10,"deltaY":20}""").success)
             }

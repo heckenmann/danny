@@ -59,6 +59,10 @@ interface CanvasPort {
         width: Double,
     ): CanvasSnapshot
 
+    /** Creates, binds, reconnects, or detaches an arrow connector atomically. */
+    fun applyConnectorEdit(edit: CanvasConnectorEdit): CanvasSnapshot =
+        throw UnsupportedOperationException("Canvas connectors are not available")
+
     /** Adds a freehand stroke against the document revision observed when the gesture started. */
     fun drawStroke(
         points: List<CanvasPoint>,
@@ -206,6 +210,12 @@ data class CanvasFigureSnapshot(
     val id: String = "",
     /** Optional presentation-only label for this layer. */
     val displayName: String? = null,
+    /** Stable ID of the figure attached to the arrow's start endpoint. */
+    val startBinding: String? = null,
+    /** Stable ID of the figure attached to the arrow's end endpoint. */
+    val endBinding: String? = null,
+    /** Stroke pattern for line and arrow figures: solid, dashed, or dotted. */
+    val strokeStyle: String = "solid",
 )
 
 /** Point used by freehand canvas strokes. */

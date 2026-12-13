@@ -219,6 +219,11 @@ internal object CanvasLayoutValidator {
         firstBounds: CanvasGeometryBounds,
         secondBounds: CanvasGeometryBounds,
     ): Boolean {
+        if ((first.type == "arrow" && (first.startBinding == second.id || first.endBinding == second.id)) ||
+            (second.type == "arrow" && (second.startBinding == first.id || second.endBinding == first.id))
+        ) {
+            return true
+        }
         if (first.mindMapId != null && first.mindMapId == second.mindMapId) {
             if (first.mindMapNodeId == second.mindMapNodeId) return true
             if (first.mindMapRole == "connector" || second.mindMapRole == "connector") return true

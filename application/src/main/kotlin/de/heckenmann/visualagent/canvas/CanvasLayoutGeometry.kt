@@ -38,7 +38,7 @@ internal fun CanvasFigureSnapshot.layoutBounds(): CanvasGeometryBounds {
     val lineEnd = points.lastOrNull() ?: CanvasPoint(width, height)
     val lineBend = bend
     val curvedLineBounds =
-        if (type == "line" && lineBend != null) {
+        if (type in setOf("line", "arrow") && lineBend != null) {
             val start = CanvasPoint(x + lineStart.x, y + lineStart.y)
             val end = CanvasPoint(x + lineEnd.x, y + lineEnd.y)
             val control = CanvasPoint((start.x + end.x) / 2.0 + lineBend.x, (start.y + end.y) / 2.0 + lineBend.y)
@@ -49,7 +49,7 @@ internal fun CanvasFigureSnapshot.layoutBounds(): CanvasGeometryBounds {
     val relativePoints =
         when {
             points.isNotEmpty() -> points
-            type == "line" -> listOf(CanvasPoint(0.0, 0.0), CanvasPoint(width, height))
+            type in setOf("line", "arrow") -> listOf(CanvasPoint(0.0, 0.0), CanvasPoint(width, height))
             else -> emptyList()
         }
     val raw =
@@ -60,8 +60,13 @@ internal fun CanvasFigureSnapshot.layoutBounds(): CanvasGeometryBounds {
         } else {
             CanvasGeometryBounds(x, y, x + width, y + height)
         }
-    val hasStroke = type in setOf("line", "stroke") || !strokeColor.isNullOrBlank()
-    val stroke = if (hasStroke) strokeWidth.coerceAtLeast(1.0) / 2.0 else 0.0
+    val hasStroke = type in setOf("line", "arrow", "stroke") || !strokeColor.isNullOrBlank()
+    val stroke =
+        when {
+            type == "arrow" -> maxOf(8.0, strokeWidth.coerceAtLeast(1.0) * 4.0)
+            hasStroke -> strokeWidth.coerceAtLeast(1.0) / 2.0
+            else -> 0.0
+        }
     val angle = Math.toRadians(rotation)
     if (abs(angle) < 1e-10) return raw.expanded(stroke)
     val cosine = cos(angle)

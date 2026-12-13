@@ -1,11 +1,40 @@
 package de.heckenmann.visualagent.canvas
 
 import de.heckenmann.visualagent.image.RgbaPngEncoder
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 import org.junit.jupiter.api.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertTrue
 
 class CanvasPngRendererTest {
+    @Test
+    fun `dotted arrow renders separate dots at short regular intervals`() {
+        val arrow =
+            CanvasFigureSnapshot(
+                index = 0,
+                type = "arrow",
+                x = 10.0,
+                y = 40.0,
+                width = 80.0,
+                height = 0.0,
+                color = "#FFFFFFFF",
+                strokeWidth = 2.0,
+                points = listOf(CanvasPoint(0.0, 0.0), CanvasPoint(80.0, 0.0)),
+                strokeStyle = "dotted",
+            )
+        val snapshot = CanvasSnapshot(figureCount = 1, zoomPercent = 100, gridVisible = true, figures = listOf(arrow))
+        val bytes = CanvasPngRenderer.render(snapshot, 120, 80)
+
+        Image.makeFromEncoded(bytes).use { image ->
+            Bitmap.makeFromImage(image).use { bitmap ->
+                assertTrue(bitmap.getColor(10, 40) == 0xFFFFFFFF.toInt(), "The start of a dotted arrow should be painted.")
+                assertTrue(bitmap.getColor(13, 40) == BACKGROUND, "A dotted arrow should leave a visible gap.")
+                assertTrue(bitmap.getColor(15, 40) == 0xFFFFFFFF.toInt(), "Dots should repeat along long segments.")
+            }
+        }
+    }
+
     @Test
     fun `selection state is excluded from PNG captures`() {
         val figure = CanvasFigureSnapshot(0, "rectangle", 10.0, 10.0, 50.0, 40.0, color = "#ff0000")
@@ -47,6 +76,18 @@ class CanvasPngRendererTest {
                     width = 50.0,
                     height = 20.0,
                     color = "#8BE9FD",
+                ),
+                CanvasFigureSnapshot(
+                    index = 7,
+                    type = "arrow",
+                    x = 70.0,
+                    y = 70.0,
+                    width = 60.0,
+                    height = 45.0,
+                    color = "#ff0000",
+                    strokeWidth = 3.0,
+                    points = listOf(CanvasPoint(0.0, 0.0), CanvasPoint(60.0, 45.0)),
+                    strokeStyle = "dotted",
                 ),
                 CanvasFigureSnapshot(
                     index = 3,
@@ -174,4 +215,8 @@ class CanvasPngRendererTest {
             bytes[5] == 0x0A.toByte() &&
             bytes[6] == 0x1A.toByte() &&
             bytes[7] == 0x0A.toByte()
+
+    private companion object {
+        const val BACKGROUND = 0xFF191A21.toInt()
+    }
 }

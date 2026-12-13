@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.server
 
 import com.google.protobuf.ByteString
 import de.heckenmann.visualagent.protocol.CanvasCircleInput
+import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
 import de.heckenmann.visualagent.protocol.CanvasLineInput
 import de.heckenmann.visualagent.protocol.CanvasMoveInput
 import de.heckenmann.visualagent.protocol.CanvasOpenInput
@@ -73,6 +74,11 @@ class GrpcDesktopCanvasService(
         val input = Json.decodeFromString<CanvasLineInput>(request.json)
         canvas.drawLine(input.x1, input.y1, input.x2, input.y2, input.color, input.width)
     }
+
+    override fun applyConnectorEdit(
+        request: DesktopCanvasValue,
+        responseObserver: StreamObserver<DesktopCanvasValue>,
+    ) = value(responseObserver) { canvas.applyConnectorEdit(Json.decodeFromString<CanvasConnectorEdit>(request.json)) }
 
     override fun drawStroke(
         request: DesktopCanvasValue,

@@ -42,6 +42,7 @@ internal fun InMemoryCanvasService.queryCanvasChanges(
     }
 
 internal fun InMemoryCanvasService.persistMutation(): CanvasSnapshot {
+    propagateConnectorBindings()
     val previous = lastCommittedSnapshot
     val candidate = toSnapshot()
     if (previous.documentId == candidate.documentId &&

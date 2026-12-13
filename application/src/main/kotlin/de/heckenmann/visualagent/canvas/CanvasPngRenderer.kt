@@ -90,7 +90,7 @@ object CanvasPngRenderer {
                         canvas.drawOval(bounds, paint)
                     }
                 }
-                "line" -> drawSegment(canvas, figure, bounds, paint)
+                "line", "arrow" -> drawSegment(canvas, figure, bounds, paint)
                 "stroke" ->
                     figure.points.zipWithNext().forEach { (start, end) ->
                         canvas.drawLine(
@@ -128,14 +128,79 @@ object CanvasPngRenderer {
         val x2 = bounds.left + end.x.toFloat()
         val y2 = bounds.top + end.y.toFloat()
         val bend = figure.bend
-        if (bend == null) {
-            canvas.drawLine(x1, y1, x2, y2, paint)
-        } else {
+        val controlX = (x1 + x2) / 2 + (bend?.x?.toFloat() ?: 0f)
+        val controlY = (y1 + y2) / 2 + (bend?.y?.toFloat() ?: 0f)
+        val curve =
+            List(33) { index ->
+                val t = index / 32f
+                val inverse = 1 - t
+                (inverse * inverse * x1 + 2 * inverse * t * controlX + t * t * x2) to
+                    (inverse * inverse * y1 + 2 * inverse * t * controlY + t * t * y2)
+            }
+        if (figure.strokeStyle == "solid") {
             paint.mode = PaintMode.STROKE
             PathBuilder().use { builder ->
-                builder.moveTo(x1, y1).quadTo((x1 + x2) / 2 + bend.x.toFloat(), (y1 + y2) / 2 + bend.y.toFloat(), x2, y2)
+                builder.moveTo(x1, y1)
+                bend?.let { builder.quadTo(controlX, controlY, x2, y2) } ?: builder.lineTo(x2, y2)
                 builder.detach().use { canvas.drawPath(it, paint) }
             }
+        } else {
+            val stroke = figure.strokeWidth.toFloat().coerceAtLeast(1f)
+            val dash = if (figure.strokeStyle == "dotted") stroke * 0.6f else stroke * 4f
+            val gap = if (figure.strokeStyle == "dotted") stroke * 1.8f else dash * 0.75f
+            val period = dash + gap
+            paint.mode = PaintMode.STROKE
+            var distance = 0f
+            curve.zipWithNext().forEach { (start, end) ->
+                val dx = end.first - start.first
+                val dy = end.second - start.second
+                val segmentLength = kotlin.math.sqrt(dx * dx + dy * dy)
+                var segmentOffset = 0f
+                while (segmentOffset < segmentLength) {
+                    val phase = distance % period
+                    val drawing = phase < dash
+                    val step = minOf(if (drawing) dash - phase else period - phase, segmentLength - segmentOffset)
+                    if (drawing) {
+                        val from = segmentOffset / segmentLength
+                        val to = (segmentOffset + step) / segmentLength
+                        canvas.drawLine(
+                            start.first + dx * from,
+                            start.second + dy * from,
+                            start.first + dx * to,
+                            start.second + dy * to,
+                            paint,
+                        )
+                    }
+                    val safeStep = step.coerceAtLeast(0.001f)
+                    segmentOffset += safeStep
+                    distance += safeStep
+                }
+            }
+        }
+        if (figure.type == "arrow") {
+            var dx = x2 - controlX
+            var dy = y2 - controlY
+            if (dx == 0f && dy == 0f) {
+                dx = x2 - x1
+                dy = y2 - y1
+            }
+            val headLength = maxOf(8f, figure.strokeWidth.toFloat() * 4f)
+            val angle = kotlin.math.atan2(dy, dx)
+            val spread = 0.48f
+            canvas.drawLine(
+                x2,
+                y2,
+                x2 - headLength * kotlin.math.cos(angle - spread),
+                y2 - headLength * kotlin.math.sin(angle - spread),
+                paint,
+            )
+            canvas.drawLine(
+                x2,
+                y2,
+                x2 - headLength * kotlin.math.cos(angle + spread),
+                y2 - headLength * kotlin.math.sin(angle + spread),
+                paint,
+            )
         }
     }
 

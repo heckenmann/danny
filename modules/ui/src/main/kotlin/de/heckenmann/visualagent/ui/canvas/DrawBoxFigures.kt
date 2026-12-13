@@ -12,6 +12,7 @@ import de.heckenmann.visualagent.protocol.parseHexColor
 import io.ak1.drawbox.SelectionChromeStyle
 import io.ak1.drawbox.domain.model.Element
 import io.ak1.drawbox.domain.model.ShapeType
+import io.ak1.drawbox.domain.model.StrokeStyle
 import io.ak1.drawbox.domain.model.bounds
 import io.ak1.drawbox.domain.model.positions
 import org.jetbrains.skia.EncodedImageFormat
@@ -27,6 +28,7 @@ internal fun ColorScheme.canvasSelectionStyle(): SelectionChromeStyle = Selectio
 internal fun CanvasFigureSnapshot.toDrawBox(
     image: CanvasImageTexture?,
     scheme: ColorScheme,
+    figureIndicesById: Map<String, Int> = emptyMap(),
 ): Element {
     val id = index.toString()
     val origin = Offset(x.toFloat(), y.toFloat())
@@ -79,14 +81,17 @@ internal fun CanvasFigureSnapshot.toDrawBox(
                     rotation = rotation,
                 )
             }
-        "line" ->
+        "line", "arrow" ->
             Element.Shape(
                 id = id,
-                shapeType = ShapeType.LINE,
+                shapeType = if (type == "arrow") ShapeType.ARROW else ShapeType.LINE,
                 points = if (points.size == 2) points.map { origin + it.toOffset() } else corners,
                 strokeColor = color,
                 strokeWidth = strokeWidth.toFloat(),
                 bend = bend?.toOffset() ?: Offset.Zero,
+                strokeStyle = strokeStyle.toDrawBoxStrokeStyle(),
+                startBinding = startBinding?.let(figureIndicesById::get)?.toString(),
+                endBinding = endBinding?.let(figureIndicesById::get)?.toString(),
                 zIndex = index,
                 rotation = rotation,
             )
@@ -146,13 +151,14 @@ private fun ellipseTexture(color: Color): ByteArray =
 internal fun Element.toCanvasTransform(): CanvasFigureTransform {
     val bounds = bounds()
     val origin = bounds.topLeft
+    val shape = this as? Element.Shape
     val editablePoints =
         when (this) {
             is Element.Path -> positions
-            is Element.Shape -> if (shapeType == ShapeType.LINE) points else emptyList()
+            is Element.Shape -> if (shapeType == ShapeType.LINE || shapeType == ShapeType.ARROW) points else emptyList()
             else -> emptyList()
         }
-    val bend = (this as? Element.Shape)?.bend?.takeUnless { it == Offset.Zero }
+    val bend = shape?.bend?.takeUnless { it == Offset.Zero }
     return CanvasFigureTransform(
         index = id.toInt(),
         x = origin.x.toDouble(),
@@ -162,8 +168,26 @@ internal fun Element.toCanvasTransform(): CanvasFigureTransform {
         points = editablePoints.map { (it - origin).toCanvasPoint() },
         rotation = rotation.toDouble(),
         bend = bend?.toCanvasPoint(),
+        startBinding = shape?.startBinding,
+        endBinding = shape?.endBinding,
+        updateBindings = shape?.shapeType == ShapeType.ARROW,
+        strokeStyle = shape?.strokeStyle?.toCanvasStrokeStyle(),
     )
 }
+
+private fun String.toDrawBoxStrokeStyle(): StrokeStyle =
+    when (lowercase()) {
+        "dashed" -> StrokeStyle.DASHED
+        "dotted" -> StrokeStyle.DOTTED
+        else -> StrokeStyle.SOLID
+    }
+
+private fun StrokeStyle.toCanvasStrokeStyle(): String =
+    when (this) {
+        StrokeStyle.DASHED -> "dashed"
+        StrokeStyle.DOTTED -> "dotted"
+        else -> "solid"
+    }
 
 internal fun Offset.toCanvasPoint(): CanvasPoint = CanvasPoint(x.toDouble(), y.toDouble())
 

@@ -109,11 +109,13 @@ class CanvasTool(
                     "selectMode",
                     "penMode",
                     "panMode",
+                    "connectorMode",
                     -> success(CanvasToolConstants.TOOL_ID, canvas.changeView(action, 0.0, 0.0))
                     "clear" -> success(CanvasToolConstants.TOOL_ID, canvas.clear())
                     "drawText" -> drawText(input)
                     "drawRect" -> drawRect(input)
                     "drawLine" -> drawLine(input)
+                    "editConnector" -> canvas.applyConnectorEdit(input)
                     "drawStroke" -> drawStroke(input)
                     "drawCircle" -> drawCircle(input)
                     "importSvg" -> importSvg(input)
