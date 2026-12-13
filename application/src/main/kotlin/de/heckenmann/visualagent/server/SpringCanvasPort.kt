@@ -148,6 +148,7 @@ private fun ApplicationCanvasSnapshot.toProtocol(): CanvasSnapshot =
         viewGeneration = viewGeneration,
         appliedView = appliedView,
         documentId = documentId,
+        latestChange = latestChange,
     )
 
 private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =

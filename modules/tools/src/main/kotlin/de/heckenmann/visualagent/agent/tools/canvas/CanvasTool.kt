@@ -35,8 +35,7 @@ class CanvasTool(
             id = ToolId(CanvasToolConstants.TOOL_ID),
             name = ToolId(CanvasToolConstants.TOOL_ID).toFunctionName(),
             description =
-                "Canvas editor. Call get first; clear/delete/openDocument are destructive. " +
-                    "captureImage attaches; exportPng writes to workspace.",
+                "Canvas editor. changesSince tracks shared edits; clear/delete/openDocument are destructive.",
             help = CanvasToolHelp.reference,
             input = canvasInput,
         )
@@ -64,6 +63,7 @@ class CanvasTool(
                         } else {
                             snapshot()
                         }
+                    "changesSince" -> canvas.changesSince(input)
                     "validateLayout" ->
                         success(
                             CanvasToolConstants.TOOL_ID,

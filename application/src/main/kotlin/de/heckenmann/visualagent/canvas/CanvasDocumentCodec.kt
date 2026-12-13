@@ -1,6 +1,7 @@
 package de.heckenmann.visualagent.canvas
 
 import de.heckenmann.visualagent.model.CanvasMindMap
+import de.heckenmann.visualagent.protocol.CanvasChangeRecord
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -10,11 +11,16 @@ import kotlinx.serialization.json.Json
  */
 internal object CanvasDocumentCodec {
     /** Current document format version. */
-    const val VERSION: Int = 5
+    const val VERSION: Int = 6
+    const val MAX_CHANGE_RECORDS: Int = 500
 
     /** Encodes the given canvas snapshot as stable UTF-8 text. */
-    fun encode(snapshot: CanvasSnapshot): String =
-        json.encodeToString(
+    fun encode(
+        snapshot: CanvasSnapshot,
+        changes: List<CanvasChangeRecord> = emptyList(),
+    ): String {
+        require(changes.size <= MAX_CHANGE_RECORDS) { "Canvas document contains too many change records." }
+        return json.encodeToString(
             CanvasDocument(
                 version = VERSION,
                 zoomPercent = snapshot.zoomPercent,
@@ -23,8 +29,10 @@ internal object CanvasDocumentCodec {
                 mindMaps = snapshot.mindMaps,
                 documentId = snapshot.documentId,
                 figureOrderIds = snapshot.figures.map(CanvasFigureSnapshot::id),
+                changes = changes,
             ),
         )
+    }
 
     /** Decodes editable canvas state from UTF-8 text. */
     fun decode(text: String): CanvasDocument {
@@ -44,8 +52,28 @@ internal object CanvasDocumentCodec {
             } else {
                 projected
             }
+        val resolvedDocumentId = document.documentId.takeIf { document.version >= 3 } ?: "legacy-canvas"
+        require(document.changes.size <= MAX_CHANGE_RECORDS) { "Canvas document contains too many change records." }
+        require(
+            document.changes.all { change ->
+                change.documentId == resolvedDocumentId &&
+                    change.sequence > 0 &&
+                    change.revision > 0 &&
+                    change.operation.length in 1..64 &&
+                    change.affectedIds.size <= MAX_PERSISTED_CHANGE_IDS &&
+                    change.affectedIds.none(String::isBlank) &&
+                    change.affectedIds.distinct().size == change.affectedIds.size &&
+                    change.addedIds.all(change.affectedIds::contains) &&
+                    change.removedIds.all(change.affectedIds::contains)
+            },
+        ) {
+            "Canvas document change records are invalid."
+        }
+        require(document.changes.zipWithNext().all { (first, second) -> second.sequence > first.sequence }) {
+            "Canvas document change sequences must increase."
+        }
         return document.copy(
-            documentId = document.documentId.takeIf { document.version >= 3 } ?: "legacy-canvas",
+            documentId = resolvedDocumentId,
             figureOrderIds = ordered.map(CanvasFigureSnapshot::id),
             figures =
                 ordered.mapIndexed { index, figure ->
@@ -60,6 +88,8 @@ internal object CanvasDocumentCodec {
             prettyPrint = true
             ignoreUnknownKeys = true
         }
+
+    private const val MAX_PERSISTED_CHANGE_IDS = 2_000
 }
 
 /**
@@ -77,4 +107,5 @@ internal data class CanvasDocument(
             .randomUUID()
             .toString(),
     val figureOrderIds: List<String> = emptyList(),
+    val changes: List<CanvasChangeRecord> = emptyList(),
 )

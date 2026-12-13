@@ -4,6 +4,7 @@ import de.heckenmann.visualagent.error.CanvasOperationException
 import de.heckenmann.visualagent.model.CanvasMindMap
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
 import de.heckenmann.visualagent.protocol.CANVAS_STROKE_POINT_LIMIT
+import de.heckenmann.visualagent.protocol.CanvasChangePage
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.workspace.WorkspaceFileService
 import org.springframework.stereotype.Service
@@ -18,12 +19,13 @@ import kotlin.math.max
 @Service
 class InMemoryCanvasService(
     internal val workspaceFileService: WorkspaceFileService,
+    internal val changeActorContext: CanvasChangeActorContext = CanvasChangeActorContext(),
 ) : CanvasOperations {
     internal val lock = Any()
     internal val viewRequests = ArrayDeque<de.heckenmann.visualagent.protocol.CanvasViewRequest>()
     internal final var viewSequence = 0L
     internal final var viewGeneration = 1L
-        private set
+        internal set
     internal final var appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null
 
     override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean = acceptView(view)
@@ -35,13 +37,14 @@ class InMemoryCanvasService(
     ): CanvasSnapshot = enqueueView(action, deltaX, deltaY)
 
     private val loadedDocument = loadDefaultCanvasDocument()
+    internal val changeHistory = loadedDocument.changes.takeLast(MAX_CHANGE_HISTORY).toMutableList()
     internal val figures = mutableListOf<CanvasFigureSnapshot>().apply { addAll(loadedDocument.figures) }
     internal val mindMaps = mutableListOf<CanvasMindMap>().apply { addAll(loadedDocument.mindMaps) }
     internal val selectedFigureIndices = mutableSetOf<Int>()
     internal var documentId = loadedDocument.documentId
-    private val undoStates = mutableListOf<CanvasSnapshot>()
-    private val redoStates = mutableListOf<CanvasSnapshot>()
-    internal final var revision = 0L
+    private val undoStates = mutableListOf<CanvasHistoryState>()
+    private val redoStates = mutableListOf<CanvasHistoryState>()
+    internal final var revision = changeHistory.lastOrNull()?.revision ?: 0L
         internal set
     internal var lastCommittedSnapshot = toSnapshot().historyCopy()
     internal val canUndo: Boolean
@@ -54,6 +57,12 @@ class InMemoryCanvasService(
             toSnapshot()
         }
 
+    override fun changesSince(
+        documentId: String,
+        afterSequence: Long,
+        limit: Int,
+    ): CanvasChangePage = queryCanvasChanges(documentId, afterSequence, limit)
+
     override fun clear(): CanvasSnapshot =
         synchronized(lock) {
             figures.clear()
@@ -65,15 +74,23 @@ class InMemoryCanvasService(
     override fun undo(): CanvasSnapshot =
         synchronized(lock) {
             if (undoStates.isEmpty()) return@synchronized toSnapshot()
-            redoStates += lastCommittedSnapshot
-            restoreHistoryState(undoStates.removeAt(undoStates.lastIndex))
+            val target = undoStates.last()
+            val current = CanvasHistoryState(lastCommittedSnapshot, changeHistory.toList())
+            restoreHistoryState(target, "undo")
+            undoStates.removeAt(undoStates.lastIndex)
+            redoStates += current
+            toSnapshot()
         }
 
     override fun redo(): CanvasSnapshot =
         synchronized(lock) {
             if (redoStates.isEmpty()) return@synchronized toSnapshot()
-            undoStates += lastCommittedSnapshot
-            restoreHistoryState(redoStates.removeAt(redoStates.lastIndex))
+            val target = redoStates.last()
+            val current = CanvasHistoryState(lastCommittedSnapshot, changeHistory.toList())
+            restoreHistoryState(target, "redo")
+            redoStates.removeAt(redoStates.lastIndex)
+            undoStates += current
+            toSnapshot()
         }
 
     override fun applyMindMapCommand(command: CanvasMindMapCommand): CanvasSnapshot =
@@ -267,33 +284,10 @@ class InMemoryCanvasService(
         }
     }
 
-    internal fun persistMutation(): CanvasSnapshot {
-        recordUndoPoint()
-        revision++
-        return toSnapshot().also {
-            lastCommittedSnapshot = it.historyCopy()
-            persistDefaultDocument(it)
-        }
-    }
-
     internal fun recordUndoPoint() {
-        undoStates += lastCommittedSnapshot
+        undoStates += CanvasHistoryState(lastCommittedSnapshot, changeHistory.toList())
         if (undoStates.size > MAX_UNDO_STATES) undoStates.removeAt(0)
         redoStates.clear()
-    }
-
-    internal fun restoreHistoryState(snapshot: CanvasSnapshot): CanvasSnapshot {
-        figures.clear()
-        figures.addAll(snapshot.figures)
-        mindMaps.clear()
-        mindMaps.addAll(snapshot.mindMaps)
-        documentId = snapshot.documentId
-        selectedFigureIndices.clear()
-        revision++
-        return toSnapshot().also {
-            lastCommittedSnapshot = it.historyCopy()
-            persistDefaultDocument(it)
-        }
     }
 
     override fun saveDocument(requestedName: String): CanvasDocumentReference = saveCanvasDocument(requestedName)
@@ -310,24 +304,8 @@ class InMemoryCanvasService(
         region: CanvasPreviewRegion?,
     ): CanvasPreviewSnapshot = captureCanvasPreview(expectedRevision, region)
 
-    internal fun commitLoadedDocument(snapshot: CanvasSnapshot): CanvasSnapshot {
-        viewGeneration++
-        viewSequence = 0L
-        appliedView = null
-        viewRequests.clear()
-        figures.clear()
-        figures.addAll(snapshot.figures)
-        mindMaps.clear()
-        mindMaps.addAll(snapshot.mindMaps)
-        selectedFigureIndices.clear()
-        revision = snapshot.revision
-        return toSnapshot().also {
-            lastCommittedSnapshot = it.historyCopy()
-            persistDefaultDocument(it)
-        }
-    }
-
     internal companion object {
+        const val MAX_CHANGE_HISTORY = 500
         private const val MAX_UNDO_STATES = 100
         const val CANVAS_DIRECTORY = "canvas"
         const val DEFAULT_DOCUMENT_NAME = "current.canvas"

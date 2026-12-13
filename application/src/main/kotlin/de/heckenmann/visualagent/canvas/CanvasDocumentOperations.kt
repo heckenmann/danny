@@ -1,24 +1,57 @@
 package de.heckenmann.visualagent.canvas
 
 import de.heckenmann.visualagent.error.CanvasOperationException
+import de.heckenmann.visualagent.protocol.CanvasChangeRecord
 import de.heckenmann.visualagent.workspace.WorkspaceFilePaths
 import kotlin.io.path.readText
 
-internal fun InMemoryCanvasService.saveCanvasDocument(requestedName: String): CanvasDocumentReference {
-    val record =
-        workspaceFileService.createManagedFile(
-            directoryName = InMemoryCanvasService.CANVAS_DIRECTORY,
-            requestedName = requestedName.ifBlank { InMemoryCanvasService.DEFAULT_EXPLICIT_DOCUMENT_NAME }.withCanvasExtension(),
-            bytes = CanvasDocumentCodec.encode(snapshot().copy(zoomPercent = 100, gridVisible = true)).toByteArray(Charsets.UTF_8),
-            mimeType = WorkspaceFilePaths.CANVAS_MIME_TYPE,
+internal fun InMemoryCanvasService.commitLoadedDocument(
+    snapshot: CanvasSnapshot,
+    changes: List<CanvasChangeRecord> = emptyList(),
+): CanvasSnapshot {
+    val staged =
+        snapshot.copy(
+            revision = maxOf(snapshot.revision, changes.lastOrNull()?.revision ?: 0L),
+            selectedFigureIndices = emptySet(),
         )
-    return CanvasDocumentReference(
-        id = record.id,
-        relativePath = record.relativePath,
-        mimeType = record.mimeType,
-        sha256 = record.sha256,
-    )
+    val restoredChanges = changes.takeLast(InMemoryCanvasService.MAX_CHANGE_HISTORY)
+    persistDefaultDocument(staged, restoredChanges)
+    recordUndoPoint()
+    viewGeneration++
+    viewSequence = 0L
+    appliedView = null
+    viewRequests.clear()
+    figures.clear()
+    figures.addAll(staged.figures)
+    mindMaps.clear()
+    mindMaps.addAll(staged.mindMaps)
+    changeHistory.clear()
+    changeHistory.addAll(restoredChanges)
+    documentId = staged.documentId
+    selectedFigureIndices.clear()
+    revision = staged.revision
+    return toSnapshot().also { lastCommittedSnapshot = it.historyCopy() }
 }
+
+internal fun InMemoryCanvasService.saveCanvasDocument(requestedName: String): CanvasDocumentReference =
+    synchronized(lock) {
+        val record =
+            workspaceFileService.createManagedFile(
+                directoryName = InMemoryCanvasService.CANVAS_DIRECTORY,
+                requestedName = requestedName.ifBlank { InMemoryCanvasService.DEFAULT_EXPLICIT_DOCUMENT_NAME }.withCanvasExtension(),
+                bytes =
+                    CanvasDocumentCodec
+                        .encode(snapshot().copy(zoomPercent = 100, gridVisible = true), changeHistory.toList())
+                        .toByteArray(Charsets.UTF_8),
+                mimeType = WorkspaceFilePaths.CANVAS_MIME_TYPE,
+            )
+        CanvasDocumentReference(
+            id = record.id,
+            relativePath = record.relativePath,
+            mimeType = record.mimeType,
+            sha256 = record.sha256,
+        )
+    }
 
 internal fun InMemoryCanvasService.openCanvasDocument(
     id: String?,
@@ -29,7 +62,7 @@ internal fun InMemoryCanvasService.openCanvasDocument(
         if (record.mimeType != WorkspaceFilePaths.CANVAS_MIME_TYPE) {
             throw CanvasOperationException("Invalid canvas document", "Choose a managed .canvas file.")
         }
-        val next =
+        val (next, changes) =
             try {
                 val content = workspaceFileService.resolveManagedPath(record.relativePath).readText(Charsets.UTF_8)
                 val document = CanvasDocumentCodec.decode(content)
@@ -37,15 +70,14 @@ internal fun InMemoryCanvasService.openCanvasDocument(
                     normalizeImageReferences(document.figures).mapIndexed { index, figure ->
                         if (document.version < 3) figure.copy(id = "${record.id}:$index") else figure
                     }
-                toSnapshot()
-                    .copy(
-                        figureCount = loaded.size,
-                        figures = loaded,
-                        mindMaps = document.mindMaps,
-                        documentId = document.documentId.takeIf { document.version >= 3 } ?: record.id,
-                        selectedFigureIndices = emptySet(),
-                        revision = revision + 1,
-                    )
+                toSnapshot().copy(
+                    figureCount = loaded.size,
+                    figures = loaded,
+                    mindMaps = document.mindMaps,
+                    documentId = document.documentId.takeIf { document.version >= 3 } ?: record.id,
+                    selectedFigureIndices = emptySet(),
+                    revision = revision + 1,
+                ) to document.changes
             } catch (failure: Exception) {
                 throw CanvasOperationException(
                     "Could not open canvas document",
@@ -53,8 +85,7 @@ internal fun InMemoryCanvasService.openCanvasDocument(
                     cause = failure,
                 )
             }
-        recordUndoPoint()
-        commitLoadedDocument(next)
+        commitLoadedDocument(next, changes)
     }
 
 internal fun InMemoryCanvasService.captureCanvasImage(format: String): CanvasImageSnapshot {

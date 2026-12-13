@@ -59,6 +59,12 @@ class MainSystemPromptComposerTest {
     }
 
     @Test
+    fun `shared canvas change guidance is included only when the canvas tool is available`() {
+        assertTrue(MainSystemPromptComposer.compose(setOf(ToolId("canvas"))).contains("use its changesSince action"))
+        assertFalse(MainSystemPromptComposer.compose(emptySet()).contains("changesSince"))
+    }
+
+    @Test
     fun `prompt contains provider neutral tool policy and direct execution rules`() {
         val prompt = MainSystemPromptComposer.compose(toolConfigService.mainAgentTools())
 

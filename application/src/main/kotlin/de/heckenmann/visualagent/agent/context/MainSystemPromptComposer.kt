@@ -66,6 +66,11 @@ internal object MainSystemPromptComposer {
             appendLine("## Current State")
             appendLine("Resume an interrupted request only when there is no newer user request.")
             appendLine(runtimeStateGuidance)
+            if (ToolId("canvas") in enabledTools) {
+                appendLine(
+                    "The canvas is shared with the user; use its changesSince action to catch edits between requests and inspect affected stable IDs before changing them.",
+                )
+            }
             if (ToolId("agent:update") in enabledTools) {
                 appendLine(
                     "Sub-agent capabilities: CHAT is always enabled; VISION, AUDIO_INPUT, AUDIO_OUTPUT, " +

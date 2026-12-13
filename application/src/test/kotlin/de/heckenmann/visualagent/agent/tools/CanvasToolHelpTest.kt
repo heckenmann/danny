@@ -96,7 +96,7 @@ class CanvasToolHelpTest {
     @Test
     fun `documented SVG example imports through the shared canvas service`() =
         withCanvasService { service, workspace ->
-            val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace))
+            val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace, service.changeActorContext))
             val reference = requireNotNull(tool.definition.help)
             val svgExample =
                 Regex("```json\\s*\\n(.*?)\\n```", RegexOption.DOT_MATCHES_ALL)
@@ -112,6 +112,53 @@ class CanvasToolHelpTest {
             assertTrue(result.success)
             assertEquals(2, snapshot.getValue("figures").jsonArray.size)
             assertTrue(response.getValue("warnings").jsonArray.isEmpty())
+        }
+
+    @Test
+    fun `model can page user and model edits from the shared change feed`() =
+        withCanvasService { service, workspace ->
+            val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace, service.changeActorContext))
+            val desktop = SpringCanvasPort(service)
+            val first = desktop.drawRect(10.0, 20.0, 30.0, 40.0, "#ffffff", null)
+            val draw = tool.execute("""{"action":"drawText","text":"Model label","x":50,"y":60}""")
+            val page =
+                tool.execute(
+                    """{"action":"changesSince","documentId":"${first.documentId}","afterSequence":0,"limit":10}""",
+                )
+            val changes =
+                Json
+                    .parseToJsonElement(page.content)
+                    .jsonObject
+                    .getValue("changes")
+                    .jsonArray
+            val latest = desktop.snapshot().latestChange
+
+            assertTrue(draw.success)
+            assertTrue(page.success)
+            assertEquals(2, changes.size)
+            assertEquals(
+                "USER",
+                changes[0]
+                    .jsonObject
+                    .getValue("actor")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(
+                "MODEL",
+                changes[1]
+                    .jsonObject
+                    .getValue("actor")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(
+                "drawText",
+                changes[1]
+                    .jsonObject
+                    .getValue("operation")
+                    .jsonPrimitive.content,
+            )
+            assertEquals("MODEL", latest?.actor?.name)
+            assertFalse(page.content.contains("Model label"), "Change feed records must not retain drawing payloads.")
         }
 
     @Test

@@ -1,6 +1,7 @@
 package de.heckenmann.visualagent.canvas
 
 import de.heckenmann.visualagent.error.CanvasOperationException
+import de.heckenmann.visualagent.protocol.CanvasChangeRecord
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
@@ -77,6 +78,7 @@ internal fun InMemoryCanvasService.toSnapshot(): CanvasSnapshot =
         viewGeneration = viewGeneration,
         appliedView = appliedView,
         documentId = documentId,
+        latestChange = changeHistory.lastOrNull(),
     )
 
 internal fun CanvasFigureSnapshot.contains(
@@ -103,12 +105,18 @@ internal fun InMemoryCanvasService.loadDefaultCanvasDocument(): CanvasDocument {
     }
 }
 
-internal fun InMemoryCanvasService.persistDefaultDocument(snapshot: CanvasSnapshot) {
+internal fun InMemoryCanvasService.persistDefaultDocument(
+    snapshot: CanvasSnapshot,
+    changes: List<CanvasChangeRecord> = changeHistory,
+) {
     val path = defaultDocumentPath()
     path.parent.createDirectories()
     val temporary = Files.createTempFile(path.parent, ".current-canvas-", ".tmp")
     try {
-        temporary.writeText(CanvasDocumentCodec.encode(snapshot.copy(zoomPercent = 100, gridVisible = true)), Charsets.UTF_8)
+        temporary.writeText(
+            CanvasDocumentCodec.encode(snapshot.copy(zoomPercent = 100, gridVisible = true), changes.toList()),
+            Charsets.UTF_8,
+        )
         try {
             Files.move(temporary, path, ATOMIC_MOVE, REPLACE_EXISTING)
         } catch (_: AtomicMoveNotSupportedException) {
