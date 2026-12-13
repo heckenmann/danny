@@ -5,6 +5,9 @@ interface CanvasToolPort {
     /** Serializes the current canvas snapshot. */
     fun snapshot(): String
 
+    /** Runs read-only layout diagnostics against the current revision. */
+    fun validateLayout(requestJson: String): String = throw UnsupportedOperationException("Canvas layout diagnostics are not available")
+
     /** Applies undo or redo to shared document history. */
     fun history(redo: Boolean): String
 

@@ -23,6 +23,7 @@ class CanvasAndWorkspaceSchemaTest {
         assertEquals(
             setOf(
                 "get",
+                "validateLayout",
                 "clear",
                 "undo",
                 "redo",

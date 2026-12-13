@@ -10,6 +10,35 @@ import org.jetbrains.skia.paragraph.TextStyle
 
 /** Uses Skia paragraph layout for width-aware wrapping, shaping and font fallback. */
 internal object CanvasTextRasterizer {
+    fun measure(
+        text: String,
+        width: Double,
+    ): CanvasTextLayoutMeasurement {
+        require(width.isFinite() && width > 0.0) { "Text layout width must be finite and positive" }
+        FontCollection().use { fonts ->
+            fonts.setDefaultFontManager(FontMgr.default)
+            TextStyle().use { textStyle ->
+                textStyle.fontSize = 16f
+                ParagraphStyle().use { style ->
+                    style.maxLinesCount = 2
+                    style.ellipsis = "\u2026"
+                    style.textStyle = textStyle
+                    ParagraphBuilder(style, fonts).use { builder ->
+                        builder.addText(text.take(MAX_TEXT_CHARS))
+                        builder.build().use { paragraph ->
+                            paragraph.layout(width.toFloat())
+                            return CanvasTextLayoutMeasurement(
+                                height = paragraph.height.toDouble(),
+                                longestLine = paragraph.longestLine.toDouble(),
+                                exceedsMaxLines = paragraph.didExceedMaxLines() || text.length > MAX_TEXT_CHARS,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fun draw(
         canvas: Canvas,
         text: String,
@@ -47,3 +76,9 @@ internal object CanvasTextRasterizer {
 
     private const val MAX_TEXT_CHARS = 32_768
 }
+
+internal data class CanvasTextLayoutMeasurement(
+    val height: Double,
+    val longestLine: Double,
+    val exceedsMaxLines: Boolean,
+)

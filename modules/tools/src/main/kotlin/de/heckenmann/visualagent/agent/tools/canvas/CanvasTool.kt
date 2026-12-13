@@ -35,10 +35,8 @@ class CanvasTool(
             id = ToolId(CanvasToolConstants.TOOL_ID),
             name = ToolId(CanvasToolConstants.TOOL_ID).toFunctionName(),
             description =
-                "Read and edit the shared canvas. Use get before edits; clear/delete are destructive " +
-                    "and openDocument replaces the drawing. " +
-                    "SVG import is bounded; inspect shares a transient preview, captureImage stores a conversation image attachment, " +
-                    "and exportPng writes to workspace.",
+                "Canvas editor. Call get first; clear/delete/openDocument are destructive. " +
+                    "captureImage attaches; exportPng writes to workspace.",
             help = CanvasToolHelp.reference,
             input = canvasInput,
         )
@@ -66,6 +64,11 @@ class CanvasTool(
                         } else {
                             snapshot()
                         }
+                    "validateLayout" ->
+                        success(
+                            CanvasToolConstants.TOOL_ID,
+                            canvas.validateLayout(requireNotNull(input["validation"]) { "Provide validation options." }.toString()),
+                        )
                     "undo", "redo" -> success(CanvasToolConstants.TOOL_ID, canvas.history(action == "redo"))
                     "applyEdit" ->
                         success(
