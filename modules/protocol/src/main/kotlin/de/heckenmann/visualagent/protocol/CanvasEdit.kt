@@ -25,7 +25,37 @@ data class CanvasEdit(
     val layerMove: CanvasLayerMove? = null,
     val nameChanges: List<CanvasFigureNameEdit> = emptyList(),
     val textChanges: List<CanvasFigureTextEdit> = emptyList(),
+    val selectionOperation: CanvasSelectionOperation? = null,
 )
+
+/** A revision-bound operation over the selected ordinary figures. */
+@Serializable
+data class CanvasSelectionOperation(
+    val action: CanvasSelectionAction,
+    /** Explicit gap for distribution; null evenly distributes between the outer bounds. */
+    val spacing: Double? = null,
+    /** Selected reference figure for matchWidth or matchHeight. */
+    val referenceFigureId: String? = null,
+    val offsetX: Double = 16.0,
+    val offsetY: Double = 16.0,
+)
+
+@Serializable
+enum class CanvasSelectionAction {
+    ALIGN_LEFT,
+    ALIGN_HORIZONTAL_CENTER,
+    ALIGN_RIGHT,
+    ALIGN_TOP,
+    ALIGN_VERTICAL_CENTER,
+    ALIGN_BOTTOM,
+    DISTRIBUTE_HORIZONTAL,
+    DISTRIBUTE_VERTICAL,
+    MATCH_WIDTH,
+    MATCH_HEIGHT,
+    GROUP,
+    UNGROUP,
+    DUPLICATE,
+}
 
 /** Replaces the text content of one stable text figure or mind-map node. */
 @Serializable

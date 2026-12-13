@@ -103,7 +103,7 @@ private fun List<CanvasFigureSnapshot>.reorder(
     val blocks = mutableListOf<MutableList<CanvasFigureSnapshot>>()
     val blockByKey = mutableMapOf<String, MutableList<CanvasFigureSnapshot>>()
     for (figure in this) {
-        val key = figure.mindMapId?.let { "mind-map:$it" } ?: "figure:${figure.id}"
+        val key = figure.mindMapId?.let { "mind-map:$it" } ?: figure.groupId?.let { "group:$it" } ?: "figure:${figure.id}"
         val block = blockByKey.getOrPut(key) { mutableListOf<CanvasFigureSnapshot>().also(blocks::add) }
         block += figure
     }
@@ -170,7 +170,7 @@ private fun List<CanvasFigureSnapshot>.layerBlocks(): List<List<CanvasFigureSnap
     val blocks = mutableListOf<MutableList<CanvasFigureSnapshot>>()
     val blockByKey = mutableMapOf<String, MutableList<CanvasFigureSnapshot>>()
     for (figure in this) {
-        val key = figure.mindMapId?.let { "mind-map:$it" } ?: "figure:${figure.id}"
+        val key = figure.mindMapId?.let { "mind-map:$it" } ?: figure.groupId?.let { "group:$it" } ?: "figure:${figure.id}"
         blockByKey.getOrPut(key) { mutableListOf<CanvasFigureSnapshot>().also(blocks::add) } += figure
     }
     return blocks

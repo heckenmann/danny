@@ -21,6 +21,14 @@ internal fun InMemoryCanvasService.moveCanvasFigure(
 ): CanvasSnapshot =
     synchronized(lock) {
         val figure = editableFigure(index)
+        if (figure.groupId != null) {
+            figures.filter { it.groupId == figure.groupId }.forEach { member ->
+                figures[member.index] = member.copy(x = member.x + deltaX, y = member.y + deltaY)
+            }
+            selectedFigureIndices.clear()
+            selectedFigureIndices.addAll(figures.filter { it.groupId == figure.groupId }.map(CanvasFigureSnapshot::index))
+            return@synchronized persistMutation()
+        }
         if (figure.mindMapId != null && figure.mindMapRole == "node-card") {
             return@synchronized applyMindMapDesktopEdit(
                 CanvasEdit(

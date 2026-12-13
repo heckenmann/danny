@@ -63,6 +63,29 @@ class CanvasLayerModelTest {
     }
 
     @Test
+    fun `grouped figures appear as one layer row in draw order`() {
+        val snapshot =
+            CanvasSnapshot(
+                revision = 2,
+                figureCount = 3,
+                zoomPercent = 100,
+                gridVisible = true,
+                figures =
+                    listOf(
+                        CanvasFigureSnapshot(0, "rectangle", 0.0, 0.0, 20.0, 20.0, id = "first", groupId = "group-1"),
+                        CanvasFigureSnapshot(1, "text", 30.0, 0.0, 20.0, 20.0, id = "middle"),
+                        CanvasFigureSnapshot(2, "circle", 60.0, 0.0, 20.0, 20.0, id = "second", groupId = "group-1"),
+                    ),
+            )
+
+        val rows = snapshot.canvasLayers()
+
+        assertEquals(listOf("group:group-1", "figure:middle"), rows.map(CanvasLayerRow::id))
+        assertEquals(listOf("first", "second"), rows.first().figureIds)
+        assertEquals("Group · 2 layers", rows.first().label)
+    }
+
+    @Test
     fun `drag preview changes order and resolves a stable insertion anchor`() {
         val layers =
             listOf("front", "middle", "back").mapIndexed { index, id ->

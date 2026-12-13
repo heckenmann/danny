@@ -191,7 +191,7 @@ private class CanvasInput(
     @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override for createMindMap/updateMindMapNode.")
     val style: String?,
     @ToolInputField(
-        description = "Current revision for edits; optional for inspect. Stale edits fail.",
+        description = "Current revision for edits; optional for inspect.",
     )
     val revision: Long?,
     @ToolInputField(description = "Optional inspect crop in full-capture pixels: {x,y,width,height}; bounded by preview limits.")
@@ -200,11 +200,11 @@ private class CanvasInput(
     val documentId: String?,
     @ToolInputField(description = "Cursor; start at 0, resume with nextSequence.")
     val afterSequence: Long?,
-    @ToolInputField(description = "Stable IDs from get/getLayers; required for style, stacking and moveLayers.")
+    @ToolInputField(description = "Stable IDs from get or getLayers.")
     val selectionIds: List<String>?,
     @ToolInputField(
         description =
-            "Optional getLayers ID before which to insert the selection; omit/null sends it to the back.",
+            "Target layer ID before which to insert; omit to send the selection behind all layers.",
     )
     val beforeFigureId: String?,
     @ToolInputField(description = "Stable figure ID from current get.")
@@ -222,7 +222,7 @@ private class CanvasInput(
     @ToolInputField(description = "Page size.")
     val limit: Int?,
     @ToolInputField(
-        description = "For mutations, return compact IDs/bounds/warnings; omit for the full result.",
+        description = "For mutations, return compact change details.",
         choices = ["compact"],
     )
     val resultMode: String?,
@@ -233,16 +233,20 @@ private class CanvasInput(
 
 @ToolInputContract
 private class CanvasEditInput(
-    @ToolInputField(required = true, description = "Revision returned by get.")
+    @ToolInputField(required = true, description = "Current revision.")
     val revision: Long,
-    @ToolInputField(required = true, description = "Current document ID returned by the same get as revision.")
+    @ToolInputField(required = true, description = "Current document ID.")
     val documentId: String?,
-    @ToolInputField(description = "Stable figure IDs to select after the edit; use IDs returned by the current get.")
+    @ToolInputField(description = "Stable IDs to select after the edit.")
     val selectionIds: List<String>?,
-    @ToolInputField(description = "Legacy figure indices to select after the edit; prefer selectionIds from the current get.")
+    @ToolInputField(description = "Legacy indices to select after the edit.")
     val selection: List<Int>?,
     @ToolInputField
     val transforms: List<CanvasTransformInput>?,
+    @ToolInputField(
+        description = "Action: ALIGN_*, DISTRIBUTE_*, MATCH_*, GROUP, UNGROUP or DUPLICATE; optional spacing, reference ID and offsets.",
+    )
+    val selectionOperation: JsonObject?,
 )
 
 @ToolInputContract
