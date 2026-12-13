@@ -97,6 +97,11 @@ internal object CanvasToolQuery {
                 ?.lowercase()
                 ?.takeIf { it.isNotEmpty() }
         val region = input["filterBounds"]?.jsonObject
+        val freeSpace = input["freeSpace"]?.jsonObject
+        val includeGeometryValue = input["includeGeometry"]?.jsonPrimitive?.booleanOrNull
+        require("includeGeometry" !in input || includeGeometryValue != null) { "includeGeometry must be a boolean." }
+        val includeGeometry = includeGeometryValue == true || freeSpace != null
+        val geometry = if (includeGeometry) CanvasGeometry.describe(snapshot, freeSpace) else null
         val ordered =
             figures
                 .map { it.jsonObject }
@@ -128,7 +133,7 @@ internal object CanvasToolQuery {
         var index = offset
         var anyTruncated = false
         while (index < ordered.size && projected.size < pageSize) {
-            val (item, wasTruncated) = project(ordered[index], detail, requestedFields)
+            val (item, wasTruncated) = project(ordered[index], detail, requestedFields, includeGeometry)
             val candidate =
                 response(
                     snapshot,
@@ -139,6 +144,7 @@ internal object CanvasToolQuery {
                     null,
                     false,
                     anyTruncated || wasTruncated,
+                    geometry,
                 )
             if (candidate.toString().length > MAX_RESULT_CHARACTERS && projected.isNotEmpty()) break
             projected += item
@@ -147,7 +153,7 @@ internal object CanvasToolQuery {
         }
         val hasMore = index < ordered.size
         val next = if (hasMore) encodeCursor(revision, documentId, index, queryKey) else null
-        val result = response(snapshot, revision, documentId, ordered.size, projected, next, hasMore, anyTruncated)
+        val result = response(snapshot, revision, documentId, ordered.size, projected, next, hasMore, anyTruncated, geometry)
         return ToolResult(CanvasToolConstants.TOOL_ID, true, result.toString(), data = result)
     }
 
@@ -155,6 +161,7 @@ internal object CanvasToolQuery {
         figure: JsonObject,
         detail: String,
         fields: Set<String>,
+        includeGeometry: Boolean,
     ): Pair<JsonObject, Boolean> {
         val requested =
             when (detail) {
@@ -188,6 +195,7 @@ internal object CanvasToolQuery {
                         else -> put(field, value)
                     }
                 }
+                if (includeGeometry) put("bounds", CanvasGeometry.figureBoundsJson(figure))
             }
         return result to truncated
     }
@@ -201,12 +209,14 @@ internal object CanvasToolQuery {
         nextCursor: String?,
         hasMore: Boolean,
         truncated: Boolean,
+        geometry: JsonObject?,
     ): JsonObject =
         buildJsonObject {
             put("documentId", documentId)
             put("revision", revision)
             put("figureCount", snapshot.intValue("figureCount") ?: total)
             put("figures", JsonArray(figures))
+            geometry?.let { put("geometry", it) }
             put(
                 "query",
                 buildJsonObject {
@@ -222,7 +232,18 @@ internal object CanvasToolQuery {
         val relevant =
             input.filterKeys {
                 it in
-                    setOf("detail", "fields", "ids", "types", "selectionOnly", "nameContains", "filterBounds", "order")
+                    setOf(
+                        "detail",
+                        "fields",
+                        "ids",
+                        "types",
+                        "selectionOnly",
+                        "nameContains",
+                        "filterBounds",
+                        "order",
+                        "includeGeometry",
+                        "freeSpace",
+                    )
             }
         return Base64.getUrlEncoder().withoutPadding().encodeToString(relevant.toString().toByteArray())
     }

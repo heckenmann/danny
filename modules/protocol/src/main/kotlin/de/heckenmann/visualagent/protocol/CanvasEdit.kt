@@ -82,4 +82,9 @@ data class CanvasViewState(
     val offsetY: Float,
     val gridVisible: Boolean,
     val mode: String,
+    /** Measured desktop surface in physical pixels. */
+    val surfaceWidth: Int = 0,
+    val surfaceHeight: Int = 0,
+    /** False after the canvas panel is no longer presenting this document. */
+    val visible: Boolean? = null,
 )
