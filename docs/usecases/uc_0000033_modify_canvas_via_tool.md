@@ -25,6 +25,12 @@ Enabled sub-agent.
 4. The canvas service applies the requested operation to the current canvas state; `importSvg` converts one complete SVG into a single appended Canvas mutation, and `applyBatch` stages multiple ordered edits and commits them atomically.
 5. For document actions, the service reads or writes managed `.canvas` workspace files.
 6. The tool returns the updated, inspected, saved, or loaded canvas state.
+7. When a successful model mutation changes visible drawing content, the desktop opens the Canvas panel if it is closed and the Canvas auto-open setting is enabled. Read-only calls, failed or no-op mutations, camera changes, and layer-name changes leave a closed panel closed.
+
+The Canvas toolbar's **Canvas actions** menu opens a dedicated **Canvas Settings** dialog.
+Its **Open Canvas automatically when the model draws** option defaults to on. Save
+persists either choice; Cancel discards the dialog draft. The preference is separate
+from workspace auto-reveal, which controls scrolling after the panel opens.
 
 Before export, the model may call `validateLayout` against the current revision.
 The read-only report identifies measurable overlap, text overflow, clipping to
@@ -109,6 +115,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - `importSvg` accepts exactly one inline SVG, managed workspace file ID, or managed workspace path and returns the resulting snapshot with fidelity warnings.
 - SVG import supports `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`, with nested groups and translate/scale/rotate/matrix transforms. Paths become editable strokes, filled paths lose their fill, text uses a Canvas font fallback, group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. External entities, scripts, event handlers, external references, oversized input and excessive geometry are rejected without fetching resources.
 - Camera, grid and mode actions only queue requests for observing desktop sessions. A successful response confirms queuing, not application; use `get` to check pending `viewRequests` and the applied view state.
+- Successful model mutations open the Canvas panel only when they change visible figure content and the Canvas auto-open preference is enabled. Layer-name metadata, camera-only changes, export/inspection, failed calls, and no-ops do not open it. This preference does not alter workspace auto-reveal behavior.
 - `get` with `query.includeGeometry:true` reports figure bounds including rotations, strokes, bent paths and text layout bounds, selection/document bounds, and measured viewport geometry. `query.freeSpace` returns bounded placement candidates constrained to the current viewport. Missing, stale, and hidden views are identified explicitly; geometry reads do not mutate history.
 - `validateLayout` is read-only and revision-bound. It checks text overflow using the same Skia paragraph layout as PNG export, meaningful accidental overlaps, low contrast over known solid backgrounds, clipping against an explicit region, and spacing below `minimumSpacing`. Stable findings include rule, severity, figure IDs, measured value, threshold, affected region and a correction suggestion. Known mind-map connectors/labels and contained labels are treated as deliberate relationships. Unknown backgrounds and bounded scan omissions are explicit. Revalidating after an edit removes resolved findings without changing unrelated figures.
 - SVG parsing rejects external entities, scripts, event handlers, and external resource references; bounded paths preserve separate subpaths as editable strokes.

@@ -48,13 +48,19 @@ class CanvasTool(
         val action = input.string("action") ?: canvasInput.default("action")
         val compactMutation =
             CanvasToolMutationResult.supports(action) && (input.string("resultMode") == "compact" || action == "applyBatch")
+        val trackVisibleChange = CanvasToolMutationResult.supports(action) && action != "openDocument"
         return runCatching {
             val resultMode = input.string("resultMode")
             require(resultMode == null || resultMode == "compact") { "resultMode must be compact when provided." }
             require(resultMode != "compact" || CanvasToolMutationResult.supports(action)) {
                 "Compact results are supported only for drawing mutations."
             }
-            val before = if (compactMutation) canvas.snapshot() else null
+            val before =
+                when {
+                    compactMutation -> canvas.snapshot()
+                    trackVisibleChange -> runCatching(canvas::snapshot).getOrNull()
+                    else -> null
+                }
             val result =
                 when (action) {
                     "get" ->
@@ -132,10 +138,27 @@ class CanvasTool(
                     "clearMindMaps" -> mindMap(input, CanvasMindMapAction.CLEAR)
                     else -> failure(CanvasToolConstants.TOOL_ID, "Unsupported canvas action")
                 }
-            if (compactMutation && result.success) {
-                CanvasToolMutationResult.compact(requireNotNull(before), canvas.snapshot(), result)
+            val after =
+                if (!result.success || !compactMutation && !trackVisibleChange) {
+                    null
+                } else if (compactMutation) {
+                    canvas.snapshot()
+                } else {
+                    runCatching(canvas::snapshot).getOrNull()
+                }
+            val visibleChange =
+                if (trackVisibleChange && before != null && after != null) {
+                    runCatching { CanvasToolMutationResult.visibleContentChanged(before, after) }.getOrDefault(false)
+                } else {
+                    false
+                }
+            val annotatedResult = result.copy(canvasVisibleChange = visibleChange)
+            if (compactMutation &&
+                after != null
+            ) {
+                CanvasToolMutationResult.compact(requireNotNull(before), after, annotatedResult)
             } else {
-                result
+                annotatedResult
             }
         }.getOrElse { error ->
             failure(CanvasToolConstants.TOOL_ID, error.message ?: error::class.simpleName.orEmpty())

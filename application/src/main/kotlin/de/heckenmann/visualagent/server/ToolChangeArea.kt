@@ -24,7 +24,7 @@ internal fun ToolCallEvent.changedArea(): String? {
                 null, "get" -> null
                 "exportPng", "saveDocument" -> "Files"
                 "captureImage" -> "Conversation"
-                else -> "Canvas"
+                else -> "Canvas".takeIf { result.canvasVisibleChange }
             }
         "todos" ->
             "Todos".takeIf {

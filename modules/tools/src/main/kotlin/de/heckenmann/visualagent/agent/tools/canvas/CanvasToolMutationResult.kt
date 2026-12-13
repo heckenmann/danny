@@ -53,6 +53,11 @@ internal object CanvasToolMutationResult {
 
     fun supports(action: String): Boolean = action in mutationActions
 
+    fun visibleContentChanged(
+        beforeJson: String,
+        afterJson: String,
+    ): Boolean = visibleFigures(beforeJson) != visibleFigures(afterJson)
+
     fun compact(
         beforeJson: String,
         afterJson: String,
@@ -105,6 +110,14 @@ internal object CanvasToolMutationResult {
             .mapNotNull { figure ->
                 figure["id"]?.jsonPrimitive?.content?.let { it to figure }
             }.toMap()
+
+    private fun visibleFigures(snapshot: String): List<JsonObject> =
+        json
+            .parseToJsonElement(snapshot)
+            .jsonObject["figures"]
+            ?.jsonArray
+            .orEmpty()
+            .map { element -> JsonObject(element.jsonObject.filterKeys { it != "displayName" }) }
 
     private fun JsonObject.number(field: String): Double = this[field]?.jsonPrimitive?.doubleOrNull ?: 0.0
 }

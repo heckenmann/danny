@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
@@ -80,6 +81,7 @@ internal fun CanvasToolbar(
     toggleGrid: () -> Unit,
     layersOpen: Boolean,
     toggleLayers: () -> Unit,
+    openSettings: (() -> Unit)?,
     insertRectangle: () -> Unit,
     insertCircle: () -> Unit,
     insertText: () -> Unit,
@@ -145,6 +147,8 @@ internal fun CanvasToolbar(
                 CanvasMenu(Icons.Filled.MoreHoriz, "Canvas actions") { close ->
                     CanvasMenuItem(Icons.AutoMirrored.Filled.Undo, "Undo canvas change", close, undo, enabled = editable && canUndo)
                     CanvasMenuItem(Icons.AutoMirrored.Filled.Redo, "Redo canvas change", close, redo, enabled = editable && canRedo)
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    openSettings?.let { open -> CanvasMenuItem(Icons.Filled.Settings, "Canvas settings", close, open) }
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     openFiles?.let { CanvasMenuItem(Icons.Filled.FolderOpen, "Browse workspace files", close, it) }
                     CanvasMenuItem(Icons.Filled.Save, "Save canvas document", close, saveDocument, enabled = editable)

@@ -25,6 +25,7 @@ internal fun AppConfigBean.applySettingsSection(
             autoRevealWorkspacePanels = settings.autoRevealWorkspacePanels
             workspaceEdgeScrollingEnabled = settings.workspaceEdgeScrollingEnabled
         }
+        SettingsSection.CANVAS -> autoOpenCanvasOnModelDraw = settings.autoOpenCanvasOnModelDraw
         SettingsSection.CONVERSATION -> {
             require(settings.promptInterpolationProviderId.isBlank() == settings.promptInterpolationModelId.isBlank()) {
                 "Choose an interpolation provider and model together"
@@ -91,6 +92,7 @@ private fun SettingsSection.preferenceKeys(): Set<String> =
                 AppConfigBean.KEY_UI_AUTO_REVEAL_WORKSPACE_PANELS,
                 AppConfigBean.KEY_UI_WORKSPACE_EDGE_SCROLLING,
             )
+        SettingsSection.CANVAS -> setOf(AppConfigBean.KEY_UI_AUTO_OPEN_CANVAS_ON_MODEL_DRAW)
         SettingsSection.CONVERSATION ->
             setOf(
                 AppConfigBean.KEY_PROMPT_INTERPOLATION_PROVIDER,

@@ -68,6 +68,7 @@ data class ToolResult(
     val content: String,
     val error: String? = null,
     val data: JsonElement? = null,
+    @kotlinx.serialization.Transient val canvasVisibleChange: Boolean = false,
 )
 
 /** Machine-readable category for a model-visible tool failure. */

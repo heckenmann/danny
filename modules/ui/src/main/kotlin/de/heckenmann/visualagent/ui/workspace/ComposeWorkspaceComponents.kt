@@ -108,6 +108,9 @@ internal fun ComposeSplitWorkspace(
             }
             CanvasWorkspace(canvasSession, reveal = { revealPanel("canvas") }, openFiles = { revealPanel("files") })
         }
+    CanvasAutoOpenEffect(panelServices.activity, panelServices.settings) {
+        if (windowsState.value.none { it.id == "canvas" && it.visible }) canvasWorkspace.reveal()
+    }
     val horizontalScrollState = rememberLazyListState()
     val scrollScope = rememberCoroutineScope()
     val density = LocalDensity.current
