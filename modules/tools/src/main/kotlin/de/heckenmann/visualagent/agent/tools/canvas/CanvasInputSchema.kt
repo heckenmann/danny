@@ -17,6 +17,7 @@ private class CanvasInput(
             "redo",
             "exportPng",
             "applyEdit",
+            "applyBatch",
             "setStyle",
             "getLayers",
             "moveLayers",
@@ -216,6 +217,8 @@ private class CanvasInput(
         choices = ["compact"],
     )
     val resultMode: String?,
+    @ToolInputField(description = "Revisioned atomic batch; see tool_help for details.")
+    val batch: JsonObject?,
 )
 
 @ToolInputContract

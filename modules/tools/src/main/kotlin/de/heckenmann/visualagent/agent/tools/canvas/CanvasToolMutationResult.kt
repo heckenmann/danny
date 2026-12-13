@@ -20,6 +20,7 @@ internal object CanvasToolMutationResult {
             "undo",
             "redo",
             "applyEdit",
+            "applyBatch",
             "setStyle",
             "moveLayers",
             "setLayerName",
@@ -82,6 +83,7 @@ internal object CanvasToolMutationResult {
                 }
             }
         val warnings = runCatching { json.parseToJsonElement(original.content).jsonObject["warnings"]?.jsonArray }.getOrNull()
+        val resolvedLocalIds = runCatching { json.parseToJsonElement(original.content).jsonObject["resolvedLocalIds"] }.getOrNull()
         val result =
             buildJsonObject {
                 put("revision", after["revision"] ?: error("Canvas snapshot is missing revision."))
@@ -90,6 +92,7 @@ internal object CanvasToolMutationResult {
                 put("removedIds", JsonArray(removedIds.map(::JsonPrimitive)))
                 if (bounds != null) put("affectedBounds", bounds)
                 if (warnings != null) put("warnings", warnings)
+                if (resolvedLocalIds != null) put("resolvedLocalIds", resolvedLocalIds)
             }
         return original.copy(content = result.toString(), data = result)
     }

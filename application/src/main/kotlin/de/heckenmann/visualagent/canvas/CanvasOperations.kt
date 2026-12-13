@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.canvas
 
 import de.heckenmann.visualagent.model.CanvasMindMap
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
+import de.heckenmann.visualagent.protocol.CanvasBatchEdit
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import kotlinx.serialization.Serializable
 
@@ -170,6 +171,9 @@ interface CanvasOperations {
     /** Applies one completed desktop gesture to the expected document revision. */
     fun applyEdit(edit: CanvasEdit): CanvasSnapshot
 
+    /** Applies a bounded sequence of document operations as one revision and undo step. */
+    fun applyBatch(edit: CanvasBatchEdit): CanvasBatchResult = throw UnsupportedOperationException("Canvas batch edits are not available")
+
     /** Queues a presentation request without changing the editable document. */
     fun requestView(
         action: String,
@@ -211,6 +215,13 @@ interface CanvasOperations {
         region: CanvasPreviewRegion?,
     ): CanvasPreviewSnapshot = throw UnsupportedOperationException("Canvas previews are not available")
 }
+
+/** Batch snapshot plus the stable IDs resolved from its declared local references. */
+@Serializable
+data class CanvasBatchResult(
+    val snapshot: CanvasSnapshot,
+    val resolvedLocalIds: Map<String, String>,
+)
 
 /** Optional crop in the full canvas capture's pixel coordinates. */
 data class CanvasPreviewRegion(

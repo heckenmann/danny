@@ -26,6 +26,7 @@ class CanvasToolHelpTest {
             """{"revision":12,"documentId":"doc-1","figures":[{"id":"figure-1","index":0,"type":"rectangle","x":10,"y":20,"width":30,"height":40,"content":""},{"id":"figure-2","index":1,"type":"rectangle","x":50,"y":20,"width":30,"height":40,"content":""}]}"""
         every { port.snapshot() } returns snapshot
         every { port.applyEdit(any()) } returns snapshot
+        every { port.applyBatch(any()) } returns """{"snapshot":$snapshot,"resolvedLocalIds":{"card":"figure-3"}}"""
         every { port.captureImage(any()) } returns ToolCanvasImage("png", "image/png", byteArrayOf(1), 1, 1)
         every { port.saveCapture(any(), any(), any()) } returns "capture-1"
         val tool = CanvasTool(port)

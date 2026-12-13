@@ -22,6 +22,7 @@ Use this reference after `tool_help` lists `canvas`. Each JSON object is a separ
 | `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle` | Text and rectangles require `x,y`; rectangles also require `width,height`. Lines require `x1,y1,x2,y2`. Strokes require `points:[{x,y},...]`. Circles require `centerX,centerY,radius`. Defaults: text `#24292f`, line/stroke `#1f6feb`, rectangle/circle fill `#ffffff`, stroke width 2. |
 | `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures` | `select` uses `index` or `indices` from the latest `get`; `indices` takes precedence. `selectAt` needs `x,y`. `moveFigure` needs `index,deltaX,deltaY`. `resizeFigure` needs `index,width,height`. Delete acts on the current selection and is destructive. |
 | `applyEdit` | Requires `edit` with the current `revision`; include `documentId`, `selectionIds` and complete transforms as needed. A transform needs `x,y,width,height` and `figureId` (legacy `index` is accepted with the current revision/document). Optional rotation is in degrees; line/freehand points are relative to the figure origin and `bend` is relative to the line midpoint. |
+| `applyBatch` | Applies 1–50 ordered create/move/resize/delete/style/stack operations atomically from the current `revision` and `documentId`. Create operations declare a unique `localId`; later edits may target it with `localRef`. Existing figures use `figureId`. A failure reports the operation number and leaves the document unchanged. The batch is one revision and one undo step; the compact result includes `resolvedLocalIds`. |
 | `setStyle` | Requires current `revision`, `documentId`, non-empty stable `selectionIds`, and at least one of `color`, `strokeColor`, or `clearStroke`. `color` maps to fill/text/line color by figure type. Use `#AARRGGBB` for alpha. Set `clearStroke:true` to remove selected shape outlines. Unsupported figure IDs are returned in `skippedIds`. |
 | `getLayers`, `setLayerName`, `moveLayers` | `getLayers` lists front-to-back stable IDs and display names. Name/move calls require current `revision` and `documentId`; `setLayerName` also requires `figureId`. `displayName` is optional; an empty or omitted name clears it. `moveLayers` requires `selectionIds`; `beforeFigureId` inserts immediately in front of that layer, and omitted/null sends the selection to the back. |
 | `bringToFront`, `bringForward`, `sendBackward`, `sendToBack` | Require current `revision`, `documentId` and stable `selectionIds`. These change stacking order, preserving the selected objects' relative order. |
@@ -33,6 +34,8 @@ Use this reference after `tool_help` lists `canvas`. Each JSON object is a separ
 | `createMindMap`, `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, `clearMindMaps` | Create with nested `root:{text,notes?,marker?,style?,children?}`. Other targeted actions use stable `mindMapId`/`nodeId` returned by `get`; add actions also need `text`, and reparent needs `parentId`. Update changes only supplied `text`, `notes`, `marker`, or `style`. Remove deletes that node and descendants. Collapse/relayout target the supplied map, or the only map when `mindMapId` is omitted; clear removes all maps. The server assigns node IDs and deterministic layout. |
 
 Selectable figure fields are `type`, `x`, `y`, `width`, `height`, `content`, `color`, `strokeWidth`, `points`, `strokeColor`, `rotation`, `bend`, `mindMapId`, `mindMapNodeId`, `mindMapRole` and `displayName`. `id` and `index` are always included for selective pages. Detailed pages cap each string at 2,000 characters and each point list at 256 points; the result reports truncation and the original point count when points were clipped.
+
+Batch operations use `x,y,width,height,text,color,fillColor,strokeColor,strokeWidth,points` as needed for creates; lines use `x1,y1,x2,y2`, circles use `centerX,centerY,radius`, and strokes use ordered `points`. Targeted operations provide exactly one of `localRef` or `figureId`; `move` also needs `deltaX,deltaY`, `resize` needs `width,height`, `setStyle` needs a style field, and `stack` needs `stackingAction` (`BRING_TO_FRONT`, `BRING_FORWARD`, `SEND_BACKWARD`, or `SEND_TO_BACK`). Batch geometry/style/delete operations accept regular figures; use `applyEdit` or mind-map actions for semantic mind-map figures.
 
 ### SVG fidelity and safety
 
@@ -74,6 +77,12 @@ Other primitive and geometry edits:
 {"action":"openDocument","id":"managed-canvas-id"}
 {"action":"clear"}
 ```
+
+Create and edit related figures as one atomic batch:
+```json
+{"action":"applyBatch","batch":{"revision":12,"documentId":"doc-1","operations":[{"action":"createRect","localId":"card","x":100,"y":80,"width":240,"height":120,"fillColor":"#FFDCEBFA"},{"action":"move","localRef":"card","deltaX":20,"deltaY":10},{"action":"setStyle","localRef":"card","color":"#FF2563EB"}]}}
+```
+Supported operation actions are `createText`, `createRect`, `createCircle`, `createLine`, `createStroke`, `move`, `resize`, `delete`, `setStyle` and `stack`. Use `get` again after a stale revision or failed batch before rebuilding the edit.
 
 Use IDs and revision returned by `get` to restyle, rename and reorder:
 ```json

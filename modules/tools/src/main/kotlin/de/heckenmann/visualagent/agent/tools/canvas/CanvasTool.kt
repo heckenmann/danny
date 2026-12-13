@@ -35,11 +35,10 @@ class CanvasTool(
             id = ToolId(CanvasToolConstants.TOOL_ID),
             name = ToolId(CanvasToolConstants.TOOL_ID).toFunctionName(),
             description =
-                "Read, draw, and edit the shared canvas. Use get for current IDs and revision before edits; " +
-                    "clear/delete are destructive and openDocument replaces the current drawing. " +
-                    "SVG import supports a bounded subset and may return warnings. " +
-                    "inspect shares a transient preview with the next model step; " +
-                    "captureImage stores a conversation image attachment; exportPng writes a managed workspace file.",
+                "Read and edit the shared canvas. Use get before edits; clear/delete are destructive " +
+                    "and openDocument replaces the drawing. " +
+                    "SVG import is bounded; inspect shares a transient preview, captureImage stores a conversation image attachment, " +
+                    "and exportPng writes to workspace.",
             help = CanvasToolHelp.reference,
             input = canvasInput,
         )
@@ -50,7 +49,8 @@ class CanvasTool(
     ): ToolResult {
         val input = parseObject(inputJson)
         val action = input.string("action") ?: canvasInput.default("action")
-        val compactMutation = input.string("resultMode") == "compact" && CanvasToolMutationResult.supports(action)
+        val compactMutation =
+            CanvasToolMutationResult.supports(action) && (input.string("resultMode") == "compact" || action == "applyBatch")
         return runCatching {
             val resultMode = input.string("resultMode")
             require(resultMode == null || resultMode == "compact") { "resultMode must be compact when provided." }
@@ -71,6 +71,11 @@ class CanvasTool(
                         success(
                             CanvasToolConstants.TOOL_ID,
                             canvas.applyEdit(requireNotNull(input["edit"]) { "Provide edit." }.toString()),
+                        )
+                    "applyBatch" ->
+                        success(
+                            CanvasToolConstants.TOOL_ID,
+                            canvas.applyBatch(requireNotNull(input["batch"]) { "Provide batch." }.toString()),
                         )
                     "setStyle" -> canvas.setStyle(input)
                     "getLayers" -> canvas.layers()

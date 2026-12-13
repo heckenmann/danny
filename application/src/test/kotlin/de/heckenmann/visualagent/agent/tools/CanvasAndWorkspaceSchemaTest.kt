@@ -28,6 +28,7 @@ class CanvasAndWorkspaceSchemaTest {
                 "redo",
                 "exportPng",
                 "applyEdit",
+                "applyBatch",
                 "setStyle",
                 "getLayers",
                 "moveLayers",
@@ -104,6 +105,14 @@ class CanvasAndWorkspaceSchemaTest {
             "string",
             props
                 .getValue("svg")
+                .jsonObject
+                .getValue("type")
+                .jsonPrimitive.content,
+        )
+        assertEquals(
+            "object",
+            props
+                .getValue("batch")
                 .jsonObject
                 .getValue("type")
                 .jsonPrimitive.content,

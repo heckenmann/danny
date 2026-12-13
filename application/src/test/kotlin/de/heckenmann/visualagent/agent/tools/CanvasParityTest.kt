@@ -10,6 +10,30 @@ import kotlin.test.assertTrue
 
 class CanvasParityTest {
     @Test
+    fun `atomic batch tool call is visible in the desktop snapshot as one undoable revision`() =
+        withCanvasService { service, workspace ->
+            val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace))
+            val desktop = SpringCanvasPort(service)
+            val before = desktop.snapshot()
+            val result =
+                tool.execute(
+                    """{"action":"applyBatch","batch":{"revision":${before.revision},"documentId":"${before.documentId}","operations":[{"action":"createRect","localId":"card","x":10,"y":20,"width":80,"height":40},{"action":"move","localRef":"card","deltaX":5,"deltaY":7},{"action":"resize","localRef":"card","width":120,"height":60}]}}""",
+                )
+
+            assertTrue(result.success, result.error ?: result.content)
+            assertTrue(result.content.contains("\"resolvedLocalIds\""))
+            val refreshed = desktop.snapshot()
+            assertEquals(before.revision + 1, refreshed.revision)
+            assertEquals(15.0, refreshed.figures.single().x)
+            assertEquals(27.0, refreshed.figures.single().y)
+            assertEquals(120.0, refreshed.figures.single().width)
+            assertEquals(60.0, refreshed.figures.single().height)
+            assertTrue(refreshed.canUndo)
+            assertTrue(tool.execute("""{"action":"undo"}""").success)
+            assertTrue(desktop.snapshot().figures.isEmpty())
+        }
+
+    @Test
     fun `model shares revisioned edits history and managed PNG export with desktop`() =
         withCanvasService { service, workspace ->
             val tool = CanvasTool(CanvasToolPortAdapter(service, FakeConversationStore(), workspace))
