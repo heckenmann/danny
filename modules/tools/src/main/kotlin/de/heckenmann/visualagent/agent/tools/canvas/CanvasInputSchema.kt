@@ -37,10 +37,12 @@ private class CanvasInput(
             "selectMode",
             "penMode",
             "panMode",
+            "connectorMode",
             "panBy",
             "drawText",
             "drawRect",
             "drawLine",
+            "editConnector",
             "drawStroke",
             "drawCircle",
             "importSvg",
@@ -68,9 +70,7 @@ private class CanvasInput(
     )
     val action: String?,
     @ToolInputField(
-        description =
-            "Required for applyEdit. Copy revision, documentId and IDs from get. Provide complete transforms; " +
-                "point samples are relative to each figure origin.",
+        description = "Required for applyEdit; use current IDs/revision from get. Points are figure-relative.",
     )
     val edit: CanvasEditInput?,
     @ToolInputField(
@@ -99,6 +99,8 @@ private class CanvasInput(
     val x2: Double?,
     @ToolInputField
     val y2: Double?,
+    @ToolInputField(description = "Payload for editConnector; see tool_help for fields and actions.")
+    val connectorEdit: JsonObject?,
     @ToolInputField(
         description = "Canvas-space center x; drawCircle requires centerX, centerY and radius.",
     )
@@ -212,14 +214,13 @@ private class CanvasInput(
     @ToolInputField(description = "Set true to remove the selected shapes' outline.")
     val clearStroke: Boolean?,
     @ToolInputField(
-        description = "Optional filters and page controls for a selective get; omitted to preserve the legacy full snapshot response.",
+        description = "Optional filters/page controls for selective get.",
     )
     val query: CanvasQueryInput?,
     @ToolInputField(description = "Page size.")
     val limit: Int?,
     @ToolInputField(
-        description =
-            "For mutations: compact returns the revision, changed/removed IDs, affected bounds and warnings. Omit to preserve the full legacy result.",
+        description = "For mutations, return compact IDs/bounds/warnings; omit for the full result.",
         choices = ["compact"],
     )
     val resultMode: String?,

@@ -147,6 +147,9 @@ class InMemoryCanvasService(
             persistMutation()
         }
 
+    override fun applyConnectorEdit(edit: de.heckenmann.visualagent.protocol.CanvasConnectorEdit): CanvasSnapshot =
+        applyCanvasConnectorEdit(edit)
+
     override fun drawStroke(
         points: List<CanvasPoint>,
         color: String,

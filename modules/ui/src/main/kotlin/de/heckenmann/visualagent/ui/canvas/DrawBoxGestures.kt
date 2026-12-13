@@ -6,14 +6,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntSize
 import de.heckenmann.visualagent.protocol.CANVAS_STROKE_POINT_LIMIT
+import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
+import de.heckenmann.visualagent.protocol.CanvasConnectorEditAction
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasPoint
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
 import io.ak1.drawbox.domain.model.Element
 import io.ak1.drawbox.domain.model.Intent
 import io.ak1.drawbox.domain.model.Mode
+import io.ak1.drawbox.domain.model.ShapeType
 import io.ak1.drawbox.domain.model.State
 import io.ak1.drawbox.domain.model.Viewport
 import io.ak1.drawbox.domain.model.positions
@@ -134,6 +138,7 @@ internal class DrawBoxGestures {
     fun finish(
         applyEdit: (CanvasEdit) -> Unit,
         drawStroke: (List<CanvasPoint>, Float, Long) -> Unit,
+        createConnector: (CanvasConnectorEdit) -> Unit = {},
     ) {
         val start = original ?: return
         val current = state
@@ -143,6 +148,29 @@ internal class DrawBoxGestures {
         if (path != null && current.elements.size > start.elements.size) {
             val points = path.positions.map(Offset::toCanvasPoint).distinctAdjacentStrokePoints()
             if (points.size > 1) drawStroke(points, path.strokeWidth, observedRevision)
+            return
+        }
+        val arrow = current.elements.lastOrNull() as? Element.Shape
+        if (arrow?.shapeType == ShapeType.ARROW && current.elements.size > start.elements.size) {
+            val endpoints = arrow.points
+            if (endpoints.size >= 2 && documentId != null) {
+                val bindings = figureIdsByIndex.entries.associate { (index, id) -> index.toString() to id }
+                createConnector(
+                    CanvasConnectorEdit(
+                        action = CanvasConnectorEditAction.CREATE,
+                        revision = observedRevision,
+                        documentId = checkNotNull(documentId),
+                        startFigureId = arrow.startBinding?.let(bindings::get),
+                        endFigureId = arrow.endBinding?.let(bindings::get),
+                        start = endpoints.first().toCanvasPoint(),
+                        end = endpoints.last().toCanvasPoint(),
+                        color = arrow.strokeColor.toArgbHex(),
+                        strokeWidth = arrow.strokeWidth.toDouble(),
+                        strokeStyle = arrow.strokeStyle.toCanvasStrokeStyle(),
+                        bend = arrow.bend.takeUnless { it == Offset.Zero }?.toCanvasPoint(),
+                    ),
+                )
+            }
             return
         }
         submitChanges(start, current, applyEdit)
@@ -165,12 +193,15 @@ internal class DrawBoxGestures {
                     if (original == null) submitChanges(before, state, applyEdit)
                 }
             is Intent.InsertNewPath,
+            is Intent.InsertNewShape,
             is Intent.UpdateLatestPath,
+            is Intent.UpdateLatestShape,
             is Intent.MoveSelected,
             is Intent.SetElementBounds,
             is Intent.SetElementRotation,
             is Intent.SetElementPoints,
             is Intent.SetLineBend,
+            is Intent.FinalizeArrowBindings,
             is Intent.SetMarqueeRect,
             is Intent.CommitMarquee,
             -> if (editable && original != null && mayReduce(intent)) reduce(intent)
@@ -202,7 +233,14 @@ internal class DrawBoxGestures {
                 CanvasEdit(
                     revision = revision,
                     selection = after.selectedIds.mapTo(mutableSetOf(), String::toInt),
-                    transforms = changes.map { it.copy(figureId = figureIdsByIndex[it.index]) },
+                    transforms =
+                        changes.map {
+                            it.copy(
+                                figureId = figureIdsByIndex[it.index],
+                                startBinding = it.startBinding?.toIntOrNull()?.let(figureIdsByIndex::get),
+                                endBinding = it.endBinding?.toIntOrNull()?.let(figureIdsByIndex::get),
+                            )
+                        },
                     documentId = documentId,
                     selectionIds = after.selectedIds.mapNotNullTo(mutableSetOf()) { id -> id.toIntOrNull()?.let(figureIdsByIndex::get) },
                 ),
@@ -210,6 +248,15 @@ internal class DrawBoxGestures {
         }
     }
 }
+
+private fun Color.toArgbHex(): String = "#${toArgb().toUInt().toString(16).padStart(8, '0')}"
+
+private fun io.ak1.drawbox.domain.model.StrokeStyle.toCanvasStrokeStyle(): String =
+    when (this) {
+        io.ak1.drawbox.domain.model.StrokeStyle.DASHED -> "dashed"
+        io.ak1.drawbox.domain.model.StrokeStyle.DOTTED -> "dotted"
+        else -> "solid"
+    }
 
 internal fun List<CanvasPoint>.distinctAdjacentStrokePoints(): List<CanvasPoint> {
     val normalized = mutableListOf<CanvasPoint>()

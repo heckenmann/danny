@@ -5,6 +5,7 @@ import de.heckenmann.visualagent.model.CanvasMindMapCommand
 import de.heckenmann.visualagent.protocol.CanvasBatchEdit
 import de.heckenmann.visualagent.protocol.CanvasChangePage
 import de.heckenmann.visualagent.protocol.CanvasChangeRecord
+import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import kotlinx.serialization.Serializable
 
@@ -89,6 +90,10 @@ interface CanvasOperations {
         color: String,
         width: Double,
     ): CanvasSnapshot
+
+    /** Creates, binds, reconnects, or detaches an arrow connector atomically. */
+    fun applyConnectorEdit(edit: CanvasConnectorEdit): CanvasSnapshot =
+        throw UnsupportedOperationException("Canvas connectors are not available")
 
     /**
      * Adds an editable freehand stroke to the canvas.
@@ -315,6 +320,12 @@ data class CanvasFigureSnapshot(
             .toString(),
     /** Optional presentation-only layer label. */
     val displayName: String? = null,
+    /** Stable ID of the figure attached to the arrow's start endpoint. */
+    val startBinding: String? = null,
+    /** Stable ID of the figure attached to the arrow's end endpoint. */
+    val endBinding: String? = null,
+    /** Stroke pattern for line and arrow figures: solid, dashed, or dotted. */
+    val strokeStyle: String = "solid",
 )
 
 /**

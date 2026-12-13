@@ -32,6 +32,7 @@ internal object CanvasToolMutationResult {
             "drawText",
             "drawRect",
             "drawLine",
+            "editConnector",
             "drawStroke",
             "drawCircle",
             "importSvg",

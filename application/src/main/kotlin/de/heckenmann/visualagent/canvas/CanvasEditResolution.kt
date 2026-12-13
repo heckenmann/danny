@@ -43,5 +43,24 @@ private fun InMemoryCanvasService.resolveCanvasTransform(transform: CanvasFigure
     if (transform.index >= 0 && transform.index != figure.index) {
         throw CanvasOperationException("Canvas changed", "Refresh the canvas before applying this edit.", retryable = true)
     }
+    if (transform.updateBindings) {
+        if (figure.type !=
+            "arrow"
+        ) {
+            throw CanvasOperationException("Invalid connector edit", "Only arrow connectors have attached endpoints.")
+        }
+        (listOfNotNull(transform.startBinding, transform.endBinding)).forEach { id ->
+            val target = requireFigureId(id)
+            if (target.type !in setOf("rectangle", "circle", "triangle") || target.mindMapRole == "connector") {
+                throw CanvasOperationException(
+                    "Invalid connector target",
+                    "Connectors can attach only to rectangles, circles, and mind-map node cards.",
+                )
+            }
+        }
+    }
+    if (transform.strokeStyle != null && transform.strokeStyle !in setOf("solid", "dashed", "dotted")) {
+        throw CanvasOperationException("Invalid connector style", "Stroke style must be solid, dashed, or dotted.")
+    }
     return transform.copy(index = figure.index)
 }

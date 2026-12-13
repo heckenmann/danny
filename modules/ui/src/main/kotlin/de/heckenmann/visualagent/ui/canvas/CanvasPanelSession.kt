@@ -84,6 +84,7 @@ internal class CanvasPanelSession(
                 when (mode) {
                     Mode.PEN -> "PEN"
                     Mode.PAN -> "PAN"
+                    Mode.ARROW -> "ARROW"
                     else -> "SELECT"
                 }
             CanvasViewState(
@@ -141,6 +142,7 @@ internal class CanvasPanelSession(
                 "selectMode" -> mode = Mode.SELECT
                 "penMode" -> mode = Mode.PEN
                 "panMode" -> mode = Mode.PAN
+                "connectorMode" -> mode = Mode.ARROW
             }
             lastViewSequence = request.sequence
         }
@@ -243,6 +245,7 @@ internal class CanvasPanelSession(
                     when (view.mode) {
                         "PEN" -> Mode.PEN
                         "PAN" -> Mode.PAN
+                        "ARROW" -> Mode.ARROW
                         else -> Mode.SELECT
                     }
             }

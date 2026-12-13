@@ -13,7 +13,7 @@ internal fun InMemoryCanvasService.acceptView(view: CanvasViewState): Boolean =
         require(view.scale.isFinite() && view.scale > 0f && view.offsetX.isFinite() && view.offsetY.isFinite())
         require(view.surfaceWidth in 0..MAX_VIEWPORT_DIMENSION && view.surfaceHeight in 0..MAX_VIEWPORT_DIMENSION)
         require(view.visible != true || view.surfaceWidth > 0 && view.surfaceHeight > 0)
-        require(view.mode in setOf("SELECT", "PEN", "PAN"))
+        require(view.mode in setOf("SELECT", "PEN", "PAN", "ARROW"))
         appliedView = view
         while (viewRequests.firstOrNull()?.let { it.sequence <= view.appliedSequence } == true) viewRequests.removeFirst()
         true

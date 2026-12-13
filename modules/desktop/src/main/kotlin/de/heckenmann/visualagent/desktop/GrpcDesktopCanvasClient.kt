@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.desktop
 
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
 import de.heckenmann.visualagent.protocol.CanvasCircleInput
+import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
 import de.heckenmann.visualagent.protocol.CanvasDocumentReference
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasImageSnapshot
@@ -66,6 +67,9 @@ internal class GrpcDesktopCanvasClient(
         color: String,
         width: Double,
     ): CanvasSnapshot = Json.decodeFromString(call { it.drawLine(payload(CanvasLineInput(x1, y1, x2, y2, color, width))).json })
+
+    override fun applyConnectorEdit(edit: CanvasConnectorEdit): CanvasSnapshot =
+        Json.decodeFromString(call { it.applyConnectorEdit(payload(edit)).json })
 
     override fun drawStroke(
         points: List<CanvasPoint>,

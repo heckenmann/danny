@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasPoint
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
@@ -53,6 +54,7 @@ internal fun CanvasSurface(
     onEdit: (CanvasEdit) -> Unit,
     onStroke: (List<CanvasPoint>, Float, Long) -> Unit,
     modifier: Modifier,
+    onConnector: (CanvasConnectorEdit) -> Unit = {},
     editor: DrawBoxGestures = remember(workspace) { DrawBoxGestures() },
     gridVisible: Boolean = snapshot.gridVisible,
 ) {
@@ -62,12 +64,14 @@ internal fun CanvasSurface(
     val currentEditable by rememberUpdatedState(canEdit)
     val currentEdit by rememberUpdatedState(onEdit)
     val currentStroke by rememberUpdatedState(onStroke)
+    val currentConnector by rememberUpdatedState(onConnector)
     val images = rememberCanvasImageTextures(workspace, snapshot.figures)
     val scheme = MaterialTheme.colorScheme
     LaunchedEffect(snapshot, images, scheme) {
         val elements =
             withContext(Dispatchers.Default) {
-                snapshot.figures.map { figure -> figure.toDrawBox(figure.imagePlacement()?.let(images::get), scheme) }
+                val figureIndicesById = snapshot.figures.associate { it.id to it.index }
+                snapshot.figures.map { figure -> figure.toDrawBox(figure.imagePlacement()?.let(images::get), scheme, figureIndicesById) }
             }
         editor.project(snapshot, elements)
     }
@@ -116,7 +120,7 @@ internal fun CanvasSurface(
                                     while (event.changes.any { it.pressed }) event = awaitPointerEvent(PointerEventPass.Initial)
                                     if (event.changes.any { it.changedToUp() }) editor.release() else editor.cancel()
                                     awaitPointerEvent(PointerEventPass.Final)
-                                    if (currentEditable) editor.finish(currentEdit, currentStroke) else editor.cancel()
+                                    if (currentEditable) editor.finish(currentEdit, currentStroke, currentConnector) else editor.cancel()
                                 }
                             } finally {
                                 editor.cancel()
@@ -126,7 +130,7 @@ internal fun CanvasSurface(
         }
         if (snapshot.figureCount == 0 && editor.state.elements.isEmpty()) {
             Text(
-                text = if (mode == Mode.PEN) "Drag to draw" else "Draw with Pen or use Insert",
+                text = if (mode == Mode.PEN || mode == Mode.ARROW) "Drag to draw" else "Draw with Pen or use Insert",
                 modifier = Modifier.align(Alignment.Center).padding(16.dp),
                 color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

@@ -68,6 +68,9 @@ interface CanvasToolPort {
         width: Double,
     ): String
 
+    /** Creates, connects, reconnects or detaches a connector. */
+    fun applyConnectorEdit(json: String): String = throw UnsupportedOperationException("Canvas connectors are not available")
+
     /** Draws a freehand stroke. */
     fun drawStroke(
         points: List<ToolCanvasPoint>,

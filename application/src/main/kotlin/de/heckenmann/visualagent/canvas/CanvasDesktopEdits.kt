@@ -174,6 +174,7 @@ private fun CanvasFigureSnapshot.transformed(transform: CanvasFigureTransform): 
     val expectedPoints =
         when (type) {
             "line" -> 2..2
+            "arrow" -> 2..2
             "stroke" -> 2..InMemoryCanvasService.MAX_STROKE_POINTS
             else -> 0..0
         }
@@ -183,7 +184,7 @@ private fun CanvasFigureSnapshot.transformed(transform: CanvasFigureTransform): 
         transform.height < 0 ||
         points.size !in expectedPoints ||
         points.any { !it.x.toFloat().isFinite() || !it.y.toFloat().isFinite() } ||
-        (bend != null && (type != "line" || !bend.x.toFloat().isFinite() || !bend.y.toFloat().isFinite()))
+        (bend != null && (type !in setOf("line", "arrow") || !bend.x.toFloat().isFinite() || !bend.y.toFloat().isFinite()))
     ) {
         throw CanvasOperationException("Invalid canvas geometry", "Adjust the figure and try again.")
     }
@@ -195,6 +196,9 @@ private fun CanvasFigureSnapshot.transformed(transform: CanvasFigureTransform): 
         points = points,
         rotation = transform.rotation,
         bend = bend,
+        startBinding = if (transform.updateBindings) transform.startBinding else startBinding,
+        endBinding = if (transform.updateBindings) transform.endBinding else endBinding,
+        strokeStyle = transform.strokeStyle ?: strokeStyle,
     )
 }
 

@@ -3,6 +3,7 @@ package de.heckenmann.visualagent.server
 import de.heckenmann.visualagent.canvas.CanvasOperations
 import de.heckenmann.visualagent.canvas.svg.SvgImportService
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
+import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
 import de.heckenmann.visualagent.protocol.CanvasDocumentReference
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
@@ -59,6 +60,9 @@ class SpringCanvasPort(
         color: String,
         width: Double,
     ): CanvasSnapshot = protocolBoundary { canvasOperations.drawLine(x1, y1, x2, y2, color, width).toProtocol() }
+
+    override fun applyConnectorEdit(edit: CanvasConnectorEdit): CanvasSnapshot =
+        protocolBoundary { canvasOperations.applyConnectorEdit(edit).toProtocol() }
 
     override fun drawStroke(
         points: List<CanvasPoint>,
@@ -171,6 +175,9 @@ private fun ApplicationCanvasFigureSnapshot.toProtocol(): CanvasFigureSnapshot =
         mindMapRole = mindMapRole,
         id = id,
         displayName = displayName,
+        startBinding = startBinding,
+        endBinding = endBinding,
+        strokeStyle = strokeStyle,
     )
 
 private fun ApplicationCanvasPoint.toProtocol(): CanvasPoint = CanvasPoint(x, y)

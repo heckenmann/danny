@@ -263,6 +263,9 @@ private fun CanvasFigureSnapshot.transform(
                 .CanvasPoint(it.x, it.y)
         },
     figureId = id,
+    startBinding = startBinding,
+    endBinding = endBinding,
+    strokeStyle = strokeStyle,
 )
 
 private fun CanvasSnapshot.target(

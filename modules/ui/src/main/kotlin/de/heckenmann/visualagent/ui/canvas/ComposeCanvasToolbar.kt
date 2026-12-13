@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
@@ -171,6 +172,7 @@ private data class CanvasModeAction(
 private val canvasModes =
     listOf(
         CanvasModeAction(Mode.SELECT, Icons.Filled.SelectAll, "Select", "Select, move and resize figures"),
+        CanvasModeAction(Mode.ARROW, Icons.AutoMirrored.Filled.ArrowForward, "Connect", "Draw connectors between figures"),
         CanvasModeAction(Mode.PEN, Icons.Filled.Gesture, "Pen", "Draw freehand"),
         CanvasModeAction(Mode.PAN, Icons.Filled.PanTool, "Pan", "Pan the drawing"),
     )

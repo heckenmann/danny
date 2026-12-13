@@ -45,6 +45,14 @@ data class CanvasFigureTransform(
     val rotation: Double = 0.0,
     val bend: CanvasPoint? = null,
     val figureId: String? = null,
+    /** Stable ID of the figure attached to this arrow's start endpoint. */
+    val startBinding: String? = null,
+    /** Stable ID of the figure attached to this arrow's end endpoint. */
+    val endBinding: String? = null,
+    /** Whether binding values, including explicit nulls, replace the current bindings. */
+    val updateBindings: Boolean = false,
+    /** Optional stroke pattern update for line and arrow figures. */
+    val strokeStyle: String? = null,
 )
 
 /** Supported order changes, applied while preserving selected objects' relative order. */

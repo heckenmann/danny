@@ -121,6 +121,7 @@ internal fun CanvasLayerHost(
                         onStroke = { points, width, revision ->
                             session.mutate { canvasOperations.drawStroke(points, recentStroke, width.toDouble(), revision) }
                         },
+                        onConnector = { edit -> session.mutate { canvasOperations.applyConnectorEdit(edit) } },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         editor = editor,
                         gridVisible = session.gridVisible,
@@ -136,6 +137,7 @@ internal fun CanvasLayerHost(
                     onStroke = { points, width, revision ->
                         session.mutate { canvasOperations.drawStroke(points, recentStroke, width.toDouble(), revision) }
                     },
+                    onConnector = { edit -> session.mutate { canvasOperations.applyConnectorEdit(edit) } },
                     modifier = Modifier.fillMaxSize(),
                     editor = editor,
                     gridVisible = session.gridVisible,
