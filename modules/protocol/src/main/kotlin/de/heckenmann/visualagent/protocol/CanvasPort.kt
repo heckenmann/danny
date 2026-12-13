@@ -146,7 +146,43 @@ data class CanvasSnapshot(
     val viewGeneration: Long = 0,
     val appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null,
     val documentId: String = "",
+    val latestChange: CanvasChangeRecord? = null,
 )
+
+/** Payload-free summary of the latest committed change. */
+@Serializable
+data class CanvasChangeRecord(
+    val documentId: String,
+    val sequence: Long,
+    val revision: Long,
+    val actor: CanvasChangeActor,
+    val operation: String,
+    val affectedIds: List<String>,
+    val addedIds: List<String> = emptyList(),
+    val removedIds: List<String> = emptyList(),
+)
+
+@Serializable
+enum class CanvasChangeActor { USER, MODEL, SYSTEM }
+
+/** Bounded page of committed changes, or an explicit request to resynchronize. */
+@Serializable
+data class CanvasChangePage(
+    val documentId: String,
+    val changes: List<CanvasChangeRecord>,
+    val nextSequence: Long,
+    val hasMore: Boolean,
+    val resyncRequired: Boolean = false,
+    val resyncReason: String? = null,
+) {
+    companion object {
+        fun resync(
+            reason: String,
+            documentId: String,
+            sequence: Long,
+        ) = CanvasChangePage(documentId, emptyList(), sequence, false, true, reason)
+    }
+}
 
 /** Immutable summary of one canvas figure. */
 @Serializable

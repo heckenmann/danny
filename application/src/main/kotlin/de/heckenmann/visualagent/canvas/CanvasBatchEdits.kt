@@ -27,10 +27,12 @@ internal fun InMemoryCanvasService.applyCanvasBatch(edit: CanvasBatchEdit): Canv
         if (staged.figures == original.figures) return@synchronized CanvasBatchResult(original, resolvedLocalIds)
 
         val committed = staged.copy(revision = revision + 1)
-        require(CanvasDocumentCodec.encode(committed).length <= MAX_CANVAS_DOCUMENT_CHARACTERS) {
+        val change = createChangeRecord(lastCommittedSnapshot, committed, "batch")
+        val nextHistory = (changeHistory + listOfNotNull(change)).takeLast(CanvasDocumentCodec.MAX_CHANGE_RECORDS)
+        require(CanvasDocumentCodec.encode(committed, nextHistory).length <= MAX_CANVAS_DOCUMENT_CHARACTERS) {
             "Canvas batch would exceed the editable document size limit."
         }
-        persistDefaultDocument(committed)
+        persistDefaultDocument(committed, nextHistory)
         val result = commitBatchSnapshot(committed)
         CanvasBatchResult(result, resolvedLocalIds)
     }

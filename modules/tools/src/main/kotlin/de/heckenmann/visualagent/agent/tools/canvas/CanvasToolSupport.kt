@@ -1,12 +1,16 @@
 package de.heckenmann.visualagent.agent.tools.canvas
 
+import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
 import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPoint
+import de.heckenmann.visualagent.agent.tools.api.ToolResult
 import de.heckenmann.visualagent.agent.tools.string
+import de.heckenmann.visualagent.agent.tools.success
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /**
  * Constants and JSON helpers shared across canvas tool implementation files.
@@ -36,9 +40,21 @@ internal fun JsonObject.requiredInt(key: String): Int =
 
 internal fun JsonObject.int(key: String): Int? = this[key]?.jsonPrimitive?.content?.toIntOrNull()
 
+internal fun JsonObject.long(key: String): Long? = this[key]?.jsonPrimitive?.longOrNull
+
 internal fun JsonObject.requiredString(key: String): String =
     string(key)
         ?: error("Missing required field: The canvas tool input is missing the required string field '$key'.")
+
+internal fun CanvasToolPort.changesSince(input: JsonObject): ToolResult =
+    success(
+        CanvasToolConstants.TOOL_ID,
+        changesSince(
+            input.requiredString("documentId"),
+            input.long("afterSequence") ?: 0L,
+            input.int("limit") ?: 50,
+        ),
+    )
 
 internal fun JsonObject.requiredPoints(key: String): List<ToolCanvasPoint> {
     val points =

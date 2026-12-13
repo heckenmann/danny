@@ -12,6 +12,7 @@ private class CanvasInput(
     @ToolInputField(
         choices = [
             "get",
+            "changesSince",
             "validateLayout",
             "clear",
             "undo",
@@ -193,6 +194,8 @@ private class CanvasInput(
     val region: CanvasPreviewRegionInput?,
     @ToolInputField(description = "Document ID from the same get as revision; required for style/stack/layer edits.")
     val documentId: String?,
+    @ToolInputField(description = "Cursor; start at 0, resume with nextSequence.")
+    val afterSequence: Long?,
     @ToolInputField(description = "Stable IDs from get/getLayers; required for style, stacking and moveLayers.")
     val selectionIds: List<String>?,
     @ToolInputField(
@@ -212,6 +215,8 @@ private class CanvasInput(
         description = "Optional filters and page controls for a selective get; omitted to preserve the legacy full snapshot response.",
     )
     val query: CanvasQueryInput?,
+    @ToolInputField(description = "Page size.")
+    val limit: Int?,
     @ToolInputField(
         description =
             "For mutations: compact returns the revision, changed/removed IDs, affected bounds and warnings. Omit to preserve the full legacy result.",
@@ -261,14 +266,6 @@ private class CanvasPreviewRegionInput(
     val width: Double,
     @ToolInputField(required = true)
     val height: Double,
-)
-
-@ToolInputContract
-private class CanvasInputPoint(
-    @ToolInputField(required = true)
-    val x: Double,
-    @ToolInputField(required = true)
-    val y: Double,
 )
 
 @ToolInputContract

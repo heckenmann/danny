@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import de.heckenmann.visualagent.protocol.ActivityPort
+import de.heckenmann.visualagent.protocol.CanvasChangeActor
 import de.heckenmann.visualagent.protocol.CanvasPort
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
 import de.heckenmann.visualagent.protocol.CanvasSvgImportResult
@@ -56,6 +57,8 @@ internal class CanvasPanelSession(
     var snapshot: CanvasSnapshot? by mutableStateOf(null)
         private set
     var status by mutableStateOf("Loading canvas…")
+        private set
+    var changedModelFigureIds by mutableStateOf<List<String>>(emptyList())
         private set
 
     val busy: Boolean
@@ -149,6 +152,13 @@ internal class CanvasPanelSession(
 
     fun refresh() = mutate(canvas::snapshot)
 
+    fun locateModelChanges() {
+        val current = snapshot ?: return
+        val indices = current.figures.mapIndexedNotNull { index, figure -> index.takeIf { figure.id in changedModelFigureIds } }.toSet()
+        changedModelFigureIds = emptyList()
+        if (indices.isNotEmpty()) mutate { canvas.selectFigures(indices) }
+    }
+
     fun loadIfNeeded() {
         if (snapshot != null) return
         submit(operation = { canvas.snapshot() }, accept = ::showSnapshot, shouldRun = { snapshot == null })
@@ -212,6 +222,15 @@ internal class CanvasPanelSession(
     }
 
     private fun showSnapshot(next: CanvasSnapshot) {
+        val previousDocumentId = snapshot?.documentId
+        val previousChange = snapshot?.latestChange
+        val change = next.latestChange
+        val newModelChange =
+            change?.takeIf {
+                it.actor == CanvasChangeActor.MODEL &&
+                    (snapshot == null || previousDocumentId == it.documentId) &&
+                    (previousChange == null || previousChange.documentId != it.documentId || previousChange.sequence < it.sequence)
+            }
         if (snapshot?.viewGeneration != next.viewGeneration) {
             val view = next.appliedView
             lastViewSequence = view?.appliedSequence ?: 0L
@@ -230,7 +249,12 @@ internal class CanvasPanelSession(
         }
         snapshot = next
         val count = next.selectedFigureIndices.size
-        status = if (count == 0) "Figures: ${next.figureCount}" else "Figures: ${next.figureCount} · selected $count"
+        if (newModelChange != null) {
+            changedModelFigureIds = newModelChange.affectedIds - newModelChange.removedIds.toSet()
+            status = "Model ${newModelChange.operation}: ${newModelChange.affectedIds.size} layer(s) changed"
+        } else {
+            status = if (count == 0) "Figures: ${next.figureCount}" else "Figures: ${next.figureCount} · selected $count"
+        }
     }
 
     private fun <T> submit(

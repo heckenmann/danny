@@ -3,6 +3,8 @@ package de.heckenmann.visualagent.canvas
 import de.heckenmann.visualagent.model.CanvasMindMap
 import de.heckenmann.visualagent.model.CanvasMindMapCommand
 import de.heckenmann.visualagent.protocol.CanvasBatchEdit
+import de.heckenmann.visualagent.protocol.CanvasChangePage
+import de.heckenmann.visualagent.protocol.CanvasChangeRecord
 import de.heckenmann.visualagent.protocol.CanvasEdit
 import kotlinx.serialization.Serializable
 
@@ -19,6 +21,13 @@ interface CanvasOperations {
      * @return Snapshot containing all known figures and view state
      */
     fun snapshot(): CanvasSnapshot
+
+    /** Returns bounded committed changes after a document-scoped sequence cursor. */
+    fun changesSince(
+        documentId: String,
+        afterSequence: Long,
+        limit: Int,
+    ): CanvasChangePage = CanvasChangePage.resync("historyUnavailable", documentId, afterSequence)
 
     /** Validates the current drawing without changing it. */
     fun validateLayout(request: CanvasLayoutValidationRequest): CanvasLayoutValidationReport =
@@ -269,6 +278,7 @@ data class CanvasSnapshot(
         java.util.UUID
             .randomUUID()
             .toString(),
+    val latestChange: CanvasChangeRecord? = null,
 )
 
 /**

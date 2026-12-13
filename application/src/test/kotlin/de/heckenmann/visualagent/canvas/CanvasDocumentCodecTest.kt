@@ -1,10 +1,26 @@
 package de.heckenmann.visualagent.canvas
 
+import de.heckenmann.visualagent.protocol.CanvasChangeActor
+import de.heckenmann.visualagent.protocol.CanvasChangeRecord
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class CanvasDocumentCodecTest {
+    @Test
+    fun `change history round trips and rejects cross document records`() {
+        val snapshot = CanvasSnapshot(1, 100, true, figures = listOf(CanvasFigureSnapshot(0, "rectangle", 0.0, 0.0, 20.0, 10.0)))
+        val figureId = snapshot.figures.single().id
+        val change = CanvasChangeRecord(snapshot.documentId, 1, 1, CanvasChangeActor.MODEL, "drawRect", listOf(figureId), listOf(figureId))
+
+        val document = CanvasDocumentCodec.decode(CanvasDocumentCodec.encode(snapshot, listOf(change)))
+
+        assertEquals(listOf(change), document.changes)
+        assertFailsWith<IllegalArgumentException> {
+            CanvasDocumentCodec.decode(CanvasDocumentCodec.encode(snapshot, listOf(change.copy(documentId = "other"))))
+        }
+    }
+
     @Test
     fun `encode and decode round trip preserves figures and view state`() {
         val figures =

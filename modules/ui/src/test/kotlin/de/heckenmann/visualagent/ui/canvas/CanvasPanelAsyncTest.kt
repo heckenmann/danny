@@ -10,11 +10,14 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.model.CanvasMindMap
 import de.heckenmann.visualagent.model.CanvasMindMapNode
 import de.heckenmann.visualagent.protocol.ActivityPort
+import de.heckenmann.visualagent.protocol.CanvasChangeActor
+import de.heckenmann.visualagent.protocol.CanvasChangeRecord
 import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
 import de.heckenmann.visualagent.protocol.CanvasPort
 import de.heckenmann.visualagent.protocol.CanvasSnapshot
@@ -22,6 +25,7 @@ import de.heckenmann.visualagent.protocol.WorkspaceFilePort
 import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
@@ -33,6 +37,88 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 class CanvasPanelAsyncTest {
+    @Test
+    fun `model changes are announced and locate selects surviving stable IDs`() {
+        val canvas = mockk<CanvasPort>(relaxed = true)
+        val activity = mockk<ActivityPort>(relaxed = true)
+        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
+        val session = AtomicReference<CanvasPanelSession>()
+        val figure = CanvasFigureSnapshot(0, "rectangle", 10.0, 20.0, 30.0, 40.0, id = "stable-card")
+        val state = AtomicReference(CanvasSnapshot(1, 100, true, figures = listOf(figure), documentId = "doc"))
+        every { canvas.snapshot() } answers { state.get() }
+        every { canvas.selectFigures(setOf(0)) } answers {
+            state.get().copy(selectedFigureIndices = setOf(0)).also(state::set)
+        }
+
+        compose.setContent {
+            MaterialTheme {
+                val current = rememberCanvasPanelSession(canvas, activity)
+                session.set(current)
+                CanvasPanel(canvas, workspace, ComposeModalRequester { }, activity, current)
+            }
+        }
+        compose.waitUntil(5_000) { session.get()?.snapshot?.documentId == "doc" }
+
+        state.set(
+            state.get().copy(
+                revision = 1,
+                latestChange =
+                    CanvasChangeRecord(
+                        "doc",
+                        1,
+                        1,
+                        CanvasChangeActor.MODEL,
+                        "drawRect",
+                        listOf("stable-card"),
+                        listOf("stable-card"),
+                    ),
+            ),
+        )
+        compose.runOnIdle { session.get().refresh() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Model drawRect: 1 layer(s) changed").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Locate changes").performClick()
+        compose.waitUntil(5_000) { session.get().snapshot?.selectedFigureIndices == setOf(0) }
+        verify(exactly = 1) { canvas.selectFigures(setOf(0)) }
+    }
+
+    @Test
+    fun `initial canvas snapshot announces the latest model change`() {
+        val canvas = mockk<CanvasPort>(relaxed = true)
+        val activity = mockk<ActivityPort>(relaxed = true)
+        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
+        val figure = CanvasFigureSnapshot(0, "rectangle", 10.0, 20.0, 30.0, 40.0, id = "stable-card")
+        every { canvas.snapshot() } returns
+            CanvasSnapshot(
+                1,
+                100,
+                true,
+                figures = listOf(figure),
+                documentId = "doc",
+                latestChange =
+                    CanvasChangeRecord(
+                        "doc",
+                        1,
+                        1,
+                        CanvasChangeActor.MODEL,
+                        "drawRect",
+                        listOf("stable-card"),
+                        listOf("stable-card"),
+                    ),
+            )
+
+        compose.setContent {
+            MaterialTheme {
+                val session = rememberCanvasPanelSession(canvas, activity)
+                CanvasPanel(canvas, workspace, ComposeModalRequester { }, activity, session)
+            }
+        }
+
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Model drawRect: 1 layer(s) changed").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Locate changes").fetchSemanticsNodes().isNotEmpty() }
+    }
+
     @Test
     fun `desktop reports applied model sequence and later user camera changes off the UI thread`() {
         val canvas = mockk<CanvasPort>()

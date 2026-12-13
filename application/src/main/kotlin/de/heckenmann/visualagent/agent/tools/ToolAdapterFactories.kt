@@ -7,6 +7,7 @@ import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
 import de.heckenmann.visualagent.agent.tools.api.ToolSettings
 import de.heckenmann.visualagent.agent.tools.api.ToolSettingsPort
 import de.heckenmann.visualagent.agent.tools.api.ToolSettingsUpdate
+import de.heckenmann.visualagent.canvas.CanvasChangeActorContext
 import de.heckenmann.visualagent.canvas.CanvasOperations
 import de.heckenmann.visualagent.config.AppConfigBean
 import de.heckenmann.visualagent.knowledge.ConversationStore
@@ -22,8 +23,9 @@ fun canvasTool(
     canvas: CanvasOperations,
     conversations: ConversationStore,
     workspaceFiles: WorkspaceFileService,
+    changeActorContext: CanvasChangeActorContext = CanvasChangeActorContext(),
 ) = de.heckenmann.visualagent.agent.tools.canvas
-    .CanvasTool(CanvasToolPortAdapter(canvas, conversations, workspaceFiles))
+    .CanvasTool(CanvasToolPortAdapter(canvas, conversations, workspaceFiles, changeActorContext))
 
 /** Compatibility factory routing application workspace collaborators through the tool-owned port. */
 fun workspaceFileTool(

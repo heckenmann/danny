@@ -3,10 +3,12 @@ package de.heckenmann.visualagent.ui.canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -242,8 +245,13 @@ internal fun CanvasPanel(
             onEdit = onEdit,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
-        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            PanelStatus(session.status)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+                PanelStatus(session.status)
+            }
+            if (session.changedModelFigureIds.isNotEmpty()) {
+                TextButton(onClick = session::locateModelChanges) { androidx.compose.material3.Text("Locate changes") }
+            }
         }
     }
 }

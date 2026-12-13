@@ -5,6 +5,13 @@ interface CanvasToolPort {
     /** Serializes the current canvas snapshot. */
     fun snapshot(): String
 
+    /** Reads bounded committed changes after a document-scoped sequence cursor. */
+    fun changesSince(
+        documentId: String,
+        afterSequence: Long,
+        limit: Int,
+    ): String = throw UnsupportedOperationException("Canvas change history is not available")
+
     /** Runs read-only layout diagnostics against the current revision. */
     fun validateLayout(requestJson: String): String = throw UnsupportedOperationException("Canvas layout diagnostics are not available")
 
