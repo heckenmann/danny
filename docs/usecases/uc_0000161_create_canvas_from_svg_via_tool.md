@@ -27,6 +27,8 @@ The agent creates a multi-element drawing with one import action while each supp
 
 ## Supported SVG Subset and Fidelity
 
+When present, the root `viewBox` must contain exactly four finite numbers with positive width and height. The importer positions labels using the Canvas font baseline. It warns when it combines `tspan` content into a single label or applies partial group opacity to multiple figures individually, which can make overlaps more opaque.
+
 The importer converts `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`. It traverses nested `svg`, `g` and `tspan` elements and applies translate, scale, rotate and matrix transforms. Paths are flattened to editable freehand strokes; filled paths therefore lose their fill. Group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, text uses the Canvas font fallback, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. The result reports reduced-fidelity warnings. External entities, scripts, event handlers, external resource references, oversized input and excessive geometry are rejected without fetching resources.
 
 ## Tool Calls

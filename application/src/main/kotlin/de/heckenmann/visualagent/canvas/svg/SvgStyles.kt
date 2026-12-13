@@ -43,7 +43,10 @@ internal object SvgStyles {
         var result = 1.0
         while (current is Element) {
             val value = localProperty(current, propertyName)?.toDoubleOrNull()
-            if (value != null && value.isFinite()) result *= value.coerceIn(0.0, 1.0)
+            if (value != null && value.isFinite()) {
+                if (propertyName != "opacity") return value.coerceIn(0.0, 1.0)
+                result *= value.coerceIn(0.0, 1.0)
+            }
             current = current.parentNode
         }
         return result
@@ -72,7 +75,7 @@ internal object SvgStyles {
     ): String {
         val value = source?.trim()?.lowercase().orEmpty()
         if (value == "none") return "#00000000"
-        val argb = namedColors[value] ?: parseColor(value) ?: return fallback
+        val argb = namedColors[value] ?: parseColor(value) ?: fallback
         val alpha = argb.substring(1, 3).toIntOrNull(16) ?: 255
         val adjustedAlpha = (alpha * opacity.coerceIn(0.0, 1.0)).roundToInt().coerceIn(0, 255)
         return "#%02X%s".format(adjustedAlpha, argb.drop(3))
