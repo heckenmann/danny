@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
+import kotlin.test.assertTrue
 
 class CanvasPanelAsyncTest {
     @Test
@@ -40,6 +41,7 @@ class CanvasPanelAsyncTest {
         val session = AtomicReference<CanvasPanelSession>()
         val last = AtomicReference<de.heckenmann.visualagent.protocol.CanvasViewState>()
         val reporter = AtomicReference<Thread>()
+        val panelVisible = mutableStateOf(true)
         every { canvas.snapshot() } returns
             CanvasSnapshot(
                 0,
@@ -62,10 +64,13 @@ class CanvasPanelAsyncTest {
             MaterialTheme {
                 val current = rememberCanvasPanelSession(canvas, activity)
                 session.set(current)
-                CanvasPanel(canvas, workspace, ComposeModalRequester { }, activity, current)
+                if (panelVisible.value) CanvasPanel(canvas, workspace, ComposeModalRequester { }, activity, current)
             }
         }
         compose.waitUntil(5000) { last.get()?.appliedSequence == 1L }
+        assertTrue(last.get().surfaceWidth > 0)
+        assertTrue(last.get().surfaceHeight > 0)
+        assertEquals(true, last.get().visible)
         compose.runOnIdle {
             assertNotSame(Thread.currentThread(), reporter.get())
             assertEquals(false, last.get().gridVisible)
@@ -74,6 +79,8 @@ class CanvasPanelAsyncTest {
         }
         compose.waitUntil(5000) { last.get().gridVisible && last.get().scale == 1.25f }
         assertEquals(3L, last.get().generation)
+        compose.runOnIdle { panelVisible.value = false }
+        compose.waitUntil(5000) { last.get().visible == false }
     }
 
     @get:Rule

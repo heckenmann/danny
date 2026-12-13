@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +71,9 @@ internal fun CanvasPanel(
     }
     LaunchedEffect(session) { session.loadIfNeeded() }
     LaunchedEffect(session) { session.observeView() }
+    DisposableEffect(session) {
+        onDispose(session::reportHiddenView)
+    }
     val size = editor.viewportSize
     var previousSize by remember(editor) { mutableStateOf(size) }
     LaunchedEffect(

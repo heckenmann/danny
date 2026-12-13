@@ -34,6 +34,29 @@ reads include only the requested figure fields. Mutation calls may opt into
 compact results with changed/removed IDs, affected bounds, revision and import
 warnings.
 
+For geometric placement, `get` accepts `query.includeGeometry:true` to return
+rotated and stroke-aware figure bounds, total document and selection bounds,
+and the measured viewport. Bounds use canvas units, origin `(0,0)`, positive x
+to the right, positive y down, and the figure center as the rotation pivot.
+Viewport state includes the measured surface in pixels, zoom scale and screen
+offset, plus whether the view is current, stale, hidden or unavailable. Screen
+coordinates follow `screen = world * scale + offset`; inverse conversion is
+`world = (screen - offset) / scale`. A
+`query.freeSpace:{width,height,margin}` request returns at most nine candidate
+rectangles that fit the visible world bounds without overlapping existing
+content; it returns no candidates when the view is stale, hidden, unavailable or
+no fit exists.
+Viewport dimensions are measured in integer surface pixels; converting the
+reported world rectangle back to screen space must match its measured corners
+within one pixel.
+
+Library evaluation: [DrawBox](https://github.com/akshay2211/DrawBox) already provides the editor's viewport transforms
+and element geometry, but it does not expose the model-facing view lifecycle,
+surface measurement, or bounded free-space suggestions through this
+application's toolkit-neutral protocol. The geometry query therefore derives
+its bounded projection from the existing canvas snapshot and reported view;
+no additional geometry dependency is needed.
+
 For revision-checked edits, the model uses `revision`, `documentId` and stable figure IDs from the same `get` result. If another actor changes the document, the stale edit fails without redirecting it to a new figure. The model calls `get`, reconciles the intended change against the latest state, and submits a new edit.
 
 ## Result
@@ -76,6 +99,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - `importSvg` accepts exactly one inline SVG, managed workspace file ID, or managed workspace path and returns the resulting snapshot with fidelity warnings.
 - SVG import supports `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`, with nested groups and translate/scale/rotate/matrix transforms. Paths become editable strokes, filled paths lose their fill, text uses a Canvas font fallback, group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. External entities, scripts, event handlers, external references, oversized input and excessive geometry are rejected without fetching resources.
 - Camera, grid and mode actions only queue requests for observing desktop sessions. A successful response confirms queuing, not application; use `get` to check pending `viewRequests` and the applied view state.
+- `get` with `query.includeGeometry:true` reports figure bounds including rotations, strokes, bent paths and text layout bounds, selection/document bounds, and measured viewport geometry. `query.freeSpace` returns bounded placement candidates constrained to the current viewport. Missing, stale, and hidden views are identified explicitly; geometry reads do not mutate history.
 - SVG parsing rejects external entities, scripts, event handlers, and external resource references; bounded paths preserve separate subpaths as editable strokes.
 
 ### Shared editing and presentation

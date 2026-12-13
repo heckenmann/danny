@@ -132,6 +132,163 @@ class CanvasToolQueryTest {
         assertFalse(compact.content.contains("points"))
     }
 
+    @Test
+    fun `geometry reports rotated bounds selection viewport and free space`() {
+        val source =
+            Json
+                .parseToJsonElement(
+                    """{"documentId":"doc","revision":4,"figureCount":2,"selectedFigureIndices":[0],"viewGeneration":3,"viewRequests":[],
+                "appliedView":{"generation":3,"appliedSequence":2,"scale":2,"offsetX":100,"offsetY":-50,"gridVisible":true,"mode":"SELECT","surfaceWidth":800,"surfaceHeight":600,"visible":true},
+                "figures":[{"id":"rotated","index":0,"type":"rectangle","x":10,"y":20,"width":20,"height":10,"rotation":90,"strokeWidth":2,"strokeColor":"#000000"},
+                {"id":"bent","index":1,"type":"line","x":100,"y":20,"width":100,"height":20,"points":[{"x":0,"y":0},{"x":100,"y":0}],"bend":{"x":0,"y":20},"strokeWidth":2}]}""",
+                ).jsonObject
+        val result =
+            CanvasToolQuery.query(
+                source,
+                input("""{"detail":"summary","includeGeometry":true,"freeSpace":{"width":40,"height":30,"margin":4}}"""),
+            )
+        val geometry = Json.parseToJsonElement(result.content).jsonObject["geometry"]!!.jsonObject
+        val projectedFigures = Json.parseToJsonElement(result.content).jsonObject["figures"]!!.jsonArray
+        val rotated =
+            projectedFigures.first().jsonObject["bounds"]!!.jsonObject
+        val bent = projectedFigures.last().jsonObject["bounds"]!!.jsonObject
+        val viewport = geometry["viewport"]!!.jsonObject
+        val visible = viewport["worldBounds"]!!.jsonObject
+        val candidates = geometry["freeSpace"]!!.jsonObject["candidates"]!!.jsonArray
+        val selected = geometry["selectionBounds"]!!.jsonObject
+        val document = geometry["documentBounds"]!!.jsonObject
+
+        assertEquals(14.0, rotated["x"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(14.0, rotated["y"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(12.0, rotated["width"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(22.0, rotated["height"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(19.0, bent["y"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(12.0, bent["height"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(-50.0, visible["x"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(25.0, visible["y"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(400.0, visible["width"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals("current", viewport["status"]!!.jsonPrimitive.content)
+        assertEquals(14.0, selected["x"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertEquals(22.0, document["height"]!!.jsonPrimitive.content.toDouble(), 0.0001)
+        assertTrue(geometry["stackingOrder"]!!.jsonPrimitive.content.contains("higher indices are in front"))
+        assertTrue(candidates.isNotEmpty())
+        assertTrue(
+            candidates.size <= 9,
+        )
+        assertTrue(
+            candidates.all { candidate ->
+                val box = candidate.jsonObject
+                val x = box["x"]!!.jsonPrimitive.content.toDouble()
+                val y = box["y"]!!.jsonPrimitive.content.toDouble()
+                val clearOfRotated = x + 40 <= 10 || x >= 30 || y + 30 <= 10 || y >= 40
+                val clearOfBent = x + 40 <= 95 || x >= 205 || y + 30 <= 15 || y >= 35
+                clearOfRotated && clearOfBent
+            },
+        )
+    }
+
+    @Test
+    fun `geometry includes negative text bounds and keeps empty scene bounds absent`() {
+        val source =
+            Json
+                .parseToJsonElement(
+                    """{"documentId":"doc","revision":1,"figureCount":1,"selectedFigureIndices":[],"figures":[{"id":"label","index":0,"type":"text","x":-40,"y":-30,"width":80,"height":24,"content":"North west"}]}""",
+                ).jsonObject
+        val geometry =
+            Json
+                .parseToJsonElement(
+                    CanvasToolQuery.query(source, input("""{"includeGeometry":true}""")).content,
+                ).jsonObject["geometry"]!!
+                .jsonObject
+        val bounds = geometry["documentBounds"]!!.jsonObject
+        val label =
+            Json
+                .parseToJsonElement(
+                    CanvasToolQuery.query(source, input("""{"includeGeometry":true}""")).content,
+                ).jsonObject["figures"]!!
+                .jsonArray
+                .single()
+                .jsonObject["bounds"]!!
+                .jsonObject
+        val empty =
+            Json
+                .parseToJsonElement(
+                    CanvasToolQuery.query(snapshot(emptyList()), input("""{"includeGeometry":true}""")).content,
+                ).jsonObject["geometry"]!!
+                .jsonObject
+
+        assertEquals(-40.0, bounds["x"]!!.jsonPrimitive.content.toDouble())
+        assertEquals(-30.0, bounds["y"]!!.jsonPrimitive.content.toDouble())
+        assertEquals(80.0, label["width"]!!.jsonPrimitive.content.toDouble())
+        assertFalse("documentBounds" in empty)
+    }
+
+    @Test
+    fun `geometry distinguishes hidden stale and unavailable desktop views`() {
+        val base =
+            """{"documentId":"doc","revision":1,"figureCount":0,"selectedFigureIndices":[],"figures":[],
+                "viewGeneration":3,"viewRequests":[],"appliedView":%s}"""
+
+        fun geometry(
+            view: String,
+            requests: String = "[]",
+            query: String = """{"detail":"summary","includeGeometry":true}""",
+        ): kotlinx.serialization.json.JsonObject {
+            val source = Json.parseToJsonElement(base.format(view).replace("\"viewRequests\":[]", "\"viewRequests\":$requests")).jsonObject
+            return Json.parseToJsonElement(CanvasToolQuery.query(source, input(query)).content).jsonObject
+        }
+
+        val hidden = geometry("""{"generation":3,"surfaceWidth":0,"surfaceHeight":0,"visible":false}""")
+        val stale =
+            geometry(
+                """{"generation":3,"scale":1,"offsetX":0,"offsetY":0,"surfaceWidth":10,"surfaceHeight":10,"visible":true}""",
+                "[{\"sequence\":1}]",
+                """{"detail":"summary","includeGeometry":true,"freeSpace":{"width":2,"height":2}}""",
+            )
+        assertEquals(
+            "hidden",
+            hidden["geometry"]!!
+                .jsonObject["viewport"]!!
+                .jsonObject["status"]!!
+                .jsonPrimitive.content,
+        )
+        assertEquals(
+            "stale",
+            stale["geometry"]!!
+                .jsonObject["viewport"]!!
+                .jsonObject["status"]!!
+                .jsonPrimitive.content,
+        )
+        assertTrue(
+            stale["geometry"]!!
+                .jsonObject["freeSpace"]!!
+                .jsonObject["candidates"]!!
+                .jsonArray
+                .isEmpty(),
+        )
+        val legacy = geometry("""{"generation":3}""")
+        assertEquals(
+            "unavailable",
+            legacy["geometry"]!!
+                .jsonObject["viewport"]!!
+                .jsonObject["status"]!!
+                .jsonPrimitive.content,
+        )
+        val unavailable = base.format("null").replace("\"appliedView\":null", "\"appliedView\":null")
+        val source = Json.parseToJsonElement(unavailable).jsonObject
+        val result = CanvasToolQuery.query(source, input("""{"includeGeometry":true}"""))
+        assertEquals(
+            "unavailable",
+            Json
+                .parseToJsonElement(
+                    result.content,
+                ).jsonObject["geometry"]!!
+                .jsonObject["viewport"]!!
+                .jsonObject["status"]!!
+                .jsonPrimitive.content,
+        )
+    }
+
     private fun snapshot(
         figures: List<String>,
         revision: Int = 1,

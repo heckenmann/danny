@@ -11,11 +11,15 @@ internal fun InMemoryCanvasService.acceptView(view: CanvasViewState): Boolean =
             return@synchronized false
         }
         require(view.scale.isFinite() && view.scale > 0f && view.offsetX.isFinite() && view.offsetY.isFinite())
+        require(view.surfaceWidth in 0..MAX_VIEWPORT_DIMENSION && view.surfaceHeight in 0..MAX_VIEWPORT_DIMENSION)
+        require(view.visible != true || view.surfaceWidth > 0 && view.surfaceHeight > 0)
         require(view.mode in setOf("SELECT", "PEN", "PAN"))
         appliedView = view
         while (viewRequests.firstOrNull()?.let { it.sequence <= view.appliedSequence } == true) viewRequests.removeFirst()
         true
     }
+
+private const val MAX_VIEWPORT_DIMENSION = 100_000
 
 internal fun InMemoryCanvasService.enqueueView(
     action: String,

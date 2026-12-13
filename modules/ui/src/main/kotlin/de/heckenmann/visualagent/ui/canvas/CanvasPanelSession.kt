@@ -69,6 +69,9 @@ internal class CanvasPanelSession(
 
     private var lastViewSequence by mutableStateOf(0L)
 
+    @Volatile
+    private var lastReportedView: CanvasViewState? = null
+
     suspend fun observeView() {
         snapshotFlow {
             val current = snapshot ?: return@snapshotFlow null
@@ -88,14 +91,31 @@ internal class CanvasPanelSession(
                 viewport.offset.y,
                 gridVisible,
                 activeMode,
+                editor.viewportSize.width,
+                editor.viewportSize.height,
+                editor.viewportSize.width > 0 && editor.viewportSize.height > 0,
             )
         }.filterNotNull().distinctUntilChanged().conflate().collect { view ->
             try {
                 withContext(Dispatchers.IO) { canvas.reportView(view) }
+                lastReportedView = view
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
                 status = failure.toUiErrorMessage()
+            }
+        }
+    }
+
+    fun reportHiddenView() {
+        val view = lastReportedView ?: return
+        scope.launch(Dispatchers.IO) {
+            try {
+                canvas.reportView(view.copy(visible = false))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Hiding the panel must not fail the composition cleanup path.
             }
         }
     }
