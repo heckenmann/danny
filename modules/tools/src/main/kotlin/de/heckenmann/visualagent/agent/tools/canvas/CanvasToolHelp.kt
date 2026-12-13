@@ -1,0 +1,103 @@
+package de.heckenmann.visualagent.agent.tools.canvas
+
+/** Detailed, on-demand reference for the model-facing Canvas tool. */
+internal object CanvasToolHelp {
+    val reference =
+        """# Canvas tool
+
+Use this reference after `tool_help` lists `canvas`. Each JSON object is a separate call; code blocks group related workflows.
+
+## Safe editing workflow
+
+1. Call `get` first. It returns the current revision, document ID, figures, indices, stable figure IDs, selection and view state.
+2. Use canvas coordinates for drawing and geometry. Indices are only valid for the snapshot that returned them. For style, stacking and layer changes, pass that snapshot's `revision`, `documentId` and stable `selectionIds`/`figureId`.
+3. If an edit fails because its revision or document is stale, call `get` again, inspect what changed, then rebuild the intended edit using the new IDs and revision. Do not retry old indices or blindly replay an edit against a changed document.
+4. Read the result after editing to verify the current scene. View requests are queued: `get` distinguishes pending `viewRequests` from the applied camera, grid and mode.
+
+## Actions and inputs
+
+| Actions | Inputs and behavior |
+| --- | --- |
+| `get`, `inspect` | `get` is read-only and is the default action. `inspect` is also read-only; optional `revision` rejects a stale preview. Optional `region` is `{x,y,width,height}` in full-capture pixels. Vision-capable models receive a bounded transient preview on the next model step; other models receive bounded geometry. |
+| `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle` | Text and rectangles require `x,y`; rectangles also require `width,height`. Lines require `x1,y1,x2,y2`. Strokes require `points:[{x,y},...]`. Circles require `centerX,centerY,radius`. Defaults: text `#24292f`, line/stroke `#1f6feb`, rectangle/circle fill `#ffffff`, stroke width 2. |
+| `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures` | `select` uses `index` or `indices` from the latest `get`; `indices` takes precedence. `selectAt` needs `x,y`. `moveFigure` needs `index,deltaX,deltaY`. `resizeFigure` needs `index,width,height`. Delete acts on the current selection and is destructive. |
+| `applyEdit` | Requires `edit` with the current `revision`; include `documentId`, `selectionIds` and complete transforms as needed. A transform needs `x,y,width,height` and `figureId` (legacy `index` is accepted with the current revision/document). Optional rotation is in degrees; line/freehand points are relative to the figure origin and `bend` is relative to the line midpoint. |
+| `setStyle` | Requires current `revision`, `documentId`, non-empty stable `selectionIds`, and at least one of `color`, `strokeColor`, or `clearStroke`. `color` maps to fill/text/line color by figure type. Use `#AARRGGBB` for alpha. Set `clearStroke:true` to remove selected shape outlines. Unsupported figure IDs are returned in `skippedIds`. |
+| `getLayers`, `setLayerName`, `moveLayers` | `getLayers` lists front-to-back stable IDs and display names. Name/move calls require current `revision` and `documentId`; `setLayerName` also requires `figureId`. `displayName` is optional; an empty or omitted name clears it. `moveLayers` requires `selectionIds`; `beforeFigureId` inserts immediately in front of that layer, and omitted/null sends the selection to the back. |
+| `bringToFront`, `bringForward`, `sendBackward`, `sendToBack` | Require current `revision`, `documentId` and stable `selectionIds`. These change stacking order, preserving the selected objects' relative order. |
+| `undo`, `redo`, `clear` | Undo/redo use shared canvas history. `clear` removes all figures. |
+| `zoomIn`, `zoomOut`, `fitDrawing`, `resetView`, `showGrid`, `hideGrid`, `selectMode`, `penMode`, `panMode`, `panBy` | Queue a request for observing desktop sessions; a successful response confirms queuing, not application. `panBy` requires `deltaX,deltaY` in canvas pixels. Use `get` to verify applied state and pending requests. |
+| `importSvg` | Supply exactly one of inline `svg`, managed workspace `id`, or managed relative `path`. One call appends all converted figures and returns fidelity warnings. Supported geometry is `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`; `svg`, `g` and `tspan` are traversed. |
+| `insertImage` | Supply a managed workspace `id` or relative `path`. Paths outside the managed workspace are rejected. |
+| `saveDocument`, `openDocument`, `exportPng`, `captureImage` | `saveDocument` writes editable `.canvas` JSON under `workspace/canvas/`; optional `name` defaults to `canvas.canvas`. `openDocument` takes a managed `id` or `path`. `exportPng` writes a managed PNG file; optional `name` defaults to `canvas-capture.png`. `captureImage` saves an immutable image attachment to conversation history; optional `format` defaults to `png`. These are distinct destinations and effects. |
+| `createMindMap`, `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, `clearMindMaps` | Create with nested `root:{text,notes?,marker?,style?,children?}`. Other targeted actions use stable `mindMapId`/`nodeId` returned by `get`; add actions also need `text`, and reparent needs `parentId`. Update changes only supplied `text`, `notes`, `marker`, or `style`. Remove deletes that node and descendants. Collapse/relayout target the supplied map, or the only map when `mindMapId` is omitted; clear removes all maps. The server assigns node IDs and deterministic layout. |
+
+### SVG fidelity and safety
+
+Import flattens path commands and keeps paths as editable freehand strokes; filled paths retain their stroke only and return a warning. Translate, scale, rotate and matrix transforms are handled. Rotated/skewed rectangles and ellipses become axis-aligned bounds; unsupported transforms are ignored with a warning. Group IDs are not retained, group children remain separate figures, unsupported elements are skipped with warnings, and definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. Text uses a Canvas font fallback; requested SVG font families and stroke caps/joins are replaced, while unsupported color values fall back without a warning. External entities, scripts, event handlers, external resource references, oversized input and excessive geometry are rejected; import does not fetch external resources.
+
+### Examples
+
+Read before editing, then create and verify a rectangle:
+```json
+{"action":"get"}
+{"action":"drawRect","x":100,"y":80,"width":240,"height":120,"fillColor":"#FFDCEBFA","strokeColor":"#FF2563EB"}
+{"action":"get"}
+```
+
+Other primitive and geometry edits:
+```json
+{"action":"drawText","text":"Decision","x":120,"y":90,"color":"#24292f"}
+{"action":"drawLine","x1":100,"y1":200,"x2":300,"y2":400,"color":"#1f6feb","width":2}
+{"action":"drawStroke","points":[{"x":100,"y":200},{"x":150,"y":250}],"color":"#1f6feb","width":2}
+{"action":"drawCircle","centerX":200,"centerY":200,"radius":50,"fillColor":"#ffffff"}
+{"action":"select","indices":[0,1]}
+{"action":"selectAt","x":100,"y":200}
+{"action":"moveFigure","index":0,"deltaX":50,"deltaY":30}
+{"action":"resizeFigure","index":0,"width":200,"height":100}
+{"action":"applyEdit","edit":{"revision":12,"documentId":"doc-1","selectionIds":["figure-1"],"transforms":[{"figureId":"figure-1","x":120,"y":80,"width":240,"height":120,"rotation":15}]}}
+{"action":"bringToFront","revision":12,"documentId":"doc-1","selectionIds":["figure-1"]}
+{"action":"undo"}
+{"action":"redo"}
+{"action":"deleteSelectedFigures"}
+{"action":"insertImage","id":"managed-image-id"}
+{"action":"openDocument","id":"managed-canvas-id"}
+{"action":"clear"}
+```
+
+Use IDs and revision returned by `get` to restyle, rename and reorder:
+```json
+{"action":"getLayers"}
+{"action":"setStyle","revision":12,"documentId":"doc-1","selectionIds":["figure-1"],"color":"#FFDCEBFA","strokeColor":"#FF2563EB"}
+{"action":"setLayerName","revision":12,"documentId":"doc-1","figureId":"figure-1","displayName":"Header"}
+{"action":"moveLayers","revision":12,"documentId":"doc-1","selectionIds":["figure-1"],"beforeFigureId":"figure-2"}
+```
+
+Import a complete drawing once; inspect its warnings and verify with `get`:
+```json
+{"action":"importSvg","svg":"<svg viewBox=\"0 0 100 60\"><rect x=\"5\" y=\"5\" width=\"90\" height=\"50\" fill=\"#dceeff\"/><path d=\"M10 10 L90 50\" fill=\"none\" stroke=\"#246\"/></svg>"}
+{"action":"get"}
+```
+
+Create a mind map in one call; use the returned stable IDs for later edits:
+```json
+{"action":"createMindMap","root":{"text":"Planning","children":[{"text":"Research"},{"text":"Delivery"}]}}
+{"action":"addMindMapChild","mindMapId":"map-1","nodeId":"node-1","text":"Interview users"}
+```
+
+Queue camera changes and check whether the desktop applied them:
+```json
+{"action":"fitDrawing"}
+{"action":"panBy","deltaX":40,"deltaY":-20}
+{"action":"get"}
+```
+
+Choose the output destination deliberately:
+```json
+{"action":"saveDocument","name":"planning.canvas"}
+{"action":"exportPng","name":"planning.png"}
+{"action":"captureImage","format":"png"}
+```
+
+All examples are subject to runtime validation. A failed action returns a tool error; it does not confirm that a queued view request was applied."""
+}
