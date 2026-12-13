@@ -12,6 +12,7 @@ private class CanvasInput(
     @ToolInputField(
         choices = [
             "get",
+            "validateLayout",
             "clear",
             "undo",
             "redo",
@@ -219,6 +220,7 @@ private class CanvasInput(
     val resultMode: String?,
     @ToolInputField(description = "Revisioned atomic batch; see tool_help for details.")
     val batch: JsonObject?,
+    val validation: JsonObject?,
 )
 
 @ToolInputContract

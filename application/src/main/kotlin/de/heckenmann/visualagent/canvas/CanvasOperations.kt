@@ -20,6 +20,10 @@ interface CanvasOperations {
      */
     fun snapshot(): CanvasSnapshot
 
+    /** Validates the current drawing without changing it. */
+    fun validateLayout(request: CanvasLayoutValidationRequest): CanvasLayoutValidationReport =
+        CanvasLayoutValidator.validate(snapshot(), request)
+
     /**
      * Removes all figures from the canvas.
      *

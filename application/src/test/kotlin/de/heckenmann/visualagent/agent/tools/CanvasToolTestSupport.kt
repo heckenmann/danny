@@ -3,6 +3,9 @@ package de.heckenmann.visualagent.agent.tools
 import de.heckenmann.visualagent.canvas.CanvasDocumentReference
 import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot
 import de.heckenmann.visualagent.canvas.CanvasImageSnapshot
+import de.heckenmann.visualagent.canvas.CanvasLayoutValidationReport
+import de.heckenmann.visualagent.canvas.CanvasLayoutValidationRequest
+import de.heckenmann.visualagent.canvas.CanvasLayoutValidator
 import de.heckenmann.visualagent.canvas.CanvasOperations
 import de.heckenmann.visualagent.canvas.CanvasPoint
 import de.heckenmann.visualagent.canvas.CanvasSnapshot
@@ -29,6 +32,9 @@ internal class FakeCanvasOperations : CanvasOperations {
         get() = figures.last()
 
     override fun snapshot(): CanvasSnapshot = snapshotOf(figures)
+
+    override fun validateLayout(request: CanvasLayoutValidationRequest): CanvasLayoutValidationReport =
+        CanvasLayoutValidator.validate(snapshot(), request)
 
     override fun clear(): CanvasSnapshot {
         actions += "clear"

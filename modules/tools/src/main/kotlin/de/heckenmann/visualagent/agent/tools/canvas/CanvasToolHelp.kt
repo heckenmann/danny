@@ -19,6 +19,7 @@ Use this reference after `tool_help` lists `canvas`. Each JSON object is a separ
 | Actions | Inputs and behavior |
 | --- | --- |
 | `get`, `inspect` | `get` is read-only and is the default action. Keep the legacy full snapshot with no `query`; use `query:{detail:"summary"}`, `query:{detail:"selected",fields:[...]}`, or `query:{detail:"full"}` with optional filters and `limit` (1–100) for bounded pages. Filters include stable `ids`, `types`, `selectionOnly`, `nameContains`, `filterBounds:{x,y,width,height}` in canvas coordinates and deterministic `order:"drawOrder"|"id"`. Set `query.includeGeometry:true` to receive rotated, stroke-aware per-figure bounds, document and selection bounds, and the measured viewport. Coordinate units are canvas units; origin is document `(0,0)`, x increases right, y increases down, and rotation is around the figure center. Screen coordinates map as `screen = world * scale + offset`; inverse mapping is `world = (screen - offset) / scale`. Set `query.freeSpace:{width,height,margin?}` to request up to nine candidate rectangles inside current visible world bounds; candidates are omitted when that view is stale, hidden or unavailable. The viewport includes surface pixels, scale, screen offset, and a `current`, `stale`, `hidden` or `unavailable` status. Copy `nextCursor` unchanged to continue the same revision; a stale cursor or changed filter requires a fresh query. Summary includes a short text/name excerpt but omits freehand points; selected fields are restricted to the documented figure fields. Pages report total matches, returned count and truncation. `inspect` is also read-only; optional `revision` rejects a stale preview. Optional `region` is `{x,y,width,height}` in full-capture pixels. Vision-capable models receive a bounded transient preview on the next model step; other models receive bounded geometry. |
+| `validateLayout` | Read-only checks for the current revision. `validation` may include `expectedRevision`, `documentId`, `scope:{figureIds?,region?}` (canvas units), and `minimumSpacing`. Findings include stable IDs, rule/severity, measurement, threshold, affected region and suggestion. Partial scans report `complete:false` and `skippedChecks`; uncertain backgrounds return `contrastUnknown`. |
 | `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle` | Text and rectangles require `x,y`; rectangles also require `width,height`. Lines require `x1,y1,x2,y2`. Strokes require `points:[{x,y},...]`. Circles require `centerX,centerY,radius`. Defaults: text `#24292f`, line/stroke `#1f6feb`, rectangle/circle fill `#ffffff`, stroke width 2. |
 | `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures` | `select` uses `index` or `indices` from the latest `get`; `indices` takes precedence. `selectAt` needs `x,y`. `moveFigure` needs `index,deltaX,deltaY`. `resizeFigure` needs `index,width,height`. Delete acts on the current selection and is destructive. |
 | `applyEdit` | Requires `edit` with the current `revision`; include `documentId`, `selectionIds` and complete transforms as needed. A transform needs `x,y,width,height` and `figureId` (legacy `index` is accepted with the current revision/document). Optional rotation is in degrees; line/freehand points are relative to the figure origin and `bend` is relative to the line midpoint. |
@@ -76,6 +77,12 @@ Other primitive and geometry edits:
 {"action":"insertImage","id":"managed-image-id"}
 {"action":"openDocument","id":"managed-canvas-id"}
 {"action":"clear"}
+```
+
+Validate geometry and readability before exporting:
+```json
+{"action":"get"}
+{"action":"validateLayout","validation":{"expectedRevision":12,"documentId":"doc-1","scope":{"region":{"x":0,"y":0,"width":1200,"height":800}},"minimumSpacing":16}}
 ```
 
 Create and edit related figures as one atomic batch:

@@ -47,7 +47,7 @@ class CanvasToolValidationAndCaptureTest {
         val store = FakeConversationStore()
         val tool = newCanvasTool(canvas, store)
 
-        assertTrue(tool.definition.description.contains("conversation image attachment"))
+        assertTrue(tool.definition.description.contains("canvas editor", ignoreCase = true))
 
         val result =
             tool.execute(

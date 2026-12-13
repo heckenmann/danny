@@ -26,6 +26,16 @@ Enabled sub-agent.
 5. For document actions, the service reads or writes managed `.canvas` workspace files.
 6. The tool returns the updated, inspected, saved, or loaded canvas state.
 
+Before export, the model may call `validateLayout` against the current revision.
+The read-only report identifies measurable overlap, text overflow, clipping to
+an explicitly supplied canvas-space region, low contrast when the solid text
+background is known, and spacing below the requested threshold. Results include
+stable finding IDs, severity, measurements, affected regions, correction
+suggestions, and whether the bounded scan was complete. Unsupported or
+transparent backgrounds are reported as unknown rather than assigned a guessed
+contrast score. After correcting a finding, the model calls `get` and validates
+the new revision again.
+
 For large drawings, the model can request a bounded `get` page by detail level,
 stable IDs, selection, type, text/name or canvas-space bounds. It follows the
 revision-bound cursor until the requested figures are returned. Summary reads
@@ -100,6 +110,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - SVG import supports `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`, with nested groups and translate/scale/rotate/matrix transforms. Paths become editable strokes, filled paths lose their fill, text uses a Canvas font fallback, group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. External entities, scripts, event handlers, external references, oversized input and excessive geometry are rejected without fetching resources.
 - Camera, grid and mode actions only queue requests for observing desktop sessions. A successful response confirms queuing, not application; use `get` to check pending `viewRequests` and the applied view state.
 - `get` with `query.includeGeometry:true` reports figure bounds including rotations, strokes, bent paths and text layout bounds, selection/document bounds, and measured viewport geometry. `query.freeSpace` returns bounded placement candidates constrained to the current viewport. Missing, stale, and hidden views are identified explicitly; geometry reads do not mutate history.
+- `validateLayout` is read-only and revision-bound. It checks text overflow using the same Skia paragraph layout as PNG export, meaningful accidental overlaps, low contrast over known solid backgrounds, clipping against an explicit region, and spacing below `minimumSpacing`. Stable findings include rule, severity, figure IDs, measured value, threshold, affected region and a correction suggestion. Known mind-map connectors/labels and contained labels are treated as deliberate relationships. Unknown backgrounds and bounded scan omissions are explicit. Revalidating after an edit removes resolved findings without changing unrelated figures.
 - SVG parsing rejects external entities, scripts, event handlers, and external resource references; bounded paths preserve separate subpaths as editable strokes.
 
 ### Shared editing and presentation

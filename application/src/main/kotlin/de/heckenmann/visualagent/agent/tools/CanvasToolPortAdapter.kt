@@ -6,6 +6,7 @@ import de.heckenmann.visualagent.agent.tools.api.ToolCanvasImage
 import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPoint
 import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPreview
 import de.heckenmann.visualagent.agent.tools.api.ToolCanvasRegion
+import de.heckenmann.visualagent.canvas.CanvasLayoutValidationRequest
 import de.heckenmann.visualagent.canvas.CanvasOperations
 import de.heckenmann.visualagent.canvas.CanvasPoint
 import de.heckenmann.visualagent.canvas.CanvasPreviewRegion
@@ -36,6 +37,9 @@ class CanvasToolPortAdapter(
     private val svgImportService: SvgImportService = SvgImportService(),
 ) : CanvasToolPort {
     override fun snapshot(): String = encode(canvas.snapshot())
+
+    override fun validateLayout(requestJson: String): String =
+        encode(canvas.validateLayout(JSON.decodeFromString<CanvasLayoutValidationRequest>(requestJson)))
 
     override fun history(redo: Boolean): String = encode(if (redo) canvas.redo() else canvas.undo())
 
