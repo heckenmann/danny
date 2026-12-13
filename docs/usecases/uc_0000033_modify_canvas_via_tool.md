@@ -21,9 +21,12 @@ Enabled sub-agent.
 
 1. The model calls the canvas tool.
 2. The tool validates the requested action and inputs.
-3. The canvas service applies the requested operation to the current canvas state; `importSvg` converts one complete SVG into a single appended Canvas mutation.
-4. For document actions, the service reads or writes managed `.canvas` workspace files.
-5. The tool returns the updated, inspected, saved, or loaded canvas state.
+3. If the native schema is omitted to fit the request context, the model discovers `canvas` with `tool_help` and reads its action reference before calling it.
+4. The canvas service applies the requested operation to the current canvas state; `importSvg` converts one complete SVG into a single appended Canvas mutation.
+5. For document actions, the service reads or writes managed `.canvas` workspace files.
+6. The tool returns the updated, inspected, saved, or loaded canvas state.
+
+For revision-checked edits, the model uses `revision`, `documentId` and stable figure IDs from the same `get` result. If another actor changes the document, the stale edit fails without redirecting it to a new figure. The model calls `get`, reconciles the intended change against the latest state, and submits a new edit.
 
 ## Result
 
@@ -33,7 +36,7 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 
 - `canvas` actions: `get` (default), `inspect`, `clear`, `drawText`, `drawRect`, `drawLine`, `drawStroke`, `drawCircle`, `importSvg`, `insertImage`, `select`, `selectAt`, `moveFigure`, `resizeFigure`, `deleteSelectedFigures`, `setStyle`, `getLayers`, `moveLayers`, `bringToFront`, `bringForward`, `sendBackward`, `sendToBack`, `undo`, `redo`, `saveDocument`, `openDocument`, `captureImage`.
 - `inspect` is read-only. For a confirmed vision-capable selected model, it sends a bounded PNG (optionally cropped in full-capture pixel coordinates) only in the next provider continuation. It reports the render scale and warnings (currently none). For text-only or unknown capability, it returns a bounded geometry summary. Its image is not persisted in chat history, tool results, logs, or the workspace. An optional expected revision rejects stale requests.
-- `captureImage` remains the explicit action that stores an immutable PNG in conversation history; `exportPng` remains the action that creates a managed workspace file.
+- `saveDocument` writes editable `.canvas` JSON under `workspace/canvas/`; `exportPng` writes a managed PNG file; `captureImage` saves an immutable image attachment to conversation history. These actions have different destinations and side effects.
 - Mind-map actions: `createMindMap` accepts a nested `root`; `addMindMapChild`, `addMindMapSibling`, `updateMindMapNode`, `removeMindMapNode`, `reparentMindMapNode`, `toggleMindMapCollapsed`, `relayoutMindMap`, and `clearMindMaps` use stable IDs from the returned hierarchy.
 - The shared generator derives coordinate and field types from the annotated Canvas input contract; Tool Help and the built-in manual provide examples.
 
@@ -60,6 +63,8 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 - Tool responses summarize canvas state or mutation results.
 - One `createMindMap` call creates and persists a complete nested hierarchy; other mind-map actions preserve stable node IDs and reject invalid parent changes without modifying the document.
 - `importSvg` accepts exactly one inline SVG, managed workspace file ID, or managed workspace path and returns the resulting snapshot with fidelity warnings.
+- SVG import supports `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`, with nested groups and translate/scale/rotate/matrix transforms. Paths become editable strokes, filled paths lose their fill, text uses a Canvas font fallback, group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. External entities, scripts, event handlers, external references, oversized input and excessive geometry are rejected without fetching resources.
+- Camera, grid and mode actions only queue requests for observing desktop sessions. A successful response confirms queuing, not application; use `get` to check pending `viewRequests` and the applied view state.
 - SVG parsing rejects external entities, scripts, event handlers, and external resource references; bounded paths preserve separate subpaths as editable strokes.
 
 ### Shared editing and presentation

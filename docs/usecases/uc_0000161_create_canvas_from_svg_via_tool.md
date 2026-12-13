@@ -25,6 +25,10 @@ Enabled agent with the Canvas tool.
 
 The agent creates a multi-element drawing with one import action while each supported primitive remains a normal editable Canvas figure.
 
+## Supported SVG Subset and Fidelity
+
+The importer converts `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `polygon` and `text`. It traverses nested `svg`, `g` and `tspan` elements and applies translate, scale, rotate and matrix transforms. Paths are flattened to editable freehand strokes; filled paths therefore lose their fill. Group IDs are not retained, rotated or skewed primitive bounds become axis-aligned, text uses the Canvas font fallback, and stroke caps/joins are replaced. Unsupported color values fall back without a warning. Definitions, clips, masks, filters, gradients, patterns, markers and styles are skipped. The result reports reduced-fidelity warnings. External entities, scripts, event handlers, external resource references, oversized input and excessive geometry are rejected without fetching resources.
+
 ## Tool Calls
 
 - `canvas` with `action=importSvg` and exactly one of `svg`, `id`, or `path`.

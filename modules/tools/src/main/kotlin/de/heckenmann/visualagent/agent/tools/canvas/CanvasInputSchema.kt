@@ -66,23 +66,29 @@ private class CanvasInput(
     val action: String?,
     @ToolInputField(
         description =
-            "Required for applyEdit. Object with revision, optional documentId, selection indices or stable selectionIds, " +
-                "and transforms targeting index or figureId. Copy revision, documentId and figure IDs from get. Points are relative to the figure origin.",
+            "Required for applyEdit. Copy revision, documentId and IDs from get. Provide complete transforms; " +
+                "point samples are relative to each figure origin.",
     )
     val edit: CanvasEditInput?,
-    @ToolInputField(description = "Required with y for drawText, drawRect and selectAt.")
+    @ToolInputField(
+        description = "Canvas-space x; required with y for drawText, drawRect and selectAt.",
+    )
     val x: Double?,
-    @ToolInputField(description = "Canvas Y coordinate.")
+    @ToolInputField(
+        description = "Canvas-space y; required with x for drawText, drawRect and selectAt.",
+    )
     val y: Double?,
-    @ToolInputField(description = "Required for drawText.")
+    @ToolInputField(description = "Required for drawText; text is placed at x,y.")
     val text: String?,
     @ToolInputField(
-        description = "Required with height for drawRect and resizeFigure; optional stroke width for drawLine or drawStroke.",
+        description = "drawRect/resizeFigure width (required with height); optional line/stroke width (default 2).",
     )
     val width: Double?,
-    @ToolInputField(description = "Height for drawRect or resizeFigure.")
+    @ToolInputField(description = "Required with width for drawRect and resizeFigure.")
     val height: Double?,
-    @ToolInputField(description = "Start X; drawLine requires x1, y1, x2 and y2.")
+    @ToolInputField(
+        description = "Required for drawLine; provide x1/y1 and x2/y2 together.",
+    )
     val x1: Double?,
     @ToolInputField
     val y1: Double?,
@@ -90,46 +96,81 @@ private class CanvasInput(
     val x2: Double?,
     @ToolInputField
     val y2: Double?,
-    @ToolInputField(description = "drawCircle requires centerX, centerY and radius.")
+    @ToolInputField(
+        description = "Canvas-space center x; drawCircle requires centerX, centerY and radius.",
+    )
     val centerX: Double?,
     @ToolInputField
     val centerY: Double?,
     @ToolInputField
     val radius: Double?,
-    @ToolInputField(description = "Required for drawStroke.")
+    @ToolInputField(
+        description = "Required for drawStroke; ordered canvas-space points with numeric x and y.",
+    )
     val points: List<CanvasInputPoint>?,
     @ToolInputField(
         description =
-            "Optional color for text, line or stroke. For setStyle, changes the effective fill, text or stroke color by figure type.",
+            "Optional text/line/stroke color. For setStyle, sets fill, text or line color by type. " +
+                "Use #AARRGGBB for alpha.",
     )
     val color: String?,
-    @ToolInputField(description = "Optional fill for rectangle or circle.")
+    @ToolInputField(
+        description =
+            "Optional rectangle/circle fill (default #ffffff). Use #RRGGBB or #AARRGGBB.",
+    )
     val fillColor: String?,
-    @ToolInputField(description = "Optional rectangle outline. For setStyle, applies to selected shapes.")
+    @ToolInputField(
+        description =
+            "Optional drawRect outline or setStyle outline color. Use #RRGGBB or #AARRGGBB.",
+    )
     val strokeColor: String?,
-    @ToolInputField(description = "Managed file ID for insertImage or openDocument; alternatively use path.")
+    @ToolInputField(
+        description =
+            "Managed workspace ID for insertImage/openDocument or one importSvg source.",
+    )
     val id: String?,
-    @ToolInputField(description = "Managed relative path for insertImage or openDocument.")
+    @ToolInputField(
+        description = "Managed relative workspace path for insertImage/openDocument or importSvg.",
+    )
     val path: String?,
-    @ToolInputField(description = "Inline SVG markup for importSvg; use id or path for an existing workspace SVG.")
+    @ToolInputField(
+        description =
+            "Inline SVG for importSvg; provide exactly one of svg, managed workspace id or relative path.",
+    )
     val svg: String?,
-    @ToolInputField(description = "Figure index for select, moveFigure or resizeFigure.")
+    @ToolInputField(
+        description =
+            "Figure index from current get for select/moveFigure/resizeFigure; valid only for that snapshot.",
+    )
     val index: Int?,
-    @ToolInputField(description = "Select several indices instead of index.")
+    @ToolInputField(
+        description = "Current get indices for select; takes precedence over index.",
+    )
     val indices: List<Int>?,
-    @ToolInputField(description = "Horizontal movement; moveFigure or panBy requires deltaX and deltaY.")
+    @ToolInputField(
+        description =
+            "Required with deltaY for moveFigure/panBy; panBy uses canvas pixels.",
+    )
     val deltaX: Double?,
-    @ToolInputField
+    @ToolInputField(
+        description =
+            "Required with deltaX for moveFigure/panBy; panBy uses canvas pixels.",
+    )
     val deltaY: Double?,
-    @ToolInputField(description = "Optional file name for saveDocument or exportPng.")
+    @ToolInputField(
+        description =
+            "Optional saveDocument/exportPng name (defaults: canvas.canvas or canvas-capture.png).",
+    )
     val name: String?,
-    @ToolInputField(description = "Snapshot format for captureImage.", defaultValue = "png")
+    @ToolInputField(description = "Image format for captureImage conversation attachment.", defaultValue = "png")
     val format: String?,
     @ToolInputField(description = "Nested root object for createMindMap: {text, notes?, marker?, style?, children?}.")
     val root: JsonObject?,
-    @ToolInputField(description = "Mind-map ID returned in the canvas snapshot; optional only when one map exists.")
+    @ToolInputField(
+        description = "Mind-map ID returned in the canvas snapshot; optional only when one map exists.",
+    )
     val mindMapId: String?,
-    @ToolInputField(description = "Stable node ID returned in the canvas snapshot.")
+    @ToolInputField(description = "Stable node ID returned in the current canvas snapshot.")
     val nodeId: String?,
     @ToolInputField(description = "Destination parent node ID required for reparentMindMapNode.")
     val parentId: String?,
@@ -139,25 +180,29 @@ private class CanvasInput(
     val notes: String?,
     @ToolInputField(description = "Optional marker shown before a node title.")
     val marker: String?,
-    @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override.")
+    @ToolInputField(description = "Optional #RRGGBB or #AARRGGBB node fill override for createMindMap/updateMindMapNode.")
     val style: String?,
-    @ToolInputField(description = "Expected revision returned by get; optional for inspect, required for style, stacking and layer moves.")
+    @ToolInputField(
+        description =
+            "Revision from get; required by style/stack/layer edits and optional for inspect. Stale edits fail; call get again.",
+    )
     val revision: Long?,
-    @ToolInputField(description = "Optional crop in full capture pixels: {x,y,width,height}, subject to capture limits.")
+    @ToolInputField(description = "Optional inspect crop in full-capture pixels: {x,y,width,height}; bounded by preview limits.")
     val region: CanvasPreviewRegionInput?,
-    @ToolInputField(description = "Document ID returned by get; required for style, stacking and layer moves.")
+    @ToolInputField(description = "Document ID from the same get as revision; required for style/stack/layer edits.")
     val documentId: String?,
-    @ToolInputField(description = "Stable figure IDs returned by get; required for style, stacking and layer moves.")
+    @ToolInputField(description = "Stable IDs from get/getLayers; required for style, stacking and moveLayers.")
     val selectionIds: List<String>?,
     @ToolInputField(
         description =
-            "Optional stable layer ID from getLayers. moveLayers places the selection immediately in front of this layer; " +
-                "omit or pass null to move it to the back.",
+            "Optional getLayers ID before which to insert the selection; omit/null sends it to the back.",
     )
     val beforeFigureId: String?,
     @ToolInputField(description = "Stable figure ID returned by getLayers for setLayerName.")
     val figureId: String?,
-    @ToolInputField(description = "Optional display name for setLayerName. Pass an empty string to clear it.")
+    @ToolInputField(
+        description = "Optional name for setLayerName; requires figureId. An empty or omitted name clears it.",
+    )
     val displayName: String?,
     @ToolInputField(description = "Set true to remove the selected shapes' outline.")
     val clearStroke: Boolean?,
@@ -187,11 +232,11 @@ private class CanvasInputPoint(
 private class CanvasEditInput(
     @ToolInputField(required = true, description = "Revision returned by get.")
     val revision: Long,
-    @ToolInputField(required = true, description = "Current document ID returned by get.")
+    @ToolInputField(required = true, description = "Current document ID returned by the same get as revision.")
     val documentId: String?,
-    @ToolInputField(description = "Selected stable figure IDs after applying the edit.")
+    @ToolInputField(description = "Stable figure IDs to select after the edit; use IDs returned by the current get.")
     val selectionIds: List<String>?,
-    @ToolInputField(description = "Legacy selected indices after applying the edit.")
+    @ToolInputField(description = "Legacy figure indices to select after the edit; prefer selectionIds from the current get.")
     val selection: List<Int>?,
     @ToolInputField
     val transforms: List<CanvasTransformInput>?,
@@ -199,9 +244,9 @@ private class CanvasEditInput(
 
 @ToolInputContract
 private class CanvasTransformInput(
-    @ToolInputField(description = "Legacy figure index. Prefer figureId.")
+    @ToolInputField(description = "Legacy target index from the current get. Prefer figureId.")
     val index: Int?,
-    @ToolInputField(description = "Stable figure ID returned by get.")
+    @ToolInputField(description = "Stable target figure ID returned by the current get; use this or legacy index.")
     val figureId: String?,
     @ToolInputField(required = true)
     val x: Double,
@@ -211,10 +256,10 @@ private class CanvasTransformInput(
     val width: Double,
     @ToolInputField(required = true)
     val height: Double,
-    @ToolInputField(description = "Rotation in degrees.")
+    @ToolInputField(description = "Optional absolute rotation in degrees.")
     val rotation: Double?,
-    @ToolInputField(description = "Relative line endpoints or freehand samples.")
+    @ToolInputField(description = "Optional relative line endpoints or freehand samples; each point is relative to the figure origin.")
     val points: List<CanvasInputPoint>?,
-    @ToolInputField(description = "Line control point offset from the midpoint.")
+    @ToolInputField(description = "Optional line control point offset from the midpoint.")
     val bend: CanvasInputPoint?,
 )

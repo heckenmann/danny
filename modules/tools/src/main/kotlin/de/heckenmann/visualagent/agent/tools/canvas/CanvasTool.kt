@@ -35,55 +35,12 @@ class CanvasTool(
             id = ToolId(CanvasToolConstants.TOOL_ID),
             name = ToolId(CanvasToolConstants.TOOL_ID).toFunctionName(),
             description =
-                "Inspect or edit the canvas. Use one importSvg call for a complete complex drawing, then use get before layout-sensitive edits. inspect supplies an ephemeral preview to vision-capable models; captureImage creates a conversation image attachment.",
-            help =
-                "Inspect or edit the canvas (a 2D drawing board). Actions:\n" +
-                    "- get: {\"action\":\"get\"}. Returns all figures on the canvas.\n" +
-                    "- inspect accepts an optional revision and {x,y,width,height} crop in full-capture pixels. " +
-                    "It sends a bounded PNG only to the next model step when vision is supported. " +
-                    "Text-only models receive a bounded geometry summary. Crop coordinates use full-capture pixels.\n" +
-                    "- undo/redo change shared history. exportPng writes a managed PNG with optional name.\n" +
-                    "- applyEdit: send edit with revision, selection and full transforms for rotation, bends or group moves.\n" +
-                    "- setStyle: send revision, documentId, selectionIds and color and/or strokeColor. Use #AARRGGBB for opacity; " +
-                    "color means fill, text or line color by figure type. Unsupported figures are listed in skippedIds.\n" +
-                    "- getLayers returns front-to-back layer summaries. Use bringToFront, bringForward, sendBackward or sendToBack " +
-                    "with revision, documentId and selectionIds.\n" +
-                    "- zoomIn/zoomOut, panBy (deltaX, deltaY in pixels), fitDrawing/resetView, showGrid/hideGrid and " +
-                    "selectMode/penMode/panMode queue changes. Use get to check appliedView and pending viewRequests.\n" +
-                    "- clear: {\"action\":\"clear\"}. Removes all figures.\n" +
-                    "- drawText: {\"action\":\"drawText\",\"text\":\"hello\",\"x\":100,\"y\":200,\"color\":\"#24292f\"}.\n" +
-                    "- drawRect: {\"action\":\"drawRect\",\"x\":100,\"y\":200,\"width\":300,\"height\":150," +
-                    "\"fillColor\":\"#ffffff\",\"strokeColor\":\"#1f6feb\"}.\n" +
-                    "- drawLine: {\"action\":\"drawLine\",\"x1\":100,\"y1\":200,\"x2\":300,\"y2\":400," +
-                    "\"color\":\"#1f6feb\",\"width\":2}.\n" +
-                    "- drawStroke: {\"action\":\"drawStroke\"," +
-                    "\"points\":[{\"x\":100,\"y\":200},{\"x\":150,\"y\":250}],\"color\":\"#1f6feb\",\"width\":2}.\n" +
-                    "- drawCircle: {\"action\":\"drawCircle\",\"centerX\":200,\"centerY\":200," +
-                    "\"radius\":50,\"fillColor\":\"#ffffff\"}.\n" +
-                    "- importSvg: {\"action\":\"importSvg\",\"svg\":\"<svg viewBox=...>...</svg>\"} or " +
-                    "use a managed workspace \"id\" or \"path\". Prefer one SVG import for a complete complex drawing; " +
-                    "then use low-level actions for individual edits. Import warnings describe reduced fidelity.\n" +
-                    "- insertImage: {\"action\":\"insertImage\",\"id\":\"managed-file-id\"} or " +
-                    "{\"action\":\"insertImage\",\"path\":\"relative/path/image.png\"}.\n" +
-                    "- select: {\"action\":\"select\",\"indices\":[0,1]} or {\"action\":\"select\",\"index\":0}.\n" +
-                    "- selectAt: {\"action\":\"selectAt\",\"x\":100,\"y\":200}. Select figure at coordinates.\n" +
-                    "- moveFigure: {\"action\":\"moveFigure\",\"index\":0,\"deltaX\":50,\"deltaY\":30}.\n" +
-                    "- resizeFigure: {\"action\":\"resizeFigure\",\"index\":0,\"width\":200,\"height\":100}.\n" +
-                    "- deleteSelectedFigures: {\"action\":\"deleteSelectedFigures\"}.\n" +
-                    "- saveDocument: {\"action\":\"saveDocument\",\"name\":\"my.canvas\"}. Saves to workspace/canvas/.\n" +
-                    "- openDocument: {\"action\":\"openDocument\",\"id\":\"...\"} or " +
-                    "{\"action\":\"openDocument\",\"path\":\"...\"}.\n" +
-                    "- captureImage: {\"action\":\"captureImage\",\"format\":\"png\"}. " +
-                    "Saves snapshot as a conversation image attachment; " +
-                    "do not invent a Markdown path or claim success if the action fails.\n" +
-                    "- createMindMap: {\"action\":\"createMindMap\",\"root\":{\"text\":\"Topic\",\"children\":[{\"text\":\"Branch\"}]}}. " +
-                    "Provide hierarchy only; the server assigns stable node IDs and deterministic layout.\n" +
-                    "- addMindMapChild/addMindMapSibling: provide mindMapId, nodeId and text.\n" +
-                    "- updateMindMapNode: provide mindMapId, nodeId and optional text, notes, marker or #RRGGBB style.\n" +
-                    "- removeMindMapNode: removes that node and its descendants.\n" +
-                    "- reparentMindMapNode: provide nodeId and destination parentId.\n" +
-                    "- toggleMindMapCollapsed, relayoutMindMap and clearMindMaps operate on the selected map or all maps. " +
-                    "Coordinates are canvas coordinates. Use get before making layout-sensitive changes.",
+                "Read, draw, and edit the shared canvas. Use get for current IDs and revision before edits; " +
+                    "clear/delete are destructive and openDocument replaces the current drawing. " +
+                    "SVG import supports a bounded subset and may return warnings. " +
+                    "inspect shares a transient preview with the next model step; " +
+                    "captureImage stores a conversation image attachment; exportPng writes a managed workspace file.",
+            help = CanvasToolHelp.reference,
             input = canvasInput,
         )
 
