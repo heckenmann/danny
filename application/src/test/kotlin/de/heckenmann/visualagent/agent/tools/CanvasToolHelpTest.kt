@@ -51,7 +51,8 @@ class CanvasToolHelpTest {
             val dispatched = tool.execute("""{"action":"$action"}""")
             assertFalse(dispatched.error == "Unsupported canvas action", "Schema action has no handler: $action")
         }
-        assertTrue(nativeSchemaTokens <= 1_700, "Canvas description and schema use $nativeSchemaTokens estimated tokens.")
+        // Selective queries need a nested schema; keep the larger native definition explicitly bounded.
+        assertTrue(nativeSchemaTokens <= 2_000, "Canvas description and schema use $nativeSchemaTokens estimated tokens.")
         assertContains(reference, "External entities, scripts, event handlers, external resource references")
         assertContains(reference, "filled paths retain their stroke only")
 
