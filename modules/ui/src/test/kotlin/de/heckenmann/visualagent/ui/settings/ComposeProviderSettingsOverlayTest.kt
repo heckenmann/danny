@@ -172,7 +172,8 @@ class ComposeProviderSettingsOverlayTest {
             compose.runOnIdle { state.persisted.providers.any { it.id == saved.id && it.models == loaded.models } }
         }
         compose.runOnIdle {
-            assertEquals(loaded.models, state.draft.providers.first { it.id == saved.id }.models)
+            val displayed = state.draft.providers.first { it.id == saved.id }
+            assertEquals(loaded.models, displayed.models)
             assertEquals(saved.id, state.draft.providerId)
             assertEquals(ollama.id, state.persisted.providerId)
         }
