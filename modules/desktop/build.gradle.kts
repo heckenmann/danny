@@ -428,7 +428,7 @@ compose.desktop {
             macOS {
                 bundleID = "de.heckenmann.visualagent"
                 iconFile.set(generatedMacOsIcon)
-                dockName = "Visual Agent"
+                dockName = "Danny"
             }
             windows {
                 iconFile.set(generatedWindowsIcon)
@@ -1037,6 +1037,12 @@ val verifyNativeDistributionLauncher =
                     else -> distributionDirectory.resolve("$appName/bin/$appName")
                 }
             check(launcher.isFile && launcher.canExecute()) { "Native distribution launcher is missing or not executable: $launcher" }
+            if (osName.equals("Mac OS X", ignoreCase = true)) {
+                val launcherConfig = distributionDirectory.resolve("$appName.app/Contents/app/$appName.cfg")
+                check(launcherConfig.isFile && "-Xdock:name=Danny" in launcherConfig.readText()) {
+                    "Native macOS launcher must use Danny as its Dock name."
+                }
+            }
             val runtimeHome =
                 when {
                     osName.equals("Mac OS X", ignoreCase = true) ->
