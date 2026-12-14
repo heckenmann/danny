@@ -23,7 +23,10 @@ Desktop user.
    Saving definitions does not submit an active model selection. A stale catalog
    baseline produces a conflict rather than overwriting another client's edits.
    Direct Codex browser sign-in and sign-out are explicit, immediately persisted
-   authentication actions, independent of this staged save. Completed sign-in is retained
+   authentication actions, independent of this staged save. After creating a profile
+   with an empty model catalog, the server attempts model discovery once in the
+   background. The provider stays saved if discovery fails or returns no models.
+   Completed sign-in is retained
    when the dialog closes or the application restarts. See UC-0000152.
 6. The catalog permits multiple profiles using the same adapter, so separate endpoints and credentials can be configured independently.
 7. Before removing or disabling the active profile, the user selects another provider/model
@@ -53,6 +56,9 @@ Different agents and sessions can use different providers and model parameters.
 - Profile edits do not affect the active provider until the global overlay is explicitly saved.
 - Model refresh uses the staged provider profile and does not persist a catalog update until the overlay is saved.
 - New profiles receive a generated stable provider ID; existing profile IDs never change during editing.
+- A new empty catalog loads automatically without changing the active model.
+  Failure or no results leaves a clear empty state and allows manual refresh.
+  Existing catalogs and concurrent edits are never replaced by initial discovery.
 - Name and Base URL are required unless the selected adapter owns a fixed endpoint.
 - Removing/disabling the active provider from this UI requires an explicit Conversation selection change first.
 - Multiple profiles may use the same adapter type.

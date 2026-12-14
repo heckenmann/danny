@@ -110,6 +110,9 @@ internal fun ProviderModelCatalog(
         onSelected = { onChange(draft.copy(modelId = it)) },
     )
     ActionIconButton(Icons.Filled.Refresh, "Refresh models", enabled = !busy, onClick = onRefresh)
+    if (profile.models.isEmpty()) {
+        Text("No models are available yet. Use Refresh models to try again.")
+    }
     if (model?.capabilitySupport("chat") == CapabilitySupport.UNSUPPORTED) {
         PanelInfoBox(
             "This model's current capability declaration excludes chat. Review its advanced capability settings; the model remains visible in this catalog.",
