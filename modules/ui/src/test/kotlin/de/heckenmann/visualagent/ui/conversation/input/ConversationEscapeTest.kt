@@ -106,6 +106,8 @@ class ConversationEscapeTest {
         val activeToken = AtomicReference<CancellationToken>()
         val history = AtomicReference<List<ConversationMessage>>(emptyList())
         val cancelled = CompletableDeferred<Unit>()
+        val historyReloadStarted = CompletableDeferred<Unit>()
+        val allowHistoryReload = CompletableDeferred<Unit>()
         val cancellations = AtomicInteger()
         val streams = AtomicInteger()
         val backgroundCancellations = AtomicInteger()
@@ -113,7 +115,14 @@ class ConversationEscapeTest {
             object : ConversationPort {
                 override fun preferences() = ConversationPreferences(inputPlacement = placement)
 
-                override suspend fun currentHistory() = history.get()
+                override suspend fun currentHistory(): List<ConversationMessage> {
+                    val snapshot = history.get()
+                    if (snapshot.isNotEmpty()) {
+                        historyReloadStarted.complete(Unit)
+                        allowHistoryReload.await()
+                    }
+                    return snapshot
+                }
 
                 override suspend fun latest() = ConversationHistoryPage(history.get(), 0, false)
 
@@ -202,14 +211,14 @@ class ConversationEscapeTest {
                 }
             }
         }
+        compose.runOnIdle { activity.markAgentStart("independent-background-agent") }
+        compose.onNodeWithContentDescription("Send message").assertExists()
+        compose.onNodeWithContentDescription("Cancel response").assertDoesNotExist()
         val field = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.InsertTextAtCursor))
         field.performTextInput("Send this")
         compose.onNodeWithContentDescription("Send message").performClick()
         compose.waitUntil(10_000) { activeToken.get() != null }
-        compose.runOnIdle {
-            activity.markAgentStart("independent-background-agent")
-            otherFocus.requestFocus()
-        }
+        compose.runOnIdle { otherFocus.requestFocus() }
         field.performKeyInput { keyDown(Key.Escape) }
         assertFalse(activeToken.get().isCancelled)
         field.performClick().assertIsFocused().performKeyInput {
@@ -229,10 +238,13 @@ class ConversationEscapeTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Queued (1)").fetchSemanticsNodes().size == 1 }
         field.performTextInput("Keep this draft")
         field.performKeyInput { pressKey(Key.Escape) }
-        compose.waitUntil(10_000) {
-            history.get().size == 2 &&
-                activity.state.value.streamingRequestIds
-                    .isEmpty()
+        try {
+            compose.waitUntil(10_000) { historyReloadStarted.isCompleted }
+            compose.onNodeWithContentDescription("Send message").assertExists()
+            compose.onNodeWithContentDescription("Cancel response").assertDoesNotExist()
+            assertEquals(setOf("independent-background-agent"), activity.state.value.runningAgentIds)
+        } finally {
+            allowHistoryReload.complete(Unit)
         }
         compose.waitForIdle()
         field.performKeyInput { pressKey(Key.Escape) }
