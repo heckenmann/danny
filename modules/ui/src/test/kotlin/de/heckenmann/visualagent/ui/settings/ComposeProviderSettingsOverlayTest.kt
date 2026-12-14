@@ -36,6 +36,7 @@ import io.mockk.verify
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -141,6 +142,42 @@ class ComposeProviderSettingsOverlayTest {
             assertEquals(committed, state.draft.providers)
         }
         verify(exactly = 1) { providers.listProviders() }
+    }
+
+    @Test
+    fun `catalog update during save is displayed without manual refresh`() {
+        val before = listOf(ollama, codex)
+        val draft = ollama.copy(id = "draft", name = "New Provider", models = emptyList(), defaultModel = "")
+        val saved = draft.copy(id = "server-assigned")
+        val loaded = saved.copy(models = listOf(ProviderModel("discovered")))
+        val listener = AtomicReference<() -> Unit>()
+        val state = ProviderManagementState()
+        every { providers.listProviders() } returns before andThen (before + loaded)
+        every { providers.addChangeListener(any()) } answers {
+            listener.set(firstArg())
+            AutoCloseable {}
+        }
+        every { providers.replaceProfiles(before + draft, before) } answers {
+            listener.get().invoke()
+            ProviderConfiguration(before + saved, ollama.id, ollama.defaultModel)
+        }
+
+        compose.setContent { MaterialTheme { ProviderManagementPanel(settings, providers, state) } }
+        compose.onNodeWithText("Provider settings loaded").assertExists()
+        compose.runOnIdle {
+            state.draft = state.draft.copy(providers = before + draft, providerId = draft.id, modelId = "")
+        }
+        compose.onNodeWithText("Save changes").performClick()
+        compose.waitUntil(10_000) {
+            compose.runOnIdle { state.persisted.providers.any { it.id == saved.id && it.models == loaded.models } }
+        }
+        compose.runOnIdle {
+            val displayed = state.draft.providers.first { it.id == saved.id }
+            assertEquals(loaded.models, displayed.models)
+            assertEquals(saved.id, state.draft.providerId)
+            assertEquals(ollama.id, state.persisted.providerId)
+        }
+        coVerify(exactly = 0) { providers.discoverModels(any()) }
     }
 
     @Test fun `conversation setting steppers save only the composition preferences`() {

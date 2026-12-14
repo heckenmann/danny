@@ -114,14 +114,19 @@ internal fun ProviderManagementPanel(
     LaunchedEffect(port) {
         if (!state.loaded || (state.draft.providers == state.persisted.providers && !state.optionsDirty)) reload()
     }
+    var catalogChanged by remember(port) { mutableStateOf(false) }
     DisposableEffect(port) {
         val listener =
             port.addChangeListener {
-                scope.launch {
-                    if (state.draft.providers == state.persisted.providers && !state.optionsDirty && !state.busy) reload()
-                }
+                scope.launch { catalogChanged = true }
             }
         onDispose { listener.close() }
+    }
+    LaunchedEffect(catalogChanged, dirty, state.busy) {
+        if (catalogChanged && !dirty && !state.busy) {
+            catalogChanged = false
+            reload()
+        }
     }
     if (state.creating || state.editing != null) {
         ProviderProfileEditor(

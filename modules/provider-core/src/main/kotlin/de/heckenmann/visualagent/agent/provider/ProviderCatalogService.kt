@@ -368,6 +368,18 @@ class ProviderCatalogService(
         }
     }
 
+    /** Persists initial discovery only if the saved profile and its empty catalog are unchanged. */
+    fun populateEmptyModelCatalog(
+        expected: ProviderProfile,
+        discovered: List<ProviderModelConfig>,
+    ) {
+        if (expected.models.isNotEmpty() || discovered.isEmpty()) return
+        val models = discovered.distinctBy(ProviderModelConfig::id)
+        mutateProfile(expected.id) { current ->
+            if (current == expected) current.copy(models = models) else current
+        }
+    }
+
     /**
      * Updates capabilities for existing models without replacing other model metadata.
      *

@@ -39,6 +39,7 @@ class SpringProviderPort(
     private val providerCatalog: ProviderCatalogService,
     private val llmProvider: LLMProvider,
     private val authorization: DirectProviderAuthorization? = null,
+    private val initialModelDiscovery: InitialProviderModelDiscovery? = null,
 ) : ProviderPort {
     override fun listProviders(): List<ProviderProfile> =
         protocolBoundary {
@@ -78,6 +79,10 @@ class SpringProviderPort(
                     profiles.map { it.toApplication() },
                     expectedProfiles.map { it.toApplication() },
                 )
+            val existingIds = expectedProfiles.map(ProviderProfile::id).toSet()
+            saved.providers
+                .filter { it.id !in existingIds && it.models.isEmpty() }
+                .forEach { initialModelDiscovery?.schedule(it) }
             ProviderConfiguration(saved.providers.map(ApplicationProviderProfile::toProtocol), saved.providerId, saved.modelId)
         }
 

@@ -102,6 +102,22 @@ class ProviderProfileEditingTest {
         assertEquals("ollama" to "image-b", catalog.taskModelAssignment(ModelCapability.IMAGE_GENERATION))
     }
 
+    @Test
+    fun `late initial discovery does not overwrite edited or populated profiles`() {
+        val catalog = catalog(legacy = false)
+        val draft = ProviderProfile("draft", "New", ProviderAdapter.OPENAI_COMPATIBLE, "https://example.invalid")
+        val empty = catalog.replaceProfiles(listOf(draft), emptyList()).providers.single()
+
+        val changed = empty.copy(baseUrl = "https://new.example.invalid")
+        catalog.replaceProfiles(listOf(changed), listOf(empty))
+        catalog.populateEmptyModelCatalog(empty, listOf(ProviderModelConfig("stale")))
+        assertEquals(changed, catalog.getProvider(empty.id))
+
+        catalog.updateDiscoveredModelConfigs(empty.id, listOf(ProviderModelConfig("manual")))
+        catalog.populateEmptyModelCatalog(changed, listOf(ProviderModelConfig("stale")))
+        assertEquals(listOf("manual"), catalog.getProvider(empty.id)?.models?.map(ProviderModelConfig::id))
+    }
+
     private fun catalog(legacy: Boolean = true): ProviderCatalogService =
         ProviderCatalogService(
             object : ProviderPreferenceStore {
