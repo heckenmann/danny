@@ -2,6 +2,7 @@ package de.heckenmann.visualagent.desktop
 
 import de.heckenmann.visualagent.protocol.ModelDetails
 import de.heckenmann.visualagent.protocol.ProviderCapabilityRequest
+import de.heckenmann.visualagent.protocol.ProviderConfiguration
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.protocol.ProviderModelSelection
 import de.heckenmann.visualagent.protocol.ProviderPort
@@ -57,7 +58,10 @@ internal class GrpcDesktopProviderClient(
     override fun replaceProfiles(
         profiles: List<ProviderProfile>,
         expectedProfiles: List<ProviderProfile>,
-    ): Unit = Json.decodeFromString(call { it.replaceProfiles(payload(ProviderProfilesReplacement(profiles, expectedProfiles))).json })
+    ): ProviderConfiguration =
+        Json.decodeFromString(
+            call { it.replaceProfiles(payload(ProviderProfilesReplacement(profiles, expectedProfiles))).json },
+        )
 
     override fun taskModelAssignments(): List<TaskModelAssignment> = Json.decodeFromString(call { it.taskModelAssignments(empty).json })
 

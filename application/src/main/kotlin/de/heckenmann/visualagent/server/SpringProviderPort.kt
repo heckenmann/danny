@@ -16,6 +16,7 @@ import de.heckenmann.visualagent.protocol.ModelStatus
 import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
 import de.heckenmann.visualagent.protocol.ProtocolOperationException
 import de.heckenmann.visualagent.protocol.ProviderAdapter
+import de.heckenmann.visualagent.protocol.ProviderConfiguration
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.protocol.ProviderPort
 import de.heckenmann.visualagent.protocol.ProviderProfile
@@ -70,12 +71,15 @@ class SpringProviderPort(
     override fun replaceProfiles(
         profiles: List<ProviderProfile>,
         expectedProfiles: List<ProviderProfile>,
-    ) = protocolBoundary {
-        providerCatalog.replaceProfiles(
-            profiles.map { it.toApplication() },
-            expectedProfiles.map { it.toApplication() },
-        )
-    }
+    ): ProviderConfiguration =
+        protocolBoundary {
+            val saved =
+                providerCatalog.replaceProfiles(
+                    profiles.map { it.toApplication() },
+                    expectedProfiles.map { it.toApplication() },
+                )
+            ProviderConfiguration(saved.providers.map(ApplicationProviderProfile::toProtocol), saved.providerId, saved.modelId)
+        }
 
     override fun taskModelAssignments(): List<TaskModelAssignment> = protocolBoundary { providerCatalog.taskModelAssignmentsToProtocol() }
 

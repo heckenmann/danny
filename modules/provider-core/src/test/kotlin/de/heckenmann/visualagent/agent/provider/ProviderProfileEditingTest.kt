@@ -14,13 +14,14 @@ class ProviderProfileEditingTest {
         val first =
             ProviderProfile("first", "First provider", ProviderAdapter.CODEX_CLI, "", defaultModel = model.id, models = listOf(model))
 
-        catalog.replaceProfiles(listOf(first), emptyList())
+        val result = catalog.replaceProfiles(listOf(first), emptyList())
 
         val saved = catalog.listProviders().single()
         assertNotEquals(first.id, saved.id)
         assertEquals(first.copy(id = saved.id), saved)
         assertEquals(saved.id, catalog.activeProviderId())
         assertEquals(model.id, catalog.activeModelId())
+        assertEquals(ProviderConfiguration(listOf(saved), saved.id, model.id), result)
     }
 
     @Test

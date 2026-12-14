@@ -27,18 +27,25 @@ internal fun ProviderSettingsSaveControls(
         canSave = state.modelOptions.values.all(::validModelOptions),
         onReset = onReset,
         onSave = {
-            val submitted = state.draft.providers
+            val submitted = state.draft
             val baseline = state.persisted.providers
             state.busy = true
             scope.launch {
                 try {
-                    val savedProviders =
+                    val saved =
                         withContext(Dispatchers.IO) {
-                            port.replaceProfiles(submitted, baseline)
-                            port.listProviders()
+                            port.replaceProfiles(submitted.providers, baseline)
                         }
-                    state.persisted = state.persisted.copy(providers = savedProviders)
-                    state.draft = state.draft.copy(providers = savedProviders)
+                    val inspectedIndex = submitted.providers.indexOfFirst { it.id == submitted.providerId }
+                    val inspected = saved.providers.getOrNull(inspectedIndex)
+                    state.persisted =
+                        state.persisted.copy(providers = saved.providers, providerId = saved.providerId, modelId = saved.modelId)
+                    state.draft =
+                        state.persisted.copy(
+                            providerId = inspected?.id ?: saved.providerId,
+                            modelId = if (inspected == null) saved.modelId else submitted.modelId,
+                        )
+                    state.modelOptions.clear()
                     state.optionsDirty = false
                     state.status = "Saved provider settings"
                     onSaved()

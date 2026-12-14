@@ -179,40 +179,42 @@ class ProviderCatalogService(
     fun replaceProfiles(
         profiles: List<ProviderProfile>,
         expectedProfiles: List<ProviderProfile>,
-    ) {
+    ): ProviderConfiguration {
         val drafts = profiles.map { it.withSelectedCredentialRoute().withSelectableCodexDefault() }
         require(drafts.all { it.id.isNotBlank() } && drafts.map { it.id }.distinct().size == drafts.size) {
             "Provider identifiers must be nonblank and unique"
         }
         require(drafts.any(ProviderProfile::enabled)) { "At least one provider must remain enabled" }
-        mutate { current ->
-            val baseline = current.copy(providers = expectedProfiles).withAuthoritativeCredentials(current).providers
-            check(baseline.associateBy(ProviderProfile::id) == current.providers.associateBy(ProviderProfile::id)) {
-                "Provider configuration changed elsewhere. Reload before saving."
-            }
-            val existingIds = current.providers.map(ProviderProfile::id).toSet()
-            val reservedIds = (existingIds + drafts.map(ProviderProfile::id)).toMutableSet()
-            val proposed =
-                drafts.map { profile ->
-                    if (profile.id in existingIds) {
-                        profile
-                    } else {
-                        val id = newProviderId(reservedIds)
-                        reservedIds.add(id)
-                        profile.copy(id = id)
-                    }
+        val saved =
+            mutate { current ->
+                val baseline = current.copy(providers = expectedProfiles).withAuthoritativeCredentials(current).providers
+                check(baseline.associateBy(ProviderProfile::id) == current.providers.associateBy(ProviderProfile::id)) {
+                    "Provider configuration changed elsewhere. Reload before saving."
                 }
-            if (current.providers.none { it.id == current.activeProviderId && it.enabled }) {
-                val first = proposed.first(ProviderProfile::enabled)
-                return@mutate current
-                    .copy(providers = proposed, activeProviderId = first.id, activeModelId = first.defaultModel)
-                    .withAuthoritativeCredentials(current)
+                val existingIds = current.providers.map(ProviderProfile::id).toSet()
+                val reservedIds = (existingIds + drafts.map(ProviderProfile::id)).toMutableSet()
+                val proposed =
+                    drafts.map { profile ->
+                        if (profile.id in existingIds) {
+                            profile
+                        } else {
+                            val id = newProviderId(reservedIds)
+                            reservedIds.add(id)
+                            profile.copy(id = id)
+                        }
+                    }
+                if (current.providers.none { it.id == current.activeProviderId && it.enabled }) {
+                    val first = proposed.first(ProviderProfile::enabled)
+                    return@mutate current
+                        .copy(providers = proposed, activeProviderId = first.id, activeModelId = first.defaultModel)
+                        .withAuthoritativeCredentials(current)
+                }
+                require(proposed.any { it.id == current.activeProviderId && it.enabled }) {
+                    "Switch the Conversation to another provider before removing or disabling the active provider"
+                }
+                current.copy(providers = proposed).withAuthoritativeCredentials(current)
             }
-            require(proposed.any { it.id == current.activeProviderId && it.enabled }) {
-                "Switch the Conversation to another provider before removing or disabling the active provider"
-            }
-            current.copy(providers = proposed).withAuthoritativeCredentials(current)
-        }
+        return ProviderConfiguration(saved.providers, saved.activeProviderId, saved.activeModelId)
     }
 
     /** Reactively replaces the complete provider catalog and active selection. */
@@ -553,12 +555,14 @@ class ProviderCatalogService(
 
     private fun load(): CatalogState = persistence.load()
 
-    private fun mutate(transform: (CatalogState) -> CatalogState) {
+    private fun mutate(transform: (CatalogState) -> CatalogState): CatalogState {
         var changed = false
-        persistence.mutate { current ->
-            transform(current).withAutomaticTaskModelAssignments().also { changed = it != current }
-        }
+        val saved =
+            persistence.mutate { current ->
+                transform(current).withAutomaticTaskModelAssignments().also { changed = it != current }
+            }
         if (changed) notifications.publish()
+        return saved
     }
 
     private fun mutateProfile(
