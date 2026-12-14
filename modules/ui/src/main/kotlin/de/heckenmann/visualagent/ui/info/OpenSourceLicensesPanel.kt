@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
 import de.heckenmann.visualagent.ui.components.ScrollableColumn
 import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
@@ -69,7 +70,7 @@ internal fun OpenSourceLicensesPanel(port: OpenSourceLicensePort) {
     }
 }
 
-/** Keeps the Visual Agent project license ahead of matching third-party documents. */
+/** Keeps the project license ahead of matching third-party documents. */
 internal fun orderProjectLicenseFirst(documents: List<OpenSourceLicenseDocument>): List<OpenSourceLicenseDocument> =
     documents.sortedWith(
         compareBy<OpenSourceLicenseDocument> { if (isProjectLicense(it)) 0 else 1 }
@@ -78,7 +79,7 @@ internal fun orderProjectLicenseFirst(documents: List<OpenSourceLicenseDocument>
     )
 
 private fun isProjectLicense(document: OpenSourceLicenseDocument): Boolean =
-    document.component == "Visual Agent" && document.path == "LICENSE"
+    document.component == ProjectMetadata.DISPLAY_NAME && document.path == "LICENSE"
 
 @Composable
 internal fun OpenSourceLicensesContent(

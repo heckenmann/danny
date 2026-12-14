@@ -1,5 +1,6 @@
 package de.heckenmann.visualagent.server
 
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertTrue
@@ -10,7 +11,7 @@ class BundledOpenSourceLicensePortTest {
     fun `loads project license and indexed third party materials from the application classpath`() {
         val documents = BundledOpenSourceLicensePort().documents()
 
-        assertTrue(documents.any { it.component == "Visual Agent" && it.path == "LICENSE" })
+        assertTrue(documents.any { it.component == ProjectMetadata.DISPLAY_NAME && it.path == "LICENSE" })
         val libffi = documents.single { it.path == "jna-5.19.1/libffi-LICENSE" }
         assertContains(libffi.text, "deal in the Software without restriction")
         val jakartaLicense = documents.single { it.path == "jakarta-annotation-api-3.0.0/LICENSE.md" }
