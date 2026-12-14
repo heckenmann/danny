@@ -167,7 +167,6 @@ class ConversationDraftScrollbarTest {
             ConversationInputOverlay(
                 input = state,
                 sending = false,
-                isRequestActive = false,
                 contextReduced = false,
                 onSend = {},
                 onCancel = {},

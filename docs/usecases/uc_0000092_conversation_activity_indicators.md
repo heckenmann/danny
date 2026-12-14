@@ -4,9 +4,9 @@
 
 While work is happening — a todo being processed, a sub-agent running, a tool
 call executing, or the main agent streaming a response — the conversation panel
-shows ephemeral row indicators and a composer activity outline derived from the
-existing `InFlightState` holder. The user can see where activity is happening
-without switching to other panels.
+shows ephemeral row indicators from the existing `InFlightState` holder. The
+composer activity outline tracks only its own foreground request. The user can
+see where activity is happening without switching to other panels.
 
 ## Actors
 
@@ -48,13 +48,17 @@ without switching to other panels.
     Markdown tail continues to update as new chunks arrive.
 12. Before the first streamed token arrives, a soft theme-colored light band
     moves across the composer's translucent background and outline while
-    `InFlightState.totalActive > 0`. It fades in and out with request activity.
+    the foreground request is active, including tools run by that request.
+    Both composer placements show Stop and use the same request state.
     No separate pre-stream "Thinking" row is added to the conversation.
 13. When the composer is pinned at the panel bottom, the message list has enough
     bottom clearance to keep its newest content readable above the translucent
     overlay. Older messages can scroll behind it. Without a pin, the composer is
     the newest scrollable item.
-14. When all activity ends, `totalActive == 0` and all ephemeral indicators are
+14. When the foreground stream finishes, Send returns and the composer glow
+    begins to fade before history reload completes. Background work can still
+    appear in its own row or the workspace header.
+15. When all activity ends, `totalActive == 0` and all ephemeral indicators are
     gone; the conversation reads as a static transcript.
 
 ## Alternative Flows
@@ -91,6 +95,7 @@ without switching to other panels.
 
 ## Related Use Cases
 
+- UC-0000077: Cancel Main Agent Response
 - UC-0000072: Show in-flight activity indicator
 - UC-0000080: Cancel running agent actions
 - UC-0000054: Run autonomous processing loop
@@ -113,12 +118,14 @@ without switching to other panels.
 - Replacing a transient streamed row with its persisted assistant message does
   not duplicate or lose Markdown content.
 - The pre-stream composer light band and outline derive from
-  `InFlightState.totalActive`, preserve the translucent surface, and fade away
-  after successful, failed, timed out, or cancelled requests complete.
+  the same foreground state as Stop, preserve the translucent surface, and fade
+  after success, failure, timeout, or cancellation without waiting for history.
+  Independent todos, sub-agents, tools, and settings refreshes do not activate
+  either composer indicator. Prompt interpolation controls remain separate.
 - With a pinned composer, the newest message remains visible above the input
   overlay while older messages can scroll behind it.
 - All indicators use only Material3 theme tokens and Compose-native animations.
-- No new global state holder is introduced; all indicators derive from
-  `InFlightStateHolder` and the existing event buses.
+- No new global state holder is introduced. Row and global indicators still
+  derive from `InFlightStateHolder` and the existing event buses.
 
 The workspace header identifies the area of the last successful agent edit, even when its panel is hidden. Reads and failed actions leave that label unchanged. The activity stream carries a fixed area label without tool arguments. A managed Canvas save or PNG export also refreshes Files.

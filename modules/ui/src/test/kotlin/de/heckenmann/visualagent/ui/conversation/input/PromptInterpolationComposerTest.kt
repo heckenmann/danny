@@ -79,7 +79,6 @@ class PromptInterpolationComposerTest {
                     ConversationInputOverlay(
                         input = rememberTextFieldState("draft"),
                         sending = false,
-                        isRequestActive = false,
                         contextReduced = false,
                         interpolationBusy = active.value,
                         interpolating = active.value,
@@ -103,7 +102,6 @@ class PromptInterpolationComposerTest {
                     ConversationInputCard(
                         input = rememberTextFieldState("draft"),
                         sending = false,
-                        isRequestActive = false,
                         contextReduced = false,
                         interpolationBusy = active.value,
                         interpolating = active.value,
