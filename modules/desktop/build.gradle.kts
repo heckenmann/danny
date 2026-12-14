@@ -9,8 +9,12 @@ import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask
 import org.springframework.boot.gradle.tasks.bundling.BootJar
+import java.io.IOException
 import java.io.OutputStream
+import java.net.SocketException
+import java.net.SocketTimeoutException
 import java.net.URI
+import java.net.UnknownHostException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.security.DigestInputStream
@@ -885,8 +889,25 @@ private fun downloadVerifiedFile(
     val temporaryFile = Files.createTempFile(target.parentFile.toPath(), target.name, ".download")
     try {
         repeat(sourceDownloadAttempts) { attempt ->
-            URI(url).toURL().openStream().use { source ->
-                Files.newOutputStream(temporaryFile).use(source::copyTo)
+            try {
+                val connection = URI(url).toURL().openConnection()
+                connection.connectTimeout = 15_000
+                connection.readTimeout = 30_000
+                connection.getInputStream().use { source ->
+                    Files.newOutputStream(temporaryFile).use(source::copyTo)
+                }
+            } catch (failure: IOException) {
+                val retryable =
+                    failure is SocketTimeoutException || failure is SocketException || failure is UnknownHostException
+                if (!retryable || attempt == sourceDownloadAttempts - 1) {
+                    throw IOException(
+                        "Could not download ${target.name} from $url (attempt ${attempt + 1}/$sourceDownloadAttempts).",
+                        failure,
+                    )
+                }
+                System.err.println("Retrying download of ${target.name} from $url after ${failure.javaClass.simpleName}.")
+                Thread.sleep(1_000L * (attempt + 1))
+                return@repeat
             }
             val actualSha256 = auditHash(temporaryFile.toFile(), "SHA-256")
             if (actualSha256 == expectedSha256) {
