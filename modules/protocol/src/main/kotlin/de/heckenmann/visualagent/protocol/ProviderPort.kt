@@ -34,11 +34,11 @@ interface ProviderPort {
     /** Persists or replaces a provider profile. */
     fun saveProvider(profile: ProviderProfile)
 
-    /** Saves an edited catalog without changing the live Conversation selection; rejects stale drafts. */
+    /** Saves an edited catalog and returns the committed profiles in submission order and the live model selection. */
     fun replaceProfiles(
         profiles: List<ProviderProfile>,
         expectedProfiles: List<ProviderProfile>,
-    ): Unit = throw UnsupportedOperationException("Provider catalog editing is unavailable")
+    ): ProviderConfiguration = throw UnsupportedOperationException("Provider catalog editing is unavailable")
 
     /** Lists application-wide model choices for task capabilities. */
     fun taskModelAssignments(): List<TaskModelAssignment> = emptyList()

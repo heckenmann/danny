@@ -16,7 +16,7 @@ Desktop user.
 ## Main Flow
 
 1. The user opens the same provider-connection dialog for creating or editing a profile. The dialog uses mode-specific titles and primary actions while keeping the connection fields and validation consistent.
-2. The profile editor generates an opaque stable provider ID for new profiles and stores it without exposing it as a user-editable setting. The user manages the display name, adapter type, endpoint, API key, enabled state, and provider options independently from main-agent model selection.
+2. The server assigns an opaque stable provider ID when saving new profiles and stores it without exposing it as a user-editable setting. The user manages the display name, adapter type, endpoint, API key, enabled state, and provider options independently from main-agent model selection.
 3. The panel validates required fields and stages the profile under Settings > Providers.
 4. The user may refresh models with the staged endpoint and credentials; discovered models remain local to the draft until saved.
 5. The user explicitly saves the profile draft or resets it to reload the persisted catalog.

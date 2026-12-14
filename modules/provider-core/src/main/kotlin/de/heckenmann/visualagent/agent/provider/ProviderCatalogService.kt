@@ -6,6 +6,7 @@ import org.springframework.context.annotation.DependsOn
 import org.springframework.stereotype.Service
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
+import java.util.UUID
 
 /**
  * Stores provider profiles, model catalogs, and active selection in the database.
@@ -120,13 +121,23 @@ class ProviderCatalogService(
      *
      * Use cases: UC-0000008.
      */
-    fun saveProvider(profile: ProviderProfile) {
+    fun saveProvider(profile: ProviderProfile) = persistProvider(profile, allowCreate = true)
+
+    /** Updates an existing profile without accepting a client-assigned identity for a new one. */
+    fun updateProvider(profile: ProviderProfile) = persistProvider(profile, allowCreate = false)
+
+    private fun persistProvider(
+        profile: ProviderProfile,
+        allowCreate: Boolean,
+    ) {
         mutate { state ->
+            val previous = state.providers.firstOrNull { it.id == profile.id }
+            require(allowCreate || previous != null) { "Save new providers through the provider catalog editor" }
             val normalizedProfile =
                 profile
                     .withSelectedCredentialRoute()
                     .withSelectableCodexDefault()
-                    .withAuthoritativeCredential(state.providers.firstOrNull { it.id == profile.id })
+                    .withAuthoritativeCredential(previous)
             val providers = state.providers.filterNot { it.id == normalizedProfile.id } + normalizedProfile
             require(providers.any(ProviderProfile::enabled)) { "At least one provider profile must remain enabled" }
             val nextActiveProviderId =
@@ -151,9 +162,15 @@ class ProviderCatalogService(
      *
      * @param configuration Complete catalog and active main-agent selection to persist
      */
-    fun replaceConfiguration(configuration: ProviderConfiguration) {
+    fun replaceConfiguration(
+        configuration: ProviderConfiguration,
+        allowCreate: Boolean = true,
+    ) {
         val proposed = validatedCatalogState(configuration)
         mutate { current ->
+            require(allowCreate || proposed.providers.all { profile -> current.providers.any { it.id == profile.id } }) {
+                "Save new providers through the provider catalog editor"
+            }
             proposed.copy(taskModelAssignments = current.taskModelAssignments).withAuthoritativeCredentials(current)
         }
     }
@@ -162,28 +179,42 @@ class ProviderCatalogService(
     fun replaceProfiles(
         profiles: List<ProviderProfile>,
         expectedProfiles: List<ProviderProfile>,
-    ) {
-        val proposed = profiles.map { it.withSelectedCredentialRoute().withSelectableCodexDefault() }
-        require(proposed.all { it.id.isNotBlank() } && proposed.map { it.id }.distinct().size == proposed.size) {
+    ): ProviderConfiguration {
+        val drafts = profiles.map { it.withSelectedCredentialRoute().withSelectableCodexDefault() }
+        require(drafts.all { it.id.isNotBlank() } && drafts.map { it.id }.distinct().size == drafts.size) {
             "Provider identifiers must be nonblank and unique"
         }
-        require(proposed.any(ProviderProfile::enabled)) { "At least one provider must remain enabled" }
-        mutate { current ->
-            val baseline = current.copy(providers = expectedProfiles).withAuthoritativeCredentials(current).providers
-            check(baseline.associateBy(ProviderProfile::id) == current.providers.associateBy(ProviderProfile::id)) {
-                "Provider configuration changed elsewhere. Reload before saving."
+        require(drafts.any(ProviderProfile::enabled)) { "At least one provider must remain enabled" }
+        val saved =
+            mutate { current ->
+                val baseline = current.copy(providers = expectedProfiles).withAuthoritativeCredentials(current).providers
+                check(baseline.associateBy(ProviderProfile::id) == current.providers.associateBy(ProviderProfile::id)) {
+                    "Provider configuration changed elsewhere. Reload before saving."
+                }
+                val existingIds = current.providers.map(ProviderProfile::id).toSet()
+                val reservedIds = (existingIds + drafts.map(ProviderProfile::id)).toMutableSet()
+                val proposed =
+                    drafts.map { profile ->
+                        if (profile.id in existingIds) {
+                            profile
+                        } else {
+                            val id = newProviderId(reservedIds)
+                            reservedIds.add(id)
+                            profile.copy(id = id)
+                        }
+                    }
+                if (current.providers.none { it.id == current.activeProviderId && it.enabled }) {
+                    val first = proposed.first(ProviderProfile::enabled)
+                    return@mutate current
+                        .copy(providers = proposed, activeProviderId = first.id, activeModelId = first.defaultModel)
+                        .withAuthoritativeCredentials(current)
+                }
+                require(proposed.any { it.id == current.activeProviderId && it.enabled }) {
+                    "Switch the Conversation to another provider before removing or disabling the active provider"
+                }
+                current.copy(providers = proposed).withAuthoritativeCredentials(current)
             }
-            if (current.providers.none { it.id == current.activeProviderId && it.enabled }) {
-                val first = proposed.first(ProviderProfile::enabled)
-                return@mutate current
-                    .copy(providers = proposed, activeProviderId = first.id, activeModelId = first.defaultModel)
-                    .withAuthoritativeCredentials(current)
-            }
-            require(proposed.any { it.id == current.activeProviderId && it.enabled }) {
-                "Switch the Conversation to another provider before removing or disabling the active provider"
-            }
-            current.copy(providers = proposed).withAuthoritativeCredentials(current)
-        }
+        return ProviderConfiguration(saved.providers, saved.activeProviderId, saved.activeModelId)
     }
 
     /** Reactively replaces the complete provider catalog and active selection. */
@@ -228,15 +259,22 @@ class ProviderCatalogService(
                 check(current.providers.firstOrNull { it.id == profile.id } == previous) {
                     "Provider configuration changed during onboarding. Reload before saving."
                 }
+                val id = previous?.id ?: newProviderId(current.providers.map(ProviderProfile::id).toSet() + profile.id)
                 current
                     .copy(
-                        activeProviderId = selected.activeProviderId,
+                        activeProviderId = id,
                         activeModelId = selected.activeModelId,
-                        providers = current.providers.filterNot { it.id == profile.id } + selected.providers.single(),
+                        providers = current.providers.filterNot { it.id == id } + selected.providers.single().copy(id = id),
                     ).withAutomaticTaskModelAssignments()
                     .withAuthoritativeCredentials(current)
             }.flatMap { notifications.publishReactive() }
     }
+
+    /** Allocates an opaque identifier for a validated staged registration before it is promoted. */
+    fun allocateProviderId(draftId: String): String = newProviderId(listProviders().map(ProviderProfile::id).toSet() + draftId)
+
+    private fun newProviderId(reservedIds: Set<String>): String =
+        generateSequence { "provider-" + UUID.randomUUID() }.first { it !in reservedIds }
 
     private fun validatedCatalogState(configuration: ProviderConfiguration): CatalogState {
         val providers = configuration.providers.map { profile -> profile.withSelectedCredentialRoute().withSelectableCodexDefault() }
@@ -517,12 +555,14 @@ class ProviderCatalogService(
 
     private fun load(): CatalogState = persistence.load()
 
-    private fun mutate(transform: (CatalogState) -> CatalogState) {
+    private fun mutate(transform: (CatalogState) -> CatalogState): CatalogState {
         var changed = false
-        persistence.mutate { current ->
-            transform(current).withAutomaticTaskModelAssignments().also { changed = it != current }
-        }
+        val saved =
+            persistence.mutate { current ->
+                transform(current).withAutomaticTaskModelAssignments().also { changed = it != current }
+            }
         if (changed) notifications.publish()
+        return saved
     }
 
     private fun mutateProfile(

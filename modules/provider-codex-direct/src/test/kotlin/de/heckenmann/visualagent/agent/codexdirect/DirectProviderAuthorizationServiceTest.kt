@@ -95,10 +95,10 @@ class DirectProviderAuthorizationServiceTest {
                         .doOnNext { error("Onboarding credentials reached durable storage before profile save") }
                         .then(credentials.load(reference, draft.id))
                         .doOnNext { assertEquals(record, it) }
-                        .then(service.saveStaged(draft) { Mono.empty() })
-                        .then(store().load(reference, draft.id))
+                        .then(service.saveStaged(draft, "server-issued-id") { Mono.empty() })
+                        .then(store().load(reference, "server-issued-id"))
                 },
-            ).expectNext(record)
+            ).expectNext(record.copy(profileId = "server-issued-id"))
             .verifyComplete()
 
         verify(exactly = 0) { catalog.complete(any(), any()) }
@@ -157,7 +157,7 @@ class DirectProviderAuthorizationServiceTest {
         val protocol = mockk<DirectOAuthProtocol>()
         every { protocol.exchange(any(), any(), any()) } returns Mono.just(record())
         var reference = ""
-        val catalog = authorizationCatalog()
+        val catalog = authorizationCatalog(profile())
         every { catalog.complete(any(), any()) } answers {
             reference = secondArg()
             Mono.error(IllegalStateException("Synthetic catalog failure"))
@@ -384,7 +384,7 @@ class DirectProviderAuthorizationServiceTest {
     private fun service(
         protocol: DirectOAuthProtocol,
         credentials: DirectOAuthCredentialStore = store(),
-        catalog: ProviderAuthorizationCatalog = authorizationCatalog(),
+        catalog: ProviderAuthorizationCatalog = authorizationCatalog(profile()),
     ) = DirectProviderAuthorizationService(
         DirectInstallationId(location()),
         credentials,

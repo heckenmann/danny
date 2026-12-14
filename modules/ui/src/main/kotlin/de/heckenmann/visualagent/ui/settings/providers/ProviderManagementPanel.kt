@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.protocol.DirectProviderAuthMode
 import de.heckenmann.visualagent.protocol.ProviderPort
 import de.heckenmann.visualagent.protocol.ProviderProfile
 import de.heckenmann.visualagent.protocol.SettingsPort
@@ -204,23 +205,13 @@ internal fun ProviderManagementPanel(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        DirectAuthorizationControls(profile, port) { id, reference ->
-                            state.draft = state.draft.withDirectCredentialReference(id, reference)
-                            state.persisted = state.persisted.withDirectCredentialReference(id, reference)
-                            if (reference != null && state.persisted.providers.none { it.id == id }) {
-                                scope.launch {
-                                    try {
-                                        val registered = withContext(Dispatchers.IO) { port.getProvider(id) }
-                                        if (registered != null) {
-                                            state.persisted = state.persisted.copy(providers = state.persisted.providers + registered)
-                                        }
-                                    } catch (cancelled: CancellationException) {
-                                        throw cancelled
-                                    } catch (error: Exception) {
-                                        state.status = error.toUiErrorMessage()
-                                    }
-                                }
+                        if (state.persisted.providers.any { it.id == profile.id }) {
+                            DirectAuthorizationControls(profile, port) { id, reference ->
+                                state.draft = state.draft.withDirectCredentialReference(id, reference)
+                                state.persisted = state.persisted.withDirectCredentialReference(id, reference)
                             }
+                        } else if (profile.directAuthMode == DirectProviderAuthMode.CHATGPT_OAUTH) {
+                            Text("Save the provider before signing in to ChatGPT.")
                         }
                         ProviderModelCatalog(
                             draft,

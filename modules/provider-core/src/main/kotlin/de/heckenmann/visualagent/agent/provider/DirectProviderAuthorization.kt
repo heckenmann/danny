@@ -27,6 +27,7 @@ interface DirectProviderAuthorization {
     /** Saves a staged registration and attaches it through the catalog mutation. */
     fun saveStaged(
         profile: ProviderProfile,
+        persistedProfileId: String = profile.id,
         attach: (ProviderProfile?) -> Mono<Void>,
     ): Mono<Void>
 

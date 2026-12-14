@@ -82,7 +82,7 @@ class SpringProviderPortTest {
 
         verify { catalog.setActiveProvider("ollama") }
         verify { catalog.setActiveSelection("ollama", "llama3") }
-        verify { catalog.saveProvider(match { it.models.single().capabilityOverrides == mapOf("vision" to false) }) }
+        verify { catalog.updateProvider(match { it.models.single().capabilityOverrides == mapOf("vision" to false) }) }
         verify { catalog.deleteProvider("ollama") }
     }
 

@@ -3,6 +3,7 @@ package de.heckenmann.visualagent.agent.provider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 /** Catalog editing is conditional on persisted profiles, never on a UI copy of the active model. */
 class ProviderProfileEditingTest {
@@ -13,11 +14,33 @@ class ProviderProfileEditingTest {
         val first =
             ProviderProfile("first", "First provider", ProviderAdapter.CODEX_CLI, "", defaultModel = model.id, models = listOf(model))
 
-        catalog.replaceProfiles(listOf(first), emptyList())
+        val result = catalog.replaceProfiles(listOf(first), emptyList())
 
-        assertEquals(listOf(first), catalog.listProviders())
-        assertEquals(first.id, catalog.activeProviderId())
+        val saved = catalog.listProviders().single()
+        assertNotEquals(first.id, saved.id)
+        assertEquals(first.copy(id = saved.id), saved)
+        assertEquals(saved.id, catalog.activeProviderId())
         assertEquals(model.id, catalog.activeModelId())
+        assertEquals(ProviderConfiguration(listOf(saved), saved.id, model.id), result)
+    }
+
+    @Test
+    fun `same display names get distinct IDs and edits retain them`() {
+        val catalog = catalog(legacy = false)
+        val draft = ProviderProfile("draft-a", "Shared name", ProviderAdapter.CODEX_CLI, "")
+        val other = draft.copy(id = "draft-b")
+
+        catalog.replaceProfiles(listOf(draft, other), emptyList())
+
+        val persisted = catalog.listProviders()
+        val ids = persisted.map { it.id }.toSet()
+        assertEquals(2, ids.size)
+        assertEquals(emptySet(), ids.intersect(setOf(draft.id, other.id)))
+        assertEquals(listOf("Shared name", "Shared name"), persisted.map { it.name })
+
+        catalog.replaceProfiles(persisted.map { it.copy(name = "Renamed") }, persisted)
+
+        assertEquals(ids, catalog.listProviders().map { it.id }.toSet())
     }
 
     @Test fun `saving profile drafts retains a concurrently changed active selection`() {

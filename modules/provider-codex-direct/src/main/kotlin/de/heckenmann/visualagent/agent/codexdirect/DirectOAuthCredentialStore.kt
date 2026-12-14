@@ -39,13 +39,14 @@ internal class DirectOAuthCredentialStore(
     /** Moves the selected draft registration to protected storage before the catalog attaches it. */
     fun promote(
         reference: String,
-        profileId: String,
+        draftProfileId: String,
+        persistedProfileId: String = draftProfileId,
     ): Mono<Void> =
         io {
             val record = checkNotNull(drafts[reference]) { "The onboarding sign-in expired. Sign in again." }
-            require(record.profileId == profileId) { "Credential record belongs to another provider profile" }
+            require(record.profileId == draftProfileId) { "Credential record belongs to another provider profile" }
             drafts.remove(reference)
-            record.copy(generation = 0)
+            record.copy(profileId = persistedProfileId, generation = 0)
         }.flatMap { record ->
             save(reference, record, null).doOnNext { saved -> check(saved) { "The credential registration already exists" } }
         }.then()

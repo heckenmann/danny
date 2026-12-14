@@ -10,9 +10,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import de.heckenmann.visualagent.protocol.DirectProviderAuthMode
 import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
 import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
 import de.heckenmann.visualagent.protocol.ProviderAdapter
+import de.heckenmann.visualagent.protocol.ProviderConfiguration
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.protocol.ProviderPort
 import de.heckenmann.visualagent.protocol.ProviderProfile
@@ -34,6 +36,7 @@ import io.mockk.verify
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Retains the former overlay scenarios at their new, independently persisted destinations. */
@@ -100,6 +103,44 @@ class ComposeProviderSettingsOverlayTest {
         }
         verify(exactly = 0) { settings.save(any(), any()) }
         verify(exactly = 0) { providers.replaceProfiles(any(), any()) }
+    }
+
+    @Test fun `saving keeps the selected new OAuth provider open without rereading the catalog`() {
+        val first =
+            codex.copy(
+                id = "draft-first",
+                name = "ChatGPT",
+                adapter = ProviderAdapter.CODEX_DIRECT,
+                baseUrl = "https://chatgpt.com/backend-api",
+                directAuthMode = DirectProviderAuthMode.CHATGPT_OAUTH,
+            )
+        val second = first.copy(id = "draft-second")
+        val savedFirst = first.copy(id = "server-first")
+        val savedSecond = second.copy(id = "server-second")
+        val before = listOf(ollama, codex)
+        val submitted = before + listOf(first, second)
+        val committed = before + listOf(savedFirst, savedSecond)
+        val state = ProviderManagementState()
+        every { providers.listProviders() } returns before andThenThrows IllegalStateException("Catalog read unavailable")
+        every { providers.replaceProfiles(submitted, before) } returns
+            ProviderConfiguration(committed, ollama.id, ollama.defaultModel)
+        compose.setContent { MaterialTheme { ProviderManagementPanel(settings, providers, state) } }
+        compose.onNodeWithText("Provider settings loaded").assertExists()
+        compose.runOnIdle {
+            state.draft = state.draft.copy(providers = submitted, providerId = second.id, modelId = second.defaultModel)
+        }
+        compose.onNodeWithText("Save the provider before signing in to ChatGPT.").assertExists()
+        compose.onNodeWithText("Save changes").performClick()
+        compose.waitUntil { runCatching { compose.onNodeWithText("Saved provider settings").assertExists() }.isSuccess }
+        compose.onNodeWithText("Save the provider before signing in to ChatGPT.").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Continue with ChatGPT").assertExists()
+        compose.runOnIdle {
+            assertEquals(savedSecond.id, state.draft.providerId)
+            assertEquals(ollama.id, state.persisted.providerId)
+            assertEquals(committed, state.persisted.providers)
+            assertEquals(committed, state.draft.providers)
+        }
+        verify(exactly = 1) { providers.listProviders() }
     }
 
     @Test fun `conversation setting steppers save only the composition preferences`() {

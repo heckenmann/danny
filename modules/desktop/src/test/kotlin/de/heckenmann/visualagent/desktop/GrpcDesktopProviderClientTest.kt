@@ -1,6 +1,7 @@
 package de.heckenmann.visualagent.desktop
 
 import de.heckenmann.visualagent.protocol.ProviderAdapter
+import de.heckenmann.visualagent.protocol.ProviderConfiguration
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.protocol.ProviderPort
 import de.heckenmann.visualagent.protocol.ProviderProfile
@@ -31,11 +32,14 @@ class GrpcDesktopProviderClientTest {
             val model = ProviderModel("model")
             val profile = ProviderProfile("test", "Fixture", ProviderAdapter.OLLAMA, "http://localhost", models = listOf(model))
             val old = profile.copy(name = "Old fixture")
+            val saved = profile.copy(id = "server-assigned")
+            val committed = ProviderConfiguration(listOf(saved), saved.id, model.id)
             val signIn = ProviderSignInSession("fixture", "https://example.invalid/fixture")
             val publish = CompletableFuture<() -> Unit>()
             val closed = CompletableFuture<Unit>()
             val received = CompletableFuture<Unit>()
             every { providers.listProviders() } returns listOf(profile)
+            every { providers.replaceProfiles(listOf(profile), listOf(old)) } returns committed
             every { providers.getProvider("missing") } returns null
             every { providers.addChangeListener(any()) } answers {
                 publish.complete(firstArg())
@@ -61,7 +65,7 @@ class GrpcDesktopProviderClientTest {
                         assertNull(port.getProvider("missing"))
                         assertEquals(listOf(model), port.discoverModels(profile))
                         assertEquals(signIn, port.beginStagedDirectSignIn(profile))
-                        port.replaceProfiles(listOf(profile), listOf(old))
+                        assertEquals(committed, port.replaceProfiles(listOf(profile), listOf(old)))
                         port.addChangeListener { received.complete(Unit) }.use {
                             publish.get(3, TimeUnit.SECONDS)()
                             received.get(3, TimeUnit.SECONDS)
