@@ -56,7 +56,8 @@ class InitialProviderModelDiscoveryTest {
                 withTimeout(10_000) { pending.joinAll() }
 
                 assertEquals(listOf("discovered"), port.getProvider(saved.id)?.models?.map(ProtocolModel::id))
-                assertEquals(listOf("manual"), port.listProviders().first { it.name == configured.name }.models.map(ProtocolModel::id))
+                val savedConfigured = port.listProviders().first { it.name == configured.name }
+                assertEquals(listOf("manual"), savedConfigured.models.map(ProtocolModel::id))
                 val restored = ProviderCatalogService(db.preferenceStore)
                 assertEquals(listOf("discovered"), restored.getProvider(saved.id)?.models?.map(ProviderModelConfig::id))
                 assertEquals(result.providerId, port.activeProviderId())
