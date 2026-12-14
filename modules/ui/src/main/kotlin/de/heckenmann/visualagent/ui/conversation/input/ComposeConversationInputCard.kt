@@ -47,7 +47,6 @@ import kotlin.math.min
 internal fun ConversationInputCard(
     input: TextFieldState,
     sending: Boolean,
-    isRequestActive: Boolean = false,
     contextReduced: Boolean = false,
     interpolationNotice: String = "",
     interpolationBusy: Boolean = false,
@@ -73,9 +72,9 @@ internal fun ConversationInputCard(
             sizedModifier
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.68f))
-                .conversationActivityGlow(isRequestActive)
+                .conversationActivityGlow(sending)
                 .animateContentSize(animationSpec = tween(200))
-                .padding(bottom = if (isRequestActive) 3.dp else 0.dp),
+                .padding(bottom = if (sending) 3.dp else 0.dp),
     ) {
         ConversationInputArea(
             modelSelector = modelSelector,

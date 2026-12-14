@@ -14,7 +14,6 @@ import de.heckenmann.visualagent.ui.conversation.*
 internal fun ConversationInputOverlay(
     input: TextFieldState,
     sending: Boolean,
-    isRequestActive: Boolean,
     contextReduced: Boolean,
     interpolationNotice: String = "",
     interpolationBusy: Boolean = false,
@@ -39,7 +38,6 @@ internal fun ConversationInputOverlay(
             modelSelector = modelSelector,
             input = input,
             sending = sending,
-            isRequestActive = isRequestActive,
             contextReduced = contextReduced,
             interpolationNotice = interpolationNotice,
             interpolationBusy = interpolationBusy,

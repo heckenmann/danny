@@ -22,6 +22,7 @@ import de.heckenmann.visualagent.ui.status.*
 import de.heckenmann.visualagent.ui.todo.*
 import de.heckenmann.visualagent.ui.workspace.*
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -85,7 +86,7 @@ internal fun conversationSendAction(
                     onStatusChange = { conversationState.status = it },
                 )
             } else {
-                scope.launch {
+                scope.launch(start = CoroutineStart.UNDISPATCHED) {
                     executeSend(
                         content = content,
                         messageGateway = messageGateway,
@@ -273,19 +274,27 @@ internal suspend fun executeSend(
     inFlight.markStreamStart(streamRequestId)
     val streamedContent = StringBuilder()
     val streamedTurns = linkedMapOf<String, StringBuilder>()
+    var acceptingChunks = true
     val result =
         runCatching {
             messageGateway.stream(ConversationStreamRequest(userEntryId, assistantEntryId, content), token) { update ->
-                if (update.contextReduced) contextReducedFlow.value = true
-                if (update.textDelta.isNotEmpty()) {
-                    streamedContent.append(update.textDelta)
-                    streamingFlow.value = streamedContent.toString()
-                    streamedTurns.getOrPut(update.assistantTurnId) { StringBuilder() }.append(update.textDelta)
-                    streamingTurns.value =
-                        streamedTurns.map { (turnId, text) -> Message("assistant", text.toString(), id = turnId) }
+                synchronized(streamedContent) {
+                    if (!acceptingChunks) return@synchronized
+                    if (update.contextReduced) contextReducedFlow.value = true
+                    if (update.textDelta.isNotEmpty()) {
+                        streamedContent.append(update.textDelta)
+                        streamingFlow.value = streamedContent.toString()
+                        streamedTurns.getOrPut(update.assistantTurnId) { StringBuilder() }.append(update.textDelta)
+                        streamingTurns.value =
+                            streamedTurns.map { (turnId, text) -> Message("assistant", text.toString(), id = turnId) }
+                    }
                 }
             }
         }
+    synchronized(streamedContent) { acceptingChunks = false }
+    contextReducedFlow.value = false
+    inFlight.markStreamEnd(streamRequestId)
+    onActiveTokenChange(null)
     try {
         val completedHistory = messageGateway.currentHistory()
         onStreamCompletion(completedHistory)
@@ -296,9 +305,7 @@ internal suspend fun executeSend(
                 onStatusChange(it.toUiErrorMessage())
             }
     } finally {
-        contextReducedFlow.value = false
-        inFlight.markStreamEnd(streamRequestId)
+        // Keep sends serialized until persisted history replaces the transient rows.
         onSendingChange(false)
-        onActiveTokenChange(null)
     }
 }

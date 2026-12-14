@@ -89,6 +89,7 @@ internal fun ConversationPanel(
     ConversationQueueSettingsEffect(settingsPort, queue)
     val inputIsConversationMessage = inputPlacement == ConversationInputPlacement.CONVERSATION_MESSAGE
     val isRequestActive = inFlight.state.value.totalActive > 0
+    val foregroundResponseActive = activeToken != null
     val overlayBottomPadding = with(LocalDensity.current) { overlayHeightPx.toDp() + 8.dp }.coerceAtLeast(112.dp)
     val composerInset =
         if (inputIsConversationMessage) {
@@ -216,8 +217,7 @@ internal fun ConversationPanel(
                             ConversationInputCard(
                                 modelSelector = modelSelector,
                                 input = conversationState.inputField,
-                                sending = conversationState.sending,
-                                isRequestActive = isRequestActive,
+                                sending = foregroundResponseActive,
                                 contextReduced = contextReduced,
                                 interpolationNotice = interpolationNotice,
                                 interpolationBusy = interpolationBusy,
@@ -247,8 +247,7 @@ internal fun ConversationPanel(
                     ConversationInputOverlay(
                         modelSelector = modelSelector,
                         input = conversationState.inputField,
-                        sending = conversationState.sending,
-                        isRequestActive = isRequestActive,
+                        sending = foregroundResponseActive,
                         contextReduced = contextReduced,
                         interpolationNotice = interpolationNotice,
                         interpolationBusy = interpolationBusy,
