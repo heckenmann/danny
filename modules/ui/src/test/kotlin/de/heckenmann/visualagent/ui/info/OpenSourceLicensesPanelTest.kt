@@ -34,7 +34,8 @@ class OpenSourceLicensesPanelTest {
     @Test
     fun `license reading position survives switching between side by side and stacked panes`() {
         val width = mutableStateOf(460.dp)
-        val license = OpenSourceLicenseDocument(ProjectMetadata.DISPLAY_NAME, "LICENSE", (1..150).joinToString("\n") { "Line $it" })
+        val licenseText = (1..150).joinToString("\n") { "Line $it" }
+        val license = OpenSourceLicenseDocument(ProjectMetadata.DISPLAY_NAME, "LICENSE", licenseText)
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.width(width.value).height(420.dp)) {
