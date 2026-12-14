@@ -72,6 +72,7 @@ private fun copyAndVerifyProfile(
 ) {
     Files.walkFileTree(
         source,
+        /** Copies regular profile files without following symbolic links. */
         object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(
                 dir: Path,
@@ -122,6 +123,7 @@ private fun copyLockedH2Store(
 private fun deleteStaging(path: Path) {
     Files.walkFileTree(
         path,
+        /** Removes only the private staging tree. */
         object : SimpleFileVisitor<Path>() {
             override fun visitFile(
                 file: Path,
