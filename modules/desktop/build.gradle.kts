@@ -135,7 +135,7 @@ val appImageRuntimeSourceArchives =
         ),
         Triple(
             "musl-1.2.5.tar.gz",
-            "https://musl.libc.org/releases/musl-1.2.5.tar.gz",
+            "https://sources.buildroot.net/musl/musl-1.2.5.tar.gz",
             "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
         ),
         Triple(
