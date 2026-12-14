@@ -32,10 +32,13 @@ internal fun ProviderSettingsSaveControls(
             state.busy = true
             scope.launch {
                 try {
-                    withContext(Dispatchers.IO) {
-                        port.replaceProfiles(submitted, baseline)
-                    }
-                    state.persisted = state.persisted.copy(providers = submitted)
+                    val savedProviders =
+                        withContext(Dispatchers.IO) {
+                            port.replaceProfiles(submitted, baseline)
+                            port.listProviders()
+                        }
+                    state.persisted = state.persisted.copy(providers = savedProviders)
+                    state.draft = state.draft.copy(providers = savedProviders)
                     state.optionsDirty = false
                     state.status = "Saved provider settings"
                     onSaved()

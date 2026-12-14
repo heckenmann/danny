@@ -65,7 +65,7 @@ class SpringProviderPort(
         modelId: String,
     ) = protocolBoundary { providerCatalog.setActiveSelection(providerId, modelId) }
 
-    override fun saveProvider(profile: ProviderProfile) = protocolBoundary { providerCatalog.saveProvider(profile.toApplication()) }
+    override fun saveProvider(profile: ProviderProfile) = protocolBoundary { providerCatalog.updateProvider(profile.toApplication()) }
 
     override fun replaceProfiles(
         profiles: List<ProviderProfile>,

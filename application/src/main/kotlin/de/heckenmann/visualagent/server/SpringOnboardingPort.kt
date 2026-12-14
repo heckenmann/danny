@@ -139,9 +139,10 @@ class SpringOnboardingPort(
                     models = existing?.models?.mergeSelectedModel(selectedModel) ?: listOf(selectedModel),
                 )
         if (profile.usesStagedAuthorization(existing)) {
+            val persistedId = existing?.id ?: providerCatalog.allocateProviderId(profile.id)
             requireNotNull(authorization) { "Staged provider authorization is unavailable" }
-                .saveStaged(profile) { authorizationPrevious ->
-                    providerCatalog.saveAuthorizedOnboardingProfile(profile, authorizationPrevious)
+                .saveStaged(profile, persistedId) { authorizationPrevious ->
+                    providerCatalog.saveAuthorizedOnboardingProfile(profile.copy(id = persistedId), authorizationPrevious)
                 }.awaitSingleOrNull()
             return
         }

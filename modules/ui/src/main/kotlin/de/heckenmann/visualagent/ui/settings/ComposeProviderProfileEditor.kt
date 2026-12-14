@@ -61,14 +61,6 @@ internal fun ProviderProfileEditor(
     ModalDialogLayout(
         body = {
             OutlinedTextField(
-                value = state.id,
-                onValueChange = { state = state.copy(id = it) },
-                label = { Text("Provider ID") },
-                singleLine = true,
-                enabled = existing == null,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
                 value = state.name,
                 onValueChange = { state = state.copy(name = it) },
                 label = { Text("Name") },
@@ -190,8 +182,6 @@ internal fun newProviderFormState(): ProviderProfileFormState =
 
 private fun ProviderProfileFormState.validationError(): String? =
     when {
-        id.isBlank() -> "Provider ID is required."
-        !id.trim().matches(Regex("[a-zA-Z0-9._-]+")) -> "Provider ID contains invalid characters."
         name.isBlank() -> "Name is required."
         adapter != ProviderAdapter.CODEX_CLI && baseUrl.isBlank() -> "Base URL is required."
         else -> null
