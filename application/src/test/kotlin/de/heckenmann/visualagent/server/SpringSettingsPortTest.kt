@@ -50,6 +50,7 @@ class SpringSettingsPortTest {
                             saved.apiKey.isEmpty()
                     }
                 },
+                allowCreate = false,
             )
         }
     }
@@ -123,6 +124,7 @@ class SpringSettingsPortTest {
                         configuration.modelId == "gpt-test" &&
                         configuration.providers.single().id == "openai"
                 },
+                allowCreate = false,
             )
         }
         assertEquals("gpt-test", config.favoriteModels)
@@ -164,6 +166,7 @@ class SpringSettingsPortTest {
                             model.capabilityOverrides == mapOf("tools" to false)
                     }
                 },
+                allowCreate = false,
             )
         }
     }
