@@ -138,8 +138,10 @@ class ServerDataPathResolverTest {
         assertFalse(Files.exists(isolatedData.resolve("Danny")))
     }
 
-    private fun sampleDatabase(path: Path): JdbcDataSource = JdbcDataSource().apply {
-        setURL("jdbc:h2:file:$path;DB_CLOSE_ON_EXIT=FALSE")
+    private fun sampleDatabase(path: Path): JdbcDataSource {
+        val database = JdbcDataSource()
+        database.setURL("jdbc:h2:file:$path;DB_CLOSE_ON_EXIT=FALSE")
+        return database
     }
 
     private fun readValue(path: Path): String =
