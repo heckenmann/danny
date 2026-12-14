@@ -40,5 +40,5 @@ private fun updateMessage(status: de.heckenmann.visualagent.protocol.UpdateStatu
     when {
         status.error != null -> status.error ?: "Update check failed"
         status.updateAvailable -> "Update ${status.latestVersion} is available"
-        else -> "Visual Agent is up to date"
+        else -> "Danny is up to date"
     }

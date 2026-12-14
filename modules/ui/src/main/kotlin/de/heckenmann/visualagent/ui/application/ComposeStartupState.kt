@@ -38,10 +38,10 @@ data class StartupStatus(
         when (phase) {
             StartupPhase.STARTING_UI -> "Starting the user interface"
             StartupPhase.STARTING_SERVER -> "Starting the local runtime"
-            StartupPhase.LOADING_RUNTIME -> "Loading Visual Agent"
-            StartupPhase.HANDSHAKING -> "Connecting to Visual Agent"
+            StartupPhase.LOADING_RUNTIME -> "Loading Danny"
+            StartupPhase.HANDSHAKING -> "Connecting to Danny"
             StartupPhase.READY -> "Ready"
-            StartupPhase.FAILED -> detail ?: "Visual Agent could not be started"
+            StartupPhase.FAILED -> detail ?: "Danny could not be started"
         }
 
     companion object {

@@ -51,7 +51,7 @@ internal fun CertificatesPanel(
     modals: ComposeModalRequester,
 ) {
     if (certificates == null) {
-        Text("Certificate management is unavailable on this Visual Agent server connection.", Modifier.padding(16.dp))
+        Text("Certificate management is unavailable on this Danny server connection.", Modifier.padding(16.dp))
         return
     }
     val scope = rememberCoroutineScope()
@@ -77,7 +77,7 @@ internal fun CertificatesPanel(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Trusted certificates", style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "Changes apply to the connected Visual Agent server. System trust roots and server identity keys are managed separately.",
+                            "Changes apply to the connected Danny server. System trust roots and server identity keys are managed separately.",
                         )
                         Text(
                             "Provider requests use the updated trust store on retry. Restart the server to reload clients that keep TLS connections open.",

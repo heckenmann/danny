@@ -53,7 +53,7 @@ internal fun ComposeWorkspaceHeader(
             ComposeWorkspaceBrand()
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Visual Agent",
+                    text = "Danny",
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,

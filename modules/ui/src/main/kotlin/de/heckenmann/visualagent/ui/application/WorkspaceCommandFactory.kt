@@ -17,4 +17,4 @@ internal fun workspaceCommands(
         ) {
             activateWindow(window.id)
         }
-    } + ComposeCommand("close-application", "Close application", "Close Visual Agent and persist workspace state", onCloseApplication)
+    } + ComposeCommand("close-application", "Close application", "Close Danny and persist workspace state", onCloseApplication)

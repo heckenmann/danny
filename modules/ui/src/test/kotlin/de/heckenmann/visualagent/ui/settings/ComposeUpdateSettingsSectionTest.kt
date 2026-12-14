@@ -76,7 +76,7 @@ class ComposeUpdateSettingsSectionTest {
         composeTestRule.onNodeWithContentDescription("Check for updates").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Visual Agent is up to date").assertExists()
+        composeTestRule.onNodeWithText("Danny is up to date").assertExists()
     }
 
     @Test

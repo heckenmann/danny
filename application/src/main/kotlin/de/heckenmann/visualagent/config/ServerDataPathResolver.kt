@@ -7,19 +7,23 @@ import java.nio.file.Path
 
 /** Resolves the server-owned data root before the Spring persistence context starts. */
 internal object ServerDataPathResolver {
-    private const val APPLICATION_NAME = "Visual Agent"
+    private const val APPLICATION_NAME = "Danny"
+    private const val LEGACY_APPLICATION_NAME = "Visual Agent"
     private const val VENDOR_NAME = "de.heckenmann"
     private const val SERVER_DIRECTORY = "server"
     private const val DATABASE_FILE = "visual-agent.db"
 
     /** Returns the server database path selected by explicit overrides or the platform default. */
-    fun databasePath(environment: Environment): String {
+    fun databasePath(
+        environment: Environment,
+        appDirs: AppDirs = AppDirsFactory.getInstance(),
+    ): String {
         environment
             .getProperty("visual-agent.db.path")
             ?.trim()
             ?.takeIf(String::isNotEmpty)
             ?.let { return validateExplicitDatabasePath(it) }
-        return serverDataRoot(environment).resolve(DATABASE_FILE).normalize().toString()
+        return serverDataRoot(environment, appDirs).resolve(DATABASE_FILE).normalize().toString()
     }
 
     /**
@@ -29,7 +33,10 @@ internal object ServerDataPathResolver {
      * deployments. New persistence adapters should depend on this root rather than parsing the
      * database connection string.
      */
-    fun serverDataRoot(environment: Environment): Path {
+    fun serverDataRoot(
+        environment: Environment,
+        appDirs: AppDirs = AppDirsFactory.getInstance(),
+    ): Path {
         environment
             .getProperty("visual-agent.db.path")
             ?.trim()
@@ -46,12 +53,19 @@ internal object ServerDataPathResolver {
                     }
                 }
             }
-            ?: defaultServerDataRoot()
+            ?: migrateDefaultServerDataRoot(appDirs)
     }
 
     /** Returns the platform-specific, per-user root for server-owned durable data. */
     fun defaultServerDataRoot(appDirs: AppDirs = AppDirsFactory.getInstance()): Path =
         serverDataRoot(appDirs.getUserDataDir(APPLICATION_NAME, null, VENDOR_NAME))
+
+    private fun migrateDefaultServerDataRoot(appDirs: AppDirs): Path {
+        val legacyRoot = serverDataRoot(appDirs.getUserDataDir(LEGACY_APPLICATION_NAME, null, VENDOR_NAME))
+        val targetRoot = defaultServerDataRoot(appDirs)
+        DannyProfileDirectoryMigration().migrate(legacyRoot, targetRoot)
+        return targetRoot
+    }
 
     /** Adds the server namespace to an already resolved platform user-data directory. */
     internal fun serverDataRoot(userDataDirectory: String): Path =

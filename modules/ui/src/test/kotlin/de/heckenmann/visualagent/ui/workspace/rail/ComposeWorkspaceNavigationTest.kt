@@ -71,7 +71,7 @@ class ComposeWorkspaceNavigationTest {
                 )
             }
         }
-        composeTestRule.onNodeWithText("Visual Agent").assertExists()
+        composeTestRule.onNodeWithText("Danny").assertExists()
         composeTestRule.onNodeWithText("Provider", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Model", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Beans", substring = true).assertDoesNotExist()

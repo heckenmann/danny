@@ -1,17 +1,23 @@
 package de.heckenmann.visualagent.config
 
 import net.harawata.appdirs.impl.UnixAppDirs
+import org.h2.jdbcx.JdbcDataSource
+import org.junit.jupiter.api.io.TempDir
 import org.springframework.mock.env.MockEnvironment
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** Verifies server data path precedence and platform-default shape. */
 class ServerDataPathResolverTest {
+    @TempDir
+    lateinit var isolatedData: Path
+
     @Test
     fun `explicit database path has precedence over server data root`() {
         val environment =
@@ -81,7 +87,7 @@ class ServerDataPathResolverTest {
         val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to xdgDataHome.toString(), "HOME" to "/unused"))
 
         assertEquals(
-            xdgDataHome.resolve("Visual Agent/server").toAbsolutePath().normalize(),
+            xdgDataHome.resolve("Danny/server").toAbsolutePath().normalize(),
             ServerDataPathResolver.defaultServerDataRoot(appDirs),
         )
     }
@@ -92,10 +98,58 @@ class ServerDataPathResolverTest {
         val home = Path.of(System.getProperty("user.home"))
 
         assertEquals(
-            home.resolve(".local/share/Visual Agent/server").toAbsolutePath().normalize(),
+            home.resolve(".local/share/Danny/server").toAbsolutePath().normalize(),
             ServerDataPathResolver.defaultServerDataRoot(appDirs),
         )
     }
+
+    @Test
+    fun `resolving first startup migrates a real H2 profile without recopying on restart`() {
+        val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to isolatedData.toString()))
+        val oldRoot = Files.createDirectories(isolatedData.resolve("Visual Agent/server"))
+        val oldDb = oldRoot.resolve("visual-agent.db")
+        sampleDatabase(oldDb).connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.execute("CREATE TABLE sample (value_text VARCHAR(40))")
+                statement.executeUpdate("INSERT INTO sample VALUES ('legacy')")
+            }
+        }
+
+        val env = MockEnvironment()
+        val current = Path.of(ServerDataPathResolver.databasePath(env, appDirs))
+        assertEquals(isolatedData.resolve("Danny/server/visual-agent.db"), current)
+        assertEquals("legacy", readValue(current))
+        sampleDatabase(current).connection.use { connection ->
+            connection.createStatement().use { it.executeUpdate("UPDATE sample SET value_text = 'Danny'") }
+        }
+        assertEquals(current.toString(), ServerDataPathResolver.databasePath(env, appDirs))
+        assertEquals("Danny", readValue(current))
+        assertEquals("legacy", readValue(oldDb))
+    }
+
+    @Test
+    fun `explicit server root does not migrate a legacy default profile`() {
+        val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to isolatedData.toString()))
+        Files.createDirectories(isolatedData.resolve("Visual Agent/server"))
+        val override = isolatedData.resolve("custom")
+        val env = MockEnvironment().withProperty("visual-agent.server.data-root", override.toString())
+
+        assertEquals(override.resolve("visual-agent.db").toString(), ServerDataPathResolver.databasePath(env, appDirs))
+        assertFalse(Files.exists(isolatedData.resolve("Danny")))
+    }
+
+    private fun sampleDatabase(path: Path): JdbcDataSource =
+        JdbcDataSource().apply { setURL("jdbc:h2:file:$path;DB_CLOSE_ON_EXIT=FALSE") }
+
+    private fun readValue(path: Path): String =
+        sampleDatabase(path).connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT value_text FROM sample").use { rows ->
+                    assertTrue(rows.next())
+                    rows.getString(1)
+                }
+            }
+        }
 
     @Test
     fun `windows appdirs root gets a dedicated server namespace`() {

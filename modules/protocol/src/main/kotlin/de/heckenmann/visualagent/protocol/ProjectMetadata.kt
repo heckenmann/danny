@@ -1,9 +1,9 @@
 package de.heckenmann.visualagent.protocol
 
-/** Canonical public identity and links for the Visual Agent project. */
+/** Canonical public identity and links for Danny. */
 object ProjectMetadata {
     /** Application name used by the UI and bundled legal notices. */
-    const val DISPLAY_NAME: String = "Visual Agent"
+    const val DISPLAY_NAME: String = "Danny"
 
     /** Repository owner name shown in project information. */
     const val PROJECT_OWNER: String = "heckenmann"
@@ -13,7 +13,7 @@ object ProjectMetadata {
 
     /** Short public description of the project. */
     const val DESCRIPTION: String =
-        "A Kotlin desktop application that helps models visualize their output with a canvas, workspace files, and agent tools."
+        "A workspace for you and your AI specialists."
 
     /** Canonical GitHub repository URL. */
     const val REPOSITORY_URL: String = "https://github.com/heckenmann/visual-agent"

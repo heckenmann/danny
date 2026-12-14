@@ -106,7 +106,7 @@ internal fun TaskModelSettingsPanel(
             contentPadding = PaddingValues(12.dp),
         ) {
             PanelInfoBox(
-                "These choices apply globally. Visual Agent automatically assigns an available capable model when none is selected. " +
+                "These choices apply globally. Danny automatically assigns an available capable model when none is selected. " +
                     "Find compatible models in Settings → Providers. " +
                     "An explicit sub-agent assignment takes precedence. Speech and image generation choices are stored for future execution support.",
             )
