@@ -1078,12 +1078,12 @@ tasks.matching { it.name in setOf("packageDmg", "packageMsi", "packageLinuxDeb",
 val verifyLinuxDesktopEntry =
     tasks.register("verifyLinuxDesktopEntry") {
         group = "verification"
-        description = "Verifies the Linux desktop launcher maps Visual Agent windows to their package entry."
+        description = "Verifies the Danny desktop label and compatible Linux launcher identity."
         val desktopEntry = linuxJpackageResources.file("Visual Agent.desktop")
         inputs.file(desktopEntry)
         doLast {
             val entry = desktopEntry.asFile.readText()
-            check("Name=APPLICATION_NAME" in entry) { "Linux desktop entry must use jpackage's application name." }
+            check("Name=Danny" in entry.lineSequence()) { "Linux desktop entry must display Danny." }
             check("Exec=APPLICATION_LAUNCHER" in entry) { "Linux desktop entry must use jpackage's native launcher." }
             check("Icon=APPLICATION_ICON" in entry) { "Linux desktop entry must use jpackage's application icon." }
             check("StartupNotify=true" in entry) { "Linux desktop entry must enable startup notification." }

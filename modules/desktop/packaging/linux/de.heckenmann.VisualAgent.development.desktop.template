@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=Visual Agent (development)
-Comment=Visual Agent development launcher
+Name=Danny (development)
+Comment=Danny development launcher
 Exec=@EXECUTABLE@
 Icon=@ICON@
 Terminal=false
