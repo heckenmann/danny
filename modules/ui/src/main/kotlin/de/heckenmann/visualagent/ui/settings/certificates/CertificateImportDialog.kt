@@ -81,7 +81,7 @@ private fun CertificateImportForm(
         }
     ModalDialogLayout(
         body = {
-            Text("This changes the CA trust store on the connected Visual Agent server. Import only a public CA you trust.")
+            Text("This changes the CA trust store on the connected Danny server. Import only a public CA you trust.")
             Text(
                 "Provider connections on that server can trust certificates issued by this CA. Server identity and private keys are separate.",
             )

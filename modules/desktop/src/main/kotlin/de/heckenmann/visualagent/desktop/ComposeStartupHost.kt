@@ -80,6 +80,7 @@ private fun ComposeStartupHost(
         try {
             val legacyDecision =
                 withContext(Dispatchers.IO) {
+                    ClientConfigPathResolver.migrateDefaultConfig()
                     legacyProfile.inspect(System.getProperty(DesktopServerEndpointSelector.REMOTE_ENDPOINT_PROPERTY))
                 }
             when (legacyDecision) {

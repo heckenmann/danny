@@ -8,7 +8,7 @@ internal class DesktopLegacyProfileGate(
     fun inspect(remoteEndpoint: String?): LegacyProfileDecision {
         if (!remoteEndpoint.isNullOrBlank()) {
             return LegacyProfileDecision.Blocked(
-                "The remote endpoint setting is no longer supported. Remove it and restart Visual Agent.",
+                "The remote endpoint setting is no longer supported. Remove it and restart Danny.",
             )
         }
         return when (val loaded = bookmarks.load()) {

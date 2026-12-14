@@ -111,7 +111,7 @@ internal fun ComposeStartupSplashWindow(
     }
 }
 
-/** Renders the explicit provider/model onboarding phase for the connected Visual Agent server. */
+/** Renders the explicit provider/model onboarding phase for the connected Danny server. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ComposeOnboardingWindow(
@@ -292,4 +292,4 @@ private val DEFAULT_SPLASH_WIDTH = 880.dp
 private val DEFAULT_SPLASH_HEIGHT = 600.dp
 private val DEFAULT_MAIN_WINDOW_WIDTH = 1280.dp
 private val DEFAULT_MAIN_WINDOW_HEIGHT = 820.dp
-private const val STARTUP_WINDOW_TITLE = "Visual Agent"
+private const val STARTUP_WINDOW_TITLE = "Danny"

@@ -88,7 +88,7 @@ class AboutPanelTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("View Visual Agent license").performClick()
+        compose.onNodeWithContentDescription("View Danny license").performClick()
         compose.onNodeWithText("Filter licenses").assertExists()
         compose.onNodeWithText("Project MIT license text").assertExists()
     }

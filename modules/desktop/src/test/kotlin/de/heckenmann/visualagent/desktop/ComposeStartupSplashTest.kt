@@ -39,7 +39,7 @@ class ComposeStartupSplashTest {
         listOf(StartupStatus.initial(), StartupStatus.startingServer(), StartupStatus.failed("Unavailable"))
             .forEachIndexed { index, next ->
                 composeTestRule.runOnIdle { status.value = next }
-                composeTestRule.onNodeWithContentDescription("Close Visual Agent").assertIsDisplayed().performClick()
+                composeTestRule.onNodeWithContentDescription("Close Danny").assertIsDisplayed().performClick()
                 composeTestRule.runOnIdle { kotlin.test.assertEquals(index + 1, closeRequests) }
             }
     }
@@ -52,10 +52,10 @@ class ComposeStartupSplashTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Visual Agent").assertExists()
+        composeTestRule.onNodeWithText("Danny").assertExists()
         composeTestRule.waitUntil(
             5_000,
-        ) { composeTestRule.onAllNodesWithContentDescription("Visual Agent").fetchSemanticsNodes().isNotEmpty() }
+        ) { composeTestRule.onAllNodesWithContentDescription("Danny").fetchSemanticsNodes().isNotEmpty() }
         composeTestRule.onNodeWithText("Starting the local runtime").assertExists()
     }
 
@@ -72,8 +72,8 @@ class ComposeStartupSplashTest {
             composeTestRule.runOnIdle { scale.floatValue = density }
             composeTestRule.waitUntil(
                 5_000,
-            ) { composeTestRule.onAllNodesWithContentDescription("Visual Agent").fetchSemanticsNodes().isNotEmpty() }
-            val pixels = composeTestRule.onNodeWithContentDescription("Visual Agent").captureToImage().toPixelMap()
+            ) { composeTestRule.onAllNodesWithContentDescription("Danny").fetchSemanticsNodes().isNotEmpty() }
+            val pixels = composeTestRule.onNodeWithContentDescription("Danny").captureToImage().toPixelMap()
             val extent = (80 * density).toInt()
             assertEquals(extent, pixels.width)
             assertEquals(extent, pixels.height)
@@ -102,7 +102,7 @@ class ComposeStartupSplashTest {
 
         composeTestRule.onNodeWithText("Starting the user interface").assertExists()
         composeTestRule.onNodeWithText("Add server").assertDoesNotExist()
-        composeTestRule.onNodeWithContentDescription("Local Visual Agent server").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Local Danny server").assertDoesNotExist()
     }
 
     @Test

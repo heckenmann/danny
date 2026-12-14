@@ -32,14 +32,14 @@ import de.heckenmann.visualagent.ui.todo.*
 import de.heckenmann.visualagent.ui.workspace.*
 
 /**
- * Light Material3 color scheme for Visual Agent.
+ * Light Material3 color scheme for Danny.
  *
  * Uses the baseline Material3 light color scheme without custom colors.
  */
 fun visualAgentLightColorScheme(): ColorScheme = lightColorScheme()
 
 /**
- * Dark Material3 color scheme for Visual Agent.
+ * Dark Material3 color scheme for Danny.
  *
  * Uses the baseline Material3 dark color scheme without custom colors.
  */

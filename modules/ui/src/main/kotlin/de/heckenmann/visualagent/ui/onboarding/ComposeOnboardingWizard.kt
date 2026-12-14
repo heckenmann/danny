@@ -116,7 +116,7 @@ fun ComposeOnboardingWizard(
             onFailure = { error ->
                 val protocolError = error as? ProtocolOperationException
                 validationError = protocolError?.error?.detail
-                    ?: "Models could not be discovered from this Visual Agent server."
+                    ?: "Models could not be discovered from this Danny server."
                 certificateImport.clearReview()
                 if (protocolError?.certificateTrustRequired == true) certificateImport.offerReview(draft?.baseUrl)
             },
@@ -184,7 +184,7 @@ fun ComposeOnboardingWizard(
             modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Set up Visual Agent", style = MaterialTheme.typography.headlineMedium)
+            Text("Set up Danny", style = MaterialTheme.typography.headlineMedium)
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val listHeight = (maxHeight - 160.dp).coerceIn(112.dp, 280.dp)
                 key(step) {

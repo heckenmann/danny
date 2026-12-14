@@ -1,15 +1,15 @@
-# Visual Agent
+# Danny
 
 <p align="center">
-  <img src="modules/ui/src/main/resources/icons/visual-agent.svg" alt="Visual Agent icon" width="160">
+  <img src="modules/ui/src/main/resources/icons/visual-agent.svg" alt="Danny icon" width="160">
 </p>
 
-Visual Agent is a Kotlin desktop application that gives models tools to visualize their output through a canvas, workspace files, and a todo/sub-agent system.
+Danny is a workspace for you and your AI specialists. Formerly Visual Agent, it brings the canvas, workspace files, and agent tools together in a local desktop app.
 
 > **Development notice:** This project was written entirely with LLM assistance and is still under active development.
 > Consult the documentation for supported features, requirements, and known limitations.
 
-Visual Agent's own source is [MIT-licensed](LICENSE). Dependencies and packaged components retain their
+Danny's source is [MIT-licensed](LICENSE). Dependencies and packaged components retain their
 own licenses; see the [dependency and distribution license audit](docs/dependency-license-audit.md)
 for the current inventory, outstanding notice obligations, and binary-release limitations. The
 packaged third-party license texts are also available in the application's About panel.
@@ -51,10 +51,11 @@ installer, install Linux DEB/RPM files with the system package manager, or make 
 executable and start it directly. A platform-matched executable JAR can be run with `java -jar`;
 it does not provide native operating-system integration.
 
-The native launcher supplies the Visual Agent name and icon to the operating system. On first
-launch the server creates its H2 database in the platform-specific per-user server data
-directory and the Compose UI loads its client-local server bootstrap configuration before opening
-the selected connection.
+Existing release assets and native installers may still use the Visual Agent name
+for upgrade compatibility. Before opening Danny for the first time, close the previous
+app. Danny copies the default local profile to its new per-user location before opening
+the database and leaves the original intact. Explicit storage paths are unchanged.
+If a migration cannot complete, Danny stops rather than opening an empty profile.
 
 Maintainers can find the release preparation, verification, and publication
 procedure in the [release guide](docs/releases.md).

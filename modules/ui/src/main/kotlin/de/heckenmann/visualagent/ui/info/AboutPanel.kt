@@ -133,11 +133,11 @@ private fun ProjectOverview(
         ProjectLinks(ProjectMetadata.communityLinks()) { link -> uriHandler.openUri(link.url) }
         Text("Legal", style = MaterialTheme.typography.titleMedium)
         ResourceRow(
-            title = "Visual Agent license",
+            title = "Danny license",
             url = null,
             onOpen = onViewLicense,
             icon = Icons.Filled.Description,
-            actionDescription = "View Visual Agent license",
+            actionDescription = "View Danny license",
         )
         Text("Runtime", style = MaterialTheme.typography.titleMedium)
         Text(

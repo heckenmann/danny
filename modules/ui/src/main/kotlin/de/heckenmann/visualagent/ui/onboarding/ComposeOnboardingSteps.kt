@@ -37,7 +37,7 @@ import java.util.UUID
 internal fun OnboardingWelcome() {
     Text("Welcome", style = MaterialTheme.typography.titleLarge)
     Text("Choose a provider and model for this server. You can change them later in Providers and models.")
-    Text("How Visual Agent works", style = MaterialTheme.typography.titleMedium)
+    Text("How Danny works", style = MaterialTheme.typography.titleMedium)
     Text("Main Agent — understands your request, plans the work, and coordinates available tools and helpers.")
     Text("Sub-agents — specialized helpers created for roles such as research, coding, or analysis.")
     Text("Todos — durable work items the Main Agent can assign to a Sub-agent and track until completion.")
@@ -65,7 +65,7 @@ internal fun OnboardingProviderStep(
         return
     }
     when {
-        loading -> Text("Loading providers from the Visual Agent server…")
+        loading -> Text("Loading providers from the Danny server…")
         profiles.isEmpty() -> Text("No provider profile is configured on this server yet.")
         else ->
             OnboardingChoices(profiles, selected, { it.name }, onSelect, listHeight, "Providers scrollbar")
@@ -110,7 +110,7 @@ private fun OnboardingProviderEditor(
         modifier = Modifier.fillMaxWidth(),
     )
     if (draft.adapter == ProviderAdapter.CODEX_CLI) {
-        Text("Codex CLI is checked on the connected Visual Agent server and does not use an HTTP endpoint.")
+        Text("Codex CLI is checked on the connected Danny server and does not use an HTTP endpoint.")
     } else {
         if (draft.adapter == ProviderAdapter.CODEX_DIRECT) {
             de.heckenmann.visualagent.ui.settings.DirectProviderAuthenticationFields(draft.directAuthMode) { mode ->
@@ -131,7 +131,7 @@ private fun OnboardingHttpProviderFields(
         value = draft.baseUrl,
         onValueChange = { baseUrl -> onChange(draft.copy(baseUrl = baseUrl)) },
         label = { Text("Provider endpoint") },
-        supportingText = { Text("Resolved from the connected Visual Agent server.") },
+        supportingText = { Text("Resolved from the connected Danny server.") },
         singleLine = true,
         readOnly = draft.adapter == ProviderAdapter.CODEX_DIRECT,
         modifier = Modifier.fillMaxWidth(),

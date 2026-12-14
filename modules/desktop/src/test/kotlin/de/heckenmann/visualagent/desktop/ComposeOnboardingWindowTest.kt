@@ -85,7 +85,7 @@ class ComposeOnboardingWindowTest {
         compose.onNodeWithText("Unsaved provider").assertIsDisplayed()
 
         cancel(closeWindow)
-        compose.onNodeWithText("Set up Visual Agent").assertDoesNotExist()
+        compose.onNodeWithText("Set up Danny").assertDoesNotExist()
         compose.runOnIdle { open.value = true }
         openProviderStep()
         compose.onNodeWithText("Unsaved provider").assertDoesNotExist()

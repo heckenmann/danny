@@ -46,21 +46,21 @@ class ComposeWorkspaceHeaderTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Visual Agent").assertExists()
+        composeTestRule.onNodeWithText("Danny").assertExists()
         composeTestRule.waitUntil(10_000) {
-            composeTestRule.onAllNodesWithContentDescription("Visual Agent").fetchSemanticsNodes().isNotEmpty()
+            composeTestRule.onAllNodesWithContentDescription("Danny").fetchSemanticsNodes().isNotEmpty()
         }
         composeTestRule
-            .onNodeWithContentDescription("Visual Agent")
+            .onNodeWithContentDescription("Danny")
             .assertIsDisplayed()
             .assertHasNoClickAction()
             .assertWidthIsEqualTo(40.dp)
             .assertHeightIsEqualTo(40.dp)
         composeTestRule.onNodeWithText("Compose Multiplatform workspace").assertExists()
-        val titleBounds = composeTestRule.onNodeWithText("Visual Agent").fetchSemanticsNode().boundsInRoot
+        val titleBounds = composeTestRule.onNodeWithText("Danny").fetchSemanticsNode().boundsInRoot
         val subtitleBounds = composeTestRule.onNodeWithText("Compose Multiplatform workspace").fetchSemanticsNode().boundsInRoot
         assertEquals(titleBounds.left, subtitleBounds.left)
-        val logoBounds = composeTestRule.onNodeWithContentDescription("Visual Agent").fetchSemanticsNode().boundsInRoot
+        val logoBounds = composeTestRule.onNodeWithContentDescription("Danny").fetchSemanticsNode().boundsInRoot
         assertEquals((titleBounds.top + subtitleBounds.bottom) / 2f, logoBounds.center.y)
         composeTestRule.onNodeWithText("Provider", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Model", substring = true).assertDoesNotExist()

@@ -59,7 +59,7 @@ internal fun modelCapabilityWarnings(
                     label = "Context $limit",
                     description =
                         "The active model can use at most $limit context tokens. " +
-                            "Visual Agent recommends at least $MIN_RECOMMENDED_CONTEXT_TOKENS tokens for reliable multi-turn work.",
+                            "Danny recommends at least $MIN_RECOMMENDED_CONTEXT_TOKENS tokens for reliable multi-turn work.",
                 )
             }
     val toolingWarning =
