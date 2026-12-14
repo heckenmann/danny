@@ -32,8 +32,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
-import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.ui.components.ScrollableColumn
 import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
 import kotlinx.coroutines.Dispatchers
