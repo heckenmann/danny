@@ -145,25 +145,3 @@ jobs:
           desktop_jar="$(find modules/desktop/build/libs -maxdepth 1 -type f -name 'desktop-*.jar' ! -name '*-plain.jar' -print -quit)"
           test -n "$desktop_jar"
           bash scripts/smoke-release-posix.sh linux jar "$desktop_jar"
-
-      # Preview-only: archive the verified portable image without publishing a release.
-      - name: Archive Danny Linux preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 729 && github.event.pull_request.head.repo.full_name == github.repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          image='modules/desktop/build/compose/binaries/main/app'
-          test -x "$image/Visual Agent/bin/Visual Agent"
-          mkdir -p build/danny-preview
-          tar -C "$image" -czf build/danny-preview/danny-linux-x64.tar.gz 'Visual Agent'
-          (cd build/danny-preview && sha256sum danny-linux-x64.tar.gz > SHA256SUMS)
-
-      - name: Upload Danny Linux preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 729 && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/upload-artifact@v7
-        with:
-          name: danny-linux-x64-preview
-          path: build/danny-preview/
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0

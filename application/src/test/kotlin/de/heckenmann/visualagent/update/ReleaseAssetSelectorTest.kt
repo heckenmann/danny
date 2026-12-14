@@ -24,6 +24,32 @@ class ReleaseAssetSelectorTest {
     }
 
     @Test
+    fun `prefers the Danny name when the same package also has a legacy name`() {
+        val danny = GitHubReleaseAsset("danny-linux-appimage.AppImage", 30, "sha256:danny")
+        val selection = ReleaseAssetSelector.select("Linux", "x86_64", "linux-appimage", assets + danny)
+
+        assertEquals(danny, selection.selected)
+        assertEquals(listOf(danny), selection.matchingAssets)
+    }
+
+    @Test
+    fun `still reports ambiguity across distinct package formats during the transition`() {
+        val danny = GitHubReleaseAsset("danny-linux-appimage.AppImage", 30, "sha256:danny")
+        val selection = ReleaseAssetSelector.select("Linux", "x86_64", null, assets + danny)
+
+        assertNull(selection.selected)
+        assertEquals(listOf(assets[0], assets[1], danny), selection.matchingAssets)
+    }
+
+    @Test
+    fun `selects a Danny-only arm64 release on Darwin`() {
+        val danny = GitHubReleaseAsset("danny-macos-arm64.dmg", 40, "sha256:danny")
+        val selection = ReleaseAssetSelector.select("Darwin", "aarch64", "macos-dmg", listOf(danny))
+
+        assertEquals(danny, selection.selected)
+    }
+
+    @Test
     fun `reports linux candidates without selecting an ambiguous package`() {
         val selection = ReleaseAssetSelector.select("Linux", "x86_64", null, assets)
 

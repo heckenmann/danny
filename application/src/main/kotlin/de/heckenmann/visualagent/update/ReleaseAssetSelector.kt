@@ -15,7 +15,12 @@ internal object ReleaseAssetSelector {
         assets: List<GitHubReleaseAsset>,
     ): ReleaseAssetSelection {
         val expectedNames = expectedNames(osName, architecture, packageType)
-        val matching = expectedNames.mapNotNull { expected -> assets.firstOrNull { it.name == expected } }
+        val assetsByName = assets.associateBy(GitHubReleaseAsset::name)
+        val matching =
+            expectedNames.mapNotNull { legacyName ->
+                val dannyName = legacyName.replaceFirst("visual-agent-", "danny-")
+                assetsByName[dannyName] ?: assetsByName[legacyName]
+            }
         return ReleaseAssetSelection(matching.singleOrNull(), matching)
     }
 
@@ -28,8 +33,8 @@ internal object ReleaseAssetSelector {
         val platform = osName.lowercase()
         val arch = normalizeArchitecture(architecture)
         return when {
-            platform.contains("win") -> windowsNames(normalizedPackage)
             platform.contains("mac") || platform.contains("darwin") -> macosNames(normalizedPackage, arch)
+            platform.contains("win") -> windowsNames(normalizedPackage)
             platform.contains("linux") -> linuxNames(normalizedPackage)
             else -> throw IllegalArgumentException("Unsupported update platform: $osName")
         }
