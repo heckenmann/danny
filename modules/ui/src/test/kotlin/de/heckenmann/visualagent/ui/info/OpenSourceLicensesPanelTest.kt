@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -33,7 +34,7 @@ class OpenSourceLicensesPanelTest {
     @Test
     fun `license reading position survives switching between side by side and stacked panes`() {
         val width = mutableStateOf(460.dp)
-        val license = OpenSourceLicenseDocument("Visual Agent", "LICENSE", (1..150).joinToString("\n") { "Line $it" })
+        val license = OpenSourceLicenseDocument(ProjectMetadata.DISPLAY_NAME, "LICENSE", (1..150).joinToString("\n") { "Line $it" })
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.width(width.value).height(420.dp)) {
@@ -64,7 +65,7 @@ class OpenSourceLicensesPanelTest {
             orderProjectLicenseFirst(
                 listOf(
                     OpenSourceLicenseDocument("org.jetbrains.skiko:skiko-awt:0.150.2", "skiko/LICENSE", "Skiko license"),
-                    OpenSourceLicenseDocument("Visual Agent", "LICENSE", "Project license"),
+                    OpenSourceLicenseDocument(ProjectMetadata.DISPLAY_NAME, "LICENSE", "Project license"),
                 ),
             )
 
@@ -75,7 +76,7 @@ class OpenSourceLicensesPanelTest {
     fun `filters bundled documents and shows selected text`() {
         val documents =
             listOf(
-                OpenSourceLicenseDocument("Visual Agent", "LICENSE", "Project MIT license text"),
+                OpenSourceLicenseDocument(ProjectMetadata.DISPLAY_NAME, "LICENSE", "Project MIT license text"),
                 OpenSourceLicenseDocument("org.jetbrains.skiko:skiko-awt:0.150.2", "skiko/LICENSE", "Skiko Apache license text"),
             )
         val selected = mutableStateOf<String?>("LICENSE")
