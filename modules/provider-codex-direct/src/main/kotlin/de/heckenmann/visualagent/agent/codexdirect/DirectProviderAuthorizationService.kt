@@ -59,6 +59,7 @@ internal class DirectProviderAuthorizationService(
                     store.load(reference, profile.id).map { Optional.of(it) }.defaultIfEmpty(Optional.empty())
                 } ?: Mono.just(Optional.empty())
             Mono.zip(installation.load(), previous, catalog.prepare(profile)).flatMap { prepared ->
+                require(staged || prepared.t3.previous != null) { "Save the provider before starting ChatGPT sign-in" }
                 val holder = AtomicReference<DirectSignInTransaction>()
                 HttpServer
                     .create()
@@ -145,16 +146,19 @@ internal class DirectProviderAuthorizationService(
 
     override fun saveStaged(
         profile: ProviderProfile,
+        persistedProfileId: String,
         attach: (ProviderProfile?) -> Mono<Void>,
     ): Mono<Void> {
         val reference = requireNotNull(profile.credentialReference)
         val staged = checkNotNull(stagedTargets[reference]) { "The onboarding sign-in expired. Sign in again." }
+        require(staged.target.profile.id == profile.id) { "Credential record belongs to another provider profile" }
+        require(staged.target.previous == null || persistedProfileId == profile.id) { "An existing provider ID cannot change" }
         // Once subscribed, finish the save even if the onboarding window closes.
         return sessions
             .withSession(reference) {
-                store.promote(reference, profile.id).then(
+                store.promote(reference, profile.id, persistedProfileId).then(
                     Mono.defer { attach(staged.target.previous) }.onErrorResume { error ->
-                        store.signOut(reference, profile.id).then(Mono.error(error))
+                        store.signOut(reference, persistedProfileId).then(Mono.error(error))
                     },
                 )
             }.doFinally {

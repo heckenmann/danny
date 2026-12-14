@@ -6,6 +6,7 @@ import de.heckenmann.visualagent.agent.provider.ProviderAdapter
 import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationCatalog
 import de.heckenmann.visualagent.agent.provider.ProviderCatalogNotifications
 import de.heckenmann.visualagent.agent.provider.ProviderCatalogPersistence
+import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
 import de.heckenmann.visualagent.agent.provider.ProviderPreferenceStore
 import de.heckenmann.visualagent.agent.provider.ProviderProfile
 import io.mockk.every
@@ -67,6 +68,8 @@ class DirectAuthorizationPersistenceFailureTest {
                 "https://api.openai.com",
                 directAuthMode = DirectProviderAuthMode.CHATGPT_OAUTH,
             )
+        ProviderCatalogService(preferences).saveProvider(profile)
+        preferences.failNextNotification.set(true)
         try {
             StepVerifier
                 .create(
@@ -110,6 +113,7 @@ class DirectAuthorizationPersistenceFailureTest {
     private class FailingNotificationPreferences : ProviderPreferenceStore {
         var encoded = ""
         val notificationFailed = AtomicBoolean()
+        val failNextNotification = AtomicBoolean()
         private val failRead = AtomicBoolean()
 
         override fun getPreference(key: String): String? {
@@ -137,7 +141,7 @@ class DirectAuthorizationPersistenceFailureTest {
                     false
                 } else {
                     encoded = value
-                    failRead.set(true)
+                    if (failNextNotification.getAndSet(false)) failRead.set(true)
                     true
                 }
             }

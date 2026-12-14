@@ -66,34 +66,38 @@ class FreshProviderOnboardingTest {
     @Test
     fun `fresh database saves only the first provider explicitly committed through onboarding`() =
         runTest {
-            KnowledgeDbTestFactory.create(directory.resolve("database").toString()).use { db ->
-                val catalog = ProviderCatalogService(db.preferenceStore)
-                val provider = mockk<LLMProvider>()
-                every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
-                    Mono.just(listOf(ProviderModelConfig("verified-model")))
-                every { provider.chatReactive(any<ChatRequestContext>()) } returns
-                    Mono.just(ChatResponse("verified-model", Message("assistant", "READY"), true))
-                val port = SpringOnboardingPort(db.preferenceStore, catalog, provider, mockk())
-                val draft =
-                    OnboardingProviderDraft(
-                        id = "first-profile",
-                        name = "First profile",
-                        adapter = ProviderAdapter.OPENAI_COMPATIBLE,
-                        baseUrl = "https://api.example",
-                    )
+            val persistedId =
+                KnowledgeDbTestFactory.create(directory.resolve("database").toString()).use { db ->
+                    val catalog = ProviderCatalogService(db.preferenceStore)
+                    val provider = mockk<LLMProvider>()
+                    every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
+                        Mono.just(listOf(ProviderModelConfig("verified-model")))
+                    every { provider.chatReactive(any<ChatRequestContext>()) } returns
+                        Mono.just(ChatResponse("verified-model", Message("assistant", "READY"), true))
+                    val port = SpringOnboardingPort(db.preferenceStore, catalog, provider, mockk())
+                    val draft =
+                        OnboardingProviderDraft(
+                            id = "first-profile",
+                            name = "First profile",
+                            adapter = ProviderAdapter.OPENAI_COMPATIBLE,
+                            baseUrl = "https://api.example",
+                        )
 
-                assertTrue(port.providers().isEmpty())
-                assertEquals(listOf("verified-model"), port.discoverModels(draft).map { it.id })
-                assertTrue(catalog.listProviders().isEmpty())
-                val validation = port.validate(draft, "verified-model")
-                assertTrue(catalog.listProviders().isEmpty())
-                port.finish(draft, ProviderModel("verified-model"), checkNotNull(validation.validationFingerprint))
+                    assertTrue(port.providers().isEmpty())
+                    assertEquals(listOf("verified-model"), port.discoverModels(draft).map { it.id })
+                    assertTrue(catalog.listProviders().isEmpty())
+                    val validation = port.validate(draft, "verified-model")
+                    assertTrue(catalog.listProviders().isEmpty())
+                    port.finish(draft, ProviderModel("verified-model"), checkNotNull(validation.validationFingerprint))
 
-                assertEquals(listOf("first-profile"), catalog.listProviders().map(ProviderProfile::id))
-            }
+                    catalog.listProviders().single().id.also { id ->
+                        assertTrue(id != draft.id)
+                        assertEquals(id, catalog.activeProviderId())
+                    }
+                }
             KnowledgeDbTestFactory.create(directory.resolve("database").toString()).use { db ->
                 val restored = ProviderCatalogService(db.preferenceStore)
-                assertEquals(listOf("first-profile"), restored.listProviders().map(ProviderProfile::id))
+                assertEquals(listOf(persistedId), restored.listProviders().map(ProviderProfile::id))
                 assertEquals("verified-model", restored.activeModelId())
             }
         }

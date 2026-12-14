@@ -31,7 +31,7 @@ class DirectOnboardingProfileTest {
                 val catalog = ProviderCatalogService(db.preferenceStore)
                 val authorization = mockk<DirectProviderAuthorization>()
                 val provider = mockk<LLMProvider>()
-                every { authorization.saveStaged(any(), any()) } answers { secondArg<(ProviderProfile?) -> Mono<Void>>()(null) }
+                every { authorization.saveStaged(any(), any(), any()) } answers { thirdArg<(ProviderProfile?) -> Mono<Void>>()(null) }
                 every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
                     Mono.just(listOf(ProviderModelConfig("verified-model")))
                 every { provider.chatReactive(any<ChatRequestContext>()) } returns
@@ -51,9 +51,11 @@ class DirectOnboardingProfileTest {
                 assertTrue(catalog.listProviders().isEmpty())
                 port.finish(draft, ProviderModel("verified-model"), checkNotNull(validation.validationFingerprint))
 
-                assertEquals(draft.credentialReference, catalog.listProviders().single().credentialReference)
+                val saved = catalog.listProviders().single()
+                assertTrue(saved.id != draft.id)
+                assertEquals(draft.credentialReference, saved.credentialReference)
                 assertEquals("verified-model", catalog.activeModelId())
-                verify(exactly = 1) { authorization.saveStaged(any(), any()) }
+                verify(exactly = 1) { authorization.saveStaged(any(), saved.id, any()) }
             }
         }
 

@@ -69,6 +69,7 @@ class ComposeProviderProfileEditorTest {
             }
         }
 
+        composeTestRule.onAllNodesWithText("Provider ID").assertCountEquals(0)
         val editor = composeTestRule.onNode(hasSetTextAction() and hasText("API key"))
 
         fun renderedValue(): String {

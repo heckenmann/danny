@@ -105,7 +105,7 @@ class SpringSettingsPort(
                 settings.promptInterpolationModelId,
             )
         }
-        stagedConfiguration?.let(providerCatalog::replaceConfiguration)
+        stagedConfiguration?.let { providerCatalog.replaceConfiguration(it, allowCreate = false) }
         config.apply {
             uiThemeMode = settings.uiThemeMode.toApplication()
             fontSize = settings.fontSize
