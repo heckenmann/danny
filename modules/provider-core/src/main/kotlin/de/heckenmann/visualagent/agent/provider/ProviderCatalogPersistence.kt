@@ -8,18 +8,26 @@ import reactor.core.publisher.Mono
 /** Persisted catalog snapshot used by database-conditional mutations. */
 @Serializable
 internal data class CatalogState(
+    /** Version of the persisted catalog schema. */
     val version: Int = 1,
+    /** Provider profile selected as active in the stored catalog. */
     val activeProviderId: String = "ollama",
+    /** Model selected under the active provider, empty when none is selected. */
     val activeModelId: String = "",
+    /** Provider profiles persisted in this catalog snapshot. */
     val providers: List<ProviderProfile> = emptyList(),
+    /** Provider-qualified model assignments keyed by task capability. */
     val taskModelAssignments: Map<String, CatalogModelSelection> = emptyMap(),
 )
 
 /** Provider-qualified model selected for one application-wide task capability. */
 @Serializable
 internal data class CatalogModelSelection(
+    /** Provider profile selected for the task capability. */
     val providerId: String,
+    /** Model selected within that provider profile. */
     val modelId: String,
+    /** Whether the stored assignment has been confirmed. */
     val confirmed: Boolean = false,
 )
 

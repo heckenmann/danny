@@ -5,7 +5,9 @@ import reactor.core.publisher.Mono
 
 /** Captures the authorized profile and its persisted authentication route before opening a browser. */
 data class ProviderAuthorizationTarget(
+    /** Provider profile and routing configuration selected for authorization. */
     val profile: ProviderProfile,
+    /** Previously persisted profile, or null if nothing was saved for that target. */
     val previous: ProviderProfile?,
 ) {
     override fun toString(): String = "ProviderAuthorizationTarget(redacted)"

@@ -239,18 +239,24 @@ interface LLMProvider {
  */
 data class ChatRequestContext(
     val messages: List<Message>,
+    /** Requested provider identifier, or null to resolve the active provider. */
     val provider: String? = null,
     val model: String? = null,
+    /** Requested model variant, or null to use the ordinary model configuration. */
     val variant: String? = null,
+    /** Generation parameters used to build the provider request. */
     val parameters: ModelParameters = ModelParameters(),
+    /** Provider-specific options resolved for this request. */
     val options: Map<String, String> = emptyMap(),
     val enabledTools: Set<ToolId> = emptySet(),
     val metadata: Map<String, Any> = emptyMap(),
+    /** Resolved provider profile when the request already carries one. */
     val providerProfile: ProviderProfile? = null,
     val cancellationToken: CancellationToken? = null,
     val modelCapabilities: Set<String> = emptySet(),
     val modelCapabilitiesComplete: Boolean = false,
     val modelCapabilityOverrides: Map<String, Boolean> = emptyMap(),
+    /** Context limits used when fitting the request before dispatch. */
     val contextWindow: ContextWindow = ContextWindow(),
     val onContextBudgeted: ((ContextBudgetStatus) -> Unit)? = null,
     val responseSchema: ResponseSchema? = null,
@@ -262,7 +268,9 @@ data class ChatRequestContext(
 
 /** Describes whether assembling a request omitted conversation history or ordinary tool schemas. */
 data class ContextBudgetStatus(
+    /** Whether some conversation history was omitted to fit the budget. */
     val historyReduced: Boolean,
+    /** Whether some ordinary tool schemas were omitted to fit the budget. */
     val toolSchemasReduced: Boolean,
 ) {
     /** Whether the request was reduced to fit the selected model's available context. */
@@ -328,8 +336,10 @@ data class ContextWindow(
 data class ModelSelection(
     val provider: String? = null,
     val model: String? = null,
+    /** Optional variant to select within the requested model. */
     val variant: String? = null,
     val parameters: ModelParameters = ModelParameters(),
+    /** Additional provider-specific options attached to this selection. */
     val options: Map<String, String> = emptyMap(),
 )
 
@@ -421,11 +431,15 @@ data class Message(
     val content: String,
     val metadata: String? = null,
     val images: List<String>? = null,
+    /** Stable message identifier, or null before one has been assigned. */
     val id: String? = null,
+    /** Creation time in Unix epoch milliseconds, when supplied by the timeline. */
     @kotlinx.serialization.Transient
     val createdAtEpochMillis: Long? = null,
+    /** Sequence position in the conversation timeline, when assigned. */
     @kotlinx.serialization.Transient
     val timelineSequence: Long? = null,
+    /** Explicit policy for how this message enters model context, or null to use the default. */
     val contextPolicy: ConversationContextPolicy? = null,
     /** Stable parent assistant-turn ID for a tool presentation row; null for legacy or top-level messages. */
     val parentAssistantTurnId: String? = null,

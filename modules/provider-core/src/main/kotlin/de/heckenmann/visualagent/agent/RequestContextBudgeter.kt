@@ -453,8 +453,11 @@ class RequestContextBudgeter(
 
 /** Result of fitting history before optional tools for one provider request. */
 data class ContextBudgetPlan(
+    /** Provider request adjusted to fit the selected context window. */
     val request: ChatRequestContext,
+    /** Names of tools whose schemas remain included after budgeting. */
     val toolNames: Set<String>,
+    /** Summary of the history and schema reductions applied. */
     val status: ContextBudgetStatus,
 )
 

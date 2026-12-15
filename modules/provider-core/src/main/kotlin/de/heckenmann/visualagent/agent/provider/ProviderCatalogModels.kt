@@ -53,9 +53,11 @@ data class ProviderModelConfig(
     val name: String = id,
     val status: ModelStatus = ModelStatus.ACTIVE,
     val options: Map<String, String> = emptyMap(),
+    /** Named model variants and the provider option overrides for each. */
     val variants: Map<String, Map<String, String>> = emptyMap(),
     val contextLimit: Int? = null,
     val outputLimit: Int? = null,
+    /** Capability names reported or configured for this model. */
     val capabilities: Set<String> = emptySet(),
     val capabilitiesComplete: Boolean = false,
     val capabilitiesOverridden: Boolean = false,
@@ -103,8 +105,11 @@ data class ProviderProfile(
  * Persisting this value replaces the catalog and the main-agent selection together.
  */
 data class ProviderConfiguration(
+    /** Configured provider profiles available in the catalog. */
     val providers: List<ProviderProfile>,
+    /** Identifier of the active provider profile. */
     val providerId: String,
+    /** Identifier of the model selected for the active provider. */
     val modelId: String,
 )
 
@@ -118,6 +123,7 @@ data class ProviderConfiguration(
 data class ResolvedModelConfig(
     val provider: ProviderProfile,
     val model: ProviderModelConfig,
+    /** Variant applied during resolution, or null when no variant was selected. */
     val variant: String?,
     val options: Map<String, String>,
 )
