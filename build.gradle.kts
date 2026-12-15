@@ -39,6 +39,10 @@ detekt {
     baseline = layout.projectDirectory.file("config/detekt/complexity-baseline.xml").asFile
 }
 
+dependencies {
+    detektPlugins(project(":quality-rules"))
+}
+
 tasks.named<Detekt>("detekt") {
     reports {
         checkstyle.required.set(true)
@@ -356,6 +360,7 @@ tasks.named("check") {
         ":tools:check",
         ":task-core:check",
         ":release-tools:check",
+        ":quality-rules:check",
     )
 }
 
@@ -377,6 +382,7 @@ val verificationModules =
         ":tools",
         ":task-core",
         ":release-tools",
+        ":quality-rules",
     )
 val clientModules = listOf(":ui", ":protocol")
 
@@ -423,6 +429,7 @@ tasks.named("build") {
         ":agent-core:build",
         ":model-core:build",
         ":release-tools:build",
+        ":quality-rules:build",
         ":provider-core:build",
         ":provider-standard:build",
         ":providers:build",
@@ -464,6 +471,7 @@ gradle.projectsEvaluated {
             ":tools",
             ":task-core",
             ":release-tools",
+            ":quality-rules",
         )
     val moduleMainSourceSets =
         moduleProjects.map { modulePath ->
@@ -556,6 +564,7 @@ tasks.register("ktlintCheck") {
         ":tool-javascript:ktlintCheck",
         ":task-core:ktlintCheck",
         ":release-tools:ktlintCheck",
+        ":quality-rules:ktlintCheck",
     )
 }
 
@@ -585,6 +594,7 @@ tasks.register("verifyModuleDependencies") {
                 ":tools",
                 ":task-core",
                 ":release-tools",
+                ":quality-rules",
             ).associateWith { modulePath ->
                 project(modulePath)
                     .configurations
@@ -603,6 +613,7 @@ tasks.register("verifyModuleDependencies") {
                 ":model-core" to emptySet(),
                 ":task-core" to emptySet(),
                 ":release-tools" to emptySet(),
+                ":quality-rules" to emptySet(),
                 ":desktop" to setOf(":ui", ":application", ":protocol"),
                 ":agent-core" to emptySet(),
                 ":provider-core" to setOf(":agent-core", ":model-core"),
