@@ -50,6 +50,9 @@ class SmokeWorkflowContractTest {
             }
         }
         val build = read("build.gradle.kts")
+        val conventions = read("build-logic/src/main/kotlin/visual-agent.test-conventions.gradle.kts")
+        assertTrue(read("settings.gradle.kts").contains("includeBuild(\"build-logic\")"))
+        assertTrue(build.contains("pluginManager.apply(\"visual-agent.test-conventions\")"))
         listOf(
             "tasks.withType<Test>().configureEach",
             "jvmArgs(\"-Djava.awt.headless=true\")",
@@ -60,7 +63,7 @@ class SmokeWorkflowContractTest {
             "events(\"started\", \"passed\", \"skipped\", \"failed\")",
             "showStandardStreams = false",
         ).forEach {
-            assertTrue(build.contains(it), it)
+            assertTrue(conventions.contains(it), it)
         }
     }
 

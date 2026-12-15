@@ -1,0 +1,24 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    `kotlin-dsl`
+}
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+}
+
+// Match the project bytecode target while Gradle runs the build on its supported JDK.
+val buildLogicJvmTarget = libs.versions.java.bytecode.get()
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(buildLogicJvmTarget)
+    targetCompatibility = JavaVersion.toVersion(buildLogicJvmTarget)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.fromTarget(buildLogicJvmTarget))
+    }
+}
