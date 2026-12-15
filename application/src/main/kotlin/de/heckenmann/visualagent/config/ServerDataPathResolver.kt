@@ -60,6 +60,16 @@ internal object ServerDataPathResolver {
     fun defaultServerDataRoot(appDirs: AppDirs = AppDirsFactory.getInstance()): Path =
         serverDataRoot(appDirs.getUserDataDir(APPLICATION_NAME, null, VENDOR_NAME))
 
+    /** Resolves both default profile locations so retained backups remain private after migration. */
+    fun protectedDefaultProfileRoots(appDirs: AppDirs = AppDirsFactory.getInstance()): Set<Path> =
+        listOf(APPLICATION_NAME, LEGACY_APPLICATION_NAME)
+            .flatMap { name ->
+                listOf(
+                    Path.of(appDirs.getUserDataDir(name, null, VENDOR_NAME)),
+                    Path.of(appDirs.getUserConfigDir(name, null, VENDOR_NAME)),
+                )
+            }.toSet()
+
     private fun migrateDefaultServerDataRoot(appDirs: AppDirs): Path {
         val legacyRoot = serverDataRoot(appDirs.getUserDataDir(LEGACY_APPLICATION_NAME, null, VENDOR_NAME))
         val targetRoot = defaultServerDataRoot(appDirs)

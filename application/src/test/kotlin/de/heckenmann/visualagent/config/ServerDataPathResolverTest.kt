@@ -155,6 +155,18 @@ class ServerDataPathResolverTest {
         }
 
     @Test
+    fun `protects current and legacy default config and data roots`() {
+        val data = isolatedData.resolve("data")
+        val config = isolatedData.resolve("config")
+        val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to data.toString(), "XDG_CONFIG_HOME" to config.toString()))
+
+        assertEquals(
+            setOf(data.resolve("Danny"), data.resolve("Visual Agent"), config.resolve("Danny"), config.resolve("Visual Agent")),
+            ServerDataPathResolver.protectedDefaultProfileRoots(appDirs),
+        )
+    }
+
+    @Test
     fun `windows appdirs root gets a dedicated server namespace`() {
         assertEquals(
             Path.of("/windows/local/Visual Agent/server").toAbsolutePath().normalize(),
