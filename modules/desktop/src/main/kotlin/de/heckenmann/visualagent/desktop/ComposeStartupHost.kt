@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.application
 import de.heckenmann.visualagent.AppIdentity
+import de.heckenmann.visualagent.config.DannyProfileMigrationFailure
 import de.heckenmann.visualagent.protocol.LayoutPosition
 import de.heckenmann.visualagent.protocol.LayoutSize
 import de.heckenmann.visualagent.protocol.LayoutWindowState
@@ -120,8 +121,15 @@ private fun ComposeStartupHost(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            val profileFailure = DannyProfileMigrationFailure.from(failure)
             val migrationFailure = failure.databaseMigrationFailure()
-            if (migrationFailure == null) {
+            if (profileFailure != null) {
+                logger.warn(
+                    "Profile migration failed: reason={}, causeType={}",
+                    profileFailure.kind,
+                    profileFailure.cause?.javaClass?.simpleName,
+                )
+            } else if (migrationFailure == null) {
                 logger.error("Could not start the desktop application", failure)
             } else {
                 logger.error(
@@ -134,7 +142,7 @@ private fun ComposeStartupHost(
             withContext(Dispatchers.IO + NonCancellable) {
                 runCatching { runtime.stop() }.onFailure { logger.error("Could not stop the desktop runtime", it) }
             }
-            startupStatus = StartupStatus.failed(migrationFailure?.userMessage())
+            startupStatus = StartupStatus.failed(profileFailure?.userMessage() ?: migrationFailure?.userMessage())
         }
     }
 

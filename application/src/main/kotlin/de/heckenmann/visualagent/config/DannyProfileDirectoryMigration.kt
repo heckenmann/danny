@@ -3,6 +3,8 @@ package de.heckenmann.visualagent.config
 import java.io.IOException
 import java.nio.channels.Channels
 import java.nio.channels.FileChannel
+import java.nio.channels.FileLock
+import java.nio.channels.OverlappingFileLockException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -14,6 +16,7 @@ import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.READ
 import java.nio.file.StandardOpenOption.WRITE
 import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.PosixFilePermissions
 import java.security.DigestInputStream
 import java.security.MessageDigest
 
@@ -28,41 +31,78 @@ class DannyProfileDirectoryMigration(
     ) {
         require(legacy.isAbsolute && target.isAbsolute && legacy != target)
         require(!target.startsWith(legacy) && !legacy.startsWith(target))
-        if (Files.notExists(legacy, NOFOLLOW_LINKS)) return
         val parent = requireNotNull(target.parent)
-        Files.createDirectories(parent)
+        val staging = parent.resolve(".${target.fileName}-profile-staging-v1")
+        if (Files.notExists(legacy, NOFOLLOW_LINKS) && Files.notExists(staging, NOFOLLOW_LINKS)) return
         val lockPath = parent.resolve(".${target.fileName}-profile-migration.lock")
-        FileChannel.open(lockPath, CREATE, WRITE, NOFOLLOW_LINKS).use { channel ->
-            val lock = checkNotNull(channel.tryLock()) { "Another Danny profile migration is already running." }
-            lock.use { migrateLocked(legacy, target, parent) }
+        try {
+            Files.createDirectories(parent)
+            FileChannel.open(lockPath, CREATE, WRITE, NOFOLLOW_LINKS).use { channel ->
+                lockOrFail(channel, DannyProfileMigrationFailure.Kind.IN_PROGRESS).use {
+                    migrateLocked(legacy, target, staging)
+                }
+            }
+        } catch (failure: DannyProfileMigrationFailure) {
+            throw failure
+        } catch (failure: Exception) {
+            throw DannyProfileMigrationFailure(DannyProfileMigrationFailure.Kind.COPY_FAILED, failure)
         }
     }
 
     private fun migrateLocked(
         legacy: Path,
         target: Path,
-        parent: Path,
+        staging: Path,
     ) {
+        clearInterruptedStage(staging)
+        if (Files.notExists(legacy, NOFOLLOW_LINKS)) return
         if (Files.isDirectory(target, NOFOLLOW_LINKS) && Files.isRegularFile(target.resolve(COMPLETED_MARKER), NOFOLLOW_LINKS)) {
             return
         }
-        check(Files.notExists(target, NOFOLLOW_LINKS)) {
-            "The Danny profile already exists. Neither profile was overwritten."
+        if (!Files.notExists(target, NOFOLLOW_LINKS)) {
+            throw DannyProfileMigrationFailure(DannyProfileMigrationFailure.Kind.TARGET_EXISTS)
         }
         check(Files.isDirectory(legacy, NOFOLLOW_LINKS)) { "The legacy profile is not a regular directory." }
-        val staging = Files.createTempDirectory(parent, ".${target.fileName}-profile-pending-")
+        createPrivateDirectory(staging)
+        val payload = staging.resolve(PAYLOAD)
         try {
-            copy(legacy, staging)
-            Files.writeString(staging.resolve(COMPLETED_MARKER), "1\n", CREATE_NEW, WRITE)
-            Files.move(staging, target)
+            Files.createFile(staging.resolve(STAGING_MARKER))
+            createPrivateDirectory(payload)
+            copy(legacy, payload)
+            Files.writeString(payload.resolve(COMPLETED_MARKER), "1\n", CREATE_NEW, WRITE)
+            Files.move(payload, target)
         } catch (failure: Exception) {
-            runCatching { deleteStaging(staging) }.onFailure(failure::addSuppressed)
-            throw IllegalStateException("Could not migrate the Visual Agent profile. Its original files were kept.", failure)
+            runCatching { clearInterruptedStage(staging) }.onFailure(failure::addSuppressed)
+            throw failure
         }
+        clearInterruptedStage(staging)
+    }
+
+    private fun clearInterruptedStage(staging: Path) {
+        if (Files.notExists(staging, NOFOLLOW_LINKS)) return
+        if (!Files.isDirectory(staging, NOFOLLOW_LINKS)) {
+            throw DannyProfileMigrationFailure(DannyProfileMigrationFailure.Kind.STAGING_CONFLICT)
+        }
+        val marker = staging.resolve(STAGING_MARKER)
+        val payload = staging.resolve(PAYLOAD)
+        val entries = Files.newDirectoryStream(staging).use { it.toSet() }
+        val owned =
+            Files.isRegularFile(marker, NOFOLLOW_LINKS) &&
+                entries.all { it == marker || it == payload }
+        if (entries.isNotEmpty() && !owned) {
+            throw DannyProfileMigrationFailure(DannyProfileMigrationFailure.Kind.STAGING_CONFLICT)
+        }
+        if (owned) {
+            if (!Files.notExists(payload, NOFOLLOW_LINKS)) deleteStaging(payload)
+            Files.delete(marker)
+        }
+        Files.delete(staging)
     }
 
     private companion object {
         const val COMPLETED_MARKER = ".danny-profile-migrated-v1"
+        const val STAGING_MARKER = ".danny-owned-stage"
+        const val PAYLOAD = "profile"
     }
 }
 
@@ -106,7 +146,7 @@ private fun copyLockedH2Store(
     target: Path,
 ) {
     FileChannel.open(source, READ, WRITE, NOFOLLOW_LINKS).use { channel ->
-        val lock = checkNotNull(channel.tryLock()) { "Close the previous Visual Agent instance before upgrading." }
+        val lock = lockOrFail(channel, DannyProfileMigrationFailure.Kind.LEGACY_RUNNING)
         lock.use {
             val digest = MessageDigest.getInstance("SHA-256")
             val input = DigestInputStream(Channels.newInputStream(channel), digest)
@@ -117,6 +157,27 @@ private fun copyLockedH2Store(
             }
             check(expected.contentEquals(digest.digest())) { "The staged database could not be verified." }
         }
+    }
+}
+
+private fun lockOrFail(
+    channel: FileChannel,
+    kind: DannyProfileMigrationFailure.Kind,
+): FileLock {
+    val lock =
+        try {
+            channel.tryLock()
+        } catch (_: OverlappingFileLockException) {
+            null
+        }
+    return lock ?: throw DannyProfileMigrationFailure(kind)
+}
+
+private fun createPrivateDirectory(path: Path) {
+    if (Files.getFileStore(requireNotNull(path.parent)).supportsFileAttributeView("posix")) {
+        Files.createDirectory(path, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
+    } else {
+        Files.createDirectory(path)
     }
 }
 
