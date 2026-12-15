@@ -6,7 +6,9 @@ import kotlinx.serialization.json.Json
 /** Bounded planner proposal; child policy, inputs and requirements are inherited by the server. */
 @Serializable
 data class TaskDecomposition(
+    /** Proposed child tasks that together cover the parent acceptance criteria. */
     val children: List<TaskChild>,
+    /** Whether the children can run concurrently without overlapping artifacts or criteria. */
     val independent: Boolean = false,
 ) {
     /** Validates complete criterion coverage before constructing immutable child contracts. */
@@ -87,6 +89,8 @@ data class TaskDecomposition(
 /** One proposed child and its explicit coverage of the parent acceptance criteria. */
 @Serializable
 data class TaskChild(
+    /** The narrower objective assigned to this child. */
     val description: String,
+    /** Identifiers of the parent criteria this child must cover. */
     val criterionIds: List<String>,
 )
