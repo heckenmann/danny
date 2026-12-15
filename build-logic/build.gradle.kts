@@ -10,6 +10,8 @@ repositories {
 }
 
 dependencies {
+    // KtLint inspects Kotlin source sets while Gradle generates convention accessors.
+    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin-api:${libs.versions.kotlin.get()}")
     val ktlintPlugin = libs.plugins.ktlint.get()
     implementation("${ktlintPlugin.pluginId}:${ktlintPlugin.pluginId}.gradle.plugin:${ktlintPlugin.version.requiredVersion}")
 }
