@@ -16,6 +16,7 @@ import de.heckenmann.visualagent.ui.settings.*
 import de.heckenmann.visualagent.ui.status.*
 import de.heckenmann.visualagent.ui.todo.*
 import de.heckenmann.visualagent.ui.workspace.*
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -70,6 +71,9 @@ class ComposeWorkspaceThemeTest {
         val body = typography.bodyLarge.fontSize
         val default = Typography().bodyLarge.fontSize
         assertTrue(body.value > default.value)
+        val scale = 24f / 14f
+        assertEquals(Typography().bodyLarge.lineHeight.value * scale, typography.bodyLarge.lineHeight.value)
+        assertEquals(Typography().bodyLarge.letterSpacing.value * scale, typography.bodyLarge.letterSpacing.value)
     }
 
     @Test

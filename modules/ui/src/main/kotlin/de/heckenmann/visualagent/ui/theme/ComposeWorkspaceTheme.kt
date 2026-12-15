@@ -168,13 +168,18 @@ fun ApplyVisualAgentUiScale(
     CompositionLocalProvider(LocalDensity provides scaledDensity, content = content)
 }
 
-private fun TextStyle.scaled(scale: Float): TextStyle = copy(fontSize = fontSize.scaled(scale))
+private fun TextStyle.scaled(scale: Float): TextStyle =
+    copy(
+        fontSize = fontSize.scaled(scale),
+        lineHeight = lineHeight.scaled(scale),
+        letterSpacing = letterSpacing.scaled(scale),
+    )
 
 private fun TextUnit.scaled(scale: Float): TextUnit =
-    if (this == TextUnit.Unspecified) {
-        this
-    } else {
+    if (isSp) {
         value.times(scale).sp
+    } else {
+        this
     }
 
 private const val DEFAULT_FONT_SIZE = 14

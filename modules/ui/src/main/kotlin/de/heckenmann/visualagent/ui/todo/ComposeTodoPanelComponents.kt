@@ -77,9 +77,10 @@ internal fun ReorderableColumnScope.TodoRow(
             backgroundColor = containerColor,
         ) {
             todo.executionGap?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TodoDragHandle(modifier = Modifier.draggableHandle())
-                Column(modifier = Modifier.weight(1f)) {
+            EntryWithActions(
+                actionCount = 5,
+                leading = { TodoDragHandle(modifier = Modifier.draggableHandle()) },
+                body = {
                     Text(
                         todo.description,
                         style = MaterialTheme.typography.bodyMedium,
@@ -96,8 +97,8 @@ internal fun ReorderableColumnScope.TodoRow(
                         todo = todo,
                         currentTodo = currentTodo,
                     )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                },
+                actions = {
                     ActionIconButton(
                         icon = Icons.Filled.Edit,
                         description = "Edit todo",
@@ -137,7 +138,11 @@ internal fun ReorderableColumnScope.TodoRow(
                         description = "Start todo",
                         enabled = todo.status == TodoState.PENDING || todo.status == TodoState.CANCELLED,
                         onClick = {
-                            actions.submit("start:${todo.id}", { check(todoPort.start(todo.id)) { "Todo cannot be started." } }, refresh)
+                            actions.submit(
+                                "start:${todo.id}",
+                                { check(todoPort.start(todo.id)) { "Todo cannot be started." } },
+                                refresh,
+                            )
                         },
                     )
                     ActionIconButton(
@@ -177,8 +182,8 @@ internal fun ReorderableColumnScope.TodoRow(
                             )
                         },
                     )
-                }
-            }
+                },
+            )
         }
     }
 }
@@ -219,6 +224,8 @@ internal fun TodoMetaLine(
             text = todo.status.name.labelizeEnumName(),
             style = MaterialTheme.typography.bodySmall,
             color = statusColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         if (todo.assignedAgentId != null) {
             Text(

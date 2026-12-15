@@ -1,17 +1,23 @@
 package de.heckenmann.visualagent.ui.settings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.protocol.SettingsPort
 import de.heckenmann.visualagent.protocol.SettingsSection
 import de.heckenmann.visualagent.protocol.SettingsSnapshot
 import de.heckenmann.visualagent.ui.components.settingsDraftActionRow
+import de.heckenmann.visualagent.ui.theme.VisualAgentTheme
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -58,6 +64,29 @@ class ComposeProtocolSettingsPanelTest {
         composeTestRule.onNodeWithText("Save changes").assertIsEnabled().performClick()
         kotlin.test.assertEquals(1, resetCount)
         kotlin.test.assertEquals(1, saveCount)
+    }
+
+    @Test
+    fun `narrow settings actions remain on one row at maximum font size`() {
+        var saved = false
+        composeTestRule.setContent {
+            VisualAgentTheme(darkTheme = true, fontSize = 24) {
+                Box(Modifier.width(250.dp)) {
+                    settingsDraftActionRow(
+                        hasUnsavedChanges = true,
+                        saving = false,
+                        onReset = {},
+                        onSave = { saved = true },
+                    )
+                }
+            }
+        }
+
+        val reset = composeTestRule.onNodeWithContentDescription("Reset changes")
+        val save = composeTestRule.onNodeWithContentDescription("Save changes")
+        kotlin.test.assertEquals(reset.getUnclippedBoundsInRoot().top, save.getUnclippedBoundsInRoot().top)
+        save.assertIsEnabled().performClick()
+        composeTestRule.runOnIdle { kotlin.test.assertTrue(saved) }
     }
 
     @Test
