@@ -132,7 +132,9 @@ class DannyProfileDirectoryMigrationTest {
         val java = Path.of(System.getProperty("java.home"), "bin", executable)
         val classpath =
             listOf(InterruptedCopy::class.java, DannyProfileDirectoryMigration::class.java, Unit::class.java)
-                .joinToString(File.pathSeparator) { Path.of(it.protectionDomain.codeSource.location.toURI()).toString() }
+                .joinToString(File.pathSeparator) {
+                    Path.of(it.protectionDomain.codeSource.location.toURI()).toString()
+                }
         return ProcessBuilder(
             java.toString(),
             "-cp",
@@ -140,8 +142,7 @@ class DannyProfileDirectoryMigrationTest {
             InterruptedCopy::class.java.name,
             old.toString(),
             target.toString(),
-        ).redirectErrorStream(true)
-            .start()
+        ).redirectErrorStream(true).start()
     }
 
     /** Test-only child entry point that terminates the JVM without unwinding the migration. */
