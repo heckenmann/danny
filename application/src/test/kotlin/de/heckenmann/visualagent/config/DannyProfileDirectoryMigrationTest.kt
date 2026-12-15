@@ -133,7 +133,9 @@ class DannyProfileDirectoryMigrationTest {
         val classpath =
             listOf(InterruptedCopy::class.java, DannyProfileDirectoryMigration::class.java, Unit::class.java)
                 .joinToString(File.pathSeparator) {
-                    Path.of(it.protectionDomain.codeSource.location.toURI()).toString()
+                    val codeSource = it.protectionDomain.codeSource
+                    val uri = codeSource.location.toURI()
+                    Path.of(uri).toString()
                 }
         return ProcessBuilder(
             java.toString(),
