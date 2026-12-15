@@ -5,10 +5,6 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
-  # Temporary: run the existing non-publishing candidate checks for the Danny draft.
-  pull_request:
-    branches: [master]
-    types: [synchronize]
 
 concurrency:
   group: desktop-release-${{ github.ref }}
@@ -25,11 +21,6 @@ env:
 
 jobs:
   verify:
-    if: >-
-      github.event_name != 'pull_request' ||
-      (github.event.pull_request.number == 729 &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       github.event.pull_request.head.ref == 'codex/issue-58-danny-rename')
     name: Verify release source
     runs-on: ubuntu-latest
     timeout-minutes: 20
