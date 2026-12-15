@@ -140,7 +140,8 @@ class DannyProfileDirectoryMigrationTest {
             InterruptedCopy::class.java.name,
             old.toString(),
             target.toString(),
-        ).redirectErrorStream(true).start()
+        ).redirectErrorStream(true)
+            .start()
     }
 
     /** Test-only child entry point that terminates the JVM without unwinding the migration. */
