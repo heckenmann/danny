@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.ScrollbarStyle
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,8 +26,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -46,7 +43,6 @@ import de.heckenmann.visualagent.ui.workspace.*
 import de.heckenmann.visualagent.ui.workspace.interaction.*
 import de.heckenmann.visualagent.ui.workspace.panels.*
 import de.heckenmann.visualagent.ui.workspace.rail.*
-import kotlinx.coroutines.launch
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
@@ -201,20 +197,11 @@ internal fun ComposeSplitWorkspace(
                                         interactionBlocked = positioningOrDragging,
                                         isClosing = { panelServices.lifecycle.closing },
                                     ),
-                                ).onPointerEvent(PointerEventType.Scroll) { event ->
-                                    if (event.changes.any { it.isConsumed }) return@onPointerEvent
-                                    val change = event.changes.firstOrNull()
-                                    val scrollDelta = change?.scrollDelta
-                                    val horizontalScrollDelta = scrollDelta?.x ?: 0f
-                                    if (horizontalScrollDelta != 0f && canScroll) {
-                                        scrollScope.launch {
-                                            horizontalScrollState.scrollBy(
-                                                horizontalScrollDelta * HORIZONTAL_WHEEL_SCROLL_STEP,
-                                            )
-                                        }
-                                        event.changes.forEach { it.consume() }
-                                    }
-                                },
+                                ).workspaceMouseScroll(
+                                    horizontalScrollState,
+                                    canScroll,
+                                    scrollScope,
+                                ),
                     ) {
                         LazyRow(
                             state = horizontalScrollState,
@@ -312,5 +299,3 @@ internal fun ComposeSplitWorkspace(
         }
     }
 }
-
-private const val HORIZONTAL_WHEEL_SCROLL_STEP = 50f
