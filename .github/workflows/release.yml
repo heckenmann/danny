@@ -20,7 +20,7 @@ env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false
   ZULU_JDK_VERSION: "27.0.1.0.3+1"
   # Every Gradle invocation, including matrix packaging jobs, resolves the same candidate version.
-  ORG_GRADLE_PROJECT_releaseTag: ${{ github.event_name == 'push' && github.ref_name || (github.event_name == 'pull_request' && 'v0.1.8') || '' }}
+  ORG_GRADLE_PROJECT_releaseTag: ${{ github.event_name == 'push' && github.ref_name || '' }}
 
 jobs:
   verify:
