@@ -28,6 +28,7 @@ import de.heckenmann.visualagent.protocol.LayoutSize
 import de.heckenmann.visualagent.protocol.LayoutWindowState
 import de.heckenmann.visualagent.protocol.OnboardingState
 import de.heckenmann.visualagent.protocol.OnboardingStatus
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.ThemeMode
 import de.heckenmann.visualagent.protocol.WorkspaceLayoutSnapshot
 import de.heckenmann.visualagent.ui.application.ComposeApplicationDependencies
@@ -292,4 +293,4 @@ private val DEFAULT_SPLASH_WIDTH = 880.dp
 private val DEFAULT_SPLASH_HEIGHT = 600.dp
 private val DEFAULT_MAIN_WINDOW_WIDTH = 1280.dp
 private val DEFAULT_MAIN_WINDOW_HEIGHT = 820.dp
-private const val STARTUP_WINDOW_TITLE = "Danny"
+private const val STARTUP_WINDOW_TITLE = ProjectMetadata.DISPLAY_NAME

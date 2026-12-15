@@ -3,9 +3,11 @@ package de.heckenmann.visualagent.config
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.channels.FileChannel
+import java.nio.channels.OverlappingFileLockException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.WRITE
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -71,6 +73,53 @@ class DannyProfileDirectoryMigrationTest {
         }
         assertFalse(Files.exists(target))
         assertEquals("synthetic database", Files.readString(database))
+    }
+
+    @Test
+    fun `the database stays locked throughout the profile copy`() {
+        val old = Files.createDirectory(root.resolve("server"))
+        val database = Files.writeString(old.resolve("visual-agent.db.mv.db"), "db")
+        val target = root.resolve("new")
+        FileChannel.open(database, WRITE).use { contender ->
+            DannyProfileDirectoryMigration { _, _ ->
+                assertFailsWith<OverlappingFileLockException> { contender.tryLock()?.close() }
+            }.migrate(old, target)
+            assertTrue(Files.isDirectory(target))
+            contender.tryLock().use { assertTrue(it != null) }
+        }
+    }
+
+    @Test
+    fun `workspace databases are copied as ordinary files even when locked`() {
+        val old = Files.createDirectory(root.resolve("server"))
+        val workspace = Files.createDirectory(old.resolve("workspace"))
+        val foreign = Files.writeString(workspace.resolve("visual-agent.db.mv.db"), "import")
+        val target = root.resolve("new")
+        FileChannel.open(foreign).use { channel ->
+            channel.lock(0L, Long.MAX_VALUE, true).use { DannyProfileDirectoryMigration().migrate(old, target) }
+        }
+        assertEquals("import", Files.readString(target.resolve(old.relativize(foreign))))
+    }
+
+    @Test
+    fun `read only directories keep permissions after copying their children`() {
+        if (!Files.getFileStore(root).supportsFileAttributeView("posix")) return
+        val old = Files.createDirectory(root.resolve("server"))
+        val archive = Files.createDirectory(old.resolve("archive"))
+        val target = root.resolve("new")
+        val copied = target.resolve("archive")
+        val writable = Files.getPosixFilePermissions(archive)
+        val readOnly = PosixFilePermissions.fromString("r-x------")
+        Files.writeString(archive.resolve("item"), "data")
+        try {
+            Files.setPosixFilePermissions(archive, readOnly)
+            DannyProfileDirectoryMigration().migrate(old, target)
+            assertEquals("data", Files.readString(copied.resolve("item")))
+            assertEquals(readOnly, Files.getPosixFilePermissions(copied))
+        } finally {
+            Files.setPosixFilePermissions(archive, writable)
+            if (Files.exists(copied)) Files.setPosixFilePermissions(copied, writable)
+        }
     }
 
     @Test

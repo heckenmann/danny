@@ -1,4 +1,5 @@
 package de.heckenmann.visualagent.ui.application
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.ui.workspace.ComposeWorkspaceWindow
 import de.heckenmann.visualagent.ui.workspace.rail.*
 import de.heckenmann.visualagent.ui.workspace.rail.ComposeCommand
@@ -17,4 +18,10 @@ internal fun workspaceCommands(
         ) {
             activateWindow(window.id)
         }
-    } + ComposeCommand("close-application", "Close application", "Close Danny and persist workspace state", onCloseApplication)
+    } +
+        ComposeCommand(
+            "close-application",
+            "Close application",
+            "Close ${ProjectMetadata.DISPLAY_NAME} and persist workspace state",
+            onCloseApplication,
+        )

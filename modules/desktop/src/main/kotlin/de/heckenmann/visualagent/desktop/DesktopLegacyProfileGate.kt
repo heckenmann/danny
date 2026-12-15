@@ -1,5 +1,7 @@
 package de.heckenmann.visualagent.desktop
 
+import de.heckenmann.visualagent.protocol.ProjectMetadata
+
 /** Prevents a legacy remote selection from being silently replaced by the local workspace. */
 internal class DesktopLegacyProfileGate(
     private val bookmarks: DesktopServerBookmarkStore,
@@ -8,7 +10,7 @@ internal class DesktopLegacyProfileGate(
     fun inspect(remoteEndpoint: String?): LegacyProfileDecision {
         if (!remoteEndpoint.isNullOrBlank()) {
             return LegacyProfileDecision.Blocked(
-                "The remote endpoint setting is no longer supported. Remove it and restart Danny.",
+                "The remote endpoint setting is no longer supported. Remove it and restart ${ProjectMetadata.DISPLAY_NAME}.",
             )
         }
         return when (val loaded = bookmarks.load()) {

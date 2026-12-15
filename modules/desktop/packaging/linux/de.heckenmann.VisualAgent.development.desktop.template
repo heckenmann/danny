@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=Danny (development)
-Comment=Danny development launcher
+Name=@DISPLAY_NAME@ (development)
+Comment=@DISPLAY_NAME@ development launcher
 Exec=@EXECUTABLE@
 Icon=@ICON@
 Terminal=false

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.ui.agents.*
 import de.heckenmann.visualagent.ui.application.*
 import de.heckenmann.visualagent.ui.canvas.*
@@ -53,7 +54,7 @@ internal fun ComposeWorkspaceHeader(
             ComposeWorkspaceBrand()
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Danny",
+                    text = ProjectMetadata.DISPLAY_NAME,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,

@@ -1,4 +1,5 @@
 package de.heckenmann.visualagent.ui.application
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.ui.agents.*
 import de.heckenmann.visualagent.ui.application.*
 import de.heckenmann.visualagent.ui.canvas.*
@@ -92,7 +93,7 @@ internal fun defaultWindows(): List<ComposeWorkspaceWindow> =
             id = "about",
             icon = "I",
             title = "About",
-            subtitle = "Danny project information and open-source licenses",
+            subtitle = "${ProjectMetadata.DISPLAY_NAME} project information and open-source licenses",
             bounds = ComposeWorkspaceWindowBounds(x = 300, y = 180, width = 620, height = 520),
             visible = false,
         )

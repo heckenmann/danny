@@ -1,10 +1,12 @@
 package de.heckenmann.visualagent.config
 
+import de.heckenmann.visualagent.protocol.ProjectMetadata.DISPLAY_NAME
+
 /** Identifies profile migration failures without exposing file names or stored settings. */
 class DannyProfileMigrationFailure(
     val kind: Kind,
     cause: Throwable? = null,
-) : IllegalStateException("Danny profile migration failed: $kind", cause) {
+) : IllegalStateException("$DISPLAY_NAME profile migration failed: $kind", cause) {
     /** Reason the first-launch profile copy could not finish. */
     enum class Kind {
         /** Another Danny instance holds the migration lock. */
@@ -26,11 +28,11 @@ class DannyProfileMigrationFailure(
     /** Returns an actionable startup message without private paths. */
     fun userMessage(): String =
         when (kind) {
-            Kind.IN_PROGRESS -> "Another Danny window is migrating this profile. Wait for it to finish or close it before retrying."
+            Kind.IN_PROGRESS -> "Another $DISPLAY_NAME window is migrating this profile. Wait for it to finish or close it before retrying."
             Kind.LEGACY_RUNNING -> "Close Visual Agent completely, then retry. The original profile was not changed."
-            Kind.TARGET_EXISTS -> "Danny already has a profile. Back up both profiles and resolve the conflict before retrying."
-            Kind.STAGING_CONFLICT -> "Danny found an unrecognized migration directory. Keep both profiles and check the migration logs."
-            Kind.COPY_FAILED -> "Danny could not copy the profile. Check free disk space and profile permissions before retrying."
+            Kind.TARGET_EXISTS -> "$DISPLAY_NAME already has a profile. Back up both profiles and resolve the conflict before retrying."
+            Kind.STAGING_CONFLICT -> "$DISPLAY_NAME found an unrecognized migration directory. Keep both profiles and check the logs."
+            Kind.COPY_FAILED -> "$DISPLAY_NAME could not copy the profile. Check free disk space and profile permissions before retrying."
         }
 
     /** Locates safe diagnostics across startup layers. */

@@ -35,7 +35,7 @@ class AppConfig private constructor() {
     var openAiApiKey: String = ""
     var openAiBaseUrl: String = "https://api.openai.com"
     var openAiModel: String = ""
-    var databasePath: String = ServerDataPathResolver.defaultServerDataRoot().resolve("visual-agent.db").toString()
+    var databasePath: String = ServerDataPathResolver.defaultServerDataRoot().resolve(ServerDataPathResolver.DATABASE_FILE).toString()
     var uiThemeMode: ThemeMode = ThemeMode.SYSTEM
     var fontSize: Int = 14
     var showPanelLabels: Boolean = true

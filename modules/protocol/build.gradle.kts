@@ -49,6 +49,7 @@ protobuf {
 }
 
 kotlin {
+    sourceSets.named("main") { kotlin.srcDir("../../gradle/branding") }
     jvmToolchain(
         libs.versions.java.toolchain
             .get()

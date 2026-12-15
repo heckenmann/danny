@@ -1,15 +1,13 @@
 package de.heckenmann.visualagent.desktop
 
 import de.heckenmann.visualagent.config.DannyProfileDirectoryMigration
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import net.harawata.appdirs.AppDirs
 import net.harawata.appdirs.AppDirsFactory
 import java.nio.file.Path
 
 /** Resolves client-owned bootstrap configuration before a Visual Agent server is connected. */
 internal object ClientConfigPathResolver {
-    private const val APPLICATION_NAME = "Danny"
-    private const val LEGACY_APPLICATION_NAME = "Visual Agent"
-    private const val VENDOR_NAME = "de.heckenmann"
     private const val BOOKMARK_FILE = "startup-servers.json"
     private const val CLIENT_CONFIG_ROOT_PROPERTY = "visual-agent.client.config-root"
 
@@ -23,7 +21,9 @@ internal object ClientConfigPathResolver {
                 ?.trim()
                 ?.takeIf(String::isNotEmpty)
                 ?.let(Path::of)
-                ?: Path.of(AppDirsFactory.getInstance().getUserConfigDir(APPLICATION_NAME, null, VENDOR_NAME))
+                ?: Path.of(
+                    AppDirsFactory.getInstance().getUserConfigDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR),
+                )
         return root.resolve(BOOKMARK_FILE).toAbsolutePath().normalize()
     }
 
@@ -33,19 +33,34 @@ internal object ClientConfigPathResolver {
         appDirs: AppDirs = AppDirsFactory.getInstance(),
     ) {
         if (!configuredRoot.isNullOrBlank()) return
-        val legacyConfig = Path.of(appDirs.getUserConfigDir(LEGACY_APPLICATION_NAME, null, VENDOR_NAME)).toAbsolutePath().normalize()
-        val legacyData = Path.of(appDirs.getUserDataDir(LEGACY_APPLICATION_NAME, null, VENDOR_NAME)).toAbsolutePath().normalize()
+        val legacyConfig =
+            Path
+                .of(
+                    appDirs.getUserConfigDir(ProjectMetadata.LEGACY_PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR),
+                ).toAbsolutePath()
+                .normalize()
+        val legacyData =
+            Path
+                .of(
+                    appDirs.getUserDataDir(ProjectMetadata.LEGACY_PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR),
+                ).toAbsolutePath()
+                .normalize()
         // On shared config/data layouts, the bookmark is migrated by its store and H2 separately.
         if (legacyConfig == legacyData) return
-        val target = Path.of(appDirs.getUserConfigDir(APPLICATION_NAME, null, VENDOR_NAME)).toAbsolutePath().normalize()
-        DannyProfileDirectoryMigration().migrate(legacyConfig, target)
+        val target =
+            Path
+                .of(
+                    appDirs.getUserConfigDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR),
+                ).toAbsolutePath()
+                .normalize()
+        DannyProfileDirectoryMigration(serverProfile = false).migrate(legacyConfig, target)
     }
 
     /** Returns the pre-#322 or shared-layout legacy bookmark location. */
     fun legacyBookmarkFile(): Path? {
         if (!System.getProperty(CLIENT_CONFIG_ROOT_PROPERTY).isNullOrBlank()) return null
         return Path
-            .of(AppDirsFactory.getInstance().getUserDataDir(LEGACY_APPLICATION_NAME, null, VENDOR_NAME))
+            .of(AppDirsFactory.getInstance().getUserDataDir(ProjectMetadata.LEGACY_PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
             .resolve(BOOKMARK_FILE)
             .toAbsolutePath()
             .normalize()

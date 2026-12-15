@@ -1,9 +1,16 @@
 package de.heckenmann.visualagent.protocol
 
-/** Canonical public identity and links for Danny. */
+import de.heckenmann.visualagent.branding.PRODUCT_DISPLAY_NAME
+
+/** Canonical public identity and links for the project. */
 object ProjectMetadata {
     /** Application name used by the UI and bundled legal notices. */
-    const val DISPLAY_NAME: String = "Danny"
+    const val DISPLAY_NAME: String = PRODUCT_DISPLAY_NAME
+
+    /** Stable directory identifiers, independent of future display name changes. */
+    const val PROFILE_NAME = "Danny"
+    const val LEGACY_PROFILE_NAME = "Visual Agent"
+    const val PROFILE_VENDOR = "de.heckenmann"
 
     /** Repository owner name shown in project information. */
     const val PROJECT_OWNER: String = "heckenmann"

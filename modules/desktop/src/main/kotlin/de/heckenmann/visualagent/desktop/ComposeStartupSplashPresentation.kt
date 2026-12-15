@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.ui.application.ComposeApplicationLogo
 import de.heckenmann.visualagent.ui.application.StartupPhase
 import de.heckenmann.visualagent.ui.application.StartupStatus
@@ -78,7 +79,7 @@ internal fun ComposeStartupSplashPresentation(
                         modifier = Modifier.fillMaxSize().padding(if (showHero) 28.dp else 16.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
                     ) {
-                        Text("Starting Danny", style = MaterialTheme.typography.titleLarge)
+                        Text("Starting ${ProjectMetadata.DISPLAY_NAME}", style = MaterialTheme.typography.titleLarge)
                         SplashStatus(status = status, onRetry = onRetry, retryLabel = retryLabel)
                     }
                 }
@@ -86,12 +87,12 @@ internal fun ComposeStartupSplashPresentation(
         }
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-            tooltip = { PlainTooltip { Text("Close Danny") } },
+            tooltip = { PlainTooltip { Text("Close ${ProjectMetadata.DISPLAY_NAME}") } },
             state = rememberTooltipState(),
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
         ) {
             IconButton(onClick = onCloseRequest) {
-                Icon(Icons.Filled.Close, contentDescription = "Close Danny", tint = colors.onSurface)
+                Icon(Icons.Filled.Close, contentDescription = "Close ${ProjectMetadata.DISPLAY_NAME}", tint = colors.onSurface)
             }
         }
     }
@@ -124,7 +125,7 @@ private fun SplashHero(modifier: Modifier) {
         ComposeSplashBrandMark()
         Spacer(Modifier.height(28.dp))
         Text(
-            text = "Danny",
+            text = ProjectMetadata.DISPLAY_NAME,
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.SemiBold,
             color = colors.onSurface,

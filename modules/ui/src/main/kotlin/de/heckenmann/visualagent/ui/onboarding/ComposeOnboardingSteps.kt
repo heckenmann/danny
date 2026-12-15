@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.protocol.CredentialUpdate
 import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
 import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.ProviderAdapter
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.ui.components.PanelDropdownField
@@ -37,7 +38,7 @@ import java.util.UUID
 internal fun OnboardingWelcome() {
     Text("Welcome", style = MaterialTheme.typography.titleLarge)
     Text("Choose a provider and model for this server. You can change them later in Providers and models.")
-    Text("How Danny works", style = MaterialTheme.typography.titleMedium)
+    Text("How ${ProjectMetadata.DISPLAY_NAME} works", style = MaterialTheme.typography.titleMedium)
     Text("Main Agent — understands your request, plans the work, and coordinates available tools and helpers.")
     Text("Sub-agents — specialized helpers created for roles such as research, coding, or analysis.")
     Text("Todos — durable work items the Main Agent can assign to a Sub-agent and track until completion.")
@@ -65,7 +66,7 @@ internal fun OnboardingProviderStep(
         return
     }
     when {
-        loading -> Text("Loading providers from the Danny server…")
+        loading -> Text("Loading providers from the ${ProjectMetadata.DISPLAY_NAME} server…")
         profiles.isEmpty() -> Text("No provider profile is configured on this server yet.")
         else ->
             OnboardingChoices(profiles, selected, { it.name }, onSelect, listHeight, "Providers scrollbar")
@@ -110,7 +111,7 @@ private fun OnboardingProviderEditor(
         modifier = Modifier.fillMaxWidth(),
     )
     if (draft.adapter == ProviderAdapter.CODEX_CLI) {
-        Text("Codex CLI is checked on the connected Danny server and does not use an HTTP endpoint.")
+        Text("Codex CLI is checked on the connected ${ProjectMetadata.DISPLAY_NAME} server and does not use an HTTP endpoint.")
     } else {
         if (draft.adapter == ProviderAdapter.CODEX_DIRECT) {
             de.heckenmann.visualagent.ui.settings.DirectProviderAuthenticationFields(draft.directAuthMode) { mode ->
@@ -131,7 +132,7 @@ private fun OnboardingHttpProviderFields(
         value = draft.baseUrl,
         onValueChange = { baseUrl -> onChange(draft.copy(baseUrl = baseUrl)) },
         label = { Text("Provider endpoint") },
-        supportingText = { Text("Resolved from the connected Danny server.") },
+        supportingText = { Text("Resolved from the connected ${ProjectMetadata.DISPLAY_NAME} server.") },
         singleLine = true,
         readOnly = draft.adapter == ProviderAdapter.CODEX_DIRECT,
         modifier = Modifier.fillMaxWidth(),

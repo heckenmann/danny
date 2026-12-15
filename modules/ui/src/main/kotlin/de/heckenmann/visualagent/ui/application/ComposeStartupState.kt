@@ -1,5 +1,7 @@
 package de.heckenmann.visualagent.ui.application
 
+import de.heckenmann.visualagent.protocol.ProjectMetadata
+
 /**
  * Coarse lifecycle phases shown while the desktop starts its local runtime.
  */
@@ -38,10 +40,10 @@ data class StartupStatus(
         when (phase) {
             StartupPhase.STARTING_UI -> "Starting the user interface"
             StartupPhase.STARTING_SERVER -> "Starting the local runtime"
-            StartupPhase.LOADING_RUNTIME -> "Loading Danny"
-            StartupPhase.HANDSHAKING -> "Connecting to Danny"
+            StartupPhase.LOADING_RUNTIME -> "Loading ${ProjectMetadata.DISPLAY_NAME}"
+            StartupPhase.HANDSHAKING -> "Connecting to ${ProjectMetadata.DISPLAY_NAME}"
             StartupPhase.READY -> "Ready"
-            StartupPhase.FAILED -> detail ?: "Danny could not be started"
+            StartupPhase.FAILED -> detail ?: "${ProjectMetadata.DISPLAY_NAME} could not be started"
         }
 
     companion object {

@@ -1,5 +1,6 @@
 package de.heckenmann.visualagent.config
 
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import net.harawata.appdirs.AppDirs
 import net.harawata.appdirs.AppDirsFactory
 import org.springframework.core.env.Environment
@@ -7,11 +8,8 @@ import java.nio.file.Path
 
 /** Resolves the server-owned data root before the Spring persistence context starts. */
 internal object ServerDataPathResolver {
-    private const val APPLICATION_NAME = "Danny"
-    private const val LEGACY_APPLICATION_NAME = "Visual Agent"
-    private const val VENDOR_NAME = "de.heckenmann"
     private const val SERVER_DIRECTORY = "server"
-    private const val DATABASE_FILE = "visual-agent.db"
+    internal const val DATABASE_FILE = "visual-agent.db"
 
     /** Returns the server database path selected by explicit overrides or the platform default. */
     fun databasePath(
@@ -58,20 +56,20 @@ internal object ServerDataPathResolver {
 
     /** Returns the platform-specific, per-user root for server-owned durable data. */
     fun defaultServerDataRoot(appDirs: AppDirs = AppDirsFactory.getInstance()): Path =
-        serverDataRoot(appDirs.getUserDataDir(APPLICATION_NAME, null, VENDOR_NAME))
+        serverDataRoot(appDirs.getUserDataDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
 
     /** Resolves both default profile locations so retained backups remain private after migration. */
     fun protectedDefaultProfileRoots(appDirs: AppDirs = AppDirsFactory.getInstance()): Set<Path> =
-        listOf(APPLICATION_NAME, LEGACY_APPLICATION_NAME)
+        listOf(ProjectMetadata.PROFILE_NAME, ProjectMetadata.LEGACY_PROFILE_NAME)
             .flatMap { name ->
                 listOf(
-                    Path.of(appDirs.getUserDataDir(name, null, VENDOR_NAME)),
-                    Path.of(appDirs.getUserConfigDir(name, null, VENDOR_NAME)),
+                    Path.of(appDirs.getUserDataDir(name, null, ProjectMetadata.PROFILE_VENDOR)),
+                    Path.of(appDirs.getUserConfigDir(name, null, ProjectMetadata.PROFILE_VENDOR)),
                 )
             }.toSet()
 
     private fun migrateDefaultServerDataRoot(appDirs: AppDirs): Path {
-        val legacyRoot = serverDataRoot(appDirs.getUserDataDir(LEGACY_APPLICATION_NAME, null, VENDOR_NAME))
+        val legacyRoot = serverDataRoot(appDirs.getUserDataDir(ProjectMetadata.LEGACY_PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
         val targetRoot = defaultServerDataRoot(appDirs)
         DannyProfileDirectoryMigration().migrate(legacyRoot, targetRoot)
         return targetRoot

@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.heckenmann.visualagent.protocol.CapabilitySupport
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.protocol.capabilitySupport
 import de.heckenmann.visualagent.ui.components.ActionTooltip
@@ -59,7 +60,7 @@ internal fun modelCapabilityWarnings(
                     label = "Context $limit",
                     description =
                         "The active model can use at most $limit context tokens. " +
-                            "Danny recommends at least $MIN_RECOMMENDED_CONTEXT_TOKENS tokens for reliable multi-turn work.",
+                            "${ProjectMetadata.DISPLAY_NAME} recommends at least $MIN_RECOMMENDED_CONTEXT_TOKENS tokens for reliable multi-turn work.",
                 )
             }
     val toolingWarning =

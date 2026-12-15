@@ -28,6 +28,7 @@ import de.heckenmann.visualagent.protocol.CertificateTrustPort
 import de.heckenmann.visualagent.protocol.PresentedCertificate
 import de.heckenmann.visualagent.protocol.PresentedCertificateChain
 import de.heckenmann.visualagent.protocol.PresentedCertificateKind
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.ui.components.toUiErrorMessage
 import de.heckenmann.visualagent.ui.modal.ComposeContentModal
 import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
@@ -82,7 +83,7 @@ private fun EndpointCertificateReview(
                 Text("Certificates presented by ${reviewed.endpoint}", style = MaterialTheme.typography.titleMedium)
                 Text("Compare the SHA-256 fingerprints with a trusted source before importing.")
                 Text(
-                    "CA certificates apply to outbound TLS on this Danny server. The server certificate applies only to ${reviewed.endpoint}.",
+                    "CA certificates apply to outbound TLS on this ${ProjectMetadata.DISPLAY_NAME} server. The server certificate applies only to ${reviewed.endpoint}.",
                 )
                 if (reviewed.certificates.none { it.kind == PresentedCertificateKind.ROOT_CA }) {
                     Text("The server did not send a root CA. You can import it separately from a trusted PEM file.")

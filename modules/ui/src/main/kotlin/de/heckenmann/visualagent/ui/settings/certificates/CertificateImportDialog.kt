@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import de.heckenmann.visualagent.protocol.CertificateTrustPort
 import de.heckenmann.visualagent.protocol.MAX_TRUST_CERTIFICATE_PEM_BYTES
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.isSinglePublicCertificatePem
 import de.heckenmann.visualagent.ui.components.TextFieldScrollbar
 import de.heckenmann.visualagent.ui.components.toUiErrorMessage
@@ -81,7 +82,9 @@ private fun CertificateImportForm(
         }
     ModalDialogLayout(
         body = {
-            Text("This changes the CA trust store on the connected Danny server. Import only a public CA you trust.")
+            Text(
+                "This changes the CA trust store on the connected ${ProjectMetadata.DISPLAY_NAME} server. Import only a public CA you trust.",
+            )
             Text(
                 "Provider connections on that server can trust certificates issued by this CA. Server identity and private keys are separate.",
             )

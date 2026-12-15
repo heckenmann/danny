@@ -1,3 +1,4 @@
+import de.heckenmann.visualagent.branding.PRODUCT_DISPLAY_NAME
 import de.heckenmann.visualagent.gradle.GenerateBranding
 import de.heckenmann.visualagent.gradle.PrepareRuntimeLegalMaterials
 import de.heckenmann.visualagent.gradle.verifyJarProjectLegalMaterials
@@ -32,6 +33,9 @@ plugins {
     jacoco
 }
 
+// Keep the installed package and executable names stable across display name changes.
+val nativeAppName = "Visual Agent"
+
 // Keep relative application data paths stable when the Compose task is invoked from this module.
 tasks.withType<org.gradle.api.tasks.JavaExec>().configureEach {
     // Compose's run task may otherwise reuse a stale UI artifact whose generated
@@ -42,7 +46,7 @@ tasks.withType<org.gradle.api.tasks.JavaExec>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     if (name == "run") {
         systemProperty("spring.output.ansi.enabled", "ALWAYS")
-        description = "Builds and runs Visual Agent through the native launcher for the current operating system."
+        description = "Builds and runs $PRODUCT_DISPLAY_NAME through the native launcher for the current operating system."
         dependsOn("runNativeApplication")
         onlyIf { false }
     }
@@ -419,7 +423,7 @@ compose.desktop {
                 "jdk.security.auth",
                 "jdk.unsupported",
             )
-            packageName = "Visual Agent"
+            packageName = nativeAppName
             packageVersion =
                 project.version
                     .toString()
@@ -428,7 +432,7 @@ compose.desktop {
             macOS {
                 bundleID = "de.heckenmann.visualagent"
                 iconFile.set(generatedMacOsIcon)
-                dockName = "Danny"
+                dockName = PRODUCT_DISPLAY_NAME
             }
             windows {
                 iconFile.set(generatedWindowsIcon)
@@ -483,13 +487,22 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 }
 
 val linuxApplicationImage =
-    layout.buildDirectory.dir("compose/binaries/main/app/Visual Agent")
-val linuxJpackageResources =
-    layout.projectDirectory.dir("packaging/linux")
+    layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
+val linuxJpackageResources = layout.buildDirectory.dir("generated/linux-packaging").get()
+val prepareLinuxPackagingResources =
+    tasks.register<Sync>("prepareLinuxPackagingResources") {
+        inputs.property("displayName", PRODUCT_DISPLAY_NAME)
+        inputs.property("nativeAppName", nativeAppName)
+        from(layout.projectDirectory.dir("packaging/linux"))
+        into(linuxJpackageResources)
+        filesMatching(listOf("*.desktop", "*.desktop.template", "AppRun")) {
+            filter { line -> line.replace("@DISPLAY_NAME@", PRODUCT_DISPLAY_NAME).replace("@NATIVE_NAME@", nativeAppName) }
+        }
+    }
 val linuxPackageOutput =
     layout.buildDirectory.dir("compose/binaries/main/packages")
 val appImageDirectory =
-    layout.buildDirectory.dir("appimage/Visual Agent.AppDir")
+    layout.buildDirectory.dir("appimage/$nativeAppName.AppDir")
 val appImageToolVersion = "1.9.1"
 val appImageTool =
     layout.buildDirectory.file("appimage/tools/appimagetool-$appImageToolVersion-x86_64.AppImage")
@@ -507,7 +520,7 @@ val developmentLinuxDesktopEntry =
 val runNativeApplication =
     tasks.register<Exec>("runNativeApplication") {
         group = "application"
-        description = "Runs the current operating system's native Visual Agent application bundle."
+        description = "Runs the current operating system's native $PRODUCT_DISPLAY_NAME application bundle."
         dependsOn("createDistributable")
         workingDir(rootProject.projectDir)
         // Development runs intentionally opt into repository-local data. Packaged
@@ -524,7 +537,7 @@ val runNativeApplication =
                     .dir("compose/binaries/main/app")
                     .get()
                     .asFile
-            val appName = "Visual Agent"
+            val appName = nativeAppName
             when {
                 System.getProperty("os.name").equals("Mac OS X", ignoreCase = true) ->
                     commandLine(
@@ -544,8 +557,9 @@ val runNativeApplication =
 val packageLinuxDeb =
     tasks.register<Exec>("packageLinuxDeb") {
         group = "distribution"
-        description = "Packages the native Visual Agent application image as a Linux DEB with desktop integration."
+        description = "Packages the native $PRODUCT_DISPLAY_NAME application image as a Linux DEB with desktop integration."
         dependsOn("createDistributable")
+        dependsOn(prepareLinuxPackagingResources)
         inputs.dir(linuxJpackageResources)
         outputs.dir(linuxPackageOutput)
         onlyIf { System.getProperty("os.name", "").contains("linux", ignoreCase = true) }
@@ -570,8 +584,9 @@ val packageLinuxDeb =
 val packageLinuxRpm =
     tasks.register<Exec>("packageLinuxRpm") {
         group = "distribution"
-        description = "Packages the native Visual Agent application image as a Linux RPM with desktop integration."
+        description = "Packages the native $PRODUCT_DISPLAY_NAME application image as a Linux RPM with desktop integration."
         dependsOn("createDistributable")
+        dependsOn(prepareLinuxPackagingResources)
         inputs.dir(linuxJpackageResources)
         outputs.dir(linuxPackageOutput)
         onlyIf { System.getProperty("os.name", "").contains("linux", ignoreCase = true) }
@@ -742,7 +757,7 @@ private fun auditDigest(
 val stageReleaseJar =
     tasks.register<Copy>("stageReleaseJar") {
         group = "distribution"
-        description = "Stages the executable Visual Agent JAR for a GitHub release."
+        description = "Stages the executable $PRODUCT_DISPLAY_NAME JAR for a GitHub release."
         dependsOn(desktopBootJar)
         from(desktopBootJar.flatMap { bootJar -> bootJar.archiveFile })
         into(linuxPackageOutput)
@@ -792,8 +807,9 @@ val buildAppImageRuntime =
 val prepareAppImage =
     tasks.register("prepareAppImage") {
         group = "distribution"
-        description = "Prepares the portable Visual Agent AppDir from the native application image."
+        description = "Prepares the portable $PRODUCT_DISPLAY_NAME AppDir from the native application image."
         dependsOn("createDistributable", generatedBranding)
+        dependsOn(prepareLinuxPackagingResources)
         val desktopEntry = linuxJpackageResources.file("de.heckenmann.VisualAgent.desktop")
         val appRun = linuxJpackageResources.file("AppRun")
         inputs.dir(linuxApplicationImage)
@@ -831,7 +847,7 @@ val prepareAppImage =
 val packageAppImage =
     tasks.register<Exec>("packageAppImage") {
         group = "distribution"
-        description = "Packages Visual Agent as a portable Linux AppImage."
+        description = "Packages $PRODUCT_DISPLAY_NAME as a portable Linux AppImage."
         dependsOn(downloadAppImageTool, buildAppImageRuntime, prepareAppImage)
         inputs.dir(appImageDirectory)
         inputs.file(appImageTool)
@@ -938,9 +954,10 @@ private fun quoteDesktopExecArgument(value: String): String =
 val prepareDevelopmentLinuxDesktopEntry =
     tasks.register("prepareDevelopmentLinuxDesktopEntry") {
         group = "application"
-        description = "Prepares the temporary Linux desktop entry used while running Visual Agent from Gradle."
+        description = "Prepares the temporary Linux desktop entry used while running $PRODUCT_DISPLAY_NAME from Gradle."
         dependsOn(generatedBranding)
         inputs.file(generatedUiIcon)
+        dependsOn(prepareLinuxPackagingResources)
         val template = linuxJpackageResources.file("de.heckenmann.VisualAgent.development.desktop.template")
         inputs.file(template)
         outputs.file(developmentLinuxDesktopEntry)
@@ -949,7 +966,7 @@ val prepareDevelopmentLinuxDesktopEntry =
                 linuxApplicationImage
                     .get()
                     .asFile
-                    .resolve("bin/Visual Agent")
+                    .resolve("bin/$nativeAppName")
                     .absolutePath
             val icon = generatedUiIcon.get().asFile.absolutePath
             val desktopEntry = developmentLinuxDesktopEntry.get().asFile
@@ -966,7 +983,7 @@ val prepareDevelopmentLinuxDesktopEntry =
 val installDevelopmentLinuxDesktopEntry =
     tasks.register<Exec>("installDevelopmentLinuxDesktopEntry") {
         group = "application"
-        description = "Registers the temporary Visual Agent desktop entry so Linux taskbars can identify the native window."
+        description = "Registers the temporary $PRODUCT_DISPLAY_NAME desktop entry so Linux taskbars can identify the native window."
         dependsOn(prepareDevelopmentLinuxDesktopEntry)
         inputs.file(developmentLinuxDesktopEntry)
         outputs.upToDateWhen { false }
@@ -977,7 +994,7 @@ val installDevelopmentLinuxDesktopEntry =
 val uninstallDevelopmentLinuxDesktopEntry =
     tasks.register<Exec>("uninstallDevelopmentLinuxDesktopEntry") {
         group = "application"
-        description = "Removes the temporary Visual Agent desktop entry after a Gradle development run."
+        description = "Removes the temporary $PRODUCT_DISPLAY_NAME desktop entry after a Gradle development run."
         dependsOn(prepareDevelopmentLinuxDesktopEntry)
         inputs.file(developmentLinuxDesktopEntry)
         outputs.upToDateWhen { false }
@@ -1019,7 +1036,7 @@ private fun verifyIconFile(
 val verifyNativeDistributionLauncher =
     tasks.register("verifyNativeDistributionLauncher") {
         group = "verification"
-        description = "Verifies the current platform distribution contains a native Visual Agent launcher."
+        description = "Verifies the current platform distribution contains a native $PRODUCT_DISPLAY_NAME launcher."
         dependsOn("createDistributable")
         doLast {
             val distributionDirectory =
@@ -1027,7 +1044,7 @@ val verifyNativeDistributionLauncher =
                     .dir("compose/binaries/main/app")
                     .get()
                     .asFile
-            val appName = "Visual Agent"
+            val appName = nativeAppName
             val osName = System.getProperty("os.name", "")
             val launcher =
                 when {
@@ -1039,8 +1056,8 @@ val verifyNativeDistributionLauncher =
             check(launcher.isFile && launcher.canExecute()) { "Native distribution launcher is missing or not executable: $launcher" }
             if (osName.equals("Mac OS X", ignoreCase = true)) {
                 val launcherConfig = distributionDirectory.resolve("$appName.app/Contents/app/$appName.cfg")
-                check(launcherConfig.isFile && "-Xdock:name=Danny" in launcherConfig.readText()) {
-                    "Native macOS launcher must use Danny as its Dock name."
+                check(launcherConfig.isFile && "-Xdock:name=$PRODUCT_DISPLAY_NAME" in launcherConfig.readText()) {
+                    "Native macOS launcher must use $PRODUCT_DISPLAY_NAME as its Dock name."
                 }
             }
             val runtimeHome =
@@ -1084,12 +1101,13 @@ tasks.matching { it.name in setOf("packageDmg", "packageMsi", "packageLinuxDeb",
 val verifyLinuxDesktopEntry =
     tasks.register("verifyLinuxDesktopEntry") {
         group = "verification"
-        description = "Verifies the Danny desktop label and compatible Linux launcher identity."
-        val desktopEntry = linuxJpackageResources.file("Visual Agent.desktop")
+        description = "Verifies the $PRODUCT_DISPLAY_NAME desktop label and compatible Linux launcher identity."
+        dependsOn(prepareLinuxPackagingResources)
+        val desktopEntry = linuxJpackageResources.file("$nativeAppName.desktop")
         inputs.file(desktopEntry)
         doLast {
             val entry = desktopEntry.asFile.readText()
-            check("Name=Danny" in entry.lineSequence()) { "Linux desktop entry must display Danny." }
+            check("Name=$PRODUCT_DISPLAY_NAME" in entry.lineSequence()) { "Linux desktop entry must display $PRODUCT_DISPLAY_NAME." }
             check("Exec=APPLICATION_LAUNCHER" in entry) { "Linux desktop entry must use jpackage's native launcher." }
             check("Icon=APPLICATION_ICON" in entry) { "Linux desktop entry must use jpackage's application icon." }
             check("StartupNotify=true" in entry) { "Linux desktop entry must enable startup notification." }

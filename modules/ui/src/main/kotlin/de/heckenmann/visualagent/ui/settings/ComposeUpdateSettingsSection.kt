@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.SettingsSnapshot
 import de.heckenmann.visualagent.protocol.StagedUpdate
 import de.heckenmann.visualagent.protocol.UpdatePort
@@ -176,5 +177,5 @@ private fun updateMessage(status: UpdateStatus): String =
     when {
         status.error != null -> status.error ?: "Update check failed"
         status.updateAvailable -> "Update ${status.latestVersion} is available"
-        else -> "Danny is up to date"
+        else -> "${ProjectMetadata.DISPLAY_NAME} is up to date"
     }

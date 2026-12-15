@@ -29,6 +29,7 @@ import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
 import de.heckenmann.visualagent.protocol.OnboardingPort
 import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
 import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
+import de.heckenmann.visualagent.protocol.ProjectMetadata
 import de.heckenmann.visualagent.protocol.ProtocolOperationException
 import de.heckenmann.visualagent.protocol.ProviderModel
 import de.heckenmann.visualagent.protocol.TerminalConsentPort
@@ -116,7 +117,7 @@ fun ComposeOnboardingWizard(
             onFailure = { error ->
                 val protocolError = error as? ProtocolOperationException
                 validationError = protocolError?.error?.detail
-                    ?: "Models could not be discovered from this Danny server."
+                    ?: "Models could not be discovered from this ${ProjectMetadata.DISPLAY_NAME} server."
                 certificateImport.clearReview()
                 if (protocolError?.certificateTrustRequired == true) certificateImport.offerReview(draft?.baseUrl)
             },
@@ -184,7 +185,7 @@ fun ComposeOnboardingWizard(
             modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Set up Danny", style = MaterialTheme.typography.headlineMedium)
+            Text("Set up ${ProjectMetadata.DISPLAY_NAME}", style = MaterialTheme.typography.headlineMedium)
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val listHeight = (maxHeight - 160.dp).coerceIn(112.dp, 280.dp)
                 key(step) {
