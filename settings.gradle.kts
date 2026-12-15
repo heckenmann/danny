@@ -1,3 +1,7 @@
+pluginManagement {
+    includeBuild("build-logic")
+}
+
 rootProject.name = "visual-agent"
 
 apply(from = "gradle/release-version.settings.gradle.kts")

@@ -13,6 +13,7 @@ plugins {
     base
     java
     jacoco
+    id("visual-agent.test-conventions") apply false
     alias(libs.plugins.license.report)
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
@@ -355,22 +356,7 @@ val verificationModules =
 val clientModules = listOf(":ui", ":protocol")
 
 subprojects {
-    tasks.withType<Test>().configureEach {
-        // Compose test rules render offscreen; native launcher smoke tests run separately.
-        jvmArgs("-Djava.awt.headless=true")
-        environment.remove("DISPLAY")
-        environment.remove("WAYLAND_DISPLAY")
-        if (providers.environmentVariable("GITHUB_ACTIONS").getOrElse("false").toBoolean() ||
-            providers.gradleProperty("testLifecycleLogging").getOrElse("false").toBoolean()
-        ) {
-            // Preserve live test identities when a worker stalls before XML reports are finalized (#516).
-            testLogging {
-                events("started", "passed", "skipped", "failed")
-                minGranularity = 2
-                showStandardStreams = false
-            }
-        }
-    }
+    pluginManager.apply("visual-agent.test-conventions")
 }
 
 tasks.register("verifyKtlintCompilerCompatibility") {
