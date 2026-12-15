@@ -70,18 +70,6 @@ jobs:
       - name: Validate generated Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6.5.0
 
-      - name: Generate the review-only Detekt baseline candidate
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 736 && github.event.pull_request.head.ref == 'codex/issue-687-detekt-complexity' && github.event.pull_request.head.repo.full_name == github.repository }}
-        run: ./gradlew :detektBaseline --no-daemon
-
-      - name: Retain the review-only Detekt baseline candidate
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 736 && github.event.pull_request.head.ref == 'codex/issue-687-detekt-complexity' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: detekt-complexity-baseline-candidate
-          path: build/reports/detekt/complexity-baseline-candidate.xml
-          if-no-files-found: error
-
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
@@ -92,6 +80,47 @@ jobs:
           name: detekt-complexity-report
           path: build/reports/detekt/complexity.xml
           if-no-files-found: error
+
+      - name: Prove a new complexity violation fails check
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 736 && github.event.pull_request.head.ref == 'codex/issue-687-detekt-complexity' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe=modules/model-core/src/main/kotlin/de/heckenmann/visualagent/model/DetektComplexityProbe.kt
+          test ! -e "$probe"
+          log="$(mktemp)"
+          trap 'rm -f -- "$probe" "$log"' EXIT
+          mkdir -p "$(dirname "$probe")"
+          cat >"$probe" <<'KOTLIN'
+          package de.heckenmann.visualagent.model
+
+          /** Synthetic input to prove that a new branch-heavy function fails Detekt. */
+          internal fun detektComplexityProbe(value: Int): Int {
+              if (value == 0) return 0
+              if (value == 1) return 1
+              if (value == 2) return 2
+              if (value == 3) return 3
+              if (value == 4) return 4
+              if (value == 5) return 5
+              if (value == 6) return 6
+              if (value == 7) return 7
+              if (value == 8) return 8
+              if (value == 9) return 9
+              if (value == 10) return 10
+              if (value == 11) return 11
+              if (value == 12) return 12
+              if (value == 13) return 13
+              if (value == 14) return 14
+              if (value == 15) return 15
+              return -1
+          }
+          KOTLIN
+          if ./gradlew :check --no-daemon >"$log" 2>&1; then
+            echo "check accepted the new complexity violation"
+            exit 1
+          fi
+          grep -E 'DetektComplexityProbe\.kt:[0-9]+:[0-9]+ .*\[CyclomaticComplexMethod\]' "$log" || { tail -100 "$log"; exit 1; }
+          grep -F "Execution failed for task ':detekt'." "$log" || { tail -100 "$log"; exit 1; }
 
   release-contracts:
     # Keep the existing required status without a second Gradle invocation.

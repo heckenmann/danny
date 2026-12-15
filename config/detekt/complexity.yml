@@ -1,4 +1,4 @@
-# Initial inventory thresholds; review the reported findings before adopting a baseline.
+# Complexity limits for handwritten Kotlin production and test sources.
 config:
   validation: true
   warningsAsErrors: true

@@ -23,3 +23,26 @@ test before replacing an enforcement mechanism.
 Platform-specific packaging stays separate; the ordinary module checks retain
 their existing distribution metadata checks. The current source-based
 architecture and Kotlin policy implementations are unchanged by this wiring.
+
+## Kotlin complexity (Detekt)
+
+The root `check` runs one Detekt analysis. Use `./gradlew :detekt` to run it on its own.
+KtLint still checks formatting. The Detekt configuration is in
+[`config/detekt/complexity.yml`](../config/detekt/complexity.yml).
+
+- Scope: handwritten `.kt` files in the main and test Kotlin source sets of the application
+  and Gradle subprojects. Build outputs, included build tooling and directories named
+  `generated` are outside this source scan.
+- Limits: cyclomatic complexity **14**, nested block depth **4**, and method length **60**.
+  Compose uses the same limits; review of the inventory found substantive nesting and
+  branching as well as long composables, so there is no blanket UI exemption.
+- The Checkstyle report is at `build/reports/detekt/complexity.xml`. GitHub retains it as
+  `detekt-complexity-report` when available. It includes the path, line and rule for new findings.
+
+The [checked-in baseline](../config/detekt/complexity-baseline.xml) records only existing
+findings: 96 cyclomatic complexity, 8 nested block depth, and 168 long methods on
+the initial JDK 27 run. No manual suppressions were introduced. When fixing a finding,
+remove its matching entry from the baseline and run `./gradlew check`. Do not regenerate the
+baseline to make an unrelated change pass. If a deliberately reviewed rollout or rule
+change needs a new baseline, use `./gradlew :detektBaseline` locally and inspect the XML
+diff against the report before committing. CI does not regenerate the baseline.

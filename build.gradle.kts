@@ -4,8 +4,6 @@ import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
 import de.heckenmann.visualagent.gradle.GenerateBranding
 import dev.detekt.gradle.Detekt
-import dev.detekt.gradle.DetektCreateBaselineTask
-import dev.detekt.gradle.extensions.FailOnSeverity
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.testing.Test
@@ -25,7 +23,7 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
 }
 
-// Measure existing complexity before adopting thresholds and turning on the failure gate.
+// Check the selected Kotlin source sets once from the root check lifecycle.
 detekt {
     toolVersion = libs.versions.detekt.get()
     source.setFrom(
@@ -38,7 +36,7 @@ detekt {
     )
     config.setFrom(layout.projectDirectory.file("config/detekt/complexity.yml"))
     basePath.set(layout.projectDirectory.asFile)
-    failOnSeverity = FailOnSeverity.Never
+    baseline = layout.projectDirectory.file("config/detekt/complexity-baseline.xml").asFile
 }
 
 tasks.named<Detekt>("detekt") {
@@ -46,11 +44,6 @@ tasks.named<Detekt>("detekt") {
         checkstyle.required.set(true)
         checkstyle.outputLocation.set(layout.buildDirectory.file("reports/detekt/complexity.xml"))
     }
-}
-
-// Temporary inventory output for reviewing the Detekt-generated signatures.
-tasks.named<DetektCreateBaselineTask>("detektBaseline") {
-    baseline.set(layout.buildDirectory.file("reports/detekt/complexity-baseline-candidate.xml"))
 }
 
 // Use one JDK for build/test/runtime while keeping Java and Kotlin API/bytecode targets aligned.
