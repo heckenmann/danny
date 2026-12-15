@@ -94,20 +94,12 @@ jobs:
             SECONDS=0
             "${gradle_command[@]}" --rerun "${filters[@]}"
             printf 'fresh-worker Gradle invocation: %ss\n' "$SECONDS"
-            python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          reports = Path('modules/ui/build/test-results/test')
-          suites = [ET.parse(p).getroot() for p in reports.glob('TEST-*.xml')]
-          assert {root.attrib['name'].split('.')[-1] for root in suites} == {
-              'ConversationEscapeTest', 'ConversationInputPlacementTest',
-          }
-          for root in suites:
-              print(f"{root.attrib['name']}: suite {root.attrib['time']}s")
-              for case in root.findall('testcase'):
-                  print(f"  {case.attrib['name']}: {case.attrib['time']}s")
-          PY
+            reports=modules/ui/build/test-results/test
+            for suite in ConversationEscapeTest ConversationInputPlacementTest; do
+              report="$reports/TEST-de.heckenmann.visualagent.ui.conversation.input.$suite.xml"
+              test -s "$report"
+              grep -E '<testsuite |<testcase ' "$report"
+            done
             printf '::endgroup::\n'
             printf '::group::%s warm Gradle inputs\n' "$profile"
             SECONDS=0
