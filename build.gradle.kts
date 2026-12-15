@@ -272,9 +272,48 @@ val verifyGeneratedBranding =
         }
     }
 
+val architectureCheck =
+    tasks.register("architectureCheck") {
+        group = "verification"
+        description = "Checks module dependencies and UI-facing implementation boundaries."
+        dependsOn("verifyModuleDependencies", "verifyReactorBoundaries", ":application:desktopApiUsageCheck")
+    }
+
+val sourceQualityCheck =
+    tasks.register("sourceQualityCheck") {
+        group = "verification"
+        description = "Checks Kotlin formatting and repository source policies."
+        dependsOn(
+            "ktlintCheck",
+            ":application:ktlintJavadocCheck",
+            ":application:locAndPackageSizeCheck",
+            ":application:unusedCodeCheck",
+            ":application:productionSuppressionCheck",
+        )
+    }
+
+val buildConsistencyCheck =
+    tasks.register("buildConsistencyCheck") {
+        group = "verification"
+        description = "Checks generated branding, centralized versions, and compiler/toolchain compatibility."
+        dependsOn(verifyJavaToolchains)
+        dependsOn(
+            verifyGeneratedBranding,
+            "verifyCentralizedVersions",
+            "verifyKtlintCompilerCompatibility",
+        )
+    }
+
+val documentationCheck =
+    tasks.register("documentationCheck") {
+        group = "verification"
+        description = "Checks required use-case documentation."
+        dependsOn(":application:useCaseDocumentationCheck")
+    }
+
 tasks.named("check") {
+    dependsOn(architectureCheck, sourceQualityCheck, buildConsistencyCheck, documentationCheck)
     dependsOn(
-        verifyGeneratedBranding,
         ":application:check",
         ":ui:check",
         ":protocol:check",
@@ -291,10 +330,6 @@ tasks.named("check") {
         ":tools:check",
         ":task-core:check",
         ":release-tools:check",
-        "verifyCentralizedVersions",
-        "verifyModuleDependencies",
-        "verifyReactorBoundaries",
-        "verifyKtlintCompilerCompatibility",
     )
 }
 
@@ -489,11 +524,12 @@ gradle.projectsEvaluated {
 }
 
 tasks.named("check") {
-    dependsOn(verifyJavaToolchains)
     dependsOn(tasks.jacocoTestCoverageVerification)
 }
 
 tasks.register("ktlintCheck") {
+    group = "verification"
+    description = "Checks Kotlin formatting across modules."
     dependsOn(
         ":application:ktlintCheck",
         ":ui:ktlintCheck",

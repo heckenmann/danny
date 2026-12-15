@@ -23,7 +23,7 @@ Always run, in this order:
 ```bash
 ./gradlew ktlintCheck check test
 ```
-- `ktlintCheck` depends on `ktlintJavadocCheck` and `unusedCodeCheck`.
+- `check` is the canonical quality gate. `ktlintCheck` runs Kotlin formatting only. See [verification task groups](docs/build-verification.md).
 - `check` depends on `locAndPackageSizeCheck` (blocking, no exceptions), `unusedCodeCheck` (blocking), `desktopApiUsageCheck` (blocking), `useCaseDocumentationCheck` (blocking), `jacocoTestCoverageVerification` (≥ 0.80 LINE; UI compose classes are included in the coverage calculation).
 - `tasks.test` is finalized by `jacocoTestReport` and uses JUnit Platform.
 - `generateUseCaseResources` runs as part of `processResources`; use cases are packaged to `build/generated/usecase-resources/usecases/`.
