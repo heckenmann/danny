@@ -2,7 +2,6 @@ package de.heckenmann.visualagent.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -23,8 +22,10 @@ import de.heckenmann.visualagent.protocol.AgentStatus
 import de.heckenmann.visualagent.protocol.LifecycleState
 import de.heckenmann.visualagent.protocol.TodoItem
 import de.heckenmann.visualagent.protocol.TodoPort
+import de.heckenmann.visualagent.protocol.TodoState
 import de.heckenmann.visualagent.ui.application.SubAgentsPanel
 import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.visualagent.ui.theme.VisualAgentTheme
 import de.heckenmann.visualagent.ui.todo.TodoPanel
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -39,6 +40,33 @@ import kotlin.test.assertTrue
 class ComposeEntryActionLayoutTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @Test
+    fun `compact todo cards reserve the first row for readable text`() {
+        val description = "Preserve the description and status"
+        val todos = mockk<TodoPort>(relaxed = true)
+        every { todos.list() } returns listOf(TodoItem("todo", description, status = TodoState.COMPLETED))
+        every { todos.agents() } returns emptyList()
+
+        composeTestRule.setContent {
+            VisualAgentTheme(darkTheme = true, fontSize = 24) {
+                Box(Modifier.size(300.dp, 400.dp)) {
+                    TodoPanel(todos, ComposeModalRequester { }, LifecycleState())
+                }
+            }
+        }
+
+        composeTestRule.waitUntil {
+            composeTestRule.onAllNodesWithContentDescription("Edit todo").fetchSemanticsNodes().size == 1
+        }
+        val title = composeTestRule.onNodeWithText(description).assertIsDisplayed().getBoundsInRoot()
+        val status = composeTestRule.onNodeWithText("Completed").assertIsDisplayed().getBoundsInRoot()
+        val edit = composeTestRule.onNodeWithContentDescription("Edit todo").assertIsDisplayed().getBoundsInRoot()
+        val delete = composeTestRule.onNodeWithContentDescription("Delete todo").assertIsDisplayed().getBoundsInRoot()
+        assertTrue(title.right - title.left >= 180.dp)
+        assertTrue(status.bottom <= edit.top)
+        assertEquals(edit.top, delete.top)
+    }
 
     @Test
     fun `sub-agent card actions sit beside text with todo spacing at narrow and regular widths`() {
@@ -66,9 +94,10 @@ class ComposeEntryActionLayoutTest {
         every { todos.agents() } returns emptyList()
         val activity = mockk<ActivityPort>(relaxed = true)
         val width = mutableStateOf(480.dp)
+        val fontSize = mutableStateOf(14)
         val showTodos = mutableStateOf(false)
         composeTestRule.setContent {
-            MaterialTheme {
+            VisualAgentTheme(darkTheme = true, fontSize = fontSize.value) {
                 Box(Modifier.size(width.value, 400.dp).testTag("panel")) {
                     if (showTodos.value) {
                         TodoPanel(todos, ComposeModalRequester { }, LifecycleState())
@@ -113,6 +142,13 @@ class ComposeEntryActionLayoutTest {
             assertEquals(start.left - edit.right, running[1].left - running[0].right)
             assertEquals(edit.right - edit.left, running[0].right - running[0].left)
         }
+        composeTestRule.runOnIdle {
+            fontSize.value = 24
+            showTodos.value = false
+        }
+        val largeRole = composeTestRule.onNodeWithText(agent.role).getBoundsInRoot()
+        val largeActions = actionBounds("Pause sub-agent")
+        assertTrue(largeRole.bottom <= largeActions.first().top)
         coVerify(exactly = 2) { agents.pause(agent.id) }
         coVerify(exactly = 2) { agents.resume(agent.id) }
     }
