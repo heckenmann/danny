@@ -15,7 +15,9 @@ enum class CodexLoginStatus {
 
 /** Result of an explicitly confirmed Codex CLI account action. */
 data class CodexAccountActionResult(
+    /** Whether the CLI completed the requested account action successfully. */
     val successful: Boolean,
+    /** Message to display in the account action result. */
     val message: String,
 )
 
@@ -29,8 +31,11 @@ enum class CodexCliUpdateStatus {
 
 /** Installed and latest official Codex CLI versions shown in provider settings. */
 data class CodexCliVersionInfo(
+    /** Detected version of the installed Codex CLI, or null if unavailable. */
     val installedVersion: String?,
+    /** Latest official version returned by the release lookup, or null if unavailable. */
     val latestVersion: String?,
+    /** Outcome of comparing the installed version and official release. */
     val status: CodexCliUpdateStatus,
 )
 

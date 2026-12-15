@@ -270,7 +270,9 @@ class CodexCliProvider internal constructor(
         )
 
     private data class ResolvedCodexRequest(
+        /** Path to the Codex CLI executable chosen for the request. */
         val executable: Path,
+        /** Model name passed to the Codex CLI for this request. */
         val model: String,
     )
 
