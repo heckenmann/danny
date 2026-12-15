@@ -1,14 +1,17 @@
 package de.heckenmann.visualagent.config
 
 import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.WRITE
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Exercises profile copy and retry using only synthetic files in an isolated test directory. */
 class DannyProfileDirectoryMigrationTest {
@@ -61,7 +64,9 @@ class DannyProfileDirectoryMigrationTest {
 
         FileChannel.open(database, WRITE).use { channel ->
             channel.lock().use {
-                assertFailsWith<IllegalStateException> { DannyProfileDirectoryMigration().migrate(old, target) }
+                val error = assertFailsWith<DannyProfileMigrationFailure> { DannyProfileDirectoryMigration().migrate(old, target) }
+                assertEquals(DannyProfileMigrationFailure.Kind.LEGACY_RUNNING, error.kind)
+                assertTrue(error.userMessage().startsWith("Close Visual Agent"))
             }
         }
         assertFalse(Files.exists(target))
@@ -75,7 +80,78 @@ class DannyProfileDirectoryMigrationTest {
         Files.writeString(old.resolve("settings"), "old settings")
         val settings = Files.writeString(target.resolve("settings"), "Danny settings")
 
-        assertFailsWith<IllegalStateException> { DannyProfileDirectoryMigration().migrate(old, target) }
+        val failure = assertFailsWith<DannyProfileMigrationFailure> { DannyProfileDirectoryMigration().migrate(old, target) }
+        assertEquals(DannyProfileMigrationFailure.Kind.TARGET_EXISTS, failure.kind)
+        assertFalse(failure.userMessage().contains(target.toString()))
         assertEquals("Danny settings", Files.readString(settings))
+    }
+
+    @Test
+    fun `a terminated process leaves only a private stage that the next launch replaces`() {
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+        val staging = root.resolve(".Danny-profile-staging-v1")
+        val settings = Files.writeString(old.resolve("settings"), "old settings")
+        val child = startInterruptedCopy(old, target)
+        try {
+            assertTrue(child.waitFor(30, TimeUnit.SECONDS), "Migration child did not exit")
+            assertEquals(73, child.exitValue(), child.inputStream.bufferedReader().use { it.readText() })
+            assertTrue(Files.exists(staging.resolve("profile/partial")))
+            assertFalse(Files.exists(target))
+        } finally {
+            if (child.isAlive) child.destroyForcibly().waitFor(10, TimeUnit.SECONDS)
+        }
+
+        DannyProfileDirectoryMigration().migrate(old, target)
+
+        assertEquals("old settings", Files.readString(target.resolve(settings.fileName)))
+        assertEquals("old settings", Files.readString(settings))
+        assertFalse(Files.exists(target.resolve("partial")))
+        assertFalse(Files.exists(staging))
+    }
+
+    @Test
+    fun `an unrecognized staging directory is left untouched`() {
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+        val staging = Files.createDirectory(root.resolve(".Danny-profile-staging-v1"))
+        val unrelatedFile = Files.writeString(staging.resolve("notes"), "keep")
+
+        val failure = assertFailsWith<DannyProfileMigrationFailure> { DannyProfileDirectoryMigration().migrate(old, target) }
+
+        assertEquals(DannyProfileMigrationFailure.Kind.STAGING_CONFLICT, failure.kind)
+        assertEquals("keep", Files.readString(unrelatedFile))
+        assertFalse(Files.exists(target))
+    }
+
+    private fun startInterruptedCopy(
+        old: Path,
+        target: Path,
+    ): Process {
+        val executable = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
+        val java = Path.of(System.getProperty("java.home"), "bin", executable)
+        val classpath =
+            listOf(InterruptedCopy::class.java, DannyProfileDirectoryMigration::class.java, Unit::class.java)
+                .joinToString(File.pathSeparator) { Path.of(it.protectionDomain.codeSource.location.toURI()).toString() }
+        return ProcessBuilder(
+            java.toString(),
+            "-cp",
+            classpath,
+            InterruptedCopy::class.java.name,
+            old.toString(),
+            target.toString(),
+        ).redirectErrorStream(true).start()
+    }
+
+    /** Test-only child entry point that terminates the JVM without unwinding the migration. */
+    object InterruptedCopy {
+        /** Stops the child after the first synthetic file is staged. */
+        @JvmStatic
+        fun main(args: Array<String>) {
+            DannyProfileDirectoryMigration { _, staging ->
+                Files.writeString(staging.resolve("partial"), "incomplete")
+                Runtime.getRuntime().halt(73)
+            }.migrate(Path.of(args[0]), Path.of(args[1]))
+        }
     }
 }
