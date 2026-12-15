@@ -2,8 +2,11 @@ package de.heckenmann.visualagent.model
 
 /** Request-scoped image supplied to exactly one transient provider continuation. */
 data class ModelContinuationMedia(
+    /** Media type used for the provider attachment; the canvas collector accepts only PNG. */
     val mimeType: String,
+    /** Encoded image data attached to the next provider continuation. */
     val bytes: ByteArray,
+    /** Text sent alongside the image to explain the attachment to the model. */
     val prompt: String,
 )
 
