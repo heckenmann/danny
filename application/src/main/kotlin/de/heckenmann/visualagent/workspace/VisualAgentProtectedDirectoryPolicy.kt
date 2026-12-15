@@ -38,7 +38,7 @@ class VisualAgentProtectedDirectoryPolicy
 
         /** Resolves installed runtime paths without including an ancestor or descendant of a protected directory. */
         internal fun terminalRuntimeSources(targets: List<Path>): Map<Path, Path> {
-            val roots = protectedRoots()
+            val roots = protectedRoots() + setOf(serverDataRoot.toRealPath())
             return buildMap {
                 for (target in targets) {
                     val source =
