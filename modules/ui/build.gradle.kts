@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose)
-    id("visual-agent.ktlint-conventions")
+    alias(libs.plugins.ktlint)
     jacoco
 }
 
@@ -79,6 +79,17 @@ kotlin {
         )
         freeCompilerArgs.addAll("-Xjsr305=strict", "-Werror", "-Xjdk-release=${libs.versions.java.bytecode.get()}")
     }
+}
+
+ktlint {
+    version.set(
+        libs
+            .versions
+            .ktlint
+            .core
+            .get(),
+    )
+    android.set(false)
 }
 
 val generatedBranding = rootProject.tasks.named<GenerateBranding>("generateBranding")

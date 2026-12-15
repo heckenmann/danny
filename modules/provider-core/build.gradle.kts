@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.spring)
-    id("visual-agent.ktlint-conventions")
+    alias(libs.plugins.ktlint)
     jacoco
 }
 
@@ -59,3 +59,13 @@ kotlin {
     }
 }
 
+ktlint {
+    version.set(
+        libs
+            .versions
+            .ktlint
+            .core
+            .get(),
+    )
+    android.set(false)
+}
