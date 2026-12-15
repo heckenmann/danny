@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+  pull_request:
+    branches: [master]
+    types: [synchronize]
 
 concurrency:
   group: desktop-release-${{ github.ref }}
@@ -17,11 +20,12 @@ env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false
   ZULU_JDK_VERSION: "27.0.1.0.3+1"
   # Every Gradle invocation, including matrix packaging jobs, resolves the same candidate version.
-  ORG_GRADLE_PROJECT_releaseTag: ${{ github.event_name == 'push' && github.ref_name || '' }}
+  ORG_GRADLE_PROJECT_releaseTag: ${{ github.event_name == 'push' && github.ref_name || (github.event_name == 'pull_request' && 'v0.1.8') || '' }}
 
 jobs:
   verify:
     name: Verify release source
+    if: github.event_name != 'pull_request' || (github.event.pull_request.number == 729 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/issue-58-danny-rename')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -426,6 +430,12 @@ jobs:
 
       - name: Install, launch, and verify native package
         run: bash scripts/smoke-release-posix.sh linux "${{ matrix.kind }}" "artifact/visual-agent-${{ matrix.platform }}.${{ matrix.kind == 'appimage' && 'AppImage' || matrix.kind }}"
+
+      - name: Rehearse installed v0.1.7 to Danny upgrade
+        if: ${{ matrix.kind == 'deb' && github.event_name == 'pull_request' && github.event.pull_request.number == 729 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/issue-58-danny-rename' }}
+        run: |
+          apt-get install --yes ca-certificates curl
+          bash scripts/smoke-danny-deb-upgrade.sh artifact/visual-agent-linux-deb.deb
 
   smoke-linux-jar:
     name: Smoke Linux executable JAR
