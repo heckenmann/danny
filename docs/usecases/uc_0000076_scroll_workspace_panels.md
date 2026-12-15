@@ -1,8 +1,8 @@
-# UC-0000076: Scroll Workspace Panels with Arrow Buttons
+# UC-0000076: Scroll Workspace Panels
 
 ## Goal
 
-Let the user scroll the horizontal workspace row with clickable arrow buttons when the total panel width exceeds the visible viewport.
+Let the user scroll the horizontal workspace row with the mouse wheel or clickable arrow buttons when the total panel width exceeds the visible viewport.
 
 ## Primary Actor
 
@@ -45,6 +45,10 @@ Users can reach panels that are outside the current viewport quickly via click s
 
 ## Acceptance Criteria
 
+- Horizontal mouse-wheel deltas scroll the workspace row from anywhere over the workspace.
+- Shift plus a vertical mouse-wheel delta scrolls the workspace horizontally when the platform reports the axes separately.
+- Mouse back and forward buttons scroll the workspace left and right when the platform exposes them as pointer buttons.
+- An unmodified vertical mouse-wheel delta remains available to the panel under the pointer.
 - Left and right arrows appear only when the workspace row is wider than the viewport.
 - Clicking an arrow scrolls the row by a fixed step in the requested direction.
 - Pressing and holding an arrow scrolls the row continuously in that direction.
