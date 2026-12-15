@@ -71,15 +71,19 @@ class ConversationInputPlacementTest {
                 coEvery { snapshotAsync() } returns
                     SettingsSnapshot(automaticPromptInterpolation = true, followUpSuggestionsEnabled = false)
             }
+        val activityPort = mockk<ActivityPort>(relaxed = true)
+        val todoPort = mockk<TodoPort>(relaxed = true)
+        val suggestionPort = mockk<ConversationSuggestionPort>(relaxed = true)
+        val inFlight = InFlightStateHolder()
         composeTestRule.setContent {
             MaterialTheme {
                 ConversationPanel(
                     modalRequester = ComposeModalRequester { },
-                    inFlight = InFlightStateHolder(),
-                    activityPort = mockk(relaxed = true),
-                    todoPort = mockk(relaxed = true),
+                    inFlight = inFlight,
+                    activityPort = activityPort,
+                    todoPort = todoPort,
                     conversationPort = conversation,
-                    suggestionPort = mockk(relaxed = true),
+                    suggestionPort = suggestionPort,
                     settingsPort = settings,
                 )
             }
