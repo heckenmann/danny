@@ -434,12 +434,6 @@ tasks.register("ktlintJavadocCheck") {
     }
 }
 
-tasks.named("ktlintCheck") {
-    dependsOn("ktlintJavadocCheck")
-    dependsOn("unusedCodeCheck")
-    dependsOn("productionSuppressionCheck")
-}
-
 tasks.named("build") {
     dependsOn("ktlintFormat")
 }
@@ -512,6 +506,7 @@ tasks.register("locAndPackageSizeCheck") {
 }
 
 tasks.named("check") {
+    dependsOn("ktlintJavadocCheck")
     dependsOn("locAndPackageSizeCheck")
     dependsOn("unusedCodeCheck")
     dependsOn("desktopApiUsageCheck")
