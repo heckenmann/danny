@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.spring)
-    alias(libs.plugins.ktlint)
+    id("visual-agent.ktlint-conventions")
     jacoco
 }
 
@@ -202,17 +202,6 @@ kotlin {
 tasks.register<Copy>("copyAllDependencies") {
     from(configurations.compileClasspath, configurations.runtimeClasspath)
     into(rootProject.projectDir.resolve("lib"))
-}
-
-ktlint {
-    version.set(
-        libs
-            .versions
-            .ktlint
-            .core
-            .get(),
-    )
-    android.set(false)
 }
 
 val kotlinMainSourceRoots =

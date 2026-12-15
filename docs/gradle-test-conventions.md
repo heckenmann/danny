@@ -12,5 +12,11 @@ launch actual desktop windows retain their separate display setup.
 
 New root-project modules inherit the convention. Apply the plugin explicitly
 when opting in elsewhere. Build-logic bytecode uses the root version catalog;
-the application Kotlin toolchain and KtLint configuration are unchanged in
-this phase.
+the application Kotlin toolchain remains module-owned.
+
+## Formatting
+
+Kotlin modules opt in to `visual-agent.ktlint-conventions`. The convention uses
+both KtLint versions from the root catalog and retains the non-Android rule mode.
+Existing `ktlintCheck` and `ktlintFormat` task paths, root check wiring, version
+constraints, and module-specific task configuration are unchanged.

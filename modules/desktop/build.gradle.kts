@@ -27,7 +27,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose)
-    alias(libs.plugins.ktlint)
+    id("visual-agent.ktlint-conventions")
     alias(libs.plugins.spring.boot)
     jacoco
 }
@@ -1175,17 +1175,6 @@ kotlin {
         )
         freeCompilerArgs.addAll("-Xjsr305=strict", "-Werror", "-Xjdk-release=${libs.versions.java.bytecode.get()}")
     }
-}
-
-ktlint {
-    version.set(
-        libs
-            .versions
-            .ktlint
-            .core
-            .get(),
-    )
-    android.set(false)
 }
 
 tasks.named<BaseKtLintCheckTask>("runKtlintCheckOverMainSourceSet") {
