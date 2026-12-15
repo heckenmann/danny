@@ -106,6 +106,7 @@ data class AgentConfig(
     val enabledCapabilities: Set<String> = setOf("CHAT"),
     val capabilityModels: Map<String, String> = emptyMap(),
 ) {
+    /** Provides the role templates used by agent creation and transport clients. */
     companion object {
         /** Configurations offered by the agent creation dialog. */
         val templates: Map<String, AgentConfig> =

@@ -15,17 +15,15 @@ complexity:
     active: true
     allowedLines: 60
 
-# Inventory the new declarations before retiring the legacy check. Complexity stays fail-closed.
+# Public API documentation applies only to handwritten production sources.
 comments:
   active: true
   excludes: ['**/src/test/**']
   UndocumentedPublicClass:
     active: true
-    severity: warning
     searchInNestedClass: true
     searchInInnerClass: true
     searchInInnerObject: true
     searchInInnerInterface: true
   UndocumentedPublicFunction:
     active: true
-    severity: warning

@@ -14,6 +14,7 @@ enum class ModelCapability {
     TOOLS,
     ;
 
+    /** Maps provider metadata to the capabilities understood by the application. */
     companion object {
         /** Normalizes provider-reported capability strings without dropping unknown metadata. */
         fun fromProviderValue(raw: String): ModelCapability? = entries.firstOrNull { it.name.lowercase() == capabilityKey(raw) }

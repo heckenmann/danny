@@ -81,6 +81,70 @@ jobs:
           path: build/reports/detekt/complexity.xml
           if-no-files-found: error
 
+      - name: Verify the KDoc visibility and source boundaries
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 737 && github.event.pull_request.head.ref == 'codex/issue-704-detekt-kdoc' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=modules/ui/src
+          pkg=de/heckenmann/visualagent/ui/application
+          probe="$src/main/kotlin/$pkg/KDocVisibilityProbe.kt"
+          generated="$src/main/kotlin/$pkg/generated/KDocGeneratedProbe.kt"
+          test_probe="$src/test/kotlin/$pkg/KDocTestProbe.kt"
+          test ! -e "$probe" && test ! -e "$generated" && test ! -e "$test_probe"
+          log="$(mktemp)"
+          trap 'rm -f -- "$probe" "$generated" "$test_probe" "$log"' EXIT
+          mkdir -p "$(dirname "$generated")" "$(dirname "$test_probe")"
+          cat >"$probe" <<'KOTLIN'
+          package de.heckenmann.visualagent.ui.application
+
+          class KDocImplicitProbe(private val store: String)
+
+          public class KDocExplicitProbe
+
+          /** Hosts a nested declaration whose visibility defaults to public. */
+          class KDocDocumentedHost {
+              class KDocNestedProbe
+          }
+
+          interface KDocPublicInterfaceProbe
+
+          object KDocPublicObjectProbe
+
+          fun kdocPublicFunctionProbe(): String = "probe"
+
+          /** Documents what the function returns. */
+          fun kdocDocumentedFunctionProbe(): String = "probe"
+
+          internal class KDocInternalProbe {
+              class KDocHiddenNestedProbe
+
+              fun kdocHiddenMemberProbe(): Int = 0
+          }
+
+          private fun kdocPrivateFunctionProbe(): String = "probe"
+          KOTLIN
+          printf '%s\n' 'package de.heckenmann.visualagent.ui.application.generated' 'class KDocGeneratedProbe' >"$generated"
+          printf '%s\n' 'package de.heckenmann.visualagent.ui.application' 'class KDocTestProbe' >"$test_probe"
+          if ./gradlew :check --no-daemon --continue >"$log" 2>&1; then
+            echo "check accepted the undocumented public declarations"
+            exit 1
+          fi
+          grep -F "Execution failed for task ':detekt'." "$log" || { tail -100 "$log"; exit 1; }
+          findings="$(grep -E 'KDocVisibilityProbe\.kt:[0-9]+:[0-9]+ .*\[UndocumentedPublic(Class|Function)\]' "$log")"
+          printf '%s\n' "$findings"
+          for symbol in KDocImplicitProbe KDocExplicitProbe KDocNestedProbe KDocPublicInterfaceProbe KDocPublicObjectProbe kdocPublicFunctionProbe; do
+            if ! grep -F "$symbol" <<<"$findings"; then
+              echo "Missing expected finding for $symbol"
+              exit 1
+            fi
+          done
+          test "$(wc -l <<<"$findings")" -eq 6
+          if grep -E 'KDoc(Generated|Test)Probe\.kt:[0-9]+:[0-9]+ .*\[UndocumentedPublic(Class|Function)\]' "$log"; then
+            echo "A generated or test source was checked for KDoc"
+            exit 1
+          fi
+
   release-contracts:
     # Keep the existing required status without a second Gradle invocation.
     name: Release workflow contracts

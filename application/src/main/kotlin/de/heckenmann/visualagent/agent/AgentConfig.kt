@@ -74,6 +74,7 @@ data class AgentConfig(
         )
     }
 
+    /** Supplies reusable timeout, retry, and memory settings for named agent roles. */
     companion object {
         /**
          * Pre-built templates for common agent types.

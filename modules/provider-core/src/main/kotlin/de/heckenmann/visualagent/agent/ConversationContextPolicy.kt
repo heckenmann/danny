@@ -15,6 +15,7 @@ enum class ConversationContextPolicy {
     AUDIT_ONLY,
     ;
 
+    /** Selects a history-context policy when a caller supplies only a message role. */
     companion object {
         /** Selects a safe default policy for legacy callers that do not provide one. */
         fun forRole(role: String): ConversationContextPolicy =

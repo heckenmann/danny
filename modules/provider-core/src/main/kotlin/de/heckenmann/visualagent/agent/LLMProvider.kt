@@ -48,6 +48,7 @@ interface LLMProvider {
      */
     fun chatReactive(request: ChatRequestContext): Mono<ChatResponse> = chatReactive(request.messages)
 
+    /** Streams provider response chunks for a prepared list of messages. */
     fun streamReactive(messages: List<Message>): Flux<ChatResponse>
 
     /**

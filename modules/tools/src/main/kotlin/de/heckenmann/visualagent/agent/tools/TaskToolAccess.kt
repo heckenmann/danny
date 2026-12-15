@@ -65,6 +65,7 @@ class TaskToolAccess(
         require(input["id"] == null) { "TASK_SCOPE_DENIED: Use an explicit path instead of an opaque file identifier" }
     }
 
+    /** Defines which tools may run when a task is restricted to specific resources. */
     companion object {
         /**
          * A scoped task may only use file operations with checked paths or tools that cannot

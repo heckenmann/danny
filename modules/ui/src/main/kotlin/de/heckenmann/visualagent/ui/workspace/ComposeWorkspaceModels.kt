@@ -84,6 +84,7 @@ data class ComposeWorkspaceWindowBounds(
             height = height.coerceAtLeast(MIN_HEIGHT),
         )
 
+    /** Defines the minimum widths accepted by the workspace panel layout. */
     companion object {
         /** Minimum workspace panel width used by the Compose workspace. */
         const val MIN_WIDTH: Int = 280

@@ -326,114 +326,6 @@ tasks.register("useCaseDocumentationCheck") {
     }
 }
 
-tasks.register("ktlintJavadocCheck") {
-    group = "verification"
-    description = "Checks that public Kotlin declarations have KDoc/Javadoc comments."
-    doLast {
-        val visibilityRegex = Regex("""\b(private|internal|protected)\b""")
-        val declarationRegex =
-            Regex(
-                """^\s*(?:public\s+)?(?:abstract\s+|open\s+|final\s+|sealed\s+|data\s+|enum\s+|annotation\s+|suspend\s+|tailrec\s+|infix\s+|operator\s+|inline\s+|external\s+|const\s+)*?(class|interface|object|fun|val|var)\b""",
-            )
-        val enumClassRegex = Regex("""^\s*(?:public\s+)?enum\s+class\b""")
-        val dataClassRegex = Regex("""^\s*(?:public\s+)?data\s+class\b""")
-        val sealedClassRegex = Regex("""^\s*(?:public\s+)?sealed\s+class\b""")
-        val annotationClassRegex = Regex("""^\s*(?:public\s+)?annotation\s+class\b""")
-        val hiddenTypeRegex =
-            Regex(
-                """^\s*(?:private|internal|protected)\s+(?:abstract\s+|open\s+|final\s+|sealed\s+|data\s+|enum\s+|annotation\s+)*(class|interface|object)\b""",
-            )
-        val kdocStartRegex = Regex("""^\s*/\*\*""")
-        val violations = mutableListOf<String>()
-        kotlinMainSourceRoots
-            .filter { Files.exists(it) }
-            .forEach { root ->
-                Files.walk(root).use { stream ->
-                    stream
-                        .filter { Files.isRegularFile(it) && it.extension == "kt" }
-                        .forEach { file ->
-                            val lines = Files.readAllLines(file)
-                            var braceDepth = 0
-                            var pendingHiddenType = false
-                            val hiddenTypeDepths = mutableListOf<Int>()
-                            lines.forEachIndexed { index, line ->
-                                val trimmed = line.trim()
-                                hiddenTypeDepths.removeAll { it > braceDepth }
-                                val insideHiddenType = hiddenTypeDepths.isNotEmpty()
-                                val opens = line.count { it == '{' }
-                                val closes = line.count { it == '}' }
-                                if ((pendingHiddenType || hiddenTypeRegex.containsMatchIn(trimmed)) && opens > 0) {
-                                    hiddenTypeDepths += braceDepth + 1
-                                    pendingHiddenType = false
-                                } else if (hiddenTypeRegex.containsMatchIn(trimmed)) {
-                                    pendingHiddenType = true
-                                }
-                                braceDepth += opens - closes
-                                if (insideHiddenType) return@forEachIndexed
-                                if (trimmed.startsWith("@")) return@forEachIndexed
-                                val isDeclaration =
-                                    declarationRegex.containsMatchIn(trimmed) ||
-                                        enumClassRegex.containsMatchIn(trimmed) ||
-                                        dataClassRegex.containsMatchIn(trimmed) ||
-                                        sealedClassRegex.containsMatchIn(trimmed) ||
-                                        annotationClassRegex.containsMatchIn(trimmed)
-                                if (!isDeclaration) return@forEachIndexed
-                                val declarationType =
-                                    declarationRegex
-                                        .find(trimmed)
-                                        ?.groupValues
-                                        ?.getOrNull(1)
-                                        .orEmpty()
-                                if (visibilityRegex.containsMatchIn(trimmed)) return@forEachIndexed
-                                if (trimmed.startsWith("override ")) return@forEachIndexed
-                                // Enforce KDoc for both explicit and implicit public API declarations.
-                                // Kotlin declarations are public by default unless private/internal/protected.
-                                if (declarationType == "val" || declarationType == "var") return@forEachIndexed
-                                val hasKdoc =
-                                    run {
-                                        var cursor = index - 1
-                                        while (cursor >= 0) {
-                                            val candidate = lines[cursor].trim()
-                                            if (candidate.isEmpty()) {
-                                                cursor--
-                                                continue
-                                            }
-                                            if (candidate.startsWith("@")) {
-                                                cursor--
-                                                continue
-                                            }
-                                            if (kdocStartRegex.containsMatchIn(candidate)) return@run true
-                                            if (candidate.endsWith("*/")) {
-                                                var blockCursor = cursor - 1
-                                                while (blockCursor >= 0) {
-                                                    val blockLine = lines[blockCursor].trim()
-                                                    if (blockLine.startsWith("/**")) return@run true
-                                                    if (blockLine.startsWith("/*")) return@run false
-                                                    blockCursor--
-                                                }
-                                            }
-                                            return@run false
-                                        }
-                                        return@run false
-                                    }
-                                if (!hasKdoc) {
-                                    violations += "${file.toAbsolutePath()}:${index + 1} Missing KDoc for public declaration"
-                                }
-                            }
-                        }
-                }
-            }
-        if (violations.isNotEmpty()) {
-            error(
-                buildString {
-                    appendLine("KDoc check failed with ${violations.size} violation(s):")
-                    violations.forEach { appendLine(it) }
-                },
-            )
-        }
-    }
-}
-
 tasks.named("build") {
     dependsOn("ktlintFormat")
 }
@@ -506,7 +398,6 @@ tasks.register("locAndPackageSizeCheck") {
 }
 
 tasks.named("check") {
-    dependsOn("ktlintJavadocCheck")
     dependsOn("locAndPackageSizeCheck")
     dependsOn("unusedCodeCheck")
     dependsOn("desktopApiUsageCheck")

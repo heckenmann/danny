@@ -63,6 +63,7 @@ class AppConfig private constructor() {
     @Volatile
     private var preferenceStore: PreferenceStore? = null
 
+    /** Provides the shared application configuration and its persisted preference keys. */
     companion object {
         /** Singleton instance of AppConfig. */
         val instance: AppConfig by lazy { AppConfig().reload() }

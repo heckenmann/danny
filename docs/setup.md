@@ -163,7 +163,7 @@ release version propagation, local/manual defaults, invalid tags, and workflow p
 
 Additional enforced checks in current build:
 
-- `ktlintJavadocCheck` (public declaration KDoc guard)
+- `detekt` (public production KDoc and Kotlin complexity)
 - `unusedCodeCheck` (flags removable unused private declarations)
 - `locAndPackageSizeCheck` (blocking file/package size limit)
 
