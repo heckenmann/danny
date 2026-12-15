@@ -40,6 +40,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           lfs: true
+          fetch-depth: 4
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -72,6 +73,48 @@ jobs:
 
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
+
+      # Temporary paired timing sample; remove before review.
+      - name: Compare composer fixtures in fresh test workers
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 731 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/issue-636-ci-runtime'
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture=modules/ui/src/test/kotlin/de/heckenmann/visualagent/ui/conversation/input/ConversationInputPlacementTest.kt
+          before=e9b11a88be29d9c40b13d5e5b89a6464d83eeb36
+          trap 'git restore --source=HEAD -- "$fixture"' EXIT
+          gradle_command=(env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew --no-daemon --build-cache --max-workers=4 --info :ui:test)
+          filters=(--tests '*ui.conversation.input.ConversationEscapeTest' --tests '*ui.conversation.input.ConversationInputPlacementTest')
+          for profile in before-1 after-1 after-2 before-2; do
+            case "$profile" in
+              before-*) git show "$before:$fixture" > "$fixture" ;;
+              after-*) git restore --source=HEAD -- "$fixture" ;;
+            esac
+            printf '::group::%s fresh test worker\n' "$profile"
+            SECONDS=0
+            "${gradle_command[@]}" --rerun "${filters[@]}"
+            printf 'fresh-worker Gradle invocation: %ss\n' "$SECONDS"
+            python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          reports = Path('modules/ui/build/test-results/test')
+          suites = [ET.parse(p).getroot() for p in reports.glob('TEST-*.xml')]
+          assert {root.attrib['name'].split('.')[-1] for root in suites} == {
+              'ConversationEscapeTest', 'ConversationInputPlacementTest',
+          }
+          for root in suites:
+              print(f"{root.attrib['name']}: suite {root.attrib['time']}s")
+              for case in root.findall('testcase'):
+                  print(f"  {case.attrib['name']}: {case.attrib['time']}s")
+          PY
+            printf '::endgroup::\n'
+            printf '::group::%s warm Gradle inputs\n' "$profile"
+            SECONDS=0
+            "${gradle_command[@]}" "${filters[@]}"
+            printf 'warm Gradle invocation: %ss\n' "$SECONDS"
+            printf '::endgroup::\n'
+          done
 
   release-contracts:
     # Keep the existing required status without a second Gradle invocation.
