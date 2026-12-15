@@ -6,28 +6,36 @@ import java.nio.file.Path
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Preserves independent release checks, offscreen gates, native process checks, and toolchain contracts. */
+/** Preserves release checks, offscreen gates, native process checks, and toolchain contracts. */
 class SmokeWorkflowContractTest {
     private val repository = Path.of(System.getProperty("release.tools.repository"))
 
     private fun read(name: String): String = Files.readString(repository.resolve(name))
 
     @Test
-    fun `release contracts run independently with the complete Kotlin test suites`() {
+    fun `release contracts share the complete Kotlin test gate and retain a blocking status`() {
         val workflow = read(".github/workflows/test.yml")
         val jobs =
             Regex("(?ms)^  ([a-z-]+):\\n(.*?)(?=^  [a-z-]+:|\\z)").findAll(workflow).associate {
                 it.groupValues[1] to
                     it.groupValues[2]
             }
+        val gradleJob = jobs.getValue("test")
         val contracts = jobs.getValue("release-contracts")
-        assertTrue(contracts.contains("./gradlew :release-tools:test :release-tools:releaseIntegrationTest"))
-        assertFalse(Regex("(?m)^    needs:").containsMatchIn(contracts))
-        listOf("cache-read-only: true", "gradle/actions/wrapper-validation", "java-version: ${'$'}{{ env.ZULU_JDK_VERSION }}").forEach {
-            assertTrue(contracts.contains(it))
+        val releaseTasks = listOf(":release-tools:test", ":release-tools:releaseIntegrationTest")
+        releaseTasks.forEach { task ->
+            assertTrue(gradleJob.contains(task), task)
+            assertTrue(workflow.split(task).size == 2, task)
         }
+        assertTrue(contracts.contains("needs: test"))
+        assertTrue(contracts.contains("if: ${'$'}{{ always() }}"))
+        assertTrue(contracts.contains("TEST_RESULT: ${'$'}{{ needs.test.result }}"))
+        assertTrue(contracts.contains("test \"${'$'}TEST_RESULT\" = success"))
+        assertFalse(contracts.contains("./gradlew"))
+        assertTrue(gradleJob.contains("gradle/actions/wrapper-validation"))
+        assertTrue(gradleJob.contains("java-version: ${'$'}{{ env.ZULU_JDK_VERSION }}"))
         assertTrue(workflow.contains("ZULU_JDK_VERSION: \"27.0.1.0.3+1\""))
-        assertTrue(jobs.getValue("test").contains("timeout-minutes: 30"))
+        assertTrue(gradleJob.contains("timeout-minutes: 30"))
     }
 
     @Test

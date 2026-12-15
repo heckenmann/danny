@@ -71,48 +71,20 @@ jobs:
         uses: gradle/actions/wrapper-validation@v6.5.0
 
       - name: Run offscreen tests without a display server
-        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
   release-contracts:
+    # Keep the existing required status without a second Gradle invocation.
     name: Release workflow contracts
+    needs: test
+    if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-        with:
-          lfs: true
-          persist-credentials: false
-
-      - name: Set up Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: zulu
-          java-version: ${{ env.ZULU_JDK_VERSION }}
-
-      - name: Read Gradle wrapper version
-        id: gradle_wrapper
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
-          test -n "$version"
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6.5.0
-        with:
-          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
-          cache-read-only: true
-
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version "${{ steps.gradle_wrapper.outputs.version }}"
-
-      - name: Validate generated Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v6.5.0
-
-      - name: Verify offscreen and native smoke workflow contracts
-        run: ./gradlew :release-tools:test :release-tools:releaseIntegrationTest --no-daemon
+      - name: Require the shared Gradle verification to pass
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$TEST_RESULT" = success
 
   package-smoke:
     name: Package and launch
