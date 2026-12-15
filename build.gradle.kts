@@ -296,9 +296,9 @@ val buildConsistencyCheck =
     tasks.register("buildConsistencyCheck") {
         group = "verification"
         description = "Checks generated branding, centralized versions, and compiler/toolchain compatibility."
+        dependsOn(verifyJavaToolchains)
         dependsOn(
             verifyGeneratedBranding,
-            verifyJavaToolchains,
             "verifyCentralizedVersions",
             "verifyKtlintCompilerCompatibility",
         )
