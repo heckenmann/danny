@@ -3,6 +3,8 @@ import com.github.jk1.license.render.ExtendedJsonReportRenderer
 import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
 import de.heckenmann.visualagent.gradle.GenerateBranding
+import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.FailOnSeverity
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.testing.Test
@@ -15,10 +17,34 @@ plugins {
     jacoco
     id("visual-agent.test-conventions") apply false
     alias(libs.plugins.license.report)
+    alias(libs.plugins.detekt)
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.kotlin.spring) apply false
     alias(libs.plugins.kotlin.compose) apply false
+}
+
+// Measure existing complexity before adopting thresholds and turning on the failure gate.
+detekt {
+    toolVersion = libs.versions.detekt.get()
+    source.setFrom(
+        subprojects.map { module ->
+            module.fileTree("src") {
+                include("main/kotlin/**/*.kt", "test/kotlin/**/*.kt")
+                exclude("**/generated/**")
+            }
+        },
+    )
+    config.setFrom(layout.projectDirectory.file("config/detekt/complexity.yml"))
+    basePath.set(layout.projectDirectory.asFile)
+    failOnSeverity = FailOnSeverity.Never
+}
+
+tasks.named<Detekt>("detekt") {
+    reports {
+        checkstyle.required.set(true)
+        checkstyle.outputLocation.set(layout.buildDirectory.file("reports/detekt/complexity.xml"))
+    }
 }
 
 // Use one JDK for build/test/runtime while keeping Java and Kotlin API/bytecode targets aligned.

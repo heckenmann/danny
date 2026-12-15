@@ -1,0 +1,16 @@
+# Initial inventory thresholds; review the reported findings before adopting a baseline.
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  active: true
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 14
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 4
+  LongMethod:
+    active: true
+    allowedLines: 60
