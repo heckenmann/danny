@@ -70,6 +70,18 @@ jobs:
       - name: Validate generated Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6.5.0
 
+      - name: Generate the review-only Detekt baseline candidate
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 736 && github.event.pull_request.head.ref == 'codex/issue-687-detekt-complexity' && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: ./gradlew :detektBaseline --no-daemon
+
+      - name: Retain the review-only Detekt baseline candidate
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 736 && github.event.pull_request.head.ref == 'codex/issue-687-detekt-complexity' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: detekt-complexity-baseline-candidate
+          path: build/reports/detekt/complexity-baseline-candidate.xml
+          if-no-files-found: error
+
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
