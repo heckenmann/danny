@@ -1,0 +1,278 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:AgentConversationHistoryOps.kt:AgentConversationHistoryOps$fun recordToolCall: Unit</ID>
+    <ID>CyclomaticComplexMethod:AgentManagerConversationStreamingOps.kt:AgentManagerConversationStreamingOps$suspend fun streamMessage: String</ID>
+    <ID>CyclomaticComplexMethod:AgentTodoTrigger.kt:AgentTodoTrigger$fun trigger</ID>
+    <ID>CyclomaticComplexMethod:AnnotatedToolInput.kt:private fun fieldSchema: JsonObject</ID>
+    <ID>CyclomaticComplexMethod:AnnotatedToolInput.kt:private fun typeSchema: JsonObject</ID>
+    <ID>CyclomaticComplexMethod:AppConfig.kt:AppConfig$private fun loadFromDatabase</ID>
+    <ID>CyclomaticComplexMethod:AppConfigPersistenceBinder.kt:AppConfigPersistenceBinder$@PostConstruct fun bind</ID>
+    <ID>CyclomaticComplexMethod:CanvasBatchInputValidation.kt:internal fun CanvasBatchOperation.required: Double</ID>
+    <ID>CyclomaticComplexMethod:CanvasBatchOperations.kt:internal fun CanvasSnapshot.applyBatchOperation: CanvasSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasConnectorGeometry.kt:internal fun InMemoryCanvasService.applyCanvasConnectorEdit: CanvasSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasDesktopEdits.kt:internal fun CanvasSnapshot.applyDesktopEdit: CanvasSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasDesktopEdits.kt:private fun CanvasFigureSnapshot.transformed: CanvasFigureSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasDesktopEdits.kt:private fun List&lt;CanvasFigureSnapshot&gt;.reorder: List&lt;CanvasFigureSnapshot&gt;</ID>
+    <ID>CyclomaticComplexMethod:CanvasDocumentCodec.kt:CanvasDocumentCodec$fun decode: CanvasDocument</ID>
+    <ID>CyclomaticComplexMethod:CanvasEditResolution.kt:internal fun InMemoryCanvasService.resolveCanvasEdit: CanvasEdit</ID>
+    <ID>CyclomaticComplexMethod:CanvasGeometry.kt:CanvasGeometry$fun describe: JsonObject</ID>
+    <ID>CyclomaticComplexMethod:CanvasGeometry.kt:CanvasGeometry$private fun figureBounds: Bounds</ID>
+    <ID>CyclomaticComplexMethod:CanvasLayerManager.kt:@Composable internal fun CanvasLayerManager</ID>
+    <ID>CyclomaticComplexMethod:CanvasLayerModel.kt:internal fun CanvasSnapshot.canvasLayers: List&lt;CanvasLayerRow&gt;</ID>
+    <ID>CyclomaticComplexMethod:CanvasLayoutContrast.kt:CanvasLayoutContrast$fun inspect: CanvasContrastResult</ID>
+    <ID>CyclomaticComplexMethod:CanvasLayoutGeometry.kt:internal fun CanvasFigureSnapshot.layoutBounds: CanvasGeometryBounds</ID>
+    <ID>CyclomaticComplexMethod:CanvasLayoutValidator.kt:CanvasLayoutValidator$fun validate: CanvasLayoutValidationReport</ID>
+    <ID>CyclomaticComplexMethod:CanvasLayoutValidator.kt:CanvasLayoutValidator$private fun isExpectedRelationship: Boolean</ID>
+    <ID>CyclomaticComplexMethod:CanvasMindMapDesktopEdits.kt:internal fun InMemoryCanvasService.applyMindMapDesktopEdit: CanvasSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasMindMapOperations.kt:private fun CanvasMindMap.apply: CanvasMindMap</ID>
+    <ID>CyclomaticComplexMethod:CanvasPanelSession.kt:CanvasPanelSession$private fun showSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasPanelSession.kt:CanvasPanelSession$suspend fun applyViewRequests</ID>
+    <ID>CyclomaticComplexMethod:CanvasPngRenderer.kt:CanvasPngRenderer$private fun drawSegment</ID>
+    <ID>CyclomaticComplexMethod:CanvasSelectionActions.kt:@Composable internal fun CanvasSelectionActions</ID>
+    <ID>CyclomaticComplexMethod:CanvasSelectionOperations.kt:internal fun InMemoryCanvasService.applyCanvasSelectionOperation: CanvasSnapshot</ID>
+    <ID>CyclomaticComplexMethod:CanvasSelectionOperations.kt:private fun InMemoryCanvasService.alignSelection</ID>
+    <ID>CyclomaticComplexMethod:CanvasStyleActions.kt:@Composable internal fun CanvasStyleActions</ID>
+    <ID>CyclomaticComplexMethod:CanvasTool.kt:CanvasTool$override fun execute: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:CanvasToolQuery.kt:CanvasToolQuery$fun query: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:CanvasToolSelectionActions.kt:internal fun CanvasToolPort.setStyle: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:CodexAppServerChatModel.kt:CodexAppServerChatModel$private fun streamReactiveInternal: Flux&lt;SpringChatResponse&gt;</ID>
+    <ID>CyclomaticComplexMethod:ComposeCanvasPanel.kt:@Composable internal fun CanvasPanel</ID>
+    <ID>CyclomaticComplexMethod:ComposeCanvasSurface.kt:@Composable internal fun CanvasSurface</ID>
+    <ID>CyclomaticComplexMethod:ComposeCanvasSurface.kt:@Composable private fun CanvasInlineTextEditor</ID>
+    <ID>CyclomaticComplexMethod:ComposeConversationPanel.kt:@Composable internal fun ConversationPanel</ID>
+    <ID>CyclomaticComplexMethod:ComposeConversationPanelControls.kt:@Composable internal fun ConversationInputArea</ID>
+    <ID>CyclomaticComplexMethod:ComposeDirectAuthorizationControls.kt:@Composable internal fun DirectAuthorizationControls</ID>
+    <ID>CyclomaticComplexMethod:ComposeModalHost.kt:@Composable fun ComposeModalHost</ID>
+    <ID>CyclomaticComplexMethod:ComposeOnboardingNavigation.kt:@Composable internal fun OnboardingNavigation</ID>
+    <ID>CyclomaticComplexMethod:ComposeOnboardingWizard.kt:@Composable fun ComposeOnboardingWizard</ID>
+    <ID>CyclomaticComplexMethod:ComposeSkillsPanel.kt:@Composable internal fun SkillsPanel</ID>
+    <ID>CyclomaticComplexMethod:ComposeStartupHost.kt:@Composable private fun ComposeStartupHost</ID>
+    <ID>CyclomaticComplexMethod:ComposeSubAgentDetailsEditor.kt:@Composable internal fun SubAgentDetailsEditor</ID>
+    <ID>CyclomaticComplexMethod:ComposeTodoPanel.kt:@Composable internal fun TodoPanel</ID>
+    <ID>CyclomaticComplexMethod:ComposeToolMessageRow.kt:@Composable internal fun ToolMessageRow</ID>
+    <ID>CyclomaticComplexMethod:ComposeWorkspaceComponents.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun ComposeSplitWorkspace</ID>
+    <ID>CyclomaticComplexMethod:ComposeWorkspaceEdgeScroll.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun workspaceEdgeScrollModifier: Modifier</ID>
+    <ID>CyclomaticComplexMethod:ComposeWorkspacePanelReveal.kt:@Composable internal fun PositionWorkspacePanels: Boolean</ID>
+    <ID>CyclomaticComplexMethod:ComposeWorkspacePanelReveal.kt:private suspend fun LazyListState.positionWorkspacePanel</ID>
+    <ID>CyclomaticComplexMethod:ConversationMediaResolver.kt:PublicImageAddressPolicy$private fun isPublicIpv4: Boolean</ID>
+    <ID>CyclomaticComplexMethod:ConversationModelPicker.kt:@Composable internal fun ConversationModelPicker</ID>
+    <ID>CyclomaticComplexMethod:ConversationSuggestionController.kt:ConversationSuggestionController$private fun scheduleLocked</ID>
+    <ID>CyclomaticComplexMethod:ConversationTimelineItem.kt:internal fun buildConversationTimeline: List&lt;ConversationTimelineItem&gt;</ID>
+    <ID>CyclomaticComplexMethod:ConversationToolLiveState.kt:ConversationToolLiveState$fun accept</ID>
+    <ID>CyclomaticComplexMethod:CoordinatorFixture.kt:internal fun buildFixture: CoordinatorFixture</ID>
+    <ID>CyclomaticComplexMethod:CuratedBundleEvidence.kt:internal fun curatedBundleEvidence: Map&lt;String, JsonObject&gt;</ID>
+    <ID>CyclomaticComplexMethod:DirectProviderErrors.kt:DirectProviderErrors$fun safe: Throwable</ID>
+    <ID>CyclomaticComplexMethod:EndpointCertificateReview.kt:@Composable private fun EndpointCertificateReview</ID>
+    <ID>CyclomaticComplexMethod:JavaScriptBatchBridge.kt:JavaScriptBatchBridge$fun callMany: Any</ID>
+    <ID>CyclomaticComplexMethod:LiveTextDiff.kt:internal fun liveTextPieces: List&lt;LiveTextPiece&gt;?</ID>
+    <ID>CyclomaticComplexMethod:MainAgentContextAssembler.kt:MainAgentContextAssembler$private fun summarize: List&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:MainAgentMemoryEditor.kt:@Composable internal fun MainAgentMemoryEditor</ID>
+    <ID>CyclomaticComplexMethod:ModelCapability.kt:OpenAiModelCapabilities$fun infer: Set&lt;ModelCapability&gt;</ID>
+    <ID>CyclomaticComplexMethod:PromptInterpolationController.kt:PromptInterpolationController$private fun start</ID>
+    <ID>CyclomaticComplexMethod:ProviderCatalogService.kt:ProviderCatalogService$fun resolve: ResolvedModelConfig</ID>
+    <ID>CyclomaticComplexMethod:ProviderErrorMessages.kt:ProviderErrorMessages$fun userFacingError: ProviderUserFacingError</ID>
+    <ID>CyclomaticComplexMethod:ProviderManagementPanel.kt:@Composable internal fun ProviderManagementPanel</ID>
+    <ID>CyclomaticComplexMethod:ProviderTurnAccumulator.kt:ProviderTurnAccumulator$fun merge: ProviderTurnResponse</ID>
+    <ID>CyclomaticComplexMethod:RecipientBundleFiles.kt:internal fun recipientLegalFiles: List&lt;BundleEntry&gt;</ID>
+    <ID>CyclomaticComplexMethod:RequestContextBudgeter.kt:RequestContextBudgeter$fun fitPrompt: Prompt</ID>
+    <ID>CyclomaticComplexMethod:RequestContextBudgeter.kt:RequestContextBudgeter$private fun fitInternal: ChatRequestContext</ID>
+    <ID>CyclomaticComplexMethod:RequestContextBudgeter.kt:RequestContextBudgeter$private fun retainPrioritizedHistory: List&lt;Message&gt;</ID>
+    <ID>CyclomaticComplexMethod:ServerConfigurationDiagnosticsPortAdapter.kt:ServerConfigurationDiagnosticsPortAdapter$override fun snapshot: EffectiveServerConfigurationDiagnostic</ID>
+    <ID>CyclomaticComplexMethod:SupplementalEvidence.kt:SupplementalEvidence$fun load: Map&lt;String, SupplementalComponent&gt;</ID>
+    <ID>CyclomaticComplexMethod:SvgCoordinateMap.kt:SvgAffine.Companion$fun parse: SvgAffine?</ID>
+    <ID>CyclomaticComplexMethod:SvgImportService.kt:SvgImportService$private fun visit</ID>
+    <ID>CyclomaticComplexMethod:SvgPathFlattener.kt:SvgPathFlattener$fun flattenSubpaths: List&lt;List&lt;CanvasPoint&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:SystemClientProcessesTool.kt:SystemClientProcessesTool$override fun execute: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:SystemEnvironmentTool.kt:SystemEnvironmentTool$override fun execute: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:SystemProcessesTool.kt:SystemProcessesTool$override fun execute: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:TaskContractCodec.kt:TaskContractCodec$fun validate</ID>
+    <ID>CyclomaticComplexMethod:TaskContractReview.kt:internal fun reviewTaskContract: Mono&lt;Pair&lt;WorkerReviewResult, TaskAttemptResult&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:TaskModelEvaluationTest.kt:TaskModelEvaluationTest$@Test fun `replay synthetic evidence tasks against explicitly configured models`</ID>
+    <ID>CyclomaticComplexMethod:TaskModelSettingsPanel.kt:@Composable internal fun TaskModelSettingsPanel</ID>
+    <ID>CyclomaticComplexMethod:TodoManager.kt:TodoManager$internal fun update: Boolean</ID>
+    <ID>CyclomaticComplexMethod:TodoTaskDetails.kt:@Composable internal fun TodoTaskDetails</ID>
+    <ID>CyclomaticComplexMethod:TodosTool.kt:TodosTool$override fun execute: ToolResult</ID>
+    <ID>CyclomaticComplexMethod:ToolBatchExecutor.kt:ToolBatchExecutor$fun execute: Mono&lt;List&lt;ToolBatchOutcome&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:ToolChangeArea.kt:internal fun ToolCallEvent.changedArea: String?</ID>
+    <ID>CyclomaticComplexMethod:ToolLivePanel.kt:@Composable internal fun ToolLivePanel</ID>
+    <ID>CyclomaticComplexMethod:WorkspaceFileTool.kt:WorkspaceFileTool$override fun execute: ToolResult</ID>
+    <ID>LongMethod:AboutPanel.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AboutPanel</ID>
+    <ID>LongMethod:AgentControlToolsTest.kt:AgentControlToolsTest$@Test fun `agent update merges full config fields`</ID>
+    <ID>LongMethod:AgentConversationHistoryOps.kt:AgentConversationHistoryOps$fun recordToolCall: Unit</ID>
+    <ID>LongMethod:AgentManagerContextOps.kt:AgentManagerContextOps$internal fun buildMainRequest: ChatRequestContext</ID>
+    <ID>LongMethod:AgentManagerConversationStreamingOps.kt:AgentManagerConversationStreamingOps$suspend fun streamMessage: String</ID>
+    <ID>LongMethod:AgentManagerToolHistoryPersistenceTest.kt:AgentManagerToolHistoryPersistenceTest$@Test fun `tool lifecycle updates one child row and preserves parent through paging and restart`</ID>
+    <ID>LongMethod:AgentTodoTrigger.kt:AgentTodoTrigger$fun trigger</ID>
+    <ID>LongMethod:AgentToolConfigService.kt:AgentToolConfigService$fun defaultConfigs: List&lt;SubAgentToolConfig&gt;</ID>
+    <ID>LongMethod:AppConfigPersistenceBinder.kt:AppConfigPersistenceBinder$@PostConstruct fun bind</ID>
+    <ID>LongMethod:AppImageNoticeEvidence.kt:internal fun retainAppImageEvidence: JsonObject</ID>
+    <ID>LongMethod:AutonomousCoordinator.kt:AutonomousCoordinator$private fun claimAndProcessOneTodoUnderLock: Boolean</ID>
+    <ID>LongMethod:AutonomousTodoDecompositionScheduler.kt:AutonomousTodoDecompositionScheduler$fun scheduleIfNeeded</ID>
+    <ID>LongMethod:CanvasAndWorkspaceSchemaTest.kt:CanvasAndWorkspaceSchemaTest$@Test fun `canvas schema advertises all existing actions and coordinate shapes`</ID>
+    <ID>LongMethod:CanvasBatchOperations.kt:internal fun CanvasSnapshot.applyBatchOperation: CanvasSnapshot</ID>
+    <ID>LongMethod:CanvasConnectorGeometry.kt:internal fun InMemoryCanvasService.applyCanvasConnectorEdit: CanvasSnapshot</ID>
+    <ID>LongMethod:CanvasConnectorTest.kt:CanvasConnectorTest$@Test fun `connector actions reject stale revisions and can reconnect then detach endpoints`</ID>
+    <ID>LongMethod:CanvasDesktopEdits.kt:internal fun CanvasSnapshot.applyDesktopEdit: CanvasSnapshot</ID>
+    <ID>LongMethod:CanvasEditResolution.kt:internal fun InMemoryCanvasService.resolveCanvasEdit: CanvasEdit</ID>
+    <ID>LongMethod:CanvasGeometry.kt:CanvasGeometry$fun describe: JsonObject</ID>
+    <ID>LongMethod:CanvasGeometryRenderedFixtureTest.kt:CanvasGeometryRenderedFixtureTest$@Test fun `model bounds track rendered bent line`</ID>
+    <ID>LongMethod:CanvasLayerHost.kt:@Composable internal fun CanvasLayerHost</ID>
+    <ID>LongMethod:CanvasLayerManager.kt:@Composable internal fun CanvasLayerManager</ID>
+    <ID>LongMethod:CanvasLayerRow.kt:@Composable internal fun CanvasLayerRow</ID>
+    <ID>LongMethod:CanvasLayoutValidator.kt:CanvasLayoutValidator$fun validate: CanvasLayoutValidationReport</ID>
+    <ID>LongMethod:CanvasMindMapDesktopEdits.kt:internal fun InMemoryCanvasService.applyMindMapDesktopEdit: CanvasSnapshot</ID>
+    <ID>LongMethod:CanvasMindMapTest.kt:CanvasMindMapTest$@Test fun `dragging a node persists its offset and dropping on a sibling reorders it`</ID>
+    <ID>LongMethod:CanvasPngRenderer.kt:CanvasPngRenderer$private fun drawSegment</ID>
+    <ID>LongMethod:CanvasPngRendererTest.kt:CanvasPngRendererTest$@Test fun `render covers all figure types without crashing`</ID>
+    <ID>LongMethod:CanvasSelectionActions.kt:@Composable internal fun CanvasSelectionActions</ID>
+    <ID>LongMethod:CanvasSettingsContent.kt:@Composable internal fun CanvasSettingsContent</ID>
+    <ID>LongMethod:CanvasStyleActions.kt:@Composable internal fun CanvasStyleActions</ID>
+    <ID>LongMethod:CanvasTool.kt:CanvasTool$override fun execute: ToolResult</ID>
+    <ID>LongMethod:CanvasToolQuery.kt:CanvasToolQuery$fun query: ToolResult</ID>
+    <ID>LongMethod:CapabilitySettingsInterpolationTest.kt:CapabilitySettingsInterpolationTest$@Test fun `invalid selection is rejected before saving and corrected selection reaches interpolation`</ID>
+    <ID>LongMethod:CertificateImportDialog.kt:@Composable private fun CertificateImportForm</ID>
+    <ID>LongMethod:CertificatesPanel.kt:@Composable internal fun CertificatesPanel</ID>
+    <ID>LongMethod:CertificatesPanel.kt:@Composable private fun CertificateExportDialog</ID>
+    <ID>LongMethod:ClientDiagnosticsRequestTest.kt:ClientDiagnosticsRequestTest$@Test fun `client diagnostics are collected only after a server tool requests them`</ID>
+    <ID>LongMethod:CodexAppServerChatModel.kt:CodexAppServerChatModel$private fun streamReactiveInternal: Flux&lt;SpringChatResponse&gt;</ID>
+    <ID>LongMethod:CodexAppServerChatModel.kt:CodexAppServerChatModel$private suspend fun handleServerRequest: Boolean</ID>
+    <ID>LongMethod:CodexAppServerChatModelTest.kt:CodexAppServerChatModelTest$internal fun fakeServer: Path</ID>
+    <ID>LongMethod:CodexAppServerRequestParamsTest.kt:CodexAppServerRequestParamsTest$@Test fun `completed conversation turns retain native message roles`</ID>
+    <ID>LongMethod:CodexCliProviderTest.kt:CodexCliProviderTest$@Test fun `Codex provider forwards native schema and honors explicit disablement`: Unit</ID>
+    <ID>LongMethod:CodexDirectProvider.kt:CodexDirectProvider$private fun stream: Flux&lt;ChatResponse&gt;</ID>
+    <ID>LongMethod:CodexSpringWiringTest.kt:CodexSpringWiringTest$@Test fun `request budget retains the previous assistant response with real main-agent tool schemas`</ID>
+    <ID>LongMethod:ComposeApplicationWindows.kt:internal fun defaultWindows: List&lt;ComposeWorkspaceWindow&gt;</ID>
+    <ID>LongMethod:ComposeCanvasPanel.kt:@Composable internal fun CanvasPanel</ID>
+    <ID>LongMethod:ComposeCanvasSurface.kt:@Composable internal fun CanvasSurface</ID>
+    <ID>LongMethod:ComposeCanvasSurface.kt:@Composable private fun CanvasInlineTextEditor</ID>
+    <ID>LongMethod:ComposeCanvasToolbar.kt:@Composable internal fun CanvasToolbar</ID>
+    <ID>LongMethod:ComposeCommandPaletteHost.kt:@Composable internal fun ComposeCommandPaletteHost</ID>
+    <ID>LongMethod:ComposeConversationInputCard.kt:@Composable private fun Modifier.conversationActivityGlow: Modifier</ID>
+    <ID>LongMethod:ComposeConversationMessageGroup.kt:@Composable internal fun ConversationMessageGroupRow</ID>
+    <ID>LongMethod:ComposeConversationMessageList.kt:@Composable private fun PersistedTimelineGroup</ID>
+    <ID>LongMethod:ComposeConversationPanel.kt:@Composable internal fun ConversationPanel</ID>
+    <ID>LongMethod:ComposeConversationPanelActions.kt:internal suspend fun executeSend</ID>
+    <ID>LongMethod:ComposeConversationPanelControls.kt:@Composable internal fun ConversationInputArea</ID>
+    <ID>LongMethod:ComposeConversationTodoCard.kt:@Composable internal fun ConversationTodoCard</ID>
+    <ID>LongMethod:ComposeDirectAuthorizationControls.kt:@Composable internal fun DirectAuthorizationControls</ID>
+    <ID>LongMethod:ComposeEntryActionLayoutTest.kt:ComposeEntryActionLayoutTest$@Test fun `sub-agent card actions sit beside text with todo spacing at narrow and regular widths`</ID>
+    <ID>LongMethod:ComposeFileRow.kt:@Composable internal fun WorkspaceFileRow</ID>
+    <ID>LongMethod:ComposeFilesPanel.kt:@Composable internal fun FilesPanel</ID>
+    <ID>LongMethod:ComposeManagementPanels.kt:@Composable internal fun SubAgentsPanel</ID>
+    <ID>LongMethod:ComposeModalHost.kt:@Composable fun ComposeModalHost</ID>
+    <ID>LongMethod:ComposeOnboardingWizard.kt:@Composable fun ComposeOnboardingWizard</ID>
+    <ID>LongMethod:ComposeProviderProfileEditor.kt:@Composable internal fun ProviderProfileEditor</ID>
+    <ID>LongMethod:ComposeRailComponents.kt:@Composable internal fun ReorderableListItemScope.DraggableRailButton</ID>
+    <ID>LongMethod:ComposeRailDragTest.kt:ComposeRailDragTest$private fun verifyRailDrag</ID>
+    <ID>LongMethod:ComposeStartupHost.kt:@Composable private fun ComposeStartupHost</ID>
+    <ID>LongMethod:ComposeSubAgentDetailsEditor.kt:@Composable internal fun SubAgentDetailsEditor</ID>
+    <ID>LongMethod:ComposeSubAgentMessageRow.kt:@Composable internal fun SubAgentMessageRow</ID>
+    <ID>LongMethod:ComposeSubAgentRow.kt:@Composable internal fun SubAgentRow</ID>
+    <ID>LongMethod:ComposeTodoPanel.kt:@Composable internal fun TodoPanel</ID>
+    <ID>LongMethod:ComposeTodoPanelComponents.kt:@Composable internal fun ReorderableColumnScope.TodoRow</ID>
+    <ID>LongMethod:ComposeToolMessageRow.kt:@Composable internal fun ToolMessageRow</ID>
+    <ID>LongMethod:ComposeUpdateSettingsSection.kt:@Composable internal fun UpdateSettingsSection</ID>
+    <ID>LongMethod:ComposeWorkspaceComponents.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun ComposeSplitWorkspace</ID>
+    <ID>LongMethod:ComposeWorkspaceEdgeScroll.kt:@OptIn(ExperimentalComposeUiApi::class) @Composable internal fun workspaceEdgeScrollModifier: Modifier</ID>
+    <ID>LongMethod:ComposeWorkspaceNavigation.kt:@Composable internal fun ComposeRail</ID>
+    <ID>LongMethod:ComposeWorkspacePanelContent.kt:@Composable internal fun ReorderableCollectionItemScope.SplitPanelContent</ID>
+    <ID>LongMethod:ComposeWorkspacePanelResizer.kt:@Composable internal fun panelResizer</ID>
+    <ID>LongMethod:ConversationActivityHistoryEffectTest.kt:ConversationActivityHistoryEffectTest$@Test fun `persisted completion refreshes feedback after an earlier terminal refresh without blocking UI`</ID>
+    <ID>LongMethod:ConversationEscapeTest.kt:ConversationEscapeTest$private fun exerciseForeground</ID>
+    <ID>LongMethod:ConversationInputPlacementTest.kt:ConversationInputPlacementTest$@Test fun `inline input scrolls away while pinned input overlays scrolling messages`</ID>
+    <ID>LongMethod:ConversationModelPicker.kt:@Composable internal fun ConversationModelPicker</ID>
+    <ID>LongMethod:ConversationResetIntegrationTest.kt:ConversationResetIntegrationTest$@Test fun `small and large histories acknowledge reset before provider connection finishes`</ID>
+    <ID>LongMethod:ConversationSettingsPage.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ConversationSettingsPage</ID>
+    <ID>LongMethod:ConversationTimelineItem.kt:internal fun buildConversationTimeline: List&lt;ConversationTimelineItem&gt;</ID>
+    <ID>LongMethod:ConversationTodoDetailsTest.kt:ConversationTodoDetailsTest$@Test fun `details opened before output follow progress and current status`</ID>
+    <ID>LongMethod:CoordinatorFixture.kt:internal fun buildFixture: CoordinatorFixture</ID>
+    <ID>LongMethod:CuratedBundleEvidence.kt:internal fun curatedBundleEvidence: Map&lt;String, JsonObject&gt;</ID>
+    <ID>LongMethod:DatabaseMigrationBackupTest.kt:DatabaseMigrationBackupTest$@Test fun `V2 upgrade preserves durable records and creates a restorable pre-migration snapshot`</ID>
+    <ID>LongMethod:DirectAuthorizationPersistenceFailureTest.kt:DirectAuthorizationPersistenceFailureTest$@Test fun `post-commit notification failure cannot tombstone the successfully registered credentials`</ID>
+    <ID>LongMethod:DirectProviderErrors.kt:DirectProviderErrors$fun safe: Throwable</ID>
+    <ID>LongMethod:DirectResponsesToolContinuationTest.kt:DirectResponsesToolContinuationTest$@Test fun `OAuth tool execution retains registry permissions and correlated results across streaming rounds`</ID>
+    <ID>LongMethod:DirectSseToolIntegrationTest.kt:DirectSseToolIntegrationTest$@Test fun `real OAuth SSE tools preserve reasoning and correlate registry results in the next HTTP request`</ID>
+    <ID>LongMethod:DirectStatelessHistoryTest.kt:DirectStatelessHistoryTest$@ParameterizedTest @EnumSource(DirectProviderAuthMode::class) fun `both routes resend role preserving history and encrypted native output`</ID>
+    <ID>LongMethod:DirectoryAccessPanel.kt:@Composable fun DirectoryAccessPanel</ID>
+    <ID>LongMethod:DirectoryAccessPanel.kt:@Composable private fun GrantRow</ID>
+    <ID>LongMethod:DirectoryGrantServicePersistenceTest.kt:DirectoryGrantServicePersistenceTest$@Test fun `legacy client grant keeps its id and read only access after reselection and two restarts`</ID>
+    <ID>LongMethod:DrawBoxFigures.kt:internal fun CanvasFigureSnapshot.toDrawBox: Element</ID>
+    <ID>LongMethod:EndpointCertificateReview.kt:@Composable private fun EndpointCertificateReview</ID>
+    <ID>LongMethod:ErrorMessageMapper.kt:ErrorMessageMapper$private fun mapGenericThrowable: UserFacingError</ID>
+    <ID>LongMethod:GrpcDesktopConversationClientTest.kt:GrpcDesktopConversationClientTest$@Test fun `history streaming requested diagnostics reset and cancellation stay on gRPC`: Unit</ID>
+    <ID>LongMethod:GrpcDesktopSettingsClientTest.kt:GrpcDesktopSettingsClientTest$@Test fun `settings preserve scoped writes and cancel a pending server selection`</ID>
+    <ID>LongMethod:HistoricalJvmRegistryTest.kt:HistoricalJvmRegistryTest$@Test fun `Kotlin library source hashes and shared notices stay pinned`</ID>
+    <ID>LongMethod:HistoricalJvmRegistryTest.kt:HistoricalJvmRegistryTest$@Test fun `historical licenses Jakarta ICU UPL and ANTLR retain exact identity`</ID>
+    <ID>LongMethod:HistoricalNativeRegistryTest.kt:HistoricalNativeRegistryTest$@Test fun `AppImage static components keep original licenses and build provenance`</ID>
+    <ID>LongMethod:InFlightIndicator.kt:@Composable private fun InFlightIndicatorContent</ID>
+    <ID>LongMethod:JavaScriptBatchBridge.kt:JavaScriptBatchBridge$fun callMany: Any</ID>
+    <ID>LongMethod:JavaScriptExecuteTool.kt:JavaScriptExecuteTool$private fun executeScript: ToolResult</ID>
+    <ID>LongMethod:LicenseRegistryTest.kt:LicenseRegistryTest$@Test fun `current Graal catalog version has hash bound UPL ICU and source notices`</ID>
+    <ID>LongMethod:LinuxServerTerminalBackend.kt:LinuxServerTerminalBackend$override fun start: TerminalSandboxExecution?</ID>
+    <ID>LongMethod:LiveAnimatedText.kt:@Composable internal fun LiveAnimatedText</ID>
+    <ID>LongMethod:MainAgentCertificateSettingsIntegrationTest.kt:MainAgentCertificateSettingsIntegrationTest$@Test fun `desktop approval enables real managed certificate callbacks without terminal`</ID>
+    <ID>LongMethod:MainSystemPromptComposer.kt:MainSystemPromptComposer$fun compose: String</ID>
+    <ID>LongMethod:NativeRegistryTest.kt:NativeRegistryTest$@Test fun `embedded components remain pinned unreviewed and hash bound`</ID>
+    <ID>LongMethod:NativeToolBatchRound.kt:NativeToolBatchRound$fun execute: Mono&lt;List&lt;String&gt;&gt;</ID>
+    <ID>LongMethod:NoticeCollector.kt:NoticeCollector$fun collect: JsonObject</ID>
+    <ID>LongMethod:OllamaApiConfiguration.kt:private fun createOllamaApi: OllamaApi</ID>
+    <ID>LongMethod:OllamaPromptFactory.kt:OllamaPromptFactory$fun buildPrompt: Prompt</ID>
+    <ID>LongMethod:OllamaToollessChatOptionsFilteringTest.kt:OllamaToollessChatOptionsFilteringTest$@Test fun `execute strips model format keep_alive and truncate from options map`</ID>
+    <ID>LongMethod:OllamaToollessChatStreamOptionsFilteringTest.kt:OllamaToollessChatStreamOptionsFilteringTest$@Test fun `streamReactive strips model format keep_alive and truncate from options map`</ID>
+    <ID>LongMethod:OpenAiPromptFactory.kt:OpenAiPromptFactory$fun buildPrompt: Prompt</ID>
+    <ID>LongMethod:OpenSourceLicensesPanel.kt:@Composable internal fun OpenSourceLicensesContent</ID>
+    <ID>LongMethod:PromptInterpolationComposerTest.kt:PromptInterpolationComposerTest$private fun exercise</ID>
+    <ID>LongMethod:PromptInterpolationService.kt:PromptInterpolationService$fun interpolate: Mono&lt;String&gt;</ID>
+    <ID>LongMethod:ProviderCatalogConcurrencyTest.kt:ProviderCatalogConcurrencyTest$@Test fun `discovery rebases on a committed edit and selection without restoring stale fields`</ID>
+    <ID>LongMethod:ProviderManagementPanel.kt:@Composable internal fun ProviderManagementPanel</ID>
+    <ID>LongMethod:ProviderModelCatalog.kt:@Composable internal fun ProviderModelCatalog</ID>
+    <ID>LongMethod:R2dbcConversationHistoryQueries.kt:R2dbcConversationHistoryQueries$fun getConversationMessagesForContextReactive: Flux&lt;ConversationRecord&gt;</ID>
+    <ID>LongMethod:R2dbcConversationStore.kt:R2dbcConversationStore$override fun saveConversationMessageReactive: Mono&lt;String&gt;</ID>
+    <ID>LongMethod:ReactiveResponsesToolLoop.kt:ReactiveResponsesToolLoop$private fun round: Flux&lt;ChatResponse&gt;</ID>
+    <ID>LongMethod:ReactiveToolExecution.kt:ReactiveToolExecution$fun execute: Mono&lt;ToolResult&gt;</ID>
+    <ID>LongMethod:RecipientBundleFiles.kt:internal fun recipientLegalFiles: List&lt;BundleEntry&gt;</ID>
+    <ID>LongMethod:ReleaseWorkflowFixture.kt:ReleaseWorkflowFixture$fun preparePublishedRecovery</ID>
+    <ID>LongMethod:RequestContextBudgeter.kt:RequestContextBudgeter$private fun retainPrioritizedHistory: List&lt;Message&gt;</ID>
+    <ID>LongMethod:ServerConfigurationDiagnosticsPortAdapter.kt:ServerConfigurationDiagnosticsPortAdapter$override fun snapshot: EffectiveServerConfigurationDiagnostic</ID>
+    <ID>LongMethod:ServerDirectoryPicker.kt:@Composable internal fun ServerDirectoryPicker</ID>
+    <ID>LongMethod:SettingsSectionUpdates.kt:internal fun AppConfigBean.applySettingsSection</ID>
+    <ID>LongMethod:SettingsWorkspacePanel.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SettingsWorkspacePanel</ID>
+    <ID>LongMethod:SpringAiTest.kt:SpringAiTest$@Test fun `native and on-demand model paths expose the same actionable schema`</ID>
+    <ID>LongMethod:SpringSettingsPort.kt:SpringSettingsPort$override fun save</ID>
+    <ID>LongMethod:SubAgentTodoPrompt.kt:internal fun todoWorkerMessages: List&lt;Message&gt;</ID>
+    <ID>LongMethod:SupplementCollectorTest.kt:SupplementCollectorTest$@Test fun `pinned ICU UPL gRPC Netty and Apple materials survive actual collection`</ID>
+    <ID>LongMethod:SvgPathFlattener.kt:SvgPathFlattener$fun flattenSubpaths: List&lt;List&lt;CanvasPoint&gt;&gt;</ID>
+    <ID>LongMethod:TaskAcceptedHistoryTest.kt:TaskAcceptedHistoryTest$@Test fun `acceptance is durable and reopening preserves immutable history`</ID>
+    <ID>LongMethod:TaskArtifactVerifier.kt:TaskArtifactVerifier$fun observe: Pair&lt;List&lt;ObservedArtifact&gt;, List&lt;TaskObservation&gt;&gt;</ID>
+    <ID>LongMethod:TaskAttemptLifecycleTest.kt:TaskAttemptLifecycleTest$@Test fun `delayed review is invalidated by a live contract edit`</ID>
+    <ID>LongMethod:TaskBehavioralEvaluationTest.kt:TaskBehavioralEvaluationTest$private fun execute</ID>
+    <ID>LongMethod:TaskContractReview.kt:fun evaluate: Mono&lt;Pair&lt;WorkerReviewResult, TaskAttemptResult&gt;&gt;</ID>
+    <ID>LongMethod:TaskModelEvaluationTest.kt:TaskModelEvaluationTest$@Test fun `replay synthetic evidence tasks against explicitly configured models`</ID>
+    <ID>LongMethod:TaskModelSettingsPanel.kt:@Composable internal fun TaskModelSettingsPanel</ID>
+    <ID>LongMethod:TaskReviewEvidenceTest.kt:TaskReviewEvidenceTest$@Test fun `manual review accepts only complete supported text with a matching observed digest`</ID>
+    <ID>LongMethod:TerminalConsentIntegrationTest.kt:TerminalConsentIntegrationTest$@Test fun `server consent exposes shell scripts and revocation stops and blocks execution`</ID>
+    <ID>LongMethod:TodoContractFields.kt:@Composable internal fun TodoContractFields</ID>
+    <ID>LongMethod:TodoContractNameBoundaryTest.kt:TodoContractNameBoundaryTest$@Test fun `todo tool persists ids and returns function names for contracts and attempt evidence`</ID>
+    <ID>LongMethod:TodoManager.kt:TodoManager$internal fun update: Boolean</ID>
+    <ID>LongMethod:ToolBatchExecutor.kt:ToolBatchExecutor$fun execute: Mono&lt;List&lt;ToolBatchOutcome&gt;&gt;</ID>
+    <ID>LongMethod:ToolCallingLoop.kt:ToolCallingLoop$private fun finishStreamingToolCalls: ChatResponse?</ID>
+    <ID>LongMethod:ToolLivePanel.kt:@Composable internal fun ToolLivePanel</ID>
+    <ID>LongMethod:ToolRegistry.kt:ToolRegistry$private fun executeReactiveResult: Mono&lt;ToolResult&gt;</ID>
+    <ID>LongMethod:VisionPromptTimeTest.kt:VisionPromptTimeTest$@Test fun `OpenAI compatible vision serializes the clock as a system message`</ID>
+    <ID>LongMethod:VisualAgentComposeAppProtocolTest.kt:VisualAgentComposeAppProtocolTest$private fun protocolPort: ApplicationPort</ID>
+    <ID>LongMethod:VisualAgentComposeApplication.kt:@Composable fun VisualAgentComposeApp</ID>
+    <ID>LongMethod:WelcomeToollessOllamaRequestTest.kt:WelcomeToollessOllamaRequestTest$@Test fun `clean history welcome sends Ollama chat request without tools array`</ID>
+    <ID>LongMethod:WorkspaceDownloadService.kt:WorkspaceDownloadService$fun download: WorkspaceFileRecord</ID>
+    <ID>LongMethod:WorkspaceScrollbarTest.kt:WorkspaceScrollbarTest$@Test fun `settled thumb represents visible panels after repeated visibility changes`</ID>
+    <ID>NestedBlockDepth:CanvasImagePreviews.kt:internal fun prepareCanvasImage: CanvasImageTexture?</ID>
+    <ID>NestedBlockDepth:CanvasImageRasterizer.kt:CanvasImageRasterizer$fun draw</ID>
+    <ID>NestedBlockDepth:CanvasTextRasterizer.kt:CanvasTextRasterizer$fun draw</ID>
+    <ID>NestedBlockDepth:CanvasTextRasterizer.kt:CanvasTextRasterizer$fun measure: CanvasTextLayoutMeasurement</ID>
+    <ID>NestedBlockDepth:ConversationToolLiveState.kt:ConversationToolLiveState$fun accept</ID>
+    <ID>NestedBlockDepth:ReleaseAssets.kt:ReleaseAssets$private fun verifyArchive</ID>
+    <ID>NestedBlockDepth:SourceTarEntries.kt:internal fun sourceTarEntries: Map&lt;String, String&gt;</ID>
+    <ID>NestedBlockDepth:StartupRenderPattern.kt:internal fun inspectStartupPattern: StartupPatternResult</ID>
+  </CurrentIssues>
+</SmellBaseline>

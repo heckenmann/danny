@@ -73,6 +73,14 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
+      - name: Retain the Detekt complexity report
+        if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: detekt-complexity-report
+          path: build/reports/detekt/complexity.xml
+          if-no-files-found: error
+
   release-contracts:
     # Keep the existing required status without a second Gradle invocation.
     name: Release workflow contracts
