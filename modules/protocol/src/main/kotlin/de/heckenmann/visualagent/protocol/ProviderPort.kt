@@ -101,15 +101,20 @@ interface ProviderPort {
 /** Provider-qualified application-wide model choice for one task capability. */
 @Serializable
 data class TaskModelAssignment(
+    /** Task capability that uses this application-wide selection. */
     val capability: String,
+    /** Provider that owns the selected model. */
     val providerId: String,
+    /** Model identifier within that provider. */
     val modelId: String,
 )
 
 /** Browser instructions; authorization URLs may contain identity hints and must never be logged. */
 @Serializable
 data class ProviderSignInSession(
+    /** Opaque identifier used to track this sign-in attempt. */
     val id: String,
+    /** URL to open in the browser for authorization; do not log it. */
     val authorizationUrl: String,
 ) {
     override fun toString(): String = "ProviderSignInSession(redacted)"
@@ -118,7 +123,9 @@ data class ProviderSignInSession(
 /** Safe account-registration reference returned after successful server-side validation. */
 @Serializable
 data class ProviderSignInResult(
+    /** Opaque reference to the newly registered credential, not the credential itself. */
     val credentialReference: String,
+    /** Display label for the authenticated account. */
     val accountLabel: String,
 )
 
@@ -148,34 +155,58 @@ enum class DirectProviderAuthMode {
 /** Configured provider profile; OAuth secrets are represented only by an opaque server reference. */
 @Serializable
 data class ProviderProfile(
+    /** Persistent identifier for selecting or updating the provider. */
     val id: String,
+    /** User-facing name shown in the provider catalog. */
     val name: String,
+    /** Adapter that determines the provider request protocol. */
     val adapter: ProviderAdapter,
+    /** Configured endpoint for requests to the provider. */
     val baseUrl: String,
+    /** Configured API key, when key-based authorization is used; do not log it. */
     val apiKey: String = "",
+    /** Whether this profile is enabled for model selection. */
     val enabled: Boolean = true,
+    /** Preferred model identifier for this profile. */
     val defaultModel: String = "",
+    /** Provider-specific settings associated with the profile. */
     val options: Map<String, String> = emptyMap(),
+    /** Model entries configured or discovered for this provider. */
     val models: List<ProviderModel> = emptyList(),
+    /** Model identifiers explicitly allowed by the profile's filtering policy. */
     val modelWhitelist: Set<String> = emptySet(),
+    /** Model identifiers explicitly excluded by the profile's filtering policy. */
     val modelBlacklist: Set<String> = emptySet(),
+    /** Authorization mechanism to use for direct provider requests. */
     val directAuthMode: DirectProviderAuthMode = DirectProviderAuthMode.API_KEY,
+    /** Opaque reference to the provider credential registered on the server. */
     val credentialReference: String? = null,
 )
 
 /** Configured model metadata. */
 @Serializable
 data class ProviderModel(
+    /** Identifier used to request the model from its provider. */
     val id: String,
+    /** Display label shown to the user, falling back to the identifier. */
     val name: String = id,
+    /** Availability state used by model selection. */
     val status: ModelStatus = ModelStatus.ACTIVE,
+    /** Request options associated with this model. */
     val options: Map<String, String> = emptyMap(),
+    /** Named option sets offered as variants of the model. */
     val variants: Map<String, Map<String, String>> = emptyMap(),
+    /** Maximum context size when known. */
     val contextLimit: Int? = null,
+    /** Maximum output size when known. */
     val outputLimit: Int? = null,
+    /** Capabilities currently advertised for this model. */
     val capabilities: Set<String> = emptySet(),
+    /** Whether the capability set is complete rather than partial. */
     val capabilitiesComplete: Boolean = false,
+    /** Whether explicit settings override the reported capabilities. */
     val capabilitiesOverridden: Boolean = false,
+    /** Explicit enable or disable decisions keyed by capability name. */
     val capabilityOverrides: Map<String, Boolean> = emptyMap(),
 )
 
@@ -189,12 +220,19 @@ data class ProviderModel(
  */
 @Serializable
 data class ModelDetails(
+    /** Provider model identifier described by this response. */
     val model: String,
+    /** Modification timestamp reported by the provider. */
     val modifiedAt: String,
+    /** Model family when supplied by the provider. */
     val family: String? = null,
+    /** Parameter-size label reported with the model metadata. */
     val parameterSize: String? = null,
+    /** Model artifact format when the provider exposes it. */
     val format: String? = null,
+    /** Quantization level reported with the model metadata. */
     val quantizationLevel: String? = null,
+    /** Maximum context size indicated by the model details. */
     val contextLimit: Int? = null,
     val capabilities: Set<String> = emptySet(),
     val capabilitiesComplete: Boolean = false,
