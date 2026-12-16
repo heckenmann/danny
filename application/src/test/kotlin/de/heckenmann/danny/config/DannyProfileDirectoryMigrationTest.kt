@@ -1,3 +1,4 @@
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
 package de.heckenmann.danny.config
 
 import de.heckenmann.danny.protocol.ProjectMetadata
@@ -9,6 +10,16 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.WRITE
 import java.nio.file.attribute.PosixFilePermissions
+=======
+package de.heckenmann.visualagent.config
+
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.WRITE
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,8 +34,13 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `first launch copies the legacy profile and second launch retains Danny edits`() {
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
         val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
         val target = root.resolve(ProjectMetadata.PROFILE_NAME)
+=======
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
         val server = Files.createDirectory(old.resolve("server"))
         val database = Files.writeString(server.resolve("visual-agent.db.mv.db"), "synthetic database")
         val settings = Files.writeString(old.resolve("settings"), "old settings")
@@ -42,8 +58,13 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `failed staging never creates an empty profile and a retry can succeed`() {
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
         val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
         val target = root.resolve(ProjectMetadata.PROFILE_NAME)
+=======
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
         val settings = Files.writeString(old.resolve("settings"), "old settings")
         val failing =
             DannyProfileDirectoryMigration { _, staging ->
@@ -61,15 +82,24 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `an open legacy database blocks the copy without touching the old profile`() {
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
         val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
         val target = root.resolve(ProjectMetadata.PROFILE_NAME)
+=======
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
         val database = Files.writeString(old.resolve("visual-agent.db.mv.db"), "synthetic database")
 
         FileChannel.open(database, WRITE).use { channel ->
             channel.lock().use {
                 val error = assertFailsWith<DannyProfileMigrationFailure> { DannyProfileDirectoryMigration().migrate(old, target) }
                 assertEquals(DannyProfileMigrationFailure.Kind.LEGACY_RUNNING, error.kind)
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
                 assertTrue(error.userMessage().startsWith("Close ${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+=======
+                assertTrue(error.userMessage().startsWith("Close Visual Agent"))
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
             }
         }
         assertFalse(Files.exists(target))
@@ -77,6 +107,7 @@ class DannyProfileDirectoryMigrationTest {
     }
 
     @Test
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
     fun `the database stays locked throughout the profile copy`() {
         val old = Files.createDirectory(root.resolve("server"))
         val database = Files.writeString(old.resolve("visual-agent.db.mv.db"), "db")
@@ -127,6 +158,11 @@ class DannyProfileDirectoryMigrationTest {
     fun `an existing Danny directory without a migration marker is never overwritten`() {
         val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
         val target = Files.createDirectory(root.resolve(ProjectMetadata.PROFILE_NAME))
+=======
+    fun `an existing Danny directory without a migration marker is never overwritten`() {
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = Files.createDirectory(root.resolve("Danny"))
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
         Files.writeString(old.resolve("settings"), "old settings")
         val settings = Files.writeString(target.resolve("settings"), "Danny settings")
 
@@ -138,8 +174,13 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `a terminated process leaves only a private stage that the next launch replaces`() {
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
         val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
         val target = root.resolve(ProjectMetadata.PROFILE_NAME)
+=======
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
         val staging = root.resolve(".Danny-profile-staging-v1")
         val settings = Files.writeString(old.resolve("settings"), "old settings")
         val child = startInterruptedCopy(old, target)
@@ -162,8 +203,13 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `an unrecognized staging directory is left untouched`() {
+<<<<<<< HEAD:application/src/test/kotlin/de/heckenmann/danny/config/DannyProfileDirectoryMigrationTest.kt
         val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
         val target = root.resolve(ProjectMetadata.PROFILE_NAME)
+=======
+        val old = Files.createDirectory(root.resolve("Visual Agent"))
+        val target = root.resolve("Danny")
+>>>>>>> codex/issue-58-remote-backup:application/src/test/kotlin/de/heckenmann/visualagent/config/DannyProfileDirectoryMigrationTest.kt
         val staging = Files.createDirectory(root.resolve(".Danny-profile-staging-v1"))
         val unrelatedFile = Files.writeString(staging.resolve("notes"), "keep")
 
