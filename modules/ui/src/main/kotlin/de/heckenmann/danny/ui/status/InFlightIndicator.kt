@@ -67,7 +67,7 @@ internal fun InFlightIndicator(
         exit = fadeOut(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)),
         modifier = modifier,
     ) {
-        val description = remember(active) { "Agent busy: ${state.describe()}" }
+        val description = remember(active) { "Danny workspace busy: ${state.describe()}" }
         InFlightIndicatorContent(
             state = state,
             contentDescription = description,

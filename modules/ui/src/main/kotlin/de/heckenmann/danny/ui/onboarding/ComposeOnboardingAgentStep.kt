@@ -26,7 +26,7 @@ import de.heckenmann.danny.ui.components.TextFieldScrollbar
 import de.heckenmann.danny.ui.components.VerticalScrollViewport
 
 internal const val DEFAULT_RESEARCHER_REQUEST =
-    "Create a Researcher sub-agent that can investigate topics, find reliable sources, " +
+    "Create an Expert named Researcher that can investigate topics, find reliable sources, " +
         "compare information, and summarize its findings clearly."
 
 /** Renders the optional model-assisted first sub-agent creation step. */
@@ -42,7 +42,7 @@ internal fun OnboardingAgentStep(
     onSelectModel: () -> Unit,
     listHeight: Dp = 280.dp,
 ) {
-    Text("Create your first sub-agent", style = MaterialTheme.typography.titleLarge)
+    Text("Create your first Expert", style = MaterialTheme.typography.titleLarge)
     Text("Describe a helper for the main model to create. You can also do this later in the conversation.")
     availability?.takeUnless { it.available }?.let { unavailable ->
         Text(unavailable.reason.orEmpty(), color = MaterialTheme.colorScheme.error)
@@ -51,9 +51,9 @@ internal fun OnboardingAgentStep(
         }
     }
     if (agents.isNotEmpty()) {
-        Text("Existing sub-agents", style = MaterialTheme.typography.titleMedium)
+        Text("Existing Experts", style = MaterialTheme.typography.titleMedium)
         val state = rememberLazyListState()
-        VerticalScrollViewport(rememberScrollbarAdapter(state), "Sub-agents scrollbar", Modifier.heightIn(max = listHeight)) {
+        VerticalScrollViewport(rememberScrollbarAdapter(state), "Experts scrollbar", Modifier.heightIn(max = listHeight)) {
             LazyColumn(Modifier.fillMaxWidth(), state = state) {
                 items(agents) { agent ->
                     ListItem(supportingContent = { Text(agent.role) }) { Text(agent.name) }
@@ -65,15 +65,15 @@ internal fun OnboardingAgentStep(
     OutlinedTextField(
         state = description,
         scrollState = descriptionScroll,
-        label = { Text("Describe the sub-agent") },
+        label = { Text("Describe the Expert") },
         supportingText = { Text("This text is sent to the main model as a normal conversation request.") },
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 3),
-        trailingIcon = { TextFieldScrollbar(descriptionScroll, "Sub-agent description scrollbar") },
+        trailingIcon = { TextFieldScrollbar(descriptionScroll, "Expert description scrollbar") },
         modifier = Modifier.fillMaxWidth(),
     )
     Button(onClick = onCreate, enabled = description.text.isNotBlank() && !creating && availability?.available != false) {
         if (creating) CircularProgressIndicator(modifier = Modifier.padding(end = 8.dp))
-        Text(if (creating) "Creating…" else "Ask model to create sub-agent")
+        Text(if (creating) "Creating…" else "Ask Danny to create an Expert")
     }
     resultMessage?.let { message ->
         Text(

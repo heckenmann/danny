@@ -132,7 +132,7 @@ internal fun handleClearConversation(
         ComposeConfirmationModal(
             title = "Clear conversation?",
             message =
-                "This will stop any active request and running sub-agent jobs, delete all todos, " +
+                "This will stop any active request and running Expert jobs, delete all todos, " +
                     "then remove the persisted conversation history.",
             confirmDescription = "Clear conversation",
         ) {

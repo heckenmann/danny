@@ -82,7 +82,7 @@ class DannyComposeAppProtocolTest {
         assertEquals(2, composeTestRule.onAllNodesWithText("Conversation").fetchSemanticsNodes().size)
         assertEquals(2, composeTestRule.onAllNodesWithText("Todos").fetchSemanticsNodes().size)
         assertTrue(composeTestRule.onAllNodesWithText("Files").fetchSemanticsNodes().isNotEmpty())
-        assertTrue(composeTestRule.onAllNodesWithText("Subagents").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeTestRule.onAllNodesWithText("Experts").fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodesWithText("Canvas").fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodesWithText("Directory access").fetchSemanticsNodes().isNotEmpty())

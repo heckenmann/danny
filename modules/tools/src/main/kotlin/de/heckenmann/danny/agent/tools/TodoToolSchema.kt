@@ -39,7 +39,7 @@ private class TodoToolInput(
     @ToolInputField(description = "Short work description; required for add and optional for update.")
     val description: String?,
     @ToolInputField(
-        description = "Existing sub-agent ID required for add. For update, omit to retain or pass null to clear.",
+        description = "Existing Expert ID required for add. For update, omit to retain or pass null to clear.",
         nullable = true,
     )
     val assignedAgentId: String?,

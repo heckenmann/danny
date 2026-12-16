@@ -140,11 +140,11 @@ fun ComposeOnboardingWizard(
                     if (result.agentCreated) {
                         null
                     } else {
-                        "The model replied without creating a sub-agent. Revise the request or skip this step."
+                        "Danny replied without creating an Expert. Revise the request or skip this step."
                     }
             },
             onFailure = {
-                agentError = "The model could not create the sub-agent. Adjust the description or skip this step."
+                agentError = "Danny could not create the Expert. Adjust the description or skip this step."
             },
         )
     }

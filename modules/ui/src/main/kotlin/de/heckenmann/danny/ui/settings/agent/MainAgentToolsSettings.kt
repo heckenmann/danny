@@ -58,7 +58,7 @@ internal fun MainAgentToolsSettings(agents: AgentPort) {
     }
 
     LaunchedEffect(agents) { refresh() }
-    PanelSection("Main Agent tools") {
+    PanelSection("Danny's tools") {
         Text("Changes apply to new requests. A selected tool can still require a runtime or permission.")
         if (tools.isEmpty() && !busy && status == null) Text("No tools were reported by this runtime.")
         tools.forEach { tool ->

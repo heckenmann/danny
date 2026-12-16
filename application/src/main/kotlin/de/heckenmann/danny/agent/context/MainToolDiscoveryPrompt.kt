@@ -25,7 +25,7 @@ internal object MainToolDiscoveryPrompt {
                     .withIndex()
                     .associate { (index, id) -> id to index + 1 }
             appendLine("## Tool inventory (reference only)")
-            appendLine("Per tool: [+] main can use, [-] main cannot use. The second list contains eligible sub-agent references.")
+            appendLine("Per tool: [+] Danny can use, [-] Danny cannot use. The second list contains eligible Expert references.")
             appendLine("Only supplied native schemas authorize direct calls.")
             if (ToolId("agent:list") in direct || ToolId("agent:show") in direct) {
                 appendLine("Use agent capability details to choose a delegate.")
@@ -36,7 +36,7 @@ internal object MainToolDiscoveryPrompt {
             }
             if (workerRefs.isNotEmpty()) {
                 appendLine(
-                    "Sub-agent references (number=agent ID): " +
+                    "Expert references (number=Expert ID): " +
                         workerRefs.entries.joinToString(", ") { "${it.value}=${JsonPrimitive(it.key)}" },
                 )
             }

@@ -31,7 +31,7 @@ internal val agentUpdateToolInput = AnnotatedToolInput(AgentUpdateToolInput::cla
     additionalProperties = ToolInputAdditionalProperties.ALLOW,
 )
 private class AgentUpdateToolInput(
-    @ToolInputField(required = true, description = "Existing sub-agent ID.")
+    @ToolInputField(required = true, description = "Existing Expert ID.")
     val id: String,
     @ToolInputField
     val name: String?,
@@ -73,6 +73,6 @@ internal val agentIdToolInput = AnnotatedToolInput(AgentIdToolInput::class.java)
     additionalProperties = ToolInputAdditionalProperties.ALLOW,
 )
 private class AgentIdToolInput(
-    @ToolInputField(required = true, description = "ID of the existing sub-agent.")
+    @ToolInputField(required = true, description = "ID of the existing Expert.")
     val id: String,
 )

@@ -72,20 +72,20 @@ class ComposePanelActionLayoutTest {
             }
         }
 
-        val running = subAgentActionBounds("Pause all sub-agents", "Sub-agents running")
-        composeTestRule.onNodeWithContentDescription("Pause all sub-agents").performClick()
+        val running = subAgentActionBounds("Pause all Experts", "Experts running")
+        composeTestRule.onNodeWithContentDescription("Pause all Experts").performClick()
         composeTestRule.waitForIdle()
-        assertEquals(running, subAgentActionBounds("Resume all sub-agents", "All sub-agents paused"))
+        assertEquals(running, subAgentActionBounds("Resume all Experts", "All Experts paused"))
 
         composeTestRule.runOnIdle { width.value = 120.dp }
         composeTestRule.waitForIdle()
-        val narrowPaused = subAgentActionBounds("Resume all sub-agents", "All sub-agents paused")
-        composeTestRule.onNodeWithContentDescription("Resume all sub-agents").performClick()
+        val narrowPaused = subAgentActionBounds("Resume all Experts", "All Experts paused")
+        composeTestRule.onNodeWithContentDescription("Resume all Experts").performClick()
         composeTestRule.waitForIdle()
-        assertEquals(narrowPaused, subAgentActionBounds("Pause all sub-agents", "Sub-agents running"))
+        assertEquals(narrowPaused, subAgentActionBounds("Pause all Experts", "Experts running"))
 
-        composeTestRule.onNodeWithContentDescription("Create sub-agent").performClick()
-        assertEquals("Create sub-agent", (modal as ComposeContentModal).title)
+        composeTestRule.onNodeWithContentDescription("Create Expert").performClick()
+        assertEquals("Create Expert", (modal as ComposeContentModal).title)
         coVerify(exactly = 1) { agents.pauseAll() }
         coVerify(exactly = 1) { agents.resumeAll() }
     }
@@ -139,8 +139,8 @@ class ComposePanelActionLayoutTest {
                 width.value = panelWidth
                 showTodos.value = false
             }
-            val agentAdd = composeTestRule.onNodeWithContentDescription("Create sub-agent").getBoundsInRoot()
-            val agentToggle = composeTestRule.onNodeWithContentDescription("Pause all sub-agents").getBoundsInRoot()
+            val agentAdd = composeTestRule.onNodeWithContentDescription("Create Expert").getBoundsInRoot()
+            val agentToggle = composeTestRule.onNodeWithContentDescription("Pause all Experts").getBoundsInRoot()
             composeTestRule.runOnIdle { showTodos.value = true }
             assertEquals(agentAdd, composeTestRule.onNodeWithContentDescription("Add todo").getBoundsInRoot())
             assertEquals(agentToggle, composeTestRule.onNodeWithContentDescription("Stop all todos").getBoundsInRoot())
@@ -152,7 +152,7 @@ class ComposePanelActionLayoutTest {
         status: String,
     ): List<androidx.compose.ui.unit.DpRect> {
         val toggle = composeTestRule.onNodeWithContentDescription(executionAction).getBoundsInRoot()
-        val add = composeTestRule.onNodeWithContentDescription("Create sub-agent").getBoundsInRoot()
+        val add = composeTestRule.onNodeWithContentDescription("Create Expert").getBoundsInRoot()
         val panel = composeTestRule.onNodeWithTag("panel").getBoundsInRoot()
         val executionStatus = composeTestRule.onNodeWithText(status).getBoundsInRoot()
         assertEquals(panel.right - 8.dp, add.right)

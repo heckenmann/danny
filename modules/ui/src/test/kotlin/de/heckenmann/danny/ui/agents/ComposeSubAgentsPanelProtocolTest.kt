@@ -62,7 +62,7 @@ class ComposeSubAgentsPanelProtocolTest {
         composeTestRule.onNodeWithText("Researcher").assertExists()
         composeTestRule.onNodeWithText("Idle · active jobs 2").assertExists()
         composeTestRule.onNodeWithText("Find relevant sources").assertExists()
-        composeTestRule.onNodeWithContentDescription("Pause sub-agent").performClick()
+        composeTestRule.onNodeWithContentDescription("Pause Expert").performClick()
         composeTestRule.waitForIdle()
         coVerify { agents.pause(agent.id) }
     }
@@ -95,15 +95,15 @@ class ComposeSubAgentsPanelProtocolTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Create sub-agent").performClick()
-        assertEquals("Create sub-agent", (modal as ComposeContentModal).title)
-        composeTestRule.onNodeWithContentDescription("View sub-agent logs").performClick()
+        composeTestRule.onNodeWithContentDescription("Create Expert").performClick()
+        assertEquals("Create Expert", (modal as ComposeContentModal).title)
+        composeTestRule.onNodeWithContentDescription("View Expert logs").performClick()
         assertEquals("Researcher logs", (modal as ComposeInfoModal).title)
-        composeTestRule.onNodeWithContentDescription("Configure sub-agent details").performClick()
+        composeTestRule.onNodeWithContentDescription("Configure Expert details").performClick()
         assertEquals("Configure Researcher", (modal as ComposeContentModal).title)
-        composeTestRule.onNodeWithContentDescription("Delete sub-agent").performClick()
+        composeTestRule.onNodeWithContentDescription("Delete Expert").performClick()
         val confirmation = modal as ComposeConfirmationModal
-        assertEquals("Delete sub-agent?", confirmation.title)
+        assertEquals("Delete Expert?", confirmation.title)
         confirmation.onConfirm()
 
         io.mockk.verify(exactly = 1) { agents.delete(agent.id) }
@@ -132,12 +132,12 @@ class ComposeSubAgentsPanelProtocolTest {
                 )
             }
         }
-        composeTestRule.onNodeWithContentDescription("Create sub-agent").performClick()
+        composeTestRule.onNodeWithContentDescription("Create Expert").performClick()
         val content = modal as ComposeContentModal
         composeTestRule.setContent { MaterialTheme { content.content {} } }
         composeTestRule.onNodeWithText("Name").performTextInput("Writer")
         composeTestRule.onNodeWithText("Role").performTextInput("Write tests")
-        composeTestRule.onNodeWithText("Create sub-agent").performClick()
+        composeTestRule.onNodeWithText("Create Expert").performClick()
 
         io.mockk.verify(exactly = 1) { agents.create("Writer", "Write tests", any()) }
     }
@@ -162,9 +162,9 @@ class ComposeSubAgentsPanelProtocolTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Pause all sub-agents").performClick()
+        composeTestRule.onNodeWithContentDescription("Pause all Experts").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithContentDescription("Resume all sub-agents").performClick()
+        composeTestRule.onNodeWithContentDescription("Resume all Experts").performClick()
         composeTestRule.waitForIdle()
 
         coVerify(exactly = 1) { agents.pauseAll() }
