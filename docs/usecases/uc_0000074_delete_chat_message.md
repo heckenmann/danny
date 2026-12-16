@@ -32,8 +32,8 @@ Users can remove accidental or unwanted messages from the conversation.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.agent.AgentManager.deleteMessageById`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.agent.AgentManager.deleteMessageById`
 
 ## Acceptance Criteria
 

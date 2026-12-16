@@ -32,9 +32,9 @@ Filesystem and database metadata return to a consistent state.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService.syncMetadataWithFilesystem`
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.ui.files.FilesPanel`
+- `de.heckenmann.danny.workspace.WorkspaceFileService.syncMetadataWithFilesystem`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.ui.files.FilesPanel`
 
 ## Acceptance Criteria
 

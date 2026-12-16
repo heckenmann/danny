@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow a desktop user to use an authenticated, user-local OpenAI Codex CLI installation as a Visual Agent provider. The provider uses a server-owned Spring AI adapter over the public Codex app-server protocol.
+Allow a desktop user to use an authenticated, user-local OpenAI Codex CLI installation as a Danny provider. The provider uses a server-owned Spring AI adapter over the public Codex app-server protocol.
 
 ## Preconditions
 
@@ -29,7 +29,7 @@ System messages are sent as Codex `baseInstructions`. Completed user and assista
 
 - Spring AI models a `Prompt` as an ordered collection of role-bearing messages. A previous assistant response is a distinct assistant-role message, not user text with an `[assistant]` prefix.
 - Spring AI's `MessageChatMemoryAdvisor` adds retrieved conversation history to a prompt as a collection of messages. Its `VectorStoreChatMemoryAdvisor` instead appends retrieved memory to system text, which is not the appropriate representation for turn-by-turn dialogue.
-- Visual Agent already persists the complete conversation in its database and applies context policies and token-window budgeting in `MainAgentContextAssembler` and `RequestContextBudgeter`. A second Spring `ChatMemory` store would duplicate ownership and bypass that request-specific selection, so the provider adapter preserves the prepared prompt instead.
+- Danny already persists the complete conversation in its database and applies context policies and token-window budgeting in `MainAgentContextAssembler` and `RequestContextBudgeter`. A second Spring `ChatMemory` store would duplicate ownership and bypass that request-specific selection, so the provider adapter preserves the prepared prompt instead.
 - Codex app-server `turn/start` accepts `UserInput` items, not arbitrary Spring message roles. Its `thread/inject_items` RPC accepts raw Responses API items and appends them to model-visible thread history without starting a user turn. The adapter uses that operation for completed turns and sends only the current user turn through `turn/start`.
 - The protocol was smoke-tested against the installed Codex CLI 0.150.1 using an ephemeral thread; injection succeeded without making a model-generation request.
 
@@ -53,7 +53,7 @@ data labels. See the [context transport decision](../context-transport.md).
 
 The former `org.springaicommunity.agents:agent-codex` dependency was removed. Its public API exposed synchronous `codex exec` execution but not the app-server protocol, native response deltas, or request-scoped dynamic tool callbacks.
 
-Visual Agent now contains a clean-room adapter implemented only against public Spring AI APIs and the public Codex app-server schema. It does not copy, translate, or derive code from the removed connector. The adapter implements the required Spring AI chat and streaming model contracts and owns a minimal JSON-RPC process transport.
+Danny now contains a clean-room adapter implemented only against public Spring AI APIs and the public Codex app-server schema. It does not copy, translate, or derive code from the removed connector. The adapter implements the required Spring AI chat and streaming model contracts and owns a minimal JSON-RPC process transport.
 
 The app-server protocol supports request-scoped `dynamicTools`, `thread/inject_items` for adding raw Responses API history items without starting a user turn, server-initiated `item/tool/call` requests, textual and inline image tool results, and native `item/agentMessage/delta` streaming. Audio content-item mapping is retained as a disabled forward-compatibility path because current Codex schemas and models do not support audio. Unknown notifications are ignored for forward compatibility; unsupported server requests receive a protocol error.
 
@@ -67,14 +67,14 @@ The app-server protocol supports request-scoped `dynamicTools`, `thread/inject_i
 
 ## Code Entry Points
 
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexCliLocator.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexCliProcessFactory.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexAppServerProtocol.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexAppServerTransport.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexAppServerChatModel.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexDynamicToolResultMapper.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexCliProvider.kt`
-- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/codex/CodexCliModelCatalog.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexCliLocator.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexCliProcessFactory.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexAppServerProtocol.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexAppServerTransport.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexAppServerChatModel.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexDynamicToolResultMapper.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexCliProvider.kt`
+- `modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/codex/CodexCliModelCatalog.kt`
 
 ## Error Handling
 
@@ -101,7 +101,7 @@ The app-server protocol supports request-scoped `dynamicTools`, `thread/inject_i
 - Request-boundary tests verify that every thread is ephemeral, read-only, uses the `never` approval policy, that completed assistant/user messages are injected with native roles before the current user turn, and that a server tool request outside the request-scoped allowlist is rejected. The CLI process-factory test verifies API-key removal with controlled sentinel values.
 - Lifecycle tests verify successful completion process termination and failed-turn/rejected-tool error propagation. The transport cleanup path also waits for normal or forced child termination, and cancellation is wired to that same close path.
 - Provider wiring tests cover the new dependency-free adapter.
-- The optional real-CLI smoke test remains outside the default suite because it requires a locally authenticated Codex account; enable it with `-Dvisualagent.codex.smoke=true` and `-Dvisualagent.codex.smoke.model=...`. An executable path can be supplied with `-Dvisualagent.codex.smoke.executable=...`. The authenticated smoke test was run successfully against the locally installed CLI.
+- The optional real-CLI smoke test remains outside the default suite because it requires a locally authenticated Codex account; enable it with `-Ddanny.codex.smoke=true` and `-Ddanny.codex.smoke.model=...`. An executable path can be supplied with `-Ddanny.codex.smoke.executable=...`. The authenticated smoke test was run successfully against the locally installed CLI.
 
 ## References
 

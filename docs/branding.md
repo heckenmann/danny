@@ -1,4 +1,4 @@
-# Visual Agent logo
+# Danny logo
 
 The application uses the selected **F2 Facette** mark: a closed eye with a
 stronger upper lid and a four-point star with a diagonally detached right tip.
@@ -7,7 +7,7 @@ The artwork contains no letters, gradients, shadows, or embedded images.
 ## Canonical SVG
 
 The single editable source is
-`modules/ui/src/main/resources/icons/visual-agent.svg` with a 512 × 512 viewBox.
+`modules/ui/src/main/resources/icons/danny.svg` with a 512 × 512 viewBox.
 The icon uses Material3 dark primary **#D0BCFF** over dark surface **#141218**.
 The same dark tile works with light/dark UI themes and OS backgrounds.
 
@@ -29,14 +29,14 @@ Inkscape, Python, Pillow or other native imaging tools are required. The
 build-only Apache Batik renderer generates PNGs on the JVM. PNGs are then packed
 into standard Windows ICO and macOS ICNS containers.
 
-Files are written below `build/generated/branding/` at the repository root:
+Files are written below `build/generated/danny-branding/` at the repository root:
 
 | Generated path | Consumers |
 | --- | --- |
-| `ui/icons/visual-agent.png` | `AppIdentity`, Linux launcher and AppImage |
-| `compose/drawable/visual_agent.png` | Compose native window icons |
-| `packaging/visual-agent.ico` | Windows EXE/MSI icon, 16, 24, 32, 48, 64, 128, 256 px |
-| `packaging/visual-agent.icns` | macOS bundle and Dock icon, 16 to 1024 px |
+| `ui/icons/danny.png` | `AppIdentity`, Linux launcher and AppImage |
+| `compose/drawable/danny.png` | Compose native window icons |
+| `packaging/danny.ico` | Windows EXE/MSI icon, 16, 24, 32, 48, 64, 128, 256 px |
+| `packaging/danny.icns` | macOS bundle and Dock icon, 16 to 1024 px |
 
 Both PNGs are byte-identical 1024 × 1024 exports. The Gradle task declares
 tracked SVG inputs and output directories for incremental builds and caching.

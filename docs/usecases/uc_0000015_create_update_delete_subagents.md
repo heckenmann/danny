@@ -41,14 +41,14 @@ The available sub-agent pool can be shaped for the current workspace needs.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.AgentManager`
-- `de.heckenmann.visualagent.agent.tools.AgentCreateTool`
-- `de.heckenmann.visualagent.agent.tools.AgentUpdateTool`
-- `de.heckenmann.visualagent.agent.tools.AgentDeleteTool`
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.agents.SubAgentCreationForm`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
+- `de.heckenmann.danny.agent.AgentManager`
+- `de.heckenmann.danny.agent.tools.AgentCreateTool`
+- `de.heckenmann.danny.agent.tools.AgentUpdateTool`
+- `de.heckenmann.danny.agent.tools.AgentDeleteTool`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.agents.SubAgentCreationForm`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
 
 ## Acceptance Criteria
 

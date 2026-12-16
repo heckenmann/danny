@@ -29,8 +29,8 @@ The agent can report concrete outcomes without re-executing the task.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.TodosTool`
-- `de.heckenmann.visualagent.knowledge.MemoryStore.searchMemories`
+- `de.heckenmann.danny.agent.tools.TodosTool`
+- `de.heckenmann.danny.knowledge.MemoryStore.searchMemories`
 
 ## Acceptance Criteria
 

@@ -54,11 +54,11 @@ unavailable through both native callbacks and the help dispatcher.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.RequestContextBudgeter`
-- `de.heckenmann.visualagent.agent.tools.ToolHelpTool`
-- `de.heckenmann.visualagent.agent.tools.ToolRegistry`
-- `de.heckenmann.visualagent.agent.conversation.AgentManagerConversationStreamingOps`
-- `de.heckenmann.visualagent.ui.conversation.ConversationInputArea`
+- `de.heckenmann.danny.agent.RequestContextBudgeter`
+- `de.heckenmann.danny.agent.tools.ToolHelpTool`
+- `de.heckenmann.danny.agent.tools.ToolRegistry`
+- `de.heckenmann.danny.agent.conversation.AgentManagerConversationStreamingOps`
+- `de.heckenmann.danny.ui.conversation.ConversationInputArea`
 
 ## Acceptance Criteria
 

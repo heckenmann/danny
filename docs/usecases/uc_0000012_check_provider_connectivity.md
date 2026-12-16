@@ -29,9 +29,9 @@ The user can distinguish configuration/network problems from model-response prob
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.LLMProvider.checkConnection`
-- `de.heckenmann.visualagent.agent.ConfiguredLLMProvider`
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.agent.LLMProvider.checkConnection`
+- `de.heckenmann.danny.agent.ConfiguredLLMProvider`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
 
 ## Acceptance Criteria
 

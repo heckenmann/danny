@@ -36,11 +36,11 @@ Reusable project knowledge survives conversation cleanup, restart, and provider 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.knowledge.SkillStore`
-- `de.heckenmann.visualagent.knowledge.JpaSkillStore`
-- `de.heckenmann.visualagent.agent.tools.SkillsTool`
-- `de.heckenmann.visualagent.server.SpringSkillPort`
-- `de.heckenmann.visualagent.ui.skills.ComposeSkillsPanel`
+- `de.heckenmann.danny.knowledge.SkillStore`
+- `de.heckenmann.danny.knowledge.JpaSkillStore`
+- `de.heckenmann.danny.agent.tools.SkillsTool`
+- `de.heckenmann.danny.server.SpringSkillPort`
+- `de.heckenmann.danny.ui.skills.ComposeSkillsPanel`
 
 ## Acceptance Criteria
 

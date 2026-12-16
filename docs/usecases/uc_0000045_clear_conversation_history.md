@@ -37,14 +37,14 @@ The main conversation and its todos are reset without requiring an application r
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.agent.AgentManager.cancelAllRunningActions`
-- `de.heckenmann.visualagent.agent.AgentManager.cancelAllActiveTodos`
-- `de.heckenmann.visualagent.agent.AgentManager.clearTodos`
-- `de.heckenmann.visualagent.agent.AgentManager.clearHistory`
-- `de.heckenmann.visualagent.agent.AgentManager.addWelcomeMessageAfterReset`
-- `de.heckenmann.visualagent.agent.conversation.WelcomeMessageComposer`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.agent.AgentManager.cancelAllRunningActions`
+- `de.heckenmann.danny.agent.AgentManager.cancelAllActiveTodos`
+- `de.heckenmann.danny.agent.AgentManager.clearTodos`
+- `de.heckenmann.danny.agent.AgentManager.clearHistory`
+- `de.heckenmann.danny.agent.AgentManager.addWelcomeMessageAfterReset`
+- `de.heckenmann.danny.agent.conversation.WelcomeMessageComposer`
 
 ## Acceptance Criteria
 

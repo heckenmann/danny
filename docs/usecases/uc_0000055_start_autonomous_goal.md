@@ -31,8 +31,8 @@ A single user-defined objective can drive an autonomous work session.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator.startAutonomousMode`
-- `de.heckenmann.visualagent.agent.AgentManager.startAutonomousMode`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator.startAutonomousMode`
+- `de.heckenmann.danny.agent.AgentManager.startAutonomousMode`
 
 ## Acceptance Criteria
 

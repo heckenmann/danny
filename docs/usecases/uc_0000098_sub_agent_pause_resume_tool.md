@@ -29,10 +29,10 @@ The main agent can safely control worker execution without gaining a pause contr
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SubAgentsExecutionTool`
-- `de.heckenmann.visualagent.agent.tools.AgentToolPortAdapter`
-- `de.heckenmann.visualagent.agent.SubAgentJobScheduler`
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator`
+- `de.heckenmann.danny.agent.tools.SubAgentsExecutionTool`
+- `de.heckenmann.danny.agent.tools.AgentToolPortAdapter`
+- `de.heckenmann.danny.agent.SubAgentJobScheduler`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator`
 
 ## Acceptance Criteria
 

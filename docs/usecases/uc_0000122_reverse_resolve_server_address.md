@@ -3,7 +3,7 @@
 ## Goal
 
 Let an enabled model perform a reverse DNS PTR lookup for one numeric IPv4 or IPv6 address from the
-Visual Agent server.
+Danny server.
 
 ## Primary Actor
 
@@ -34,9 +34,9 @@ into this tool.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkReverseDnsTool`
-- `de.heckenmann.visualagent.agent.tools.HostResolver`
-- `de.heckenmann.visualagent.agent.tools.JvmHostResolver`
+- `de.heckenmann.danny.agent.tools.NetworkReverseDnsTool`
+- `de.heckenmann.danny.agent.tools.HostResolver`
+- `de.heckenmann.danny.agent.tools.JvmHostResolver`
 
 ## Acceptance Criteria
 

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=@DISPLAY_NAME@ (development)
+Comment=@DISPLAY_NAME@ development launcher
+Exec=@EXECUTABLE@
+Icon=@ICON@
+Terminal=false
+Type=Application
+Categories=Utility;
+NoDisplay=true
+StartupNotify=true
+StartupWMClass=de-heckenmann-danny-desktop-DesktopMain

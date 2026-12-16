@@ -42,13 +42,13 @@ Keep the user aware of autonomous todo work by showing each todo as a compact ca
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.protocol.TodoPort`
-- `de.heckenmann.visualagent.protocol.ConversationPort`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.ConversationTodoCard`
-- `de.heckenmann.visualagent.ui.conversation.ConversationScrollOnChangeEffect`
-- `de.heckenmann.visualagent.ui.todo.TodoResponseSingleLine`
-- `de.heckenmann.visualagent.ui.todo.TodoResponseOverlay`
+- `de.heckenmann.danny.protocol.TodoPort`
+- `de.heckenmann.danny.protocol.ConversationPort`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.ConversationTodoCard`
+- `de.heckenmann.danny.ui.conversation.ConversationScrollOnChangeEffect`
+- `de.heckenmann.danny.ui.todo.TodoResponseSingleLine`
+- `de.heckenmann.danny.ui.todo.TodoResponseOverlay`
 
 ## Invariants
 

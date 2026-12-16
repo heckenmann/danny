@@ -12,7 +12,7 @@ explicitly between eligible ChatGPT plan authorization and Platform API-key bill
 ## Actors
 
 - User configuring a provider profile.
-- Visual Agent server owning authentication, credentials, model discovery, and inference.
+- Danny server owning authentication, credentials, model discovery, and inference.
 - Desktop client presenting safe settings and opening the system browser on request.
 
 ## Preconditions

@@ -3,7 +3,7 @@
 ## Goal
 
 Let an explicitly authorized agent inspect complete process IDs and operating-system-reported
-commands from the desktop client host, separately from the Visual Agent server host.
+commands from the desktop client host, separately from the Danny server host.
 
 ## Primary Actor
 
@@ -46,10 +46,10 @@ history persistence and may retain commands or credentials in the server databas
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemClientProcessesTool`
-- `de.heckenmann.visualagent.desktop.JvmClientProcessInventoryDiagnosticsPort`
-- `de.heckenmann.visualagent.protocol.ClientDataRequestPort`
-- `de.heckenmann.visualagent.ui.application.ClientRuntimeConversationPort`
+- `de.heckenmann.danny.agent.tools.SystemClientProcessesTool`
+- `de.heckenmann.danny.desktop.JvmClientProcessInventoryDiagnosticsPort`
+- `de.heckenmann.danny.protocol.ClientDataRequestPort`
+- `de.heckenmann.danny.ui.application.ClientRuntimeConversationPort`
 
 ## Acceptance Criteria
 

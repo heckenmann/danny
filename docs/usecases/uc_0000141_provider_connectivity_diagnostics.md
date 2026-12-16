@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let the main agent determine whether the active Visual Agent provider responds to a model-catalog request, without exposing credentials or changing the persisted provider configuration.
+Let the main agent determine whether the active Danny provider responds to a model-catalog request, without exposing credentials or changing the persisted provider configuration.
 
 ## Actors
 
@@ -38,6 +38,6 @@ The main agent can distinguish provider connectivity from model selection proble
 
 ## Code Entry Points
 
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/DiagnosticsProviderTool.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ServerProviderDiagnosticsPortAdapter.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/api/ServerProviderDiagnosticsPort.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/DiagnosticsProviderTool.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/agent/tools/ServerProviderDiagnosticsPortAdapter.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/ServerProviderDiagnosticsPort.kt`

@@ -8,7 +8,7 @@ The project distributes its own material under the repository MIT license.
 
 | Canonical tracked asset | SHA-256 |
 | --- | --- |
-| `modules/ui/src/main/resources/icons/visual-agent.svg` | `29a1a1ed4dde355de4dc7f3955cdb6b85a5bcfb47b26a004257cdd54de31e984` |
+| `modules/ui/src/main/resources/icons/danny.svg` | `29a1a1ed4dde355de4dc7f3955cdb6b85a5bcfb47b26a004257cdd54de31e984` |
 | `modules/desktop/src/main/composeResources/files/startup_background_dark.png` | `5a3c4aea6778e266dc7af82fd613a9b8022f28f6d5edcf9bbc31ace3bdf7f5cf` |
 | `modules/desktop/src/main/composeResources/files/startup_background_light.png` | `1899810630ff0892a3bdbd306ab78e8628d9699d77dcb6f1f4614bec3428969d` |
 

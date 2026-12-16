@@ -1,8 +1,8 @@
-# UC-0000132: Manage the Visual Agent Server Trust Store
+# UC-0000132: Manage the Danny Server Trust Store
 
 ## Goal
 
-Let users manage the connected Visual Agent server's additional trusted CAs in Settings and provider onboarding. Let an explicitly authorized main agent use the same store through its dedicated tool.
+Let users manage the connected Danny server's additional trusted CAs in Settings and provider onboarding. Let an explicitly authorized main agent use the same store through its dedicated tool.
 
 ## Actors
 
@@ -11,7 +11,7 @@ Let users manage the connected Visual Agent server's additional trusted CAs in S
 
 ## Preconditions
 
-- The Visual Agent server is running and has a writable server data root.
+- The Danny server is running and has a writable server data root.
 - For manual CA import, the certificate is supplied as bounded ASCII PEM content. The client sends only the public PEM from the selected file or pasted text.
 - For the model tool flow, the user explicitly enables `security:truststore`. It is disabled by default and is never offered to sub-agents.
 
@@ -36,7 +36,7 @@ Let users manage the connected Visual Agent server's additional trusted CAs in S
 
 ## Result
 
-The managed trust store is exposed through Spring Boot's `SslBundle` API and combined with platform/JVM trust roots for Visual Agent's server-side TLS clients. Normal hostname verification remains enabled. Spring AI/OpenAI, Ollama, the shared Spring HTTP transport, and the GitHub release client use the managed trust manager. The application trust store is separate from the server identity store. Each HTTPS client must explicitly use the bundle; adding a CA does not modify client-JVM or external-process trust. Audit entries never include passwords, certificate payloads, private keys, or raw exception messages. Only explicit public certificate export returns PEM.
+The managed trust store is exposed through Spring Boot's `SslBundle` API and combined with platform/JVM trust roots for Danny's server-side TLS clients. Normal hostname verification remains enabled. Spring AI/OpenAI, Ollama, the shared Spring HTTP transport, and the GitHub release client use the managed trust manager. The application trust store is separate from the server identity store. Each HTTPS client must explicitly use the bundle; adding a CA does not modify client-JVM or external-process trust. Audit entries never include passwords, certificate payloads, private keys, or raw exception messages. Only explicit public certificate export returns PEM.
 
 ## Tool Calls
 
@@ -48,12 +48,12 @@ The managed trust store is exposed through Spring Boot's `SslBundle` API and com
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.ServerTrustStoreTool`
-- `de.heckenmann.visualagent.agent.tools.ServerTlsMaterialPort`
-- `de.heckenmann.visualagent.security.ManagedTlsMaterialService`
-- `de.heckenmann.visualagent.server.SpringCertificateTrustPort`
-- `de.heckenmann.visualagent.ui.settings.certificates.CertificatesPanel`
-- `de.heckenmann.visualagent.ui.onboarding.OnboardingCertificateControl`
+- `de.heckenmann.danny.agent.tools.ServerTrustStoreTool`
+- `de.heckenmann.danny.agent.tools.ServerTlsMaterialPort`
+- `de.heckenmann.danny.security.ManagedTlsMaterialService`
+- `de.heckenmann.danny.server.SpringCertificateTrustPort`
+- `de.heckenmann.danny.ui.settings.certificates.CertificatesPanel`
+- `de.heckenmann.danny.ui.onboarding.OnboardingCertificateControl`
 
 ## Acceptance Criteria
 

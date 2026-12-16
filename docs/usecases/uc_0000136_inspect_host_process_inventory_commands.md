@@ -3,7 +3,7 @@
 ## Goal
 
 Let an explicitly enabled agent inspect process IDs and complete operating-system-reported command
-lines for processes visible to the Visual Agent server account.
+lines for processes visible to the Danny server account.
 
 ## Primary Actor
 
@@ -46,9 +46,9 @@ environment and cannot mutate or signal processes. This is the server host inven
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemProcessesTool`
-- `de.heckenmann.visualagent.agent.tools.JvmHostProcessInventoryProbe`
-- `de.heckenmann.visualagent.agent.tools.HostProcessInventoryProbe`
+- `de.heckenmann.danny.agent.tools.SystemProcessesTool`
+- `de.heckenmann.danny.agent.tools.JvmHostProcessInventoryProbe`
+- `de.heckenmann.danny.agent.tools.HostProcessInventoryProbe`
 
 ## Acceptance Criteria
 

@@ -1,15 +1,19 @@
-# Visual Agent
+# Danny
 
 <p align="center">
-  <img src="modules/ui/src/main/resources/icons/visual-agent.svg" alt="Visual Agent icon" width="160">
+  <img src="modules/ui/src/main/resources/icons/danny.svg" alt="Danny icon" width="160">
 </p>
 
-Visual Agent is a Kotlin desktop application that gives models tools to visualize their output through a canvas, workspace files, and a todo/sub-agent system.
+Danny is a workspace for you and your AI specialists. It brings the canvas, workspace files, and agent tools together in a local desktop app.
+
+**Project history.** Danny was previously called **Visual Agent**. Older issues, pull requests,
+releases and package inventories refer to this same project. See [the rename in #58](https://github.com/heckenmann/visual-agent/issues/58).
+The repository URL still uses the original slug.
 
 > **Development notice:** This project was written entirely with LLM assistance and is still under active development.
 > Consult the documentation for supported features, requirements, and known limitations.
 
-Visual Agent's own source is [MIT-licensed](LICENSE). Dependencies and packaged components retain their
+Danny's source is [MIT-licensed](LICENSE). Dependencies and packaged components retain their
 own licenses; see the [dependency and distribution license audit](docs/dependency-license-audit.md)
 for the current inventory, outstanding notice obligations, and binary-release limitations. The
 packaged third-party license texts are also available in the application's About panel.
@@ -22,10 +26,8 @@ notice is:
 ## Download and Run
 
 The [latest stable release](https://github.com/heckenmann/visual-agent/releases/latest)
-provides platform-specific application packages and the accompanying
-[legal](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-legal.zip)
-and [corresponding-source](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-corresponding-sources.zip)
-archives. Download availability does not establish that the open findings in the
+provides platform-specific application packages and the accompanying legal and
+corresponding-source archives. Select the package for your system under **Assets**. Download availability does not establish that the open findings in the
 [distribution audit](docs/dependency-license-audit.md) are resolved.
 
 Native packages include the application, runtime dependencies, a Java runtime, and
@@ -33,28 +35,29 @@ a platform-native launcher, so no separate Java installation is required. JAR
 downloads require a compatible Java installation; see the [Setup Guide](docs/setup.md)
 for runtime requirements.
 
-| Operating system | Architecture | Package | Download |
-| --- | --- | --- | --- |
-| macOS | Apple Silicon | DMG | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-macos-arm64.dmg) |
-| macOS | Apple Silicon | JAR | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-macos-arm64-jar.jar) |
-| macOS | Intel | DMG | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-macos-x64.dmg) |
-| macOS | Intel | JAR | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-macos-x64-jar.jar) |
-| Windows | x64 | MSI | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-windows.msi) |
-| Windows | x64 | JAR | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-windows-x64-jar.jar) |
-| Debian / Ubuntu Linux | x86_64 | DEB | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-linux-deb.deb) |
-| Fedora / openSUSE / RHEL Linux | x86_64 | RPM | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-linux-rpm.rpm) |
-| Linux | x86_64 | AppImage | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-linux-appimage.AppImage) |
-| Linux | x86_64 | JAR | [Download](https://github.com/heckenmann/visual-agent/releases/latest/download/visual-agent-linux-x64-jar.jar) |
+| Operating system | Architecture | Package |
+| --- | --- | --- |
+| macOS | Apple Silicon | DMG |
+| macOS | Apple Silicon | JAR |
+| macOS | Intel | DMG |
+| macOS | Intel | JAR |
+| Windows | x64 | MSI |
+| Windows | x64 | JAR |
+| Debian / Ubuntu Linux | x86_64 | DEB |
+| Fedora / openSUSE / RHEL Linux | x86_64 | RPM |
+| Linux | x86_64 | AppImage |
+| Linux | x86_64 | JAR |
 
-Open a macOS disk image and move Visual Agent to Applications, run the Windows
+Open a macOS disk image and move Danny to Applications, run the Windows
 installer, install Linux DEB/RPM files with the system package manager, or make the AppImage
 executable and start it directly. A platform-matched executable JAR can be run with `java -jar`;
 it does not provide native operating-system integration.
 
-The native launcher supplies the Visual Agent name and icon to the operating system. On first
-launch the server creates its H2 database in the platform-specific per-user server data
-directory and the Compose UI loads its client-local server bootstrap configuration before opening
-the selected connection.
+Older installers may appear under the former name. Install Danny separately if your
+previous version does not offer the update. Before opening Danny for the first time, close the previous
+app. Danny copies the default local profile to its new per-user location before opening
+the database and leaves the original intact. Explicit storage paths are unchanged.
+If a migration cannot complete, Danny stops rather than opening an empty profile.
 
 Maintainers can find the release preparation, verification, and publication
 procedure in the [release guide](docs/releases.md).

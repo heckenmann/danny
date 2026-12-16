@@ -31,9 +31,9 @@ The main agent can match todos to agent capabilities before assignment.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.AgentShowTool`
-- `de.heckenmann.visualagent.agent.AgentToolConfigService`
-- `de.heckenmann.visualagent.agent.AgentConfig`
+- `de.heckenmann.danny.agent.tools.AgentShowTool`
+- `de.heckenmann.danny.agent.AgentToolConfigService`
+- `de.heckenmann.danny.agent.AgentConfig`
 
 ## Acceptance Criteria
 

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled agent check HTTP(S) reachability and response metadata from the Visual Agent server.
+Let an enabled agent check HTTP(S) reachability and response metadata from the Danny server.
 
 ## Primary Actor
 
@@ -38,10 +38,10 @@ private/internal hosts for network diagnosis; they do not carry app credentials 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkHttpTool`
-- `de.heckenmann.visualagent.agent.tools.JvmHttpDiagnosticProbe`
-- `de.heckenmann.visualagent.agent.tools.JvmHttpDiagnosticTransport`
-- `de.heckenmann.visualagent.agent.tools.HttpDiagnosticTransport`
+- `de.heckenmann.danny.agent.tools.NetworkHttpTool`
+- `de.heckenmann.danny.agent.tools.JvmHttpDiagnosticProbe`
+- `de.heckenmann.danny.agent.tools.JvmHttpDiagnosticTransport`
+- `de.heckenmann.danny.agent.tools.HttpDiagnosticTransport`
 
 ## Acceptance Criteria
 

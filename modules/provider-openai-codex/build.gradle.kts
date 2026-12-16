@@ -6,9 +6,9 @@ plugins {
     jacoco
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {
@@ -40,9 +40,9 @@ tasks.test {
     filter {
         isFailOnNoMatchingTests = false
     }
-    systemProperty("visualagent.codex.smoke", System.getProperty("visualagent.codex.smoke", "false"))
-    systemProperty("visualagent.codex.smoke.executable", System.getProperty("visualagent.codex.smoke.executable", ""))
-    systemProperty("visualagent.codex.smoke.model", System.getProperty("visualagent.codex.smoke.model", ""))
+    systemProperty("danny.codex.smoke", System.getProperty("danny.codex.smoke", "false"))
+    systemProperty("danny.codex.smoke.executable", System.getProperty("danny.codex.smoke.executable", ""))
+    systemProperty("danny.codex.smoke.model", System.getProperty("danny.codex.smoke.model", ""))
 }
 
 kotlin {

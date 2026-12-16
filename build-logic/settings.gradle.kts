@@ -1,4 +1,4 @@
-rootProject.name = "visual-agent-build-logic"
+rootProject.name = "danny-build-logic"
 
 dependencyResolutionManagement {
     versionCatalogs {

@@ -2,7 +2,7 @@ import com.github.jk1.license.render.CsvReportRenderer
 import com.github.jk1.license.render.ExtendedJsonReportRenderer
 import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
-import de.heckenmann.visualagent.gradle.GenerateBranding
+import de.heckenmann.danny.gradle.GenerateBranding
 import dev.detekt.gradle.Detekt
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
@@ -14,7 +14,7 @@ plugins {
     base
     java
     jacoco
-    id("visual-agent.test-conventions") apply false
+    id("danny.test-conventions") apply false
     alias(libs.plugins.license.report)
     alias(libs.plugins.detekt)
     alias(libs.plugins.kotlin.jvm) apply false
@@ -228,14 +228,14 @@ tasks.register("generateDependencyScopeInventory") {
     }
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 tasks.register("printProjectVersion") {
     group = "help"
-    description = "Prints the Visual Agent version used by Gradle and release packages."
+    description = "Prints the Danny version used by Gradle and release packages."
     doLast {
         println(project.version)
     }
@@ -248,9 +248,9 @@ repositories {
 val generateBranding =
     tasks.register<GenerateBranding>("generateBranding") {
         group = "build"
-        description = "Renders PNG, ICO and ICNS icons from the canonical Visual Agent SVG."
-        sourceSvg.set(layout.projectDirectory.file("modules/ui/src/main/resources/icons/visual-agent.svg"))
-        outputDirectory.set(layout.buildDirectory.dir("generated/branding"))
+        description = "Renders PNG, ICO and ICNS icons from the canonical Danny SVG."
+        sourceSvg.set(layout.projectDirectory.file("modules/ui/src/main/resources/icons/danny.svg"))
+        outputDirectory.set(layout.buildDirectory.dir("generated/danny-branding"))
     }
 
 val verifyGeneratedBranding =
@@ -262,8 +262,8 @@ val verifyGeneratedBranding =
         inputs.dir(generated)
         doLast {
             val directory = generated.get().asFile
-            val uiPng = directory.resolve("ui/icons/visual-agent.png").readBytes()
-            val composePng = directory.resolve("compose/drawable/visual_agent.png").readBytes()
+            val uiPng = directory.resolve("ui/icons/danny.png").readBytes()
+            val composePng = directory.resolve("compose/drawable/danny.png").readBytes()
             check(uiPng.contentEquals(composePng)) { "Generated UI and Compose PNG icons differ." }
             val pngHeader = ByteBuffer.wrap(uiPng)
             check(
@@ -284,13 +284,13 @@ val verifyGeneratedBranding =
             check(pngHeader.getInt(16) == 1024 && pngHeader.getInt(20) == 1024) {
                 "Application PNG is not 1024 x 1024."
             }
-            val ico = directory.resolve("packaging/visual-agent.ico").readBytes()
+            val ico = directory.resolve("packaging/danny.ico").readBytes()
             check(ico.size > 118) { "Windows ICO is incomplete." }
             val icoHeader = ByteBuffer.wrap(ico).order(ByteOrder.LITTLE_ENDIAN)
             check(icoHeader.short.toInt() == 0 && icoHeader.short.toInt() == 1 && icoHeader.short.toInt() == 7) {
                 "Windows ICO has an invalid icon directory."
             }
-            val icns = directory.resolve("packaging/visual-agent.icns").readBytes()
+            val icns = directory.resolve("packaging/danny.icns").readBytes()
             check(icns.size > 8 && icns.copyOfRange(0, 4).toString(Charsets.US_ASCII) == "icns") {
                 "macOS ICNS header is missing."
             }
@@ -381,7 +381,7 @@ val verificationModules =
 val clientModules = listOf(":ui", ":protocol")
 
 subprojects {
-    pluginManager.apply("visual-agent.test-conventions")
+    pluginManager.apply("danny.test-conventions")
 }
 
 tasks.register("verifyKtlintCompilerCompatibility") {
@@ -488,11 +488,13 @@ gradle.projectsEvaluated {
                         fileTree(classesDir) {
                             // Protobuf generates transport implementation classes; coverage belongs
                             // to the handwritten protocol adapters, not generated builders/accessors.
-                            exclude("de/heckenmann/visualagent/protocol/v1/**")
+                            exclude("de/heckenmann/danny/protocol/v1/**")
+                            // Branding constants are compiled into standalone modules from one source file.
+                            exclude("de/heckenmann/danny/branding/ProductNameKt.class")
                             // Remote transfer adapters require live HTTP/FTP/SSH endpoints; their
                             // bounded service orchestration and validation are covered by unit tests.
-                            exclude("de/heckenmann/visualagent/workspace/WorkspaceDownloadTransport*")
-                            exclude("de/heckenmann/visualagent/workspace/WorkspaceScpTransport*")
+                            exclude("de/heckenmann/danny/workspace/WorkspaceDownloadTransport*")
+                            exclude("de/heckenmann/danny/workspace/WorkspaceScpTransport*")
                         }
                     }
                 },
@@ -512,11 +514,13 @@ gradle.projectsEvaluated {
                     sourceSet.output.classesDirs.map { classesDir ->
                         fileTree(classesDir) {
                             // Keep generated protobuf classes out of the aggregate quality gate.
-                            exclude("de/heckenmann/visualagent/protocol/v1/**")
+                            exclude("de/heckenmann/danny/protocol/v1/**")
+                            // Branding constants are compiled into standalone modules from one source file.
+                            exclude("de/heckenmann/danny/branding/ProductNameKt.class")
                             // Remote transfer adapters require live HTTP/FTP/SSH endpoints; their
                             // bounded service orchestration and validation are covered by unit tests.
-                            exclude("de/heckenmann/visualagent/workspace/WorkspaceDownloadTransport*")
-                            exclude("de/heckenmann/visualagent/workspace/WorkspaceScpTransport*")
+                            exclude("de/heckenmann/danny/workspace/WorkspaceDownloadTransport*")
+                            exclude("de/heckenmann/danny/workspace/WorkspaceScpTransport*")
                         }
                     }
                 },
@@ -565,7 +569,7 @@ tasks.register("copyAllDependencies") {
 
 tasks.register("verifyModuleDependencies") {
     group = "verification"
-    description = "Verifies the directed dependency graph between Visual Agent modules."
+    description = "Verifies the directed dependency graph between Danny modules."
     doLast {
         val moduleDependencies =
             setOf(
@@ -623,7 +627,7 @@ tasks.register("verifyModuleDependencies") {
                 }
             }
         val forbiddenUiImports =
-            Regex("(?:org\\.springframework|de\\.heckenmann\\.visualagent\\.(agent|config|error|knowledge|server|todo|workspace))")
+            Regex("(?:org\\.springframework|de\\.heckenmann\\.danny\\.(agent|config|error|knowledge|server|todo|workspace))")
         val uiSourceViolations =
             fileTree(project(":ui").projectDir.resolve("src/main"))
                 .matching { include("**/*.kt") }
@@ -673,7 +677,7 @@ tasks.register("verifyAutonomousReactorContracts") {
     group = "verification"
     description = "Keeps autonomous server execution Reactor-native."
     doLast {
-        val base = file("application/src/main/kotlin/de/heckenmann/visualagent")
+        val base = file("application/src/main/kotlin/de/heckenmann/danny")
         val sources =
             fileTree(base.resolve("orchestration")).matching { include("**/*.kt") }.files +
                 listOf("SubAgent.kt", "TodoToolCompletion.kt", "SubAgentJobScheduler.kt", "SubAgentExecutionControl.kt")

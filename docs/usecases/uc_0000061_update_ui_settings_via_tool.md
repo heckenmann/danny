@@ -30,9 +30,9 @@ Agents can adjust safe runtime preferences without accessing raw credentials.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SettingsTool`
-- `de.heckenmann.visualagent.config.AppConfig`
-- `de.heckenmann.visualagent.agent.provider.ProviderCatalogService`
+- `de.heckenmann.danny.agent.tools.SettingsTool`
+- `de.heckenmann.danny.config.AppConfig`
+- `de.heckenmann.danny.agent.provider.ProviderCatalogService`
 
 ## Acceptance Criteria
 

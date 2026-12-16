@@ -1,0 +1,68 @@
+package de.heckenmann.danny.desktop
+
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.v1.ServerFrame
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import io.grpc.stub.StreamObserver
+import io.mockk.mockk
+import kotlinx.coroutines.runBlocking
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+/** Verifies the desktop-to-server in-process transport without a network socket. */
+class DesktopServerConnectionTest {
+    private val server =
+        DannyGrpcServer(
+            DannyGrpcSessionService(mockk<ConversationPort>(relaxed = true)),
+            "desktop-connection-test",
+        )
+
+    @AfterTest
+    fun closeResources() {
+        server.close()
+    }
+
+    @Test
+    fun `local connection negotiates protocol and receives snapshot`() {
+        server.start()
+        DesktopServerConnection(DesktopServerEndpoint.LocalInProcess(server.inProcessServerName())).use { connection ->
+            val observer = RecordingObserver<ServerFrame>()
+            connection.openReadySession(observer)
+
+            assertEquals(1, observer.values.size)
+            assertTrue(observer.values.single().hasHelloAck())
+            assertTrue(observer.values.single().hasSnapshot())
+        }
+    }
+
+    @Test
+    fun `local application connection exposes ports only after readiness`() {
+        runBlocking {
+            val connection = LocalApplicationConnection(server.inProcessServerName())
+
+            assertFailsWith<IllegalStateException> { connection.application }
+            server.start()
+            connection.awaitReady()
+            assertTrue(connection.application is GrpcDesktopApplicationPort)
+
+            connection.close()
+            assertFailsWith<IllegalStateException> { connection.application }
+        }
+    }
+
+    private class RecordingObserver<T> : StreamObserver<T> {
+        val values = mutableListOf<T>()
+
+        override fun onNext(value: T) {
+            values += value
+        }
+
+        override fun onError(throwable: Throwable) = Unit
+
+        override fun onCompleted() = Unit
+    }
+}

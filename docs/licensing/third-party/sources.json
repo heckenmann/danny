@@ -733,7 +733,7 @@
         "windows-x64": "Absent from the pinned Skiko 0.150.2 Windows JVM runtime: Skia m150-a3f509bf52 sets skia_use_piex = !is_win && !is_canvaskit, and its RAW codec requires skia_use_piex; the Skiko Windows JVM target also omits piex and dng_sdk. The exact MSI-contained DLL matches this Maven artifact (SHA-256 eebad490c2828198e86e641cbd44958617867ce70f893b21852f07d0be099c0a). This conclusion is based on the matching build configuration, not the stripped-binary string scan."
       },
       "reviewStatus": "unreviewed",
-      "reviewNotes": "The exact Adobe DNG SDK agreement and separate patent grant govern this component. Adobe section 1 grants distribution for any purpose subject to the agreement; section 2 requires retaining notices; section 5 adds indemnification when distributing in a commercial product. The maintainer confirmed the current plan is noncommercial; revisit that clause if the plan changes. The pinned Android METADATA labels the SDK BY_EXCEPTION_ONLY and directs Google's own package consumers to consult owners/licensing (https://android.googlesource.com/platform/external/dng_sdk/+/dbe0a676450d9b8c71bf00688bb306409b779e90/METADATA). Google's public guidance describes BY_EXCEPTION_ONLY as Google's internal classification for terms conflicting with Google's own uses (https://opensource.google/documentation/reference/thirdparty/licenses); this is not an additional Adobe license term or evidence that Visual Agent requires Google's permission. No third party was contacted. The pinned Skia SkRawCodec parses, validates, and renders DNG files using Adobe's SDK, and Visual Agent reaches Skia's encoded-image decoder for canvas images. Adobe's separate patent grant applies to compliant DNG readers/writers and requires a prominent source/documentation notice. The exact notice is in the README, beside the UI decoder call and in the recipient material; tests verify source/documentation placement. Linux x64 and both macOS runtime binaries contain DNG-specific symbols. The pinned Skiko/Skia Windows JVM configuration disables the RAW codec and omits DNG SDK/Piex, and the inspected MSI DLL matches that Maven runtime artifact. This maps the component in the pinned runtime but does not approve redistribution or replace final package verification. This is an evidence-based engineering interpretation, not a qualified legal opinion or final redistribution approval.",
+      "reviewNotes": "The exact Adobe DNG SDK agreement and separate patent grant govern this component. Adobe section 1 grants distribution for any purpose subject to the agreement; section 2 requires retaining notices; section 5 adds indemnification when distributing in a commercial product. The maintainer confirmed the current plan is noncommercial; revisit that clause if the plan changes. The pinned Android METADATA labels the SDK BY_EXCEPTION_ONLY and directs Google's own package consumers to consult owners/licensing (https://android.googlesource.com/platform/external/dng_sdk/+/dbe0a676450d9b8c71bf00688bb306409b779e90/METADATA). Google's public guidance describes BY_EXCEPTION_ONLY as Google's internal classification for terms conflicting with Google's own uses (https://opensource.google/documentation/reference/thirdparty/licenses); this is not an additional Adobe license term or evidence that Danny requires Google's permission. No third party was contacted. The pinned Skia SkRawCodec parses, validates, and renders DNG files using Adobe's SDK, and Danny reaches Skia's encoded-image decoder for canvas images. Adobe's separate patent grant applies to compliant DNG readers/writers and requires a prominent source/documentation notice. The exact notice is in the README, beside the UI decoder call and in the recipient material; tests verify source/documentation placement. Linux x64 and both macOS runtime binaries contain DNG-specific symbols. The pinned Skiko/Skia Windows JVM configuration disables the RAW codec and omits DNG SDK/Piex, and the inspected MSI DLL matches that Maven runtime artifact. This maps the component in the pinned runtime but does not approve redistribution or replace final package verification. This is an evidence-based engineering interpretation, not a qualified legal opinion or final redistribution approval.",
       "remaining": [
         "Reconfirm the pinned-runtime mapping against exact binaries in every versioned release package",
         "Verify the exact notice remains prominent in the final recipient-facing documentation and legal materials for every package containing the implementation",
@@ -966,7 +966,7 @@
     },
     {
       "path": "skia-m150-a3f509bf52/ATTRIBUTIONS.txt",
-      "sha256": "c1126f3a474dca835771734c8406cac5a08e5a21eaaba55c37a6062263fd9777",
+      "sha256": "a36d409233fd47728314b52250bf547f40fd79ec85fd859fc46e1f5e6fc438eb",
       "url": "https://github.com/heckenmann/visual-agent"
     },
     {
@@ -1091,7 +1091,7 @@
     },
     {
       "path": "graaljs-25.6.5.1/SOURCE-AVAILABILITY.txt",
-      "sha256": "14abec8c32942554ae881e63c29f50d61d7922b58b9283e90ff9e5aa98e820d6",
+      "sha256": "2a45408e414f23fde0988470a31ee9be7fcb00934f74210f58039379390d26ae",
       "url": "https://repo.maven.apache.org/maven2/org/graalvm/js/js-language/25.6.5.1/js-language-25.6.5.1-sources.jar"
     },
     {
@@ -1106,7 +1106,7 @@
     },
     {
       "path": "graaljs-25.5.5.0.3/SOURCE-AVAILABILITY.txt",
-      "sha256": "a2c635e8722197de43027f7a516e10f3beb8a53a22a06e845359777ab76f495c",
+      "sha256": "902e4f17c341a74e3667b6f8c9d88684aea8462b4cc2546071b3c066a1f4b4b2",
       "url": "https://repo.maven.apache.org/maven2/org/graalvm/js/js-language/25.5.5.0.3/js-language-25.5.5.0.3-sources.jar"
     },
     {
@@ -1236,7 +1236,7 @@
     },
     {
       "path": "libfuse-3.15.0/SOURCE-AND-RELINK.txt",
-      "sha256": "88b7c3e345ebe451c3e22bd9dc4f753bb86218c9090b58686aec4a5db44b499d",
+      "sha256": "d3fd743fa51853b6ad4b2c3a17cfda569ddff393a0d24375245cc15d89d58575",
       "url": "https://github.com/AppImage/type2-runtime/blob/dd6cebedcbddde9c82f89b011e8e1d40b6e43868/BUILD.md"
     },
     {

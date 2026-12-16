@@ -31,9 +31,9 @@ Sub-agent todos, assignments, conversations, and progress remain intact while ex
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.SubAgentExecutionControl`
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.agents.SubAgentRow`
+- `de.heckenmann.danny.agent.SubAgentExecutionControl`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.agents.SubAgentRow`
 
 ## Acceptance Criteria
 

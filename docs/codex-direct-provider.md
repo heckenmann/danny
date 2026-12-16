@@ -6,7 +6,7 @@ Tracking issue: #484. Status: implementation in progress; no completed provider 
 
 Use Spring AI 2.1.0-M1 with its Spring Boot 4.2.0-M2 baseline. Both are prereleases;
 the upgrade requires the full regression and package gates before publication.
-Use the plain Ollama model module rather than its starter: Visual Agent owns its
+Use the plain Ollama model module rather than its starter: Danny owns its
 profile-aware authenticated TLS clients and must not also auto-configure a second
 `ollamaApi` bean from application properties.
 The published `OpenAiResponsesChatModel` implements `ChatModel`, streams a Reactor
@@ -106,8 +106,8 @@ it closes after its last active lease. Unversioned custom trust providers delibe
 disable reuse. Managed trust snapshots identify the exact platform-plus-managed root
 set under the service lock. Shutdown rejects new leases and drains existing ones.
 
-Direct requests expose bounded Micrometer timers `visualagent.codex.direct.request`
-and `visualagent.codex.direct.first.text`. Both start at subscription, before profile,
+Direct requests expose bounded Micrometer timers `danny.codex.direct.request`
+and `danny.codex.direct.first.text`. Both start at subscription, before profile,
 credential, and transport setup. The first-text timer ignores empty events and spans
 tool continuations; it measures the first nonempty display-content delta, not the
 first provider event or hidden reasoning token. The total timer ends at completion,
@@ -117,13 +117,13 @@ model/profile identifiers, prompts, attachments, credentials, or replay payloads
 The server supplies an in-memory registry unless another registry is configured;
 this does not enable a network metrics exporter. These measurements establish a
 baseline, not a claim of improved real-provider latency.
-The `visualagent.codex.direct.stage` timer separates credential resolution/refresh,
+The `danny.codex.direct.stage` timer separates credential resolution/refresh,
 transport acquisition, attachment preparation, and attachment counting using a fixed stage enum and the
 same termination tags. Stage measurements are per subscription, including retries
 made by resubscribing; they are not inferred from wall-clock timestamps.
 The shared Responses loop additionally measures each model stream separately in
-`visualagent.responses.model.round` and `visualagent.responses.model.first.text`,
-and registry execution in `visualagent.responses.tools.round`. These timers do not
+`danny.responses.model.round` and `danny.responses.model.first.text`,
+and registry execution in `danny.responses.tools.round`. These timers do not
 label model/profile IDs or tool arguments and do not combine subsequent tool waits
 with the next model round. They apply to users of that loop, not the CLI provider.
 

@@ -2,7 +2,7 @@
 
 ## Our Commitment
 
-The Visual Agent project welcomes contributions and participation from people with different backgrounds and experiences. Everyone involved in the project is expected to help keep its spaces respectful, constructive, and free from harassment.
+The Danny project welcomes contributions and participation from people with different backgrounds and experiences. Everyone involved in the project is expected to help keep its spaces respectful, constructive, and free from harassment.
 
 ## Expected Behavior
 
@@ -22,4 +22,4 @@ If you experience or witness unacceptable behavior, use GitHub's reporting contr
 
 ## Scope
 
-This Code applies to project spaces and to situations where someone is publicly representing Visual Agent or its community.
+This Code applies to project spaces and to situations where someone is publicly representing Danny or its community.

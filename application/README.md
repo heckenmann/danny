@@ -1,6 +1,6 @@
 # Application Module
 
-`:application` is the Visual Agent Spring server composition root.
+`:application` is the Danny Spring server composition root.
 
 ## Responsibilities
 

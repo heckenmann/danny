@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled agent inspect network interface state and assigned IP addresses on the Visual Agent
+Let an enabled agent inspect network interface state and assigned IP addresses on the Danny
 server.
 
 ## Primary Actor
@@ -12,7 +12,7 @@ An enabled researcher or analyst sub-agent.
 ## Preconditions
 
 - The `network:interfaces` tool is enabled for the requesting agent.
-- The Visual Agent server JVM can enumerate the host's network interfaces.
+- The Danny server JVM can enumerate the host's network interfaces.
 
 ## Main Flow
 
@@ -25,7 +25,7 @@ An enabled researcher or analyst sub-agent.
 ## Result
 
 The agent receives a bounded snapshot of server-side interfaces. It describes the host running the
-Visual Agent server, not a remote desktop client.
+Danny server, not a remote desktop client.
 
 ## Tool Calls
 
@@ -33,9 +33,9 @@ Visual Agent server, not a remote desktop client.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkInterfacesTool`
-- `de.heckenmann.visualagent.agent.tools.JvmNetworkInterfaceSnapshotProvider`
-- `de.heckenmann.visualagent.agent.tools.NetworkInterfaceSnapshotProvider`
+- `de.heckenmann.danny.agent.tools.NetworkInterfacesTool`
+- `de.heckenmann.danny.agent.tools.JvmNetworkInterfaceSnapshotProvider`
+- `de.heckenmann.danny.agent.tools.NetworkInterfaceSnapshotProvider`
 
 ## Acceptance Criteria
 

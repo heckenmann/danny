@@ -36,8 +36,8 @@ The model receives a compact content-derived MIME result while filesystem access
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.agent.tools.DirectoryToolPortAdapter`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.agent.tools.DirectoryToolPortAdapter`
 - `org.apache.tika.Tika`
 
 ## Acceptance Criteria

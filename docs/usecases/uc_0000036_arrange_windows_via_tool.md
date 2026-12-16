@@ -35,9 +35,9 @@ The agent can reason about and adjust the visible workspace layout without relyi
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceLayoutTool`
-- `de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService`
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
+- `de.heckenmann.danny.agent.tools.WorkspaceLayoutTool`
+- `de.heckenmann.danny.workspace.layout.WorkspaceLayoutService`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
 
 ## Acceptance Criteria
 

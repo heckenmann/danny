@@ -34,9 +34,9 @@ Targeted sub-agent work follows the same persisted todo workflow as autonomous e
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.todo.TodoPanel`
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.todo.TodoPanel`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator`
 
 ## Acceptance Criteria
 

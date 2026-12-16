@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow a user to download a verified Visual Agent release and explicitly start the
+Allow a user to download a verified Danny release and explicitly start the
 platform installer without replacing the running process or modifying user data.
 
 ## Primary Actor
@@ -24,7 +24,7 @@ User.
 5. The server verifies the downloaded size and GitHub SHA-256 digest before marking the asset as staged.
 6. The user selects **Start installer**.
 7. The server re-verifies the staged file's size and SHA-256 digest, then starts the platform helper for MSI, DMG, DEB, RPM, or AppImage packages; unsupported archive types remain available for manual installation.
-8. The user completes the installer and restarts Visual Agent when prompted.
+8. The user completes the installer and restarts Danny when prompted.
 
 ## Alternative Flows
 
@@ -47,10 +47,10 @@ keys are not overwritten or transmitted.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.protocol.UpdatePort`
-- `de.heckenmann.visualagent.update.UpdateArtifactService`
-- `de.heckenmann.visualagent.update.GitHubReleaseUpdateService`
-- `de.heckenmann.visualagent.ui.settings.UpdateSettingsSection`
+- `de.heckenmann.danny.protocol.UpdatePort`
+- `de.heckenmann.danny.update.UpdateArtifactService`
+- `de.heckenmann.danny.update.GitHubReleaseUpdateService`
+- `de.heckenmann.danny.ui.settings.UpdateSettingsSection`
 
 ## Acceptance Criteria
 

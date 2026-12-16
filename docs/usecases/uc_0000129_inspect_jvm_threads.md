@@ -3,7 +3,7 @@
 ## Goal
 
 Let an enabled agent diagnose thread counts, JVM thread states, deadlocks, and bounded stack
-information for the Visual Agent server process.
+information for the Danny server process.
 
 ## Primary Actor
 
@@ -12,7 +12,7 @@ An enabled researcher or analyst sub-agent.
 ## Preconditions
 
 - The `system:threads` tool is enabled for the requesting agent.
-- The Visual Agent server JVM exposes the standard thread-management MXBean.
+- The Danny server JVM exposes the standard thread-management MXBean.
 
 ## Main Flow
 
@@ -39,9 +39,9 @@ the complete tool.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemThreadsTool`
-- `de.heckenmann.visualagent.agent.tools.JvmThreadDiagnosticsProbe`
-- `de.heckenmann.visualagent.agent.tools.ThreadDiagnosticsProbe`
+- `de.heckenmann.danny.agent.tools.SystemThreadsTool`
+- `de.heckenmann.danny.agent.tools.JvmThreadDiagnosticsProbe`
+- `de.heckenmann.danny.agent.tools.ThreadDiagnosticsProbe`
 
 ## Acceptance Criteria
 
