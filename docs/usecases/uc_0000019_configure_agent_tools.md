@@ -52,11 +52,11 @@ delegates its result to the selected model when that model calls the tool.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.AgentToolConfigService`
-- `de.heckenmann.visualagent.agent.AgentConfig`
-- `de.heckenmann.visualagent.agent.tools.ToolRegistry`
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.modal.ComposeContentModal`
+- `de.heckenmann.danny.agent.AgentToolConfigService`
+- `de.heckenmann.danny.agent.AgentConfig`
+- `de.heckenmann.danny.agent.tools.ToolRegistry`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.modal.ComposeContentModal`
 
 ## Acceptance Criteria
 

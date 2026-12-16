@@ -72,8 +72,8 @@ smoke_cleanup() {
     trap - EXIT INT TERM
     if [[ -n ${smoke_app_pid:-} ]]; then smoke_stop "$smoke_app_pid" Application || cleanup_status=1; fi
     if [[ -n ${smoke_display_pid:-} ]]; then smoke_stop "$smoke_display_pid" Xvfb || cleanup_status=1; fi
-    if [[ ${smoke_installed:-} == deb ]]; then apt-get remove --yes visual-agent || cleanup_status=1; fi
-    if [[ ${smoke_installed:-} == rpm ]]; then dnf remove --assumeyes visual-agent || cleanup_status=1; fi
+    if [[ ${smoke_installed:-} == deb ]]; then apt-get remove --yes danny || cleanup_status=1; fi
+    if [[ ${smoke_installed:-} == rpm ]]; then dnf remove --assumeyes danny || cleanup_status=1; fi
     if [[ -n ${smoke_device:-} ]]; then smoke_detach "$smoke_device" || cleanup_status=1; fi
     # Publish bounded diagnostics before deleting this invocation's scratch data.
     if ((status != 0 || cleanup_status != 0)); then
@@ -83,7 +83,7 @@ smoke_cleanup() {
     fi
     # This uniquely created directory belongs exclusively to this invocation.
     cd "$smoke_repository"
-    if [[ -d $smoke_work && $smoke_work == "$smoke_repository"/build/visual-agent-smoke.* ]]; then
+    if [[ -d $smoke_work && $smoke_work == "$smoke_repository"/build/danny-smoke.* ]]; then
         find "$smoke_work" -depth -delete || cleanup_status=1
     fi
     if ((status == 0)); then status=$cleanup_status; fi
@@ -102,18 +102,18 @@ smoke_linux_command() {
         deb)
             smoke_installed=deb
             apt-get install --yes "$artifact"
-            inventory=$(dpkg-query --listfiles visual-agent)
+            inventory=$(dpkg-query --listfiles danny)
             ;;
         rpm)
             smoke_installed=rpm
             dnf install --assumeyes "$artifact"
-            inventory=$(rpm --query --list visual-agent)
+            inventory=$(rpm --query --list danny)
             ;;
         *) smoke_fail "Unsupported Linux artifact kind: $kind"; return 1 ;;
     esac
     smoke_command=()
     while IFS= read -r path; do
-        if [[ $path == */bin/Visual\ Agent ]]; then smoke_command+=("$path"); fi
+        if [[ $path == */bin/Danny ]]; then smoke_command+=("$path"); fi
     done <<< "$inventory"
     [[ ${#smoke_command[@]} == 1 ]] || smoke_fail "Expected one installed launcher in package metadata, found ${#smoke_command[@]}"
 }
@@ -165,7 +165,7 @@ smoke_display() {
 # sleep could accept a broken or still-starting process; check both log and liveness.
 smoke_wait_ready() {
     local deadline=$((SECONDS + 180))
-    while ! grep -qF VISUAL_AGENT_DESKTOP_READY "$smoke_work/application.log"; do
+    while ! grep -qF DANNY_DESKTOP_READY "$smoke_work/application.log"; do
         kill -0 "$smoke_app_pid" 2>/dev/null || { smoke_fail "Application exited before readiness"; return 1; }
         ((SECONDS < deadline)) || { smoke_fail "Readiness marker was not emitted within 180 seconds"; return 1; }
         sleep 0.25
@@ -176,7 +176,7 @@ smoke_wait_ready() {
 # Allow a bounded database flush, then require workspace creation and a live app.
 smoke_verify_data() {
     local deadline=$((SECONDS + 10))
-    while [[ ! -s $smoke_work/server-data/visual-agent.db.mv.db ]]; do
+    while [[ ! -s $smoke_work/server-data/danny.db.mv.db ]]; do
         ((SECONDS < deadline)) || { smoke_fail "The application did not create its isolated H2 database"; return 1; }
         sleep 0.25
     done
@@ -195,7 +195,7 @@ smoke_main() {
     artifact=$(cd "$(dirname "$artifact")" && pwd -P)/$(basename "$artifact")
     smoke_repository=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
     mkdir -p "$smoke_repository/build"
-    smoke_work=$(mktemp -d "$smoke_repository/build/visual-agent-smoke.XXXXXXXX")
+    smoke_work=$(mktemp -d "$smoke_repository/build/danny-smoke.XXXXXXXX")
     smoke_app_pid= smoke_display_pid= smoke_installed= smoke_device=
     # Install cleanup immediately after mktemp, including explicit signal exits.
     trap smoke_cleanup EXIT
@@ -207,7 +207,7 @@ smoke_main() {
     # home and tool environment. JAVA_TOOL_OPTIONS also reaches bundled JVM launchers.
     smoke_environment=(
         "HOME=$smoke_work/home" "XDG_DATA_HOME=$smoke_work/xdg-data" "XDG_CONFIG_HOME=$smoke_work/xdg-config"
-        "JAVA_TOOL_OPTIONS=-Dvisualagent.startup.auto-start-local=true -Duser.home=\"$smoke_work/home\" -Dvisual-agent.server.data-root=\"$smoke_work/server-data\" -Dlogging.file.name=\"$smoke_work/spring.log\""
+        "JAVA_TOOL_OPTIONS=-Ddanny.startup.auto-start-local=true -Duser.home=\"$smoke_work/home\" -Ddanny.server.data-root=\"$smoke_work/server-data\" -Dlogging.file.name=\"$smoke_work/spring.log\""
     )
     if [[ $platform == linux ]]; then
         # A native package must prove that its bundled runtime is sufficient. The

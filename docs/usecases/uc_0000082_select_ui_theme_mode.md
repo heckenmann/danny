@@ -31,11 +31,11 @@ The UI renders with the chosen light or dark Material3 color scheme, or follows 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.protocol.ThemeMode`
-- `de.heckenmann.visualagent.config.AppConfig`
-- `de.heckenmann.visualagent.ui.theme.isSystemInDarkTheme`
-- `de.heckenmann.visualagent.ui.settings.AppearanceSettingsSection`
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
+- `de.heckenmann.danny.protocol.ThemeMode`
+- `de.heckenmann.danny.config.AppConfig`
+- `de.heckenmann.danny.ui.theme.isSystemInDarkTheme`
+- `de.heckenmann.danny.ui.settings.AppearanceSettingsSection`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
 
 ## Acceptance Criteria
 

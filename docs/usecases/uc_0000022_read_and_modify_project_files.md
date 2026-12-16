@@ -31,9 +31,9 @@ Agents can work on source files while path handling remains centralized.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.workspace.UnifiedFileService`
-- `de.heckenmann.visualagent.workspace.DirectoryGrantService`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.workspace.UnifiedFileService`
+- `de.heckenmann.danny.workspace.DirectoryGrantService`
 
 ## Acceptance Criteria
 

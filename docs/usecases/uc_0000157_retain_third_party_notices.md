@@ -38,7 +38,7 @@ scope includes build/test artifacts and does not imply that every entry is shipp
 8. Native packaging combines the existing runtime materials with the curated
    third-party directory through Gradle `Sync` and Compose's app-resources input
    before signing. Both executable JARs include the project license and curated
-   directory under `META-INF/visual-agent/legal/`. The desktop **About** panel's
+   directory under `META-INF/danny/legal/`. The desktop **About** panel's
    open-source license section reads these same packaged documents and
    lets the user filter, select, and copy their text from the application. The
    user opens About from the workspace rail or command palette; the eight
@@ -117,14 +117,14 @@ NIO and `MessageDigest` cover filesystem confinement and SHA-256 hashing.
 
 - `scripts/release-tools.sh` (`collect-notices`)
 - `scripts/release-tools.sh` (`build-bundles`)
-- `modules/release-tools/src/test/kotlin/de/heckenmann/visualagent/release/NoticeCollectorContractTest.kt`
-- `modules/release-tools/src/test/kotlin/de/heckenmann/visualagent/release/bundles/`
+- `modules/release-tools/src/test/kotlin/de/heckenmann/danny/release/NoticeCollectorContractTest.kt`
+- `modules/release-tools/src/test/kotlin/de/heckenmann/danny/release/bundles/`
 - `modules/desktop/build.gradle.kts`: `generateDistributionArtifactInventory`
 - `modules/desktop/build.gradle.kts`: `prepareDistributionLegalResources`
 - `modules/desktop/build.gradle.kts`: `prepareLibrarySourceMaterials`
-- `modules/release-tools/src/test/kotlin/de/heckenmann/visualagent/release/packaging/`
-- `modules/protocol/src/main/kotlin/de/heckenmann/visualagent/protocol/OpenSourceLicensePort.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/server/BundledOpenSourceLicensePort.kt`
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/info/OpenSourceLicensesPanel.kt`
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/info/AboutPanel.kt`
-- `buildSrc/src/main/kotlin/de/heckenmann/visualagent/gradle/BundledLegalMaterialsVerification.kt`
+- `modules/release-tools/src/test/kotlin/de/heckenmann/danny/release/packaging/`
+- `modules/protocol/src/main/kotlin/de/heckenmann/danny/protocol/OpenSourceLicensePort.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/server/BundledOpenSourceLicensePort.kt`
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/info/OpenSourceLicensesPanel.kt`
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/info/AboutPanel.kt`
+- `buildSrc/src/main/kotlin/de/heckenmann/danny/gradle/BundledLegalMaterialsVerification.kt`

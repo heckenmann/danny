@@ -56,9 +56,9 @@ Every published native installer, portable Linux package, and platform-specific 
 - `build.gradle.kts` (`verifyJavaToolchains`)
 - `scripts/smoke-release-posix.sh`
 - `scripts/smoke-release-windows.ps1`
-- `de.heckenmann.visualagent.desktop.DesktopStartupSmokeSupport`
-- `de.heckenmann.visualagent.desktop.ComposeStartupHost`
-- `de.heckenmann.visualagent.desktop.ComposeStartupWindows`
+- `de.heckenmann.danny.desktop.DesktopStartupSmokeSupport`
+- `de.heckenmann.danny.desktop.ComposeStartupHost`
+- `de.heckenmann.danny.desktop.ComposeStartupWindows`
 
 ## Acceptance Criteria
 
@@ -76,7 +76,7 @@ Every published native installer, portable Linux package, and platform-specific 
 - Same-tag runs are serialized without cancelling the active run. Failed jobs can be retried using successful same-run artifacts while they remain available.
 - Release tags are `v`-prefixed Semantic Versions such as `v1.2.3` or `v1.2.3-beta.1+build.7`. Gradle removes the prefix and preserves the suffix in runtime and JAR metadata.
 - All verification and packaging jobs receive the same `ORG_GRADLE_PROJECT_releaseTag` environment input.
-  Gradle's Provider/version-catalog API overrides the shared `visual-agent` version before any module is configured;
+  Gradle's Provider/version-catalog API overrides the shared `danny` version before any module is configured;
   the source catalog remains unchanged. Local and manual smoke builds retain its checked-in default.
 - Native installer versions use only `MAJOR.MINOR.PATCH` because MSI/DMG and RPM cannot all accept SemVer suffixes.
   Major/minor must be at most 255 and patch at most 65535 to fit the Windows MSI format.

@@ -31,9 +31,9 @@ Large model catalogs are easier to navigate.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.config.AppConfig.favoriteModels`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.config.AppConfig.favoriteModels`
 
 ## Acceptance Criteria
 

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let enabled agents answer product-function questions from the maintained Visual Agent use-case catalog.
+Let enabled agents answer product-function questions from the maintained Danny use-case catalog.
 
 ## Primary Actor
 
@@ -16,7 +16,7 @@ Enabled agent.
 
 ## Main Flow
 
-1. The user asks about an implemented Visual Agent function.
+1. The user asks about an implemented Danny function.
 2. The model calls the `usecases` tool with `list`, `show`, or `search`.
 3. The tool loads the packaged use-case index and matching Markdown documents.
 4. The model answers from the returned use-case content.
@@ -31,8 +31,8 @@ The agent can answer functionality questions from maintained product documentati
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.UseCaseTool`
-- `de.heckenmann.visualagent.agent.config.AgentToolConfigService`
+- `de.heckenmann.danny.agent.tools.UseCaseTool`
+- `de.heckenmann.danny.agent.config.AgentToolConfigService`
 - `build.gradle.kts`
 
 ## Acceptance Criteria

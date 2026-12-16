@@ -56,9 +56,9 @@ user's current intent, while all events remain auditable.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.conversation.MainAgentContextAssembler`
-- `de.heckenmann.visualagent.knowledge.ConversationStore`
-- `de.heckenmann.visualagent.agent.AgentManagerConversationOps`
+- `de.heckenmann.danny.agent.conversation.MainAgentContextAssembler`
+- `de.heckenmann.danny.knowledge.ConversationStore`
+- `de.heckenmann.danny.agent.AgentManagerConversationOps`
 
 ## Acceptance Criteria
 

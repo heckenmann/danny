@@ -31,9 +31,9 @@ Users and agents can find relevant workspace files without loading all file cont
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService.searchFiles`
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.ui.files.FilesPanel`
+- `de.heckenmann.danny.workspace.WorkspaceFileService.searchFiles`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.ui.files.FilesPanel`
 
 ## Acceptance Criteria
 

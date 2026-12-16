@@ -44,9 +44,9 @@ The conversation state is durable across application restarts.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.knowledge.ConversationStore`
-- `de.heckenmann.visualagent.agent.conversation.AgentConversationHistoryOps`
-- `de.heckenmann.visualagent.agent.tools.HistoryTool`
+- `de.heckenmann.danny.knowledge.ConversationStore`
+- `de.heckenmann.danny.agent.conversation.AgentConversationHistoryOps`
+- `de.heckenmann.danny.agent.tools.HistoryTool`
 
 ## Acceptance Criteria
 

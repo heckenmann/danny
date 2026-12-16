@@ -1,7 +1,7 @@
 # UC-0000070: Close Application
 
 ## Summary
-Users close the entire Visual Agent desktop application from the left navigation rail.
+Users close the entire Danny desktop application from the left navigation rail.
 
 ## Actors
 - User
@@ -24,9 +24,9 @@ Users close the entire Visual Agent desktop application from the left navigation
 - None.
 
 ## Code Entry Points
-- `modules/desktop/src/main/kotlin/de/heckenmann/visualagent/desktop/DesktopMain.kt`
-- `modules/desktop/src/main/kotlin/de/heckenmann/visualagent/desktop/ComposeStartupHost.kt`
-- `de.heckenmann.visualagent.protocol.LifecyclePort`
+- `modules/desktop/src/main/kotlin/de/heckenmann/danny/desktop/DesktopMain.kt`
+- `modules/desktop/src/main/kotlin/de/heckenmann/danny/desktop/ComposeStartupHost.kt`
+- `de.heckenmann.danny.protocol.LifecyclePort`
 
 ## Acceptance Criteria
 - The left rail contains an icon-only close button with a tooltip.

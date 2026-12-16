@@ -7,7 +7,7 @@
 
    ```bash
    git fetch origin master --tags
-   git tag -a v0.1.2 origin/master -m "Visual Agent v0.1.2"
+   git tag -a v0.1.2 origin/master -m "Danny v0.1.2"
    git push origin v0.1.2
    ```
 
@@ -16,8 +16,8 @@
    version from the tag without modifying the catalog.
 4. Open the draft in **Releases**. A new draft is titled after the tag, such as `v0.1.2`.
    Verify its tag, notes, prerelease flag, and twelve
-   files: six native packages, four platform-specific JARs, `visual-agent-legal.zip`,
-   and `visual-agent-corresponding-sources.zip`. Add or edit release notes as needed.
+   files: six native packages, four platform-specific JARs, `danny-legal.zip`,
+   and `danny-corresponding-sources.zip`. Add or edit release notes as needed.
 5. Click **Publish release**. No second workflow or local asset upload is needed.
 
 ## Publish a New Tag from the GitHub UI

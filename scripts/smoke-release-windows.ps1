@@ -12,7 +12,7 @@ $artifactPath = (Resolve-Path $Artifact).Path
 if (-not (Test-Path $artifactPath -PathType Leaf) -or (Get-Item $artifactPath).Length -le 0) {
     throw "Release artifact must be a non-empty file"
 }
-$work = Join-Path $env:RUNNER_TEMP ("visual-agent-smoke-" + [guid]::NewGuid())
+$work = Join-Path $env:RUNNER_TEMP ("danny-smoke-" + [guid]::NewGuid())
 $profileDirectory = Join-Path $work "profile"
 $dataRoot = Join-Path $work "server-data"
 $installRoot = Join-Path $work "install"
@@ -27,7 +27,7 @@ $env:USERPROFILE = $profileDirectory
 $env:APPDATA = Join-Path $profileDirectory "AppData\Roaming"
 $env:LOCALAPPDATA = Join-Path $profileDirectory "AppData\Local"
 New-Item -ItemType Directory -Force -Path $env:APPDATA, $env:LOCALAPPDATA | Out-Null
-$env:JAVA_TOOL_OPTIONS = "-Dvisualagent.startup.auto-start-local=true -Duser.home=`"$profileDirectory`" -Dvisual-agent.server.data-root=`"$dataRoot`" -Dlogging.file.name=`"$applicationLog`""
+$env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=`"$profileDirectory`" -Ddanny.server.data-root=`"$dataRoot`" -Dlogging.file.name=`"$applicationLog`""
 
 try {
     if ($Kind -eq "msi") {
@@ -37,8 +37,8 @@ try {
         $install = Start-Process msiexec.exe -ArgumentList @("/i", "`"$artifactPath`"", "/qn", "/norestart", "INSTALLDIR=`"$installRoot`"") -PassThru -Wait
         if ($install.ExitCode -ne 0) { throw "MSI installation failed with exit code $($install.ExitCode)" }
         $installed = $true
-        $launcher = Get-ChildItem -Path $installRoot -Filter "Visual Agent.exe" -Recurse -File | Select-Object -First 1
-        if ($null -eq $launcher) { throw "The installed Visual Agent launcher was not found under $installRoot" }
+        $launcher = Get-ChildItem -Path $installRoot -Filter "Danny.exe" -Recurse -File | Select-Object -First 1
+        if ($null -eq $launcher) { throw "The installed Danny launcher was not found under $installRoot" }
         $command = $launcher.FullName
     } else {
         $command = (Get-Command java.exe).Source
@@ -54,7 +54,7 @@ try {
     $ready = $false
     while ([DateTime]::UtcNow -lt $deadline) {
         $logs = @($stdoutLog, $applicationLog) | Where-Object { Test-Path $_ }
-        if ($logs -and (Select-String -Path $logs -SimpleMatch "VISUAL_AGENT_DESKTOP_READY" -Quiet)) {
+        if ($logs -and (Select-String -Path $logs -SimpleMatch "DANNY_DESKTOP_READY" -Quiet)) {
             $ready = $true
             break
         }
@@ -65,7 +65,7 @@ try {
     $app.Refresh()
     if ($app.HasExited) { throw "Application exited immediately after readiness with code $($app.ExitCode)" }
 
-    $database = Join-Path $dataRoot "visual-agent.db.mv.db"
+    $database = Join-Path $dataRoot "danny.db.mv.db"
     if (-not (Test-Path $database -PathType Leaf) -or (Get-Item $database).Length -le 0) {
         throw "The application did not create its isolated H2 database: $database"
     }

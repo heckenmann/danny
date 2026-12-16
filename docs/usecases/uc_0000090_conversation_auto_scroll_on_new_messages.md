@@ -39,13 +39,13 @@ The conversation panel follows the latest message automatically without overridi
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.ConversationUiState`
-- `de.heckenmann.visualagent.ui.conversation.ConversationTimelineItem`
-- `de.heckenmann.visualagent.ui.conversation.ConversationScrollCoordinator`
-- `de.heckenmann.visualagent.ui.conversation.ConversationScrollOnChangeEffect`
-- `de.heckenmann.visualagent.ui.conversation.ConversationScrollEffects`
-- `de.heckenmann.visualagent.ui.conversation.ConversationStartupScrollEffect`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.ConversationUiState`
+- `de.heckenmann.danny.ui.conversation.ConversationTimelineItem`
+- `de.heckenmann.danny.ui.conversation.ConversationScrollCoordinator`
+- `de.heckenmann.danny.ui.conversation.ConversationScrollOnChangeEffect`
+- `de.heckenmann.danny.ui.conversation.ConversationScrollEffects`
+- `de.heckenmann.danny.ui.conversation.ConversationStartupScrollEffect`
 
 ## Acceptance Criteria
 

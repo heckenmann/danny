@@ -5,9 +5,9 @@ plugins {
     jacoco
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {
@@ -26,6 +26,7 @@ tasks.test {
 }
 
 kotlin {
+    sourceSets.named("main") { kotlin.srcDir("../../gradle/branding") }
     jvmToolchain(
         libs.versions.java.toolchain
             .get()

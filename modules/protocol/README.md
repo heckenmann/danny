@@ -8,7 +8,7 @@ errors, protocol-version negotiation, and the gRPC schema.
 
 - Defines ports for conversation, todos, settings, providers, workspace files, canvas, activity,
   lifecycle, searchable skills, and application control.
-- Owns `visual_agent_session.proto` and generated gRPC bindings.
+- Owns `danny_session.proto` and generated gRPC bindings.
 - Uses protocol version `v4`; explicitly submitted chat text travels with the chat request.
   Server-initiated access to desktop diagnostics or client-owned files requires a specific,
   authorized request before the client collects and transfers that data.

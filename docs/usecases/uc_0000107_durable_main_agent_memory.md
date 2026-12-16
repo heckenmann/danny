@@ -49,11 +49,11 @@ provider/model change while conversation history remains separate and auditable.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore`
-- `de.heckenmann.visualagent.agent.conversation.AgentManagerContextOps`
-- `de.heckenmann.visualagent.agent.tools.MainAgentMemoryTool`
-- `de.heckenmann.visualagent.server.SpringMainAgentMemoryPort`
-- `de.heckenmann.visualagent.ui.settings.agent.MainAgentMemoryEditor`
+- `de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore`
+- `de.heckenmann.danny.agent.conversation.AgentManagerContextOps`
+- `de.heckenmann.danny.agent.tools.MainAgentMemoryTool`
+- `de.heckenmann.danny.server.SpringMainAgentMemoryPort`
+- `de.heckenmann.danny.ui.settings.agent.MainAgentMemoryEditor`
 
 ## Acceptance Criteria
 

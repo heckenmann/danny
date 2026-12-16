@@ -32,9 +32,9 @@ The user gets contextual, non-blocking feedback about failures within the panel.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.status.ErrorBanner`
-- `de.heckenmann.visualagent.ui.status.ErrorBanner`
-- `de.heckenmann.visualagent.error.ErrorMessageMapper`
+- `de.heckenmann.danny.ui.status.ErrorBanner`
+- `de.heckenmann.danny.ui.status.ErrorBanner`
+- `de.heckenmann.danny.error.ErrorMessageMapper`
 
 ## Acceptance Criteria
 

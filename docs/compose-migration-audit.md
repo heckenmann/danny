@@ -2,7 +2,7 @@
 
 ## Summary
 
-Issue 48 evaluated whether Visual Agent can move from JavaFX to Compose Multiplatform. The
+Issue 48 evaluated whether Danny can move from JavaFX to Compose Multiplatform. The
 migration is complete: the production desktop runtime uses Compose Multiplatform and the former
 JavaFX/FXML/JHotDraw UI path has been removed from the source tree.
 
@@ -10,7 +10,7 @@ Decision: proceed with Compose Multiplatform for the desktop runtime.
 
 ## Scope Boundary
 
-The migration replaces the Visual Agent desktop UI toolkit. It does not implement the future embedded browser feature. Browser and web-search backend work remains intentionally tracked outside this migration in GitHub issues #16 and #40.
+The migration replaces the Danny desktop UI toolkit. It does not implement the future embedded browser feature. Browser and web-search backend work remains intentionally tracked outside this migration in GitHub issues #16 and #40.
 
 ## Current Evidence
 
@@ -51,7 +51,7 @@ The migration replaces the Visual Agent desktop UI toolkit. It does not implemen
 
 ## Runtime Note
 
-Compose Desktop itself uses the JVM `java.desktop` stack internally. Visual Agent source code does not use AWT/Swing APIs, but the `:desktop` Gradle run/native application tasks set `java.awt.headless=false` so Compose can discover screen density and start in desktop mode.
+Compose Desktop itself uses the JVM `java.desktop` stack internally. Danny source code does not use AWT/Swing APIs, but the `:desktop` Gradle run/native application tasks set `java.awt.headless=false` so Compose can discover screen density and start in desktop mode.
 
 ## Remaining Non-Blocking Work
 
@@ -65,4 +65,4 @@ No remaining Compose migration coverage gaps are known in the audited use-case d
 
 ## Final Recommendation
 
-Use Compose Multiplatform as the Visual Agent desktop UI toolkit. The branch demonstrates that the main window, horizontal workspace panel row, file import, canvas editing/persistence, internal modals, command palette, and model-facing tool contracts can run without the former JavaFX/JHotDraw UI stack using Compose-native libraries.
+Use Compose Multiplatform as the Danny desktop UI toolkit. The branch demonstrates that the main window, horizontal workspace panel row, file import, canvas editing/persistence, internal modals, command palette, and model-facing tool contracts can run without the former JavaFX/JHotDraw UI stack using Compose-native libraries.

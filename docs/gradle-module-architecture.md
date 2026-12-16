@@ -124,9 +124,9 @@ modules/tools-bundle/ # :tools, tool aggregate
 
 ## Version management
 
-`gradle/libs.versions.toml` is the authoritative source for the main Visual Agent build's default project version, plugin versions, library versions, and BOM versions. Main-build module scripts must use its `libs` aliases and `libs.versions.visual.agent` instead of inline version literals. The root `verifyCentralizedVersions` check enforces this rule for every main-build module.
+`gradle/libs.versions.toml` is the authoritative source for the main Danny build's default project version, plugin versions, library versions, and BOM versions. Main-build module scripts must use its `libs` aliases and `libs.versions.danny` instead of inline version literals. The root `verifyCentralizedVersions` check enforces this rule for every main-build module.
 
-For release builds, `gradle/release-version.settings.gradle.kts` overrides only the `visual-agent`
+For release builds, `gradle/release-version.settings.gradle.kts` overrides only the `danny`
 catalog entry from the validated `releaseTag` Gradle project property before module configuration.
 The GitHub release workflow supplies it through the workflow-wide `ORG_GRADLE_PROJECT_releaseTag`
 environment variable; local builds may use `-PreleaseTag=v1.2.3`. The optional `v` prefix is removed,
@@ -147,7 +147,7 @@ The Foojay toolchain resolver is the sole settings-only plugin and remains decla
 
 Codex support is implemented in `:provider-openai-codex` as a clean-room Spring AI adapter over the public Codex app-server JSON-RPC protocol. No Codex connector source tree, copied implementation, or community connector dependency is part of this repository.
 
-When adding a main-build module, apply plugins and dependencies through aliases from the root catalog and set its project version to `libs.versions.visual.agent.get()`; do not copy a version literal into its build script.
+When adding a main-build module, apply plugins and dependencies through aliases from the root catalog and set its project version to `libs.versions.danny.get()`; do not copy a version literal into its build script.
 
 `:application` owns standalone Spring bootstrap and server runtime wiring. `:desktop` owns
 desktop startup and endpoint selection, and embeds one non-web application context from

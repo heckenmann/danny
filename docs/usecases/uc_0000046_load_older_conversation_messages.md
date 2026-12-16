@@ -39,11 +39,11 @@ Long conversations can be reviewed incrementally without loading all history on 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.ComposeConversationHistoryEffects`
-- `de.heckenmann.visualagent.ui.conversation.OlderHistoryLoadingIndicator`
-- `de.heckenmann.visualagent.agent.AgentManager.loadOlderHistory`
-- `de.heckenmann.visualagent.knowledge.ConversationStore.getConversationMessagesPage`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.ComposeConversationHistoryEffects`
+- `de.heckenmann.danny.ui.conversation.OlderHistoryLoadingIndicator`
+- `de.heckenmann.danny.agent.AgentManager.loadOlderHistory`
+- `de.heckenmann.danny.knowledge.ConversationStore.getConversationMessagesPage`
 
 ## Acceptance Criteria
 

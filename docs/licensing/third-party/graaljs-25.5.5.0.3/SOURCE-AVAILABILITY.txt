@@ -8,6 +8,6 @@ SHA-256:
 
 The accompanying LICENSE_GRAALJS and THIRD_PARTY_LICENSE_GRAALJS.txt retain
 the original upstream terms and copyright notices, including separately licensed
-code. Those components retain their respective license terms; Visual Agent's
+code. Those components retain their respective license terms; Danny's
 MIT license does not replace them. This archive is also included in the
 corresponding-source collection prepared for the release.

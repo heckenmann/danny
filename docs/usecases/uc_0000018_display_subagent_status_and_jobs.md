@@ -33,9 +33,9 @@ The user can see which agents are idle, busy, or running multiple jobs.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.agents.SubAgentRow`
-- `de.heckenmann.visualagent.agent.AgentManager.getActiveJobCount`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.agents.SubAgentRow`
+- `de.heckenmann.danny.agent.AgentManager.getActiveJobCount`
 
 ## Acceptance Criteria
 

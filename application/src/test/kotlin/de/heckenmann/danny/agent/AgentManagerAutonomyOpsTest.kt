@@ -1,0 +1,41 @@
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
+import io.mockk.mockk
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@de.heckenmann.danny.testsupport.DatabaseTest
+class AgentManagerAutonomyOpsTest {
+    @Test
+    fun `seed ux todos adds predefined tasks when absent`() {
+        val db =
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+                .create("jdbc:h2:mem:test")
+        val provider = mockk<LLMProvider>(relaxed = true)
+        val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
+
+        manager.seedUxTodos()
+
+        assertTrue(manager.getTodosFromDb().isNotEmpty())
+    }
+
+    @Test
+    fun `seed ux todos adds missing tasks without duplicating existing ones`() {
+        val db =
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+                .create("jdbc:h2:mem:test")
+        val provider = mockk<LLMProvider>(relaxed = true)
+        val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
+        manager.seedUxTodos()
+        val firstCount = manager.getTodosFromDb().size
+        manager.todoManager.add("ChatPanel: implement message grouping visual polish")
+
+        manager.seedUxTodos()
+
+        assertEquals(firstCount + 1, manager.getTodosFromDb().size)
+    }
+}

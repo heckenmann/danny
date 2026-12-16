@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow the main agent to report the running Visual Agent version and whether a newer applicable GitHub release exists.
+Allow the main agent to report the running Danny version and whether a newer applicable GitHub release exists.
 
 ## Primary Actor
 
@@ -16,11 +16,11 @@ Main agent.
 ## Main Flow
 
 1. The model calls `update:check` without preview opt-in for the stable channel.
-2. Visual Agent reads its build-generated current version.
-3. Visual Agent queries structured GitHub Release metadata without credentials.
+2. Danny reads its build-generated current version.
+3. Danny queries structured GitHub Release metadata without credentials.
 4. Draft releases are ignored and preview releases are considered only when explicitly requested.
-5. Visual Agent compares the versions using semantic-version ordering.
-6. Visual Agent returns the current version, latest applicable version, release tag, update availability, release notes, and matching platform assets.
+5. Danny compares the versions using semantic-version ordering.
+6. Danny returns the current version, latest applicable version, release tag, update availability, release notes, and matching platform assets.
 
 ## Alternative Flows
 
@@ -43,10 +43,10 @@ reviewed.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.UpdateCheckTool`
-- `de.heckenmann.visualagent.update.GitHubReleaseUpdateService`
-- `de.heckenmann.visualagent.update.GitHubReleaseHttpClient`
-- `de.heckenmann.visualagent.update.ReleaseAssetSelector`
+- `de.heckenmann.danny.agent.tools.UpdateCheckTool`
+- `de.heckenmann.danny.update.GitHubReleaseUpdateService`
+- `de.heckenmann.danny.update.GitHubReleaseHttpClient`
+- `de.heckenmann.danny.update.ReleaseAssetSelector`
 
 ## Acceptance Criteria
 

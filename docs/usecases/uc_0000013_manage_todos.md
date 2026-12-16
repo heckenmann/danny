@@ -52,11 +52,11 @@ Todos stay synchronized between UI, database, and agent context.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.todo.TodoManager`
-- `de.heckenmann.visualagent.ui.todo.TodoPanel`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.agent.tools.TodosTool`
-- `de.heckenmann.visualagent.knowledge.TodoStore`
+- `de.heckenmann.danny.todo.TodoManager`
+- `de.heckenmann.danny.ui.todo.TodoPanel`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.agent.tools.TodosTool`
+- `de.heckenmann.danny.knowledge.TodoStore`
 
 ## Acceptance Criteria
 

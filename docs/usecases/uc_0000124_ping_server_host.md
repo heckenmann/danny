@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled agent perform bounded, best-effort reachability checks from the Visual Agent server
+Let an enabled agent perform bounded, best-effort reachability checks from the Danny server
 to one host and inspect response and elapsed-time summaries.
 
 ## Primary Actor
@@ -12,7 +12,7 @@ An enabled researcher or analyst sub-agent.
 ## Preconditions
 
 - The `network:ping` tool is enabled for the requesting agent.
-- The Visual Agent server can resolve and attempt to reach the target.
+- The Danny server can resolve and attempt to reach the target.
 
 ## Main Flow
 
@@ -40,10 +40,10 @@ network policies may affect the JVM's implementation strategy.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkPingTool`
-- `de.heckenmann.visualagent.agent.tools.PingProbe`
-- `de.heckenmann.visualagent.agent.tools.JvmPingProbe`
-- `de.heckenmann.visualagent.agent.tools.JvmReachabilityChecker`
+- `de.heckenmann.danny.agent.tools.NetworkPingTool`
+- `de.heckenmann.danny.agent.tools.PingProbe`
+- `de.heckenmann.danny.agent.tools.JvmPingProbe`
+- `de.heckenmann.danny.agent.tools.JvmReachabilityChecker`
 
 ## Implementation Decision
 

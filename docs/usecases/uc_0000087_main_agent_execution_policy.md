@@ -40,9 +40,9 @@ The main agent reliably delegates work that requires tools it does not have, sea
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.context.MainSystemPromptComposer`
-- `de.heckenmann.visualagent.agent.AgentToolConfigService`
-- `de.heckenmann.visualagent.agent.conversation.AgentManagerConversationOps`
+- `de.heckenmann.danny.agent.context.MainSystemPromptComposer`
+- `de.heckenmann.danny.agent.AgentToolConfigService`
+- `de.heckenmann.danny.agent.conversation.AgentManagerConversationOps`
 
 ## Acceptance Criteria
 

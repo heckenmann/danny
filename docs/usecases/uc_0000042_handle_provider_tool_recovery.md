@@ -30,10 +30,10 @@ Tool-calling failures are explainable and recoverable instead of silently failin
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.OllamaToolRecovery`
-- `de.heckenmann.visualagent.agent.tools.ToolRegistry`
-- `de.heckenmann.visualagent.agent.openai.OpenAiPromptFactory`
-- `de.heckenmann.visualagent.agent.OllamaPromptFactory`
+- `de.heckenmann.danny.agent.OllamaToolRecovery`
+- `de.heckenmann.danny.agent.tools.ToolRegistry`
+- `de.heckenmann.danny.agent.openai.OpenAiPromptFactory`
+- `de.heckenmann.danny.agent.OllamaPromptFactory`
 
 ## Acceptance Criteria
 

@@ -30,10 +30,10 @@ Sub-agent behavior can be inspected without switching to raw database or log fil
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.modal.ComposeInfoModal`
-- `de.heckenmann.visualagent.agent.AgentManager`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.modal.ComposeInfoModal`
+- `de.heckenmann.danny.agent.AgentManager`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
 
 ## Acceptance Criteria
 

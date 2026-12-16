@@ -31,9 +31,9 @@ Canvas contents are durable and remain editable after restart.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasDocumentCodec`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasDocumentCodec`
+- `de.heckenmann.danny.workspace.WorkspaceFileService`
 
 ## Acceptance Criteria
 

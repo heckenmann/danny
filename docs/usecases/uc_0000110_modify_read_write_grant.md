@@ -32,8 +32,8 @@ The mutation is confined to the approved root and does not grant terminal, JavaS
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.workspace.DirectoryGrantService`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.workspace.DirectoryGrantService`
 
 ## Acceptance Criteria
 

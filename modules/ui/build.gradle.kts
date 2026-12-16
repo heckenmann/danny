@@ -1,5 +1,5 @@
 
-import de.heckenmann.visualagent.gradle.GenerateBranding
+import de.heckenmann.danny.gradle.GenerateBranding
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -10,9 +10,9 @@ plugins {
     jacoco
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {

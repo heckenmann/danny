@@ -18,11 +18,11 @@ When the main agent or a sub-agent modifies data through a tool call, the UI pan
 
 ## Code Entry Points
 
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/status/ComposeToolEventRefresh.kt` — reusable `ToolEventRefreshEffect` composable.
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/files/ComposeFilesPanel.kt` — activity-driven refresh for file tools.
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/todo/ComposeTodoPanel.kt` — `TodoPort` change and progress listeners.
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/application/ComposeManagementPanels.kt` — activity-driven refresh for sub-agent tools.
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/canvas/ComposeCanvasPanel.kt` — activity-driven refresh for canvas tools.
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/settings/ComposeProtocolSettingsPanel.kt` — settings and provider change listeners.
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/conversation/ComposeConversationPanel.kt` — activity and todo listeners for history refresh.
-- `application/src/main/kotlin/de/heckenmann/visualagent/server/SpringActivityPort.kt` — server adapter that publishes tool activity through `ActivityPort`.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/status/ComposeToolEventRefresh.kt` — reusable `ToolEventRefreshEffect` composable.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/files/ComposeFilesPanel.kt` — activity-driven refresh for file tools.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/todo/ComposeTodoPanel.kt` — `TodoPort` change and progress listeners.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/application/ComposeManagementPanels.kt` — activity-driven refresh for sub-agent tools.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/canvas/ComposeCanvasPanel.kt` — activity-driven refresh for canvas tools.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/settings/ComposeProtocolSettingsPanel.kt` — settings and provider change listeners.
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/conversation/ComposeConversationPanel.kt` — activity and todo listeners for history refresh.
+- `application/src/main/kotlin/de/heckenmann/danny/server/SpringActivityPort.kt` — server adapter that publishes tool activity through `ActivityPort`.

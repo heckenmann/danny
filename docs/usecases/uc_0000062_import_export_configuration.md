@@ -31,9 +31,9 @@ Configuration can be backed up or restored without exposing secrets.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
-- `de.heckenmann.visualagent.config.AppConfig.exportTo`
-- `de.heckenmann.visualagent.config.AppConfig.importFrom`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.config.AppConfig.exportTo`
+- `de.heckenmann.danny.config.AppConfig.importFrom`
 
 ## Acceptance Criteria
 

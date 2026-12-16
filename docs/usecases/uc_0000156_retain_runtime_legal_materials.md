@@ -38,6 +38,6 @@ reviewed.
 
 ## Code Entry Points
 
-- `buildSrc/src/main/kotlin/de/heckenmann/visualagent/gradle/PrepareRuntimeLegalMaterials.kt`
+- `buildSrc/src/main/kotlin/de/heckenmann/danny/gradle/PrepareRuntimeLegalMaterials.kt`
 - `modules/desktop/build.gradle.kts`
-- `modules/release-tools/src/test/kotlin/de/heckenmann/visualagent/release/packaging/RuntimeLegalIntegrationTest.kt`
+- `modules/release-tools/src/test/kotlin/de/heckenmann/danny/release/packaging/RuntimeLegalIntegrationTest.kt`
