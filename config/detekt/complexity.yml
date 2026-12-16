@@ -16,7 +16,7 @@ complexity:
     allowedLines: 60
 
 # First inventory for #700; strict enforcement follows property documentation backfill.
-visual-agent:
+danny:
   DataClassPropertyKDoc:
     active: true
     severity: warning

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.quality
+package de.heckenmann.danny.quality
 
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
