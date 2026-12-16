@@ -164,98 +164,143 @@ enum class ToolDownloadPhase {
 
 /** Managed workspace-file projection. */
 data class ToolWorkspaceFile(
+    /** Persistent identifier for operations on the managed file. */
     val id: String,
+    /** File location relative to the workspace root. */
     val relativePath: String,
+    /** Original file name recorded by the importer. */
     val originalName: String,
+    /** Media type recorded in workspace metadata. */
     val mimeType: String,
+    /** Size of the managed file in bytes. */
     val sizeBytes: Long,
+    /** SHA-256 digest of the managed file contents. */
     val sha256: String,
+    /** Whether extracted text is available for this file. */
     val hasExtractedText: Boolean,
+    /** Time when the managed file was imported. */
     val importedAt: Instant,
+    /** Time of the most recent metadata update. */
     val updatedAt: Instant,
 )
 
 /** One workspace search match. */
 data class ToolWorkspaceMatch(
+    /** Classification of the field or content that matched the search. */
     val matchType: String,
+    /** Bounded excerpt returned for the search match. */
     val snippet: String,
+    /** Workspace file associated with the match. */
     val file: ToolWorkspaceFile,
 )
 
 /** Workspace search result. */
 data class ToolWorkspaceSearch(
+    /** Original search term applied to the workspace. */
     val query: String,
+    /** Managed-file matches returned by the search. */
     val matches: List<ToolWorkspaceMatch>,
 )
 
 /** One bounded line match from a managed workspace text file. */
 data class ToolWorkspaceTextMatch(
+    /** Workspace-relative path of the text file containing the match. */
     val path: String,
+    /** Number of the matching line in the file. */
     val line: Int,
+    /** Bounded excerpt from the matching line. */
     val snippet: String,
 )
 
 /** Workspace synchronization counts. */
 data class ToolWorkspaceSync(
+    /** Metadata records inserted for files discovered on disk. */
     val added: Int,
+    /** Records refreshed for existing managed files. */
     val updated: Int,
+    /** Stale records removed during synchronization. */
     val removed: Int,
+    /** Number of records remaining after synchronization. */
     val total: Int,
 )
 
 /** Result of deleting a managed workspace directory. */
 data class ToolWorkspaceDirectoryDeletion(
+    /** Workspace-relative location of the removed directory. */
     val relativePath: String,
+    /** Whether descendants were included in the operation. */
     val recursive: Boolean,
+    /** Number of descendant files removed from disk. */
     val deletedFiles: Int,
+    /** Number of associated metadata records removed. */
     val deletedMetadata: Int,
 )
 
 /** Extracted PDF text and cache state. */
 data class ToolExtractedText(
+    /** Whether the extracted text came from the existing cache. */
     val cached: Boolean,
+    /** Extracted text returned for the PDF. */
     val text: String,
 )
 
 /** Safe image metadata. */
 data class ToolImageInfo(
+    /** Media type of the inspected image. */
     val mimeType: String,
+    /** Width of the image in pixels. */
     val width: Int,
+    /** Height of the image in pixels. */
     val height: Int,
+    /** Size of the encoded source image in bytes. */
     val sizeBytes: Long,
+    /** SHA-256 digest of the inspected image. */
     val sha256: String,
 )
 
 /** Base64 image payload. */
 data class ToolImageBytes(
+    /** Media type to use when decoding the image payload. */
     val mimeType: String,
+    /** Base64 representation of the encoded image bytes. */
     val base64: String,
 )
 
 /** Vision-model response projection. */
 data class ToolImageAnalysis(
+    /** Identifier of the vision model that produced the response. */
     val model: String,
+    /** Text produced by the vision model. */
     val content: String,
 )
 
 /** Native file-model response; file bytes are never returned in tool history. */
 data class ToolFileAnalysis(
+    /** Identifier of the model that processed the native file. */
     val model: String,
+    /** Model response text; excludes the input file bytes. */
     val content: String,
 )
 
 /** Content-derived MIME metadata for a managed workspace file. */
 data class ToolMimeType(
+    /** Media type inferred from file contents. */
     val detectedMimeType: String,
+    /** Media type previously recorded in workspace metadata. */
     val storedMimeType: String,
+    /** Size of the inspected file in bytes. */
     val sizeBytes: Long,
+    /** SHA-256 digest of the inspected file. */
     val sha256: String,
 )
 
 /** Model-requested remote workspace download. */
 data class ToolDownloadRequest(
+    /** Remote source URL for the requested download. */
     val source: String,
+    /** Optional target directory relative to the workspace root. */
     val directory: String?,
+    /** Optional target filename within the destination directory. */
     val filename: String?,
 )
 
@@ -273,8 +318,12 @@ interface WorkspaceLayoutToolPort {
 
 /** Tool-owned mutable workspace-window state. */
 data class ToolWindowState(
+    /** Stable identifier used to apply this state to a workspace panel. */
     val id: String,
+    /** Position of the panel relative to other workspace panels. */
     val order: Int,
+    /** Whether the panel is shown in the workspace. */
     val visible: Boolean,
+    /** Preferred panel width used when laying out the workspace. */
     val preferredWidth: Double,
 )
