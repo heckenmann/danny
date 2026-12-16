@@ -20,3 +20,16 @@ danny:
   DataClassPropertyKDoc:
     active: true
     severity: warning
+
+# Public API documentation applies only to handwritten production sources.
+comments:
+  active: true
+  excludes: ['**/src/test/**']
+  UndocumentedPublicClass:
+    active: true
+    searchInNestedClass: true
+    searchInInnerClass: true
+    searchInInnerObject: true
+    searchInInnerInterface: true
+  UndocumentedPublicFunction:
+    active: true

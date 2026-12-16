@@ -315,7 +315,7 @@ val sourceQualityCheck =
         description = "Checks Kotlin formatting and repository source policies."
         dependsOn(
             "ktlintCheck",
-            ":application:ktlintJavadocCheck",
+            ":detekt",
             ":application:locAndPackageSizeCheck",
             ":application:unusedCodeCheck",
             ":application:productionSuppressionCheck",

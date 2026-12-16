@@ -128,6 +128,7 @@ data class AgentConfig(
     /** Model selections keyed by capability name. */
     val capabilityModels: Map<String, String> = emptyMap(),
 ) {
+    /** Provides the role templates used by agent creation and transport clients. */
     companion object {
         /** Configurations offered by the agent creation dialog. */
         val templates: Map<String, AgentConfig> =

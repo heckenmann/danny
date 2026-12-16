@@ -12,6 +12,7 @@ enum class RouteTablePlatform {
     WINDOWS,
     ;
 
+    /** Selects the supported route-table command family from the host operating-system name. */
     companion object {
         /** Maps the JVM operating-system name to a supported route-table command family. */
         fun fromOsName(osName: String): RouteTablePlatform? =

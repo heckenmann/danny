@@ -81,6 +81,7 @@ data class SubAgent(
         return result
     }
 
+    /** Constructs sub-agents from the configuration templates used at creation time. */
     companion object {
         /**
          * Creates a sub-agent with configuration loaded from a named template.

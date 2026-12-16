@@ -46,3 +46,12 @@ remove its matching entry from the baseline and run `./gradlew check`. Do not re
 baseline to make an unrelated change pass. If a deliberately reviewed rollout or rule
 change needs a new baseline, use `./gradlew :detektBaseline` locally and inspect the XML
 diff against the report before committing. CI does not regenerate the baseline.
+
+## Public Kotlin KDoc (Detekt)
+
+Detekt checks public classes, interfaces, objects, and functions in handwritten production
+Kotlin, including default-public and nested declarations. It reads declaration visibility,
+so private constructor properties do not hide public classes. Non-public declarations,
+function overrides, test sources, and generated files are excluded from these KDoc rules.
+Add KDoc to the declaration rather than adding a suppression or a baseline entry. Run
+`./gradlew :detekt` to check locally. KtLint still handles formatting.

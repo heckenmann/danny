@@ -59,6 +59,7 @@ data class CanvasSelectionOperation(
     val offsetY: Double = 16.0,
 )
 
+/** Operations that arrange, resize, group, or duplicate the selected canvas figures. */
 @Serializable
 enum class CanvasSelectionAction {
     ALIGN_LEFT,
