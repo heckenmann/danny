@@ -24,7 +24,9 @@ enum class SubAgentPauseReason {
 
 /** Immutable view of the global and per-agent execution gates. */
 data class SubAgentExecutionSnapshot(
+    /** Execution gate that applies to all sub-agents. */
     val globalState: SubAgentExecutionState,
+    /** Identifiers with an individual pause in effect. */
     val pausedAgentIds: Set<String>,
 )
 
@@ -35,11 +37,17 @@ data class SubAgentExecutionSnapshot(
  * execution is gated.
  */
 data class SubAgentExecutionStatus(
+    /** Target sub-agent identifier, or null for a global status query. */
     val agentId: String?,
+    /** Current gate shared by all sub-agents. */
     val globalState: SubAgentExecutionState,
+    /** Individual gate state when a sub-agent is targeted. */
     val agentState: SubAgentExecutionState?,
+    /** State after evaluating both gates. */
     val effectiveState: SubAgentExecutionState,
+    /** Reason execution is paused, if applicable. */
     val pauseReason: SubAgentPauseReason,
+    /** Identifiers with an individual pause in effect. */
     val pausedAgentIds: Set<String>,
 )
 

@@ -222,9 +222,13 @@ class SubAgentJobScheduler(
     private fun isExecutionAllowed(agentId: String?): Boolean = executionControl?.isExecutionAllowed(agentId) != false
 
     private data class WaitingJob(
+        /** Sub-agent associated with the queued job, if known. */
         val agentId: String?,
+        /** Identifier used to correlate the queued job with its request. */
         val requestId: String?,
+        /** Signal completed when the scheduler grants an execution slot. */
         val permit: Sinks.One<Unit>,
+        /** Whether this entry has already been dispatched. */
         var dispatched: Boolean = false,
     )
 }

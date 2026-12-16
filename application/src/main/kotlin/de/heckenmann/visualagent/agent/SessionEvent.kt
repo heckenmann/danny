@@ -9,8 +9,8 @@ sealed interface SessionEvent {
     /**
      * A session setting was changed.
      *
-     * @param key Setting key (e.g., "model", "streaming", "contextLength")
-     * @param value New setting value
+     * @property key Setting key (e.g., "model", "streaming", "contextLength")
+     * @property value New setting value
      */
     data class SettingChanged(
         val key: String,
