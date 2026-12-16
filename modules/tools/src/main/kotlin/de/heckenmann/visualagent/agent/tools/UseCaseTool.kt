@@ -171,9 +171,13 @@ class UseCaseTool : VisualAgentTool {
     }
 
     private data class UseCaseDocument(
+        /** Basename of the bundled Markdown resource. */
         val fileName: String,
+        /** Use-case identifier indexed for tool lookup. */
         val id: String,
+        /** Display title taken from the use-case document. */
         val title: String,
+        /** Markdown source returned for the requested use case. */
         val content: String,
     )
 
