@@ -38,10 +38,10 @@ Users can reach panels that are outside the current viewport quickly via click s
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.workspace.ComposeSplitWorkspace`
-- `de.heckenmann.visualagent.ui.workspace.ScrollArrow`
-- `de.heckenmann.visualagent.ui.workspace.scrollArrowHandler`
-- `de.heckenmann.visualagent.protocol.LifecyclePort`
+- `de.heckenmann.danny.ui.workspace.ComposeSplitWorkspace`
+- `de.heckenmann.danny.ui.workspace.ScrollArrow`
+- `de.heckenmann.danny.ui.workspace.scrollArrowHandler`
+- `de.heckenmann.danny.protocol.LifecyclePort`
 
 ## Acceptance Criteria
 

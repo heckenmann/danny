@@ -44,14 +44,14 @@ Wheel input that was already active before the click cannot move the completed j
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.conversation.ConversationHistoryPage`
-- `de.heckenmann.visualagent.agent.conversation.AgentConversationHistoryOps.readLatestHistoryPage`
-- `de.heckenmann.visualagent.agent.conversation.AgentConversationHistoryOps.readOlderHistoryPage`
-- `de.heckenmann.visualagent.ui.conversation.ConversationUiState`
-- `de.heckenmann.visualagent.ui.conversation.ConversationHistoryGateway`
-- `de.heckenmann.visualagent.ui.conversation.ConversationHistoryPagingEffect`
-- `de.heckenmann.visualagent.ui.conversation.ConversationScrollToLatestArea`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.agent.conversation.ConversationHistoryPage`
+- `de.heckenmann.danny.agent.conversation.AgentConversationHistoryOps.readLatestHistoryPage`
+- `de.heckenmann.danny.agent.conversation.AgentConversationHistoryOps.readOlderHistoryPage`
+- `de.heckenmann.danny.ui.conversation.ConversationUiState`
+- `de.heckenmann.danny.ui.conversation.ConversationHistoryGateway`
+- `de.heckenmann.danny.ui.conversation.ConversationHistoryPagingEffect`
+- `de.heckenmann.danny.ui.conversation.ConversationScrollToLatestArea`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
 
 ## Acceptance Criteria
 

@@ -32,8 +32,8 @@ Large tasks become smaller units that can be assigned to workers.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousTaskPlanner.expandComplexTodoIfNeeded`
-- `de.heckenmann.visualagent.orchestration.AutonomousTaskPlanner.isComplex`
+- `de.heckenmann.danny.orchestration.AutonomousTaskPlanner.expandComplexTodoIfNeeded`
+- `de.heckenmann.danny.orchestration.AutonomousTaskPlanner.isComplex`
 
 ## Acceptance Criteria
 

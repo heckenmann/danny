@@ -47,11 +47,11 @@ Workspace files can be managed without leaving the application.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.files.FilesPanel`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService`
-- `de.heckenmann.visualagent.knowledge.WorkspaceFileStore`
+- `de.heckenmann.danny.ui.files.FilesPanel`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.workspace.WorkspaceFileService`
+- `de.heckenmann.danny.knowledge.WorkspaceFileStore`
 
 ## Acceptance Criteria
 

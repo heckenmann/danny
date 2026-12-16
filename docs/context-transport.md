@@ -66,8 +66,8 @@ response chaining, prior context still consumes its model context window and may
 be billed as input. No latency or cost saving is guaranteed by this change.
 
 When a `MeterRegistry` is configured, completed Responses rounds record provider-reported input and cached-input tokens
-in `visualagent.responses.input.tokens` and
-`visualagent.responses.cached.input.tokens`. The ratio of counter increases indicates
+in `danny.responses.input.tokens` and
+`danny.responses.cached.input.tokens`. The ratio of counter increases indicates
 observed cache reuse for rounds with both values available. Unknown or invalid usage
 is not counted as a cache miss. Record once after successful round aggregation, not
 for each cumulative streaming chunk. No model, profile, credential, prompt, history,

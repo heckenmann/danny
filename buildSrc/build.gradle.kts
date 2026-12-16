@@ -13,6 +13,7 @@ java {
 }
 
 kotlin {
+    sourceSets.named("main") { kotlin.srcDir("../gradle/branding") }
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget(buildLogicJvmTarget.toString()))
     }

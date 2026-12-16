@@ -25,19 +25,19 @@ Users interact with compact action buttons that show only an icon. Hovering over
 - None.
 
 ## Code Entry Points
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.ui.components.ActionTooltip`
-- `de.heckenmann.visualagent.ui.workspace.rail.ComposeRail`
-- `de.heckenmann.visualagent.ui.workspace.ComposeSplitWorkspace`
-- `de.heckenmann.visualagent.ui.workspace.ScrollArrow`
-- `de.heckenmann.visualagent.ui.workspace.panels.panelResizer`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.todo.TodoPanel`
-- `de.heckenmann.visualagent.ui.files.FilesPanel`
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
-- `de.heckenmann.visualagent.ui.canvas.CanvasPanel`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.ui.components.ActionTooltip`
+- `de.heckenmann.danny.ui.workspace.rail.ComposeRail`
+- `de.heckenmann.danny.ui.workspace.ComposeSplitWorkspace`
+- `de.heckenmann.danny.ui.workspace.ScrollArrow`
+- `de.heckenmann.danny.ui.workspace.panels.panelResizer`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.todo.TodoPanel`
+- `de.heckenmann.danny.ui.files.FilesPanel`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.ui.canvas.CanvasPanel`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
 
 ## Notes
 - The `PanelDragHandle` composable was removed; the entire panel header now acts as the draggable reorder handle, except for interactive buttons.

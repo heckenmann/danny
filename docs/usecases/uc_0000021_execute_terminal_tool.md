@@ -31,7 +31,7 @@ Enabled sub-agent or main orchestration policy where allowed.
 5. Output, exit status, or a normalized timeout result is returned.
 
 The sandbox exposes installed system commands and supporting files from selected Linux runtime directories, mounted read-only.
-It omits runtime mounts that overlap Visual Agent's protected configuration or server data directories, including symbolic aliases.
+It omits runtime mounts that overlap Danny's protected configuration or server data directories, including symbolic aliases.
 The sandbox applies the grant's access mode and provides a private temporary directory and an isolated network namespace.
 A server grant mode change or revocation
 stops the terminal executions that use that grant before the authorization change is saved. See [UC-0000108](uc_0000108_grant_directory_access.md).
@@ -46,11 +46,11 @@ Agents can inspect or operate on the local workspace when explicitly permitted.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.TerminalTool`
-- `de.heckenmann.visualagent.agent.tools.ToolSupport`
-- `de.heckenmann.visualagent.agent.LinuxServerTerminalBackend`
-- `de.heckenmann.visualagent.agent.ServerTerminalConsent`
-- `de.heckenmann.visualagent.ui.settings.agent.TerminalAccessPage`
+- `de.heckenmann.danny.agent.tools.TerminalTool`
+- `de.heckenmann.danny.agent.tools.ToolSupport`
+- `de.heckenmann.danny.agent.LinuxServerTerminalBackend`
+- `de.heckenmann.danny.agent.ServerTerminalConsent`
+- `de.heckenmann.danny.ui.settings.agent.TerminalAccessPage`
 
 ## Acceptance Criteria
 

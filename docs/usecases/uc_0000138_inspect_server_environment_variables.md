@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow an explicitly authorized agent to inspect the actual environment variables of the Visual Agent
+Allow an explicitly authorized agent to inspect the actual environment variables of the Danny
 server process for troubleshooting.
 
 ## Primary Actor
@@ -21,7 +21,7 @@ may contain credentials or other sensitive data.
 ## Main Flow
 
 1. The agent calls `system:env` with `list`, `search`, or `get`.
-2. The tool reads the current Visual Agent server process environment using the JDK `System.getenv()`
+2. The tool reads the current Danny server process environment using the JDK `System.getenv()`
    API; it does not read or modify another process environment.
 3. `list` and `search` return a bounded page of variable names and actual value chunks. `search`
    matches variable names only, case-insensitively.
@@ -49,10 +49,10 @@ read-only environment map and exact-name value lookup; a separate library would 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemEnvironmentTool`
-- `de.heckenmann.visualagent.agent.tools.EnvironmentVariablesProvider`
-- `de.heckenmann.visualagent.agent.tools.JvmEnvironmentVariablesProvider`
-- `de.heckenmann.visualagent.agent.config.AgentToolConfigService`
+- `de.heckenmann.danny.agent.tools.SystemEnvironmentTool`
+- `de.heckenmann.danny.agent.tools.EnvironmentVariablesProvider`
+- `de.heckenmann.danny.agent.tools.JvmEnvironmentVariablesProvider`
+- `de.heckenmann.danny.agent.config.AgentToolConfigService`
 
 ## Acceptance Criteria
 

@@ -20,7 +20,7 @@ if (!releaseTag.isNullOrEmpty()) {
     dependencyResolutionManagement {
         versionCatalogs {
             create("libs") {
-                version("visual-agent", releaseVersion)
+                version("danny", releaseVersion)
             }
         }
     }

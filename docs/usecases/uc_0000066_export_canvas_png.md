@@ -34,11 +34,11 @@ Model-only visual inspection uses the read-only `canvas` `inspect` action in UC-
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.canvas.CanvasPanel`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasPngRenderer`
-- `de.heckenmann.visualagent.canvas.CanvasCaptureLimits`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService`
+- `de.heckenmann.danny.ui.canvas.CanvasPanel`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasPngRenderer`
+- `de.heckenmann.danny.canvas.CanvasCaptureLimits`
+- `de.heckenmann.danny.workspace.WorkspaceFileService`
 
 ## Acceptance Criteria
 

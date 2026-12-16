@@ -40,12 +40,12 @@ The canvas remains editable during resize and after object insertion.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.canvas.CanvasPanel`
-- `de.heckenmann.visualagent.ui.canvas.CanvasSurface`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.canvas.CanvasOperations`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.ui.canvas.CanvasPanel`
+- `de.heckenmann.danny.ui.canvas.CanvasSurface`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.canvas.CanvasOperations`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
 
 ## Acceptance Criteria
 

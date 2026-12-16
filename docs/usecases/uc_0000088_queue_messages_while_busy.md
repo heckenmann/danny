@@ -33,10 +33,10 @@ Messages are never lost when the main agent is busy. The user can prioritize mes
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.queue.MessageQueue`
-- `de.heckenmann.visualagent.ui.conversation.queue.MessageQueueStrip`
-- `de.heckenmann.visualagent.ui.conversation.executeSend`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.queue.MessageQueue`
+- `de.heckenmann.danny.ui.conversation.queue.MessageQueueStrip`
+- `de.heckenmann.danny.ui.conversation.executeSend`
 
 ## Acceptance Criteria
 

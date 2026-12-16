@@ -31,8 +31,8 @@ The user can inspect model thinking output while a response is active without po
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
-- `de.heckenmann.visualagent.ui.conversation.ThinkingRow`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
+- `de.heckenmann.danny.ui.conversation.ThinkingRow`
 
 ## Acceptance Criteria
 

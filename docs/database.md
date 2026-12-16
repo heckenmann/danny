@@ -2,13 +2,13 @@
 
 ## Overview
 
-Visual Agent uses an embedded H2 database through Spring Data R2DBC stores. Spring Boot Flyway manages versioned schema migrations through a dedicated JDBC data source; JDBC is used only during startup migration, not for runtime persistence. JPA, Hibernate, SQLite, and HikariCP are not application persistence APIs.
+Danny uses an embedded H2 database through Spring Data R2DBC stores. Spring Boot Flyway manages versioned schema migrations through a dedicated JDBC data source; JDBC is used only during startup migration, not for runtime persistence. JPA, Hibernate, SQLite, and HikariCP are not application persistence APIs.
 
 Runtime defaults:
 
 - Server data root from the platform-specific per-user application-data directory, in the
   `server/` namespace.
-- Database: `<server-data-root>/visual-agent.db`
+- Database: `<server-data-root>/danny.db`
 - H2 file locking and transaction handling
 - versioned schema migration through Flyway and `flyway_schema_history`
 
@@ -26,23 +26,23 @@ Managed workspace files are stored on disk below the resolved server data root a
 `<server-data-root>/workspace/`.
 
 The desktop client has a separate client-local bootstrap/configuration root. Its versioned
-`startup-servers.json` contains only Visual Agent server bookmarks and the last selection. It is
+`startup-servers.json` contains only Danny server bookmarks and the last selection. It is
 loaded before any server connection and is never stored in this database.
 
 The embedded desktop runtime resolves the default data locations:
 
-- Linux: `$XDG_DATA_HOME/Visual Agent/server/`, or `~/.local/share/Visual Agent/server/`
-- macOS: `~/Library/Application Support/Visual Agent/server/`
-- Windows: `%LOCALAPPDATA%/Visual Agent/server/`
+- Linux: `$XDG_DATA_HOME/Danny/server/`, or `~/.local/share/Danny/server/`
+- macOS: `~/Library/Application Support/Danny/server/`
+- Windows: `%LOCALAPPDATA%/Danny/server/`
 
 Before a connection exists, the desktop client stores `startup-servers.json` in the platform
-config directory: Linux `$XDG_CONFIG_HOME/Visual Agent/` (fallback `~/.config/Visual Agent/`),
-macOS `~/Library/Preferences/Visual Agent/`, or Windows `%LOCALAPPDATA%/Visual Agent/`.
+config directory: Linux `$XDG_CONFIG_HOME/Danny/` (fallback `~/.config/Danny/`),
+macOS `~/Library/Preferences/Danny/`, or Windows `%LOCALAPPDATA%/Danny/`.
 
-Set `visual-agent.server.data-root` to override the server root, or set the more specific
-`visual-agent.db.path` to override only the database file. File-backed overrides must be absolute.
+Set `danny.server.data-root` to override the server root, or set the more specific
+`danny.db.path` to override only the database file. File-backed overrides must be absolute.
 The embedded runtime reads these values; the UI does not supply them. Gradle development tasks explicitly set the repository-local
-`data/visual-agent.db` path; this is a development override, not the packaged default.
+`data/danny.db` path; this is a development override, not the packaged default.
 
 ## Active Tables
 
@@ -131,7 +131,7 @@ Legacy provider entries are migrated into the catalog when no catalog exists. AP
 
 Canvas documents are stored as regular managed workspace files
 under `<server-data-root>/workspace/canvas/` with MIME type
-`application/vnd.visual-agent.canvas+xml` (see
+`application/vnd.danny.canvas+xml` (see
 `workspace/WorkspaceFilePaths.kt` `CANVAS_MIME_TYPE`). The default
 auto-saved document is `current.canvas`; explicit saves use
 `canvas.saveDocument(name)` and produce a separate managed file that
@@ -164,8 +164,8 @@ These entries are restored on restart and rendered in conversation UI as minimiz
 - Runtime queries and writes continue to use R2DBC; the JDBC data source exists only for Flyway.
 - Legacy database files from the pre-H2 runtime must be exported or migrated through a dedicated migration process before they can be used by the H2 runtime.
 - A repository-local legacy `./data/` directory is not auto-migrated because a desktop client may
-  be connected to a different server. To keep using that store, stop Visual Agent and pass its
-  absolute database path explicitly with `-Dvisual-agent.db.path=/absolute/path/data/visual-agent.db`.
+  be connected to a different server. To keep using that store, stop Danny and pass its
+  absolute database path explicitly with `-Ddanny.db.path=/absolute/path/data/danny.db`.
   The workspace is then derived from that database's parent. Do not merge legacy and target roots;
   copy the complete directory only while the application is stopped and only when the target does
   not already exist.
@@ -175,8 +175,8 @@ These entries are restored on restart and rendered in conversation UI as minimiz
 - This build upgrades H2 schema versions V1 and V2 forward to V3 through Flyway; V3 is the current schema. An older application must not open a database whose Flyway history contains newer migrations. Downgrades are not supported. Preserve the original data and use the newer application or a verified compatible backup.
 - Add a new migration for every released schema change. Never change or reorder a released migration: Flyway checksum validation must identify drift. Test upgrades from every retained release fixture before shipping a new schema.
 - Destructive changes require an explicit data-preserving migration: create a replacement table/column, copy and backfill existing rows, validate counts and key relationships, then remove the old structure in a later release after compatibility has been verified. Do not use an in-place `DROP` or a startup reset to resolve schema drift.
-- Stop all Visual Agent processes before restoring. Make a separate copy of the current failed database and workspace first. Select the correct snapshot by its `manifest.properties`; it records source and target schema versions.
-- Restore the H2 archive into an **empty, separate directory** using H2's `org.h2.tools.Restore` command or API, with the database name matching the original H2 file stem. For the default `visual-agent.db` path, the H2 file stem is `visual-agent.db`. Verify the restored database opens and its Flyway history/data are correct before replacing the failed files.
+- Stop all Danny processes before restoring. Make a separate copy of the current failed database and workspace first. Select the correct snapshot by its `manifest.properties`; it records source and target schema versions.
+- Restore the H2 archive into an **empty, separate directory** using H2's `org.h2.tools.Restore` command or API, with the database name matching the original H2 file stem. For the default `danny.db` path, the H2 file stem is `danny.db`. Verify the restored database opens and its Flyway history/data are correct before replacing the failed files.
 - Restore the snapshot's `workspace/` alongside that database, not independently: workspace metadata and canvas documents must refer to the same point in time. Replace the live database and workspace only while the server is stopped, then start the compatible application and verify conversation, todos, provider settings, imported files, and canvas. Keep the snapshot until that verification passes.
 - Snapshot creation is only an upgrade guard. It is not a scheduled/general backup or a replacement for export/restore tooling (tracked separately by issue #361). H2's SQL `BACKUP TO` supports online consistent database archives; the offline `org.h2.tools.Backup` utility is not used.
 - Pre-H2 SQLite databases are outside this automatic upgrade path. Their data must be exported through a dedicated conversion process; pointing the H2 runtime at a SQLite file is unsupported.
@@ -187,11 +187,11 @@ For the default database name, run the following while the server is stopped. Se
 
 ```bash
 java -cp "$H2_JAR" org.h2.tools.Restore \
-  -file "$SNAPSHOT_DIR/database.zip" -dir "$RESTORE_DIR" -db visual-agent.db
+  -file "$SNAPSHOT_DIR/database.zip" -dir "$RESTORE_DIR" -db danny.db
 ```
 
-After verification, the restored `visual-agent.db.mv.db` and the snapshot's `workspace/` replace their live counterparts together, with the server still stopped. Do not copy `database.zip` over an H2 database file.
+After verification, the restored `danny.db.mv.db` and the snapshot's `workspace/` replace their live counterparts together, with the server still stopped. Do not copy `database.zip` over an H2 database file.
 
 ## Operational Notes
 
-If an H2 lock remains after an unclean shutdown, verify that no Visual Agent process is still running and restart the application. If a migration fails, preserve the database and inspect the startup exception; do not delete database files manually.
+If an H2 lock remains after an unclean shutdown, verify that no Danny process is still running and restart the application. If a migration fails, preserve the database and inspect the startup exception; do not delete database files manually.

@@ -261,8 +261,8 @@
     <ID>LongMethod:ToolLivePanel.kt:@Composable internal fun ToolLivePanel</ID>
     <ID>LongMethod:ToolRegistry.kt:ToolRegistry$private fun executeReactiveResult: Mono&lt;ToolResult&gt;</ID>
     <ID>LongMethod:VisionPromptTimeTest.kt:VisionPromptTimeTest$@Test fun `OpenAI compatible vision serializes the clock as a system message`</ID>
-    <ID>LongMethod:VisualAgentComposeAppProtocolTest.kt:VisualAgentComposeAppProtocolTest$private fun protocolPort: ApplicationPort</ID>
-    <ID>LongMethod:VisualAgentComposeApplication.kt:@Composable fun VisualAgentComposeApp</ID>
+    <ID>LongMethod:DannyComposeAppProtocolTest.kt:DannyComposeAppProtocolTest$private fun protocolPort: ApplicationPort</ID>
+    <ID>LongMethod:DannyComposeApplication.kt:@Composable fun DannyComposeApp</ID>
     <ID>LongMethod:WelcomeToollessOllamaRequestTest.kt:WelcomeToollessOllamaRequestTest$@Test fun `clean history welcome sends Ollama chat request without tools array`</ID>
     <ID>LongMethod:WorkspaceDownloadService.kt:WorkspaceDownloadService$fun download: WorkspaceFileRecord</ID>
     <ID>LongMethod:WorkspaceScrollbarTest.kt:WorkspaceScrollbarTest$@Test fun `settled thumb represents visible panels after repeated visibility changes`</ID>

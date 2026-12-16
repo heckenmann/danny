@@ -34,8 +34,8 @@ Users can correct typos or refine earlier messages without re-typing.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.EditMessageModal`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.EditMessageModal`
 
 ## Acceptance Criteria
 

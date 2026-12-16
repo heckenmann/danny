@@ -8,7 +8,7 @@ destinations instead of one overloaded provider/conversation form.
 ## Actors
 
 - Desktop user.
-- Connected Visual Agent server owning provider definitions and execution preferences.
+- Connected Danny server owning provider definitions and execution preferences.
 
 ## Main Flow
 

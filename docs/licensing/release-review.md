@@ -111,7 +111,7 @@ behavior, not that those substantive review items are complete.
   `candidate=true`. All ten package jobs, all ten artifact smoke tests, and
   legal/source material generation passed. This workflow does not create or move
   a Git tag, attach public release assets, or publish a release.
-- The six platform manifests in `visual-agent-legal-review` were inspected
+- The six platform manifests in `danny-legal-review` were inspected
   remotely. The artifact SHA-256 is
   `66c8dcc1327dbac81d66f358ffc8cdf7accd4ffa12ed0a62c6098d27204538ae` and its
   nested review ZIP SHA-256 is
@@ -144,9 +144,9 @@ behavior, not that those substantive review items are complete.
   are represented, or that source obligations are met. The exact upstream
   license terms and these metadata discrepancies still require component-level
   review; none of these rows is marked reviewed.
-- The recipient-candidate legal artifact `visual-agent-legal` has outer SHA-256
+- The recipient-candidate legal artifact `danny-legal` has outer SHA-256
   `2e03a757ee0c7d13148f759ffaa8689b6117c814f3e3f0a855be77bd148bd413`. Its
-  nested `visual-agent-legal.zip` SHA-256 is
+  nested `danny-legal.zip` SHA-256 is
   `70084cf0754e0c3bb822f53e32c73f63db5633c9c651ae718447a91c045bc3cf`; the ZIP
   has 3,557 entries and 3,556 manifest rows, with every listed file present and
   hash-correct. It contains six platform-specific folders, the project license,
@@ -155,7 +155,7 @@ behavior, not that those substantive review items are complete.
   legal obligation is fulfilled.
 - The recipient-candidate corresponding-sources artifact has outer SHA-256
   `b992b28c0ac19ae3e4a112e3ca7252501b1789066a594c7a781c54af019e752c`. Its
-  nested `visual-agent-corresponding-sources.zip` SHA-256 is
+  nested `danny-corresponding-sources.zip` SHA-256 is
   `4c0bd9ace054e91d60b621565bb90f1b82c8b4aed1e880733668cc5f0ccee101`; all 20
   listed files match its manifest. It contains the pinned AppImage runtime,
   libfuse, squashfuse, musl, mimalloc, zlib, and zstd inputs, plus the selected
@@ -237,7 +237,7 @@ behavior, not that those substantive review items are complete.
   AppImage runtime sources and pinned source/packaging inputs for libfuse,
   squashfuse, musl, mimalloc, zlib, and zstd, plus source archives for H2, JNA,
   GraalJS, Logback, Skiko, and Liberation fonts. The embedded
-  `visual-agent-corresponding-sources.zip` SHA-256 is
+  `danny-corresponding-sources.zip` SHA-256 is
   `f7c0835faba0e9c0b2793aae04400cdc63fa33a1b7528d8a59ee9d9735fc64b1`; the
   enclosing artifact SHA-256 is
   `094449782c34110fe587139ffdbfd7d7bce1e5f0caba02960c0badd92fe894f5`.
@@ -259,7 +259,7 @@ behavior, not that those substantive review items are complete.
   without declared license metadata. This reduces the review to distinct
   components and license families rather than six repeated package lists.
 - The recipient-candidate legal archive from this run, outer artifact
-  `visual-agent-legal` (SHA-256
+  `danny-legal` (SHA-256
   `dc8789890684071dbef2070d9bc418cba7b682267a89b12548ed768ca263da76`), was
   checked remotely. Its nested ZIP has 4,396 entries and 4,395 rows in
   `MANIFEST.sha256`; all listed hashes match, with no missing entries. It
@@ -307,7 +307,7 @@ behavior, not that those substantive review items are complete.
   `b2af9aa016b8a724b2b79c5d12c3af729839ba99ce970dff34f226351ffa190b`, and
   source archive SHA-256
   `f5fec23be76e50e2445ed2d018bac49b367490fc483c62c4637e99ec705d27ba`.
-- The `visual-agent-corresponding-sources.zip` embedded in this run's GitHub
+- The `danny-corresponding-sources.zip` embedded in this run's GitHub
   artifact was independently downloaded and hashed as
   `fb633971382be640243fe00b0a7095c3bbcbdaccc26ad457fbf30b4a8d317a9f`.
   Its 98 payload files and manifest were previously verified. It includes the
@@ -710,7 +710,7 @@ Original notices are now retained for bundled xxHash, DEPS-pinned Abseil
 refers to Chromium's BSD license, so that license is retained separately at
 the DEPS-pinned Chromium revision, not replaced by zlib's license.
 
-These permissive notices do not themselves require publishing Visual Agent
+These permissive notices do not themselves require publishing Danny
 source or a bespoke relinking framework. The exact
 [Skiko `v0.150.2` Windows JVM configuration](https://github.com/JetBrains/skiko/blob/v0.150.2/skiko/build.gradle.kts#L1453-L1455)
 requests `d3d12allocator` as a static Skia link input. Its retained original MIT
@@ -754,7 +754,7 @@ H2 explicitly offers MPL-2.0 or EPL-1.0. This distribution uses MPL-2.0.
 require source availability, recipient instructions, and preservation of
 applicable source notices. Section 3.3 permits a larger application under
 different terms. Consequently this does not require relicensing the separate
-Visual Agent code under MPL.
+Danny code under MPL.
 
 The retained `h2-2.5.252` materials include the upstream license, the
 [H2-requested disclaimer](https://h2database.com/html/license.html), and an
@@ -869,7 +869,7 @@ a royalty. Section 2 requires preservation of notices, and the original
 agreement starts with the required DNG technology acknowledgment. Both are
 retained unchanged. The separate documentation permission prohibits modifying
 Adobe documentation; this project does not rewrite that documentation or the
-agreement. Do not use Adobe/DNG trademarks to endorse Visual Agent.
+agreement. Do not use Adobe/DNG trademarks to endorse Danny.
 
 Section 5 contains an additional indemnification condition for distribution in
 a commercial product. This assessment uses the maintainer-confirmed current
@@ -889,7 +889,7 @@ sentence retained in `third-party/dng-sdk-dbe0a676/DNG-PATENT-NOTICE.txt` and
 placed in project source and documentation below. The exact Skia revision bundled through Skiko contains
 `SkRawCodec`, which uses Adobe's SDK to parse and validate DNG files and render
 their raw image data ([pinned source](https://github.com/google/skia/blob/a3f509bf52564dc8b27940bebe599d77ac0c4ae3/src/codec/SkRawCodec.cpp)).
-Visual Agent calls Skia's encoded-image decoder for canvas image content, so
+Danny calls Skia's encoded-image decoder for canvas image content, so
 this is a reachable product image-decoding path, not merely unused code found
 inside a library. This establishes that the product has a reachable DNG-reading
 path. Whether that implementation meets the patent grant's eligibility terms
@@ -912,7 +912,7 @@ Google's [public third-party license guidance](https://opensource.google/documen
 describes `by_exception_only` as Google's classification for packages whose
 terms conflict with Google's own uses; it is not an extra term in Adobe's
 license agreement. For this project, treating that classification as a
-downstream restriction would go beyond the license text. Visual Agent relies
+downstream restriction would go beyond the license text. Danny relies
 on the retained Adobe SDK agreement and patent license, not on Google granting
 permission. No external consultation is needed or has been made for this
 classification. The remaining DNG review is the actual Adobe-term check and
@@ -1046,7 +1046,7 @@ the official zlib 1.4 source archive are now pinned in the local source
 catalogue.
 
 This exposed a real mismatch in this historical candidate: its downloaded
-`visual-agent-corresponding-sources.zip` contains zlib 1.3.1 and the musl r9
+`danny-corresponding-sources.zip` contains zlib 1.3.1 and the musl r9
 recipe, not the zlib 1.4 and musl r12 sources/recipe reported by its build log.
 The local catalogue correction did not repair that already-produced archive;
 only the later candidate's newly generated source archive addresses this
@@ -1081,7 +1081,7 @@ References: [Alpine v3.21 zstd package record](https://pkgs.alpinelinux.org/pack
 
 #### Direct Candidate Source-Archive Inspection (2026-11-12)
 
-I downloaded `visual-agent-corresponding-sources.zip` from the same non-publishing
+I downloaded `danny-corresponding-sources.zip` from the same non-publishing
 workflow `43187339406` and verified its SHA-256 against the recorded candidate
 hash `d911aa648006492230d8ff4df8bbf61292e6c7119ad989a57715bc40268fe40f`.
 The archive contains 98 entries: 97 payload files, each listed in
@@ -1129,7 +1129,7 @@ complete corresponding source for the native JDK runtime:
 | macOS x64 | `b9748e40acbc0b4933f63e886f98ec629f7231645c0cd5caa471a01c902e85bf` |
 | Windows x64 | `8d0152e9611c44e4bce41ffa06a05befe4823a5ef48b35549a62246fed538312` |
 
-The `visual-agent-legal` candidate archive in that same run was also inspected:
+The `danny-legal` candidate archive in that same run was also inspected:
 it contains all six files at
 `platforms/<platform>/java-runtime/vendor/readme.txt`, with hashes matching
 this table. The archive has a recipient-oriented

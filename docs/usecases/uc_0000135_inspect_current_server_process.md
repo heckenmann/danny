@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled agent inspect safe resource metrics for the current Visual Agent server process.
+Let an enabled agent inspect safe resource metrics for the current Danny server process.
 
 ## Primary Actor
 
@@ -11,7 +11,7 @@ An enabled researcher or analyst sub-agent.
 ## Preconditions
 
 - The `system:process` tool is enabled for the requesting agent.
-- The Visual Agent server is running in a JVM that exposes standard process and management APIs.
+- The Danny server is running in a JVM that exposes standard process and management APIs.
 
 ## Main Flow
 
@@ -22,7 +22,7 @@ An enabled researcher or analyst sub-agent.
 
 ## Result
 
-This tool describes only the Visual Agent server process. It does not enumerate or inspect other
+This tool describes only the Danny server process. It does not enumerate or inspect other
 processes and does not expose command lines, environment values, usernames, JVM arguments, or local
 paths. Heap values describe the server JVM heap, not total resident-set memory.
 
@@ -32,9 +32,9 @@ paths. Heap values describe the server JVM heap, not total resident-set memory.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemProcessTool`
-- `de.heckenmann.visualagent.agent.tools.JvmServerProcessMetricsProbe`
-- `de.heckenmann.visualagent.agent.tools.ServerProcessMetricsProbe`
+- `de.heckenmann.danny.agent.tools.SystemProcessTool`
+- `de.heckenmann.danny.agent.tools.JvmServerProcessMetricsProbe`
+- `de.heckenmann.danny.agent.tools.ServerProcessMetricsProbe`
 
 ## Acceptance Criteria
 

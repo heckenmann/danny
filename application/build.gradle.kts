@@ -1,3 +1,4 @@
+import de.heckenmann.danny.branding.APP_NAME
 import org.gradle.language.jvm.tasks.ProcessResources
 import java.nio.file.Files
 import kotlin.io.path.extension
@@ -10,9 +11,9 @@ plugins {
     jacoco
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {
@@ -109,9 +110,9 @@ tasks.test {
         isFailOnNoMatchingTests = false
     }
     workingDir = rootProject.projectDir
-    systemProperty("visualagent.ollama.smoke", System.getProperty("visualagent.ollama.smoke", "false"))
-    systemProperty("visualagent.codex.smoke", System.getProperty("visualagent.codex.smoke", "false"))
-    System.getProperties().stringPropertyNames().filter { it.startsWith("visualagent.taskEval.") }.forEach { key ->
+    systemProperty("danny.ollama.smoke", System.getProperty("danny.ollama.smoke", "false"))
+    systemProperty("danny.codex.smoke", System.getProperty("danny.codex.smoke", "false"))
+    System.getProperties().stringPropertyNames().filter { it.startsWith("danny.taskEval.") }.forEach { key ->
         systemProperty(key, System.getProperty(key))
     }
     jvmArgs("-Xshare:off", "-Xmx2g", "-Dkotlinx.coroutines.debug=off", "--enable-native-access=ALL-UNNAMED")
@@ -177,8 +178,8 @@ tasks.jacocoTestCoverageVerification {
 }
 
 tasks.named<ProcessResources>("processResources") {
-    from(rootProject.file("LICENSE")) { into("META-INF/visual-agent/legal/visual-agent") }
-    from(rootProject.file("docs/licensing/third-party")) { into("META-INF/visual-agent/legal/third-party") }
+    from(rootProject.file("LICENSE")) { into("META-INF/danny/legal/danny") }
+    from(rootProject.file("docs/licensing/third-party")) { into("META-INF/danny/legal/third-party") }
 }
 
 kotlin {
@@ -249,7 +250,7 @@ val kotlinSourceRoots =
 
 val generatedUseCaseResources = layout.buildDirectory.dir("generated/usecase-resources")
 
-val generatedBuildMetadata = layout.buildDirectory.dir("generated/build-metadata")
+val generatedBuildMetadata = layout.buildDirectory.dir("generated/danny-build-metadata")
 
 val generateBuildMetadata =
     tasks.register("generateBuildMetadata") {
@@ -258,7 +259,7 @@ val generateBuildMetadata =
         inputs.property("applicationVersion", project.version.toString())
         outputs.dir(generatedBuildMetadata)
         doLast {
-            val versionFile = generatedBuildMetadata.get().file("visual-agent-version.txt").asFile
+            val versionFile = generatedBuildMetadata.get().file("danny-version.txt").asFile
             versionFile.parentFile.mkdirs()
             versionFile.writeText(project.version.toString())
         }
@@ -267,7 +268,7 @@ val generateBuildMetadata =
 val generateUseCaseResources =
     tasks.register("generateUseCaseResources") {
         group = "documentation"
-        description = "Packages documented Visual Agent use cases as runtime resources."
+        description = "Packages documented $APP_NAME use cases as runtime resources."
         val sourceDir = rootProject.layout.projectDirectory.dir("docs/usecases")
         val outputDir = generatedUseCaseResources
         inputs.dir(sourceDir)

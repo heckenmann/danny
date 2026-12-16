@@ -2,12 +2,12 @@
 
 ## Goal
 
-Let the main agent determine whether Visual Agent's connector diagnostics are available without probing connectors, changing their state, or exposing credentials.
+Let the main agent determine whether Danny's connector diagnostics are available without probing connectors, changing their state, or exposing credentials.
 
 ## Actors
 
 - Main agent with `diagnostics:connectors` enabled.
-- Visual Agent server.
+- Danny server.
 
 ## Preconditions
 
@@ -34,6 +34,6 @@ The main agent does not speculate about connectors or try to bypass their securi
 
 ## Code Entry Points
 
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/DiagnosticsConnectorsTool.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ServerConnectorDiagnosticsPortAdapter.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/api/ServerConnectorDiagnosticsPort.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/DiagnosticsConnectorsTool.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/agent/tools/ServerConnectorDiagnosticsPortAdapter.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/ServerConnectorDiagnosticsPort.kt`

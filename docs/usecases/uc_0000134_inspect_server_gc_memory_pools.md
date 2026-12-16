@@ -3,7 +3,7 @@
 ## Goal
 
 Let an enabled agent inspect cumulative garbage-collection activity and current memory-pool usage
-for the Visual Agent server JVM.
+for the Danny server JVM.
 
 ## Primary Actor
 
@@ -24,7 +24,7 @@ An enabled researcher or analyst sub-agent.
 
 ## Result
 
-This is a read-only snapshot of the Visual Agent server JVM. Collection counts and times are totals
+This is a read-only snapshot of the Danny server JVM. Collection counts and times are totals
 since JVM startup, not per-request measurements. The tool does not trigger GC, create heap dumps, or
 expose object contents, arbitrary JVM arguments, environment values, or filesystem paths.
 
@@ -34,9 +34,9 @@ expose object contents, arbitrary JVM arguments, environment values, or filesyst
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemGcTool`
-- `de.heckenmann.visualagent.agent.tools.JvmGcDiagnosticsProbe`
-- `de.heckenmann.visualagent.agent.tools.GcDiagnosticsProbe`
+- `de.heckenmann.danny.agent.tools.SystemGcTool`
+- `de.heckenmann.danny.agent.tools.JvmGcDiagnosticsProbe`
+- `de.heckenmann.danny.agent.tools.GcDiagnosticsProbe`
 
 ## Acceptance Criteria
 

@@ -35,9 +35,9 @@ The grouping is implemented as a local Compose presentation transformation. The 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.buildConversationTimeline`
-- `de.heckenmann.visualagent.ui.conversation.ConversationMessageGroupRow`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.buildConversationTimeline`
+- `de.heckenmann.danny.ui.conversation.ConversationMessageGroupRow`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
 
 ## Acceptance Criteria
 

@@ -7,8 +7,8 @@
 - Run all tests: `./gradlew test`.
 - Application database and non-database tests share `:application:test`; its default fork count is `min(4, max(1, availableProcessors / 2))` and can be overridden with `-PtestMaxParallelForks=N`.
 - Verify executable JARs and the native launcher: `./gradlew verifyPackages`. The root `build` includes this task; `check` does not.
-- Run one test class/method: `./gradlew test --tests "de.heckenmann.visualagent.<path>.<TestClass>.<method>"`.
-- Run smoke tests against real Ollama: `./gradlew test -Dvisualagent.ollama.smoke=true` (default `false`).
+- Run one test class/method: `./gradlew test --tests "de.heckenmann.danny.<path>.<TestClass>.<method>"`.
+- Run smoke tests against real Ollama: `./gradlew test -Ddanny.ollama.smoke=true` (default `false`).
 - Copy dependencies to `./lib/`: `./gradlew :application:copyAllDependencies`.
 - Development, compilation, tests, CI, packaging, and the native runtime use **JDK 27** (`java-toolchain` in the catalog), including the official zero-major macOS jpackage fix JDK-8380634. Bytecode/API compatibility stays at **Java 24** (`java-bytecode`): Kotlin uses `jvmTarget` plus `-Xjdk-release`, Java uses `options.release`. `verifyJavaToolchains` enforces compiler and test launcher consistency during `check`.
 - The Gradle wrapper version is defined centrally in `gradle/wrapper/gradle-wrapper.properties`; CI reads that version when bootstrapping the wrapper. You only need a local Gradle installation to regenerate it.
@@ -30,7 +30,7 @@ Always run, in this order:
 - Gradle tests run with `java.awt.headless=true` and without `DISPLAY` / `WAYLAND_DISPLAY`. Compose component tests use the native offscreen test rules; do not wrap Gradle quality gates or package verification in Xvfb. Only Linux smoke tests that launch the real desktop application need a virtual display.
 - PR CI runs `Gradle tests` and `Package and launch` independently. Both must pass; the package job reads the Gradle cache without writing to it.
 
-> **Agent efficiency note:** Full `./gradlew ktlintCheck check test` is slow and produces a lot of output. During iterative development, prefer running the relevant test class/method in isolation, e.g. `./gradlew test --tests "de.heckenmann.visualagent.<path>.<TestClass>.<method>"`. Run the complete gate only when the change is ready for commit or when CI-like verification is needed. The full gate must still pass before any commit.
+> **Agent efficiency note:** Full `./gradlew ktlintCheck check test` is slow and produces a lot of output. During iterative development, prefer running the relevant test class/method in isolation, e.g. `./gradlew test --tests "de.heckenmann.danny.<path>.<TestClass>.<method>"`. Run the complete gate only when the change is ready for commit or when CI-like verification is needed. The full gate must still pass before any commit.
 
 ## Commit Conventions
 
@@ -112,17 +112,17 @@ CodeGraph is an optional local MCP service for structural code intelligence. It 
   ```toml
   [mcp_servers.codegraph]
   command = "/path/to/codegraph-darwin-arm64/bin/codegraph"
-  args = ["serve", "--mcp", "--path", "/path/to/visual-agent"]
-  cwd = "/path/to/visual-agent"
+  args = ["serve", "--mcp", "--path", "/path/to/danny"]
+  cwd = "/path/to/danny"
   ```
 
 - For privacy and predictable process ownership, `DO_NOT_TRACK = "1"`, `CODEGRAPH_NO_UPDATE_CHECK = "1"`, and `CODEGRAPH_NO_DAEMON = "1"` may be set in the MCP entry. Do not run `codegraph install` here: it can install globally and modify agent configuration files.
 - For an initial or forced index, run from the repository:
 
   ```bash
-  /path/to/codegraph-darwin-arm64/bin/codegraph init --yes /path/to/visual-agent
+  /path/to/codegraph-darwin-arm64/bin/codegraph init --yes /path/to/danny
   # Later, rebuild from scratch with:
-  /path/to/codegraph-darwin-arm64/bin/codegraph index /path/to/visual-agent
+  /path/to/codegraph-darwin-arm64/bin/codegraph index /path/to/danny
   ```
 
 - Recommended investigation flow: use `codegraph_explore` for architecture, flow, and symbol questions; use `codegraph_node` for one file or symbol; use `codegraph_callers`, `codegraph_callees`, and `codegraph_impact` when tracing dependencies or change risk. `codegraph_status` reports index health.
@@ -158,13 +158,13 @@ and run the applicable Gradle quality checks separately.
 ## Project Layout (essentials)
 
 ```text
-application/src/main/kotlin/de/heckenmann/visualagent/
-├── VisualAgentApplication.kt        # @SpringBootApplication for the embedded runtime
+application/src/main/kotlin/de/heckenmann/danny/
+├── DannyApplication.kt        # @SpringBootApplication for the embedded runtime
 ├── agent/                           # AgentManager, sub-agents, tools, conversation
 │   ├── context/                     # MainSystemPromptComposer
 │   ├── conversation/                # AgentConversationHistoryOps
 │   ├── text/                        # AgentResponseCoordinator, ResponseRepetitionGuard
-│   └── tools/                       # VisualAgentTool, ToolRegistry, ToolEventBus, all tools
+│   └── tools/                       # DannyTool, ToolRegistry, ToolEventBus, all tools
 ├── orchestration/                   # AutonomousCoordinator, AutonomousTaskPlanner, UxSeedTasks
 ├── canvas/                          # CanvasOperations + InMemoryCanvasService + PNG/document codec
 ├── config/                          # AppConfig singleton, properties mapping, theme stylesheet IDs
@@ -175,26 +175,26 @@ application/src/main/kotlin/de/heckenmann/visualagent/
 │   └── layout/                      # Toolkit-neutral panel layout service + persistence
 └── server/                          # Protocol ports and gRPC server adapters
 
-modules/ui/src/main/kotlin/de/heckenmann/visualagent/
+modules/ui/src/main/kotlin/de/heckenmann/danny/
 ├── AppIdentity.kt                   # desktop identity and icon constants
 └── ui/                              # Compose presentation-only panels (no ViewModel layer)
 
-modules/desktop/src/main/kotlin/de/heckenmann/visualagent/desktop/
+modules/desktop/src/main/kotlin/de/heckenmann/danny/desktop/
 ├── DesktopMain.kt                   # Compose desktop entry point
 └── ComposeStartupHost.kt            # splash, endpoint selection, and local server ownership
 
-modules/providers/src/main/kotlin/de/heckenmann/visualagent/agent/
+modules/providers/src/main/kotlin/de/heckenmann/danny/agent/
 ├── LLMProvider.kt                   # unified chat/stream/vision/embeddings/getModels/getModelDetails
 ├── ConfiguredLLMProvider.kt         # @Primary provider router
 ├── provider/                        # ProviderCatalogService + catalog models + error messages
 ├── openai/                          # OpenAI-compatible adapter
 └── ollama/                          # Ollama API client + bearer-auth filter
 
-modules/provider-openai-codex/src/main/kotlin/de/heckenmann/visualagent/agent/
+modules/provider-openai-codex/src/main/kotlin/de/heckenmann/danny/agent/
 └── codex/                           # OpenAI Codex CLI subscription provider
 
-modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/
-└── ui/application/VisualAgentComposeApplication.kt # protocol-only Compose shell
+modules/ui/src/main/kotlin/de/heckenmann/danny/ui/
+└── ui/application/DannyComposeApplication.kt # protocol-only Compose shell
 ```
 
 See `README.md` for the full tree and the feature status table.
@@ -204,16 +204,16 @@ See `README.md` for the full tree and the feature status table.
 New or changed model-callable tools and JSON input schemas must follow the
 [tool definition and input schema rules](docs/architecture.md#tool-definition-and-input-schema).
 
-- **Entry point**: `de.heckenmann.visualagent.desktop.DesktopMain` launches Compose from `:desktop`. It starts one non-web Spring context from `:application` in the same JVM behind in-process gRPC. Tests may bootstrap the context without Compose.
+- **Entry point**: `de.heckenmann.danny.desktop.DesktopMain` launches Compose from `:desktop`. It starts one non-web Spring context from `:application` in the same JVM behind in-process gRPC. Tests may bootstrap the context without Compose.
 - **Agent core**: `agent/AgentManager.kt` is the facade (conversation ops + lifecycle ops + autonomy ops). `modules/providers/.../agent/ConfiguredLLMProvider.kt` is the `@Primary` Spring `LLMProvider`; it routes via `modules/providers/.../agent/provider/ProviderCatalogService` (DB-backed preference `llm.provider.catalog.v1`) to Ollama, OpenAI-compatible, or injected profile-aware provider adapters. The OpenAI Codex CLI adapter lives in `:provider-openai-codex`. Provider adapters: `OLLAMA`, `OPENAI_COMPATIBLE`, `CODEX_CLI`.
-- **Tooling**: every tool is a `@Component` implementing `agent/tools/VisualAgentTool`. `ToolRegistry` adapts them to Spring AI `ToolCallback`s with STARTED/FINISHED events on `ToolEventBus`. `VisualAgentTool.managesExecution = true` opts out of the generic async/timeout wrapper (used by sub-agent execution tools).
+- **Tooling**: every tool is a `@Component` implementing `agent/tools/DannyTool`. `ToolRegistry` adapts them to Spring AI `ToolCallback`s with STARTED/FINISHED events on `ToolEventBus`. `DannyTool.managesExecution = true` opts out of the generic async/timeout wrapper (used by sub-agent execution tools).
 - **Tool inventory** (Internal Tool IDs): `ui`, `history`, `todos`, `context`, `system:time`, `system:threads`, `system:gc`, `system:process`, `system:processes`, `system:client-processes`, `system:env`, `system:filesystem`, `system:client-runtime`, `diagnostics:config`, `diagnostics:database`, `diagnostics:provider`, `diagnostics:health`, `diagnostics:connectors`, `diagnostics:logs`, `network:dns`, `network:reverse-dns`, `network:tcp`, `network:ping`, `network:traceroute`, `network:interfaces`, `network:routes`, `network:http`, `network:tls`, `pwd`, `manual`, `usecases`, `skills`, `file:read`, `file:list`, `file:glob`, `file:grep`, `file:write`, `file:edit`, `terminal`, `sleep`, `browser` (placeholder, returns "not configured"), `search` (placeholder, returns "not configured"), `workspace:layout`, `workspace:file`, `workspace:mime`, `workspace:download`, `update:check`, `javascript:execute`, `canvas`, `agent:list`, `agent:show`, `agent:create`, `agent:update`, `agent:delete`, `agent:log`. Internal Tool IDs are stable configuration, UI, persistence, and audit identities. `ToolId.toFunctionName()` derives the sole model-callable Provider Function Name in lowercase snake case; Use provider function names in schemas and dispatch. The read-only Main Agent inventory may show internal IDs as reference labels, never as callable names. The main agent gets `agent:*` definition tools, `todos`, `update:check`, `skills`, safe server configuration diagnostics, explicit desktop-client diagnostics, and server-owned workspace transfer tools; sub-agents get role-based sets from `AgentToolConfigService` (default: `researcher`, `coder`, `analyst`), with `skills` enabled only by explicit configuration. Time, network, JVM, GC, and current-server-process diagnostics are enabled by default only for researcher and analyst profiles. Full server/client process inventories and server environment inspection are globally disabled by default because their unredacted values may contain secrets; process tools identify host role. `system:env` is available only after explicit global enablement and is not part of any default agent profile. `diagnostics:config`, `diagnostics:database`, `diagnostics:provider`, `diagnostics:health`, `diagnostics:connectors`, and `diagnostics:logs` are main-agent-only. These tools avoid raw secrets and application records; log diagnostics search only a bounded in-memory buffer and redact common credential forms before retention. Provider diagnostics perform an explicit live model-catalog request without mutating persisted provider state. `diagnostics:health` aggregates database, provider, and configuration statuses with stable, non-sensitive reason codes. `diagnostics:connectors` reports that connector diagnostics are not available until the modular connector framework in issue #52 exists. `system:client-runtime` and `system:client-processes` collect client data only when their enabled server-side tool explicitly requests it; ordinary chats contain no client diagnostics. `tools.disabled.global` (preference) is a newline-separated blocklist applied to all agents.
 - **JavaScript sandbox release gate**: `javascript:execute` remains in the implementation inventory but is force-disabled for all model requests while packaged JDK 27/GraalJS cannot enforce a verified `UNTRUSTED` policy. Persisted per-agent grants do not override the gate.
 - **Request-scoped client diagnostics**: `system:client-runtime` and `system:client-processes` are main-agent-only. Sub-agent jobs do not retain a live desktop-client data channel and must not advertise these tools.
 - **Orchestration**: `orchestration/AutonomousCoordinator.kt` (constructed by `AgentManager`, reachable only through `AgentManagerAutonomyOps`). It uses `AutonomousTaskPlanner` (todo expansion + worker selection) and `UxSeedTasks.all()` (default UX backlog). Per-job retry loop is bounded by `agent.config.maxRetries`; result review calls the main LLM and expects `APPROVED` / `RETRY`. Concurrency is gated by `SubAgentJobScheduler` keyed off `AppConfig.maxParallelSubAgents`.
 - **Persistence**: `knowledge/PersistenceStores.kt` defines domain `data class`es + `*Store` interfaces. The `R2dbc*Store` adapters use Spring Data R2DBC with embedded H2, while Spring Boot Flyway manages versioned schema migrations through a JDBC-only migration data source. `ServerDataPathResolver` resolves the packaged server data root through AppDirs before H2 starts; `application/src/main/resources/config/app.properties` is documentation-only. Runtime config is in H2 `user_preferences`. Conversation and skill search use bounded database queries without engine-specific full-text extensions.
 - **Conversation turn structure**: persist each provider assistant turn independently. A tool-call row must carry an explicit foreign-key parent assistant-turn ID and provider declaration order; never infer ownership from adjacent rows or metadata JSON. Streaming deltas, retry replay, history paging, and local/remote protocol DTOs must preserve assistant-turn identity. Legacy rows without a parent ID remain ungrouped.
-- **Stable data root**: Packaged desktop launches use the per-user platform server data root (`Visual Agent/server`), independent of process working directory. `visual-agent.db.path` remains the explicit override. Gradle development tasks opt into the repository-local `data/visual-agent.db`; do not create module-local `application/data` or `modules/desktop/data` stores.
+- **Stable data root**: Packaged desktop launches use the per-user platform server data root (`Danny/server`), independent of process working directory. `danny.db.path` remains the explicit override. Gradle development tasks opt into the repository-local `data/danny.db`; do not create module-local `application/data` or `modules/desktop/data` stores.
 - **Workspace files**: `workspace/WorkspaceFileService.kt` imports/reads files below the server-owned data root's `workspace/` directory. `workspace/ImageHeaderReader.kt` reads PNG/JPEG/GIF dimensions without AWT. `workspace/PdfPagePreviewRenderer.kt` renders PDF page text to PNG using a built-in 5×7 bitmap font + `image/RgbaPngEncoder.kt` (in-house RGBA encoder).
 - **Workspace layout**: `workspace/layout/WorkspaceLayoutService.kt` + `WorkspaceLayoutPersistence.kt` keep the toolkit-neutral panel layout under preference key `ui.workspace.layout.v1` (JSON, versioned).
 - **Canvas**: `canvas/CanvasOperations.kt` is the toolkit-neutral model-facing contract. `InMemoryCanvasService` is the current Compose-migration backend; `CanvasPngRenderer` rasterizes figures, `CanvasDocumentCodec` encodes editable `.canvas` JSON (versioned). The default document lives at `<server-data-root>/workspace/canvas/current.canvas` and is auto-saved on every mutation.
@@ -304,7 +304,7 @@ The Compose migration is complete. The current desktop runtime is Compose Multip
 
 - Never use `sleep` in bash commands — use polling with `gh run view --json status` or similar non-blocking approaches instead.
 
-- H2 lock files: if a crashed process leaves the H2 database locked, make sure no Visual Agent process is still running before restarting. Gradle development tasks use the repository-local `data/` override.
+- H2 lock files: if a crashed process leaves the H2 database locked, make sure no Danny process is still running before restarting. Gradle development tasks use the repository-local `data/` override.
 - GitHub CLI comment formatting: when posting issue/PR comments with `gh issue comment` / `gh pr comment`, use `--body-file path/to/file.md` (or pipe from stdin) instead of `--body "$(cat <<'EOF' ... EOF)"`. The latter double-escapes newlines and backticks, producing a single unformatted paragraph on GitHub.
 - Tool error text comes from `agent/provider/ProviderErrorMessages.kt` (matches `429`/`403`/`401`/`timeout`/`connection refused`); do not embed raw SDK exception messages in tool results.
 - `ProviderCatalogService` is the single source of truth for provider/model/variant at runtime; the legacy `AppConfig.ollama*` / `openai*` properties are still loaded but migrated into the catalog on first init.

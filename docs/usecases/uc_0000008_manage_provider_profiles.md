@@ -44,11 +44,11 @@ Different agents and sessions can use different providers and model parameters.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.provider.ProviderProfile`
-- `de.heckenmann.visualagent.agent.provider.ProviderCatalogService`
-- `de.heckenmann.visualagent.ui.settings.providers.ProviderManagementPanel`
-- `de.heckenmann.visualagent.ui.settings.ComposeProtocolSettingsSupport`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
+- `de.heckenmann.danny.agent.provider.ProviderProfile`
+- `de.heckenmann.danny.agent.provider.ProviderCatalogService`
+- `de.heckenmann.danny.ui.settings.providers.ProviderManagementPanel`
+- `de.heckenmann.danny.ui.settings.ComposeProtocolSettingsSupport`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
 
 ## Acceptance Criteria
 

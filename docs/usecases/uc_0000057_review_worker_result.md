@@ -48,13 +48,13 @@ Sub-agent work is reviewed by the main agent before being marked complete. Blank
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousTaskPlanner.reviewWorkerResult`
-- `de.heckenmann.visualagent.orchestration.OrchestrationConstants.reviewPrompt`
-- `de.heckenmann.visualagent.orchestration.evaluateWorkerResult`
-- `de.heckenmann.visualagent.orchestration.WorkerReviewResult`
-- `de.heckenmann.visualagent.agent.nativeResponseSchema`
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator.processTodoWithLLM`
-- `de.heckenmann.visualagent.ui.conversation.ConversationActivityHistoryEffect`
+- `de.heckenmann.danny.orchestration.AutonomousTaskPlanner.reviewWorkerResult`
+- `de.heckenmann.danny.orchestration.OrchestrationConstants.reviewPrompt`
+- `de.heckenmann.danny.orchestration.evaluateWorkerResult`
+- `de.heckenmann.danny.orchestration.WorkerReviewResult`
+- `de.heckenmann.danny.agent.nativeResponseSchema`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator.processTodoWithLLM`
+- `de.heckenmann.danny.ui.conversation.ConversationActivityHistoryEffect`
 
 ## Acceptance Criteria
 

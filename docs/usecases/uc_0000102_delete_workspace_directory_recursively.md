@@ -29,9 +29,9 @@ Allow the main agent to remove a managed workspace directory safely, with recurs
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService.deleteDirectory`
-- `de.heckenmann.visualagent.server.SpringWorkspaceFilePort`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.workspace.WorkspaceFileService.deleteDirectory`
+- `de.heckenmann.danny.server.SpringWorkspaceFilePort`
 
 ## Acceptance Criteria
 

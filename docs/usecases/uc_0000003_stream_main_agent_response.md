@@ -40,12 +40,12 @@ The user sees progress during longer responses, with intermediate assistant pros
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.LLMProvider.stream`
-- `de.heckenmann.visualagent.agent.AgentManager.streamMessage`
-- `de.heckenmann.visualagent.agent.text.AgentResponseCoordinator`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.ConversationScrollOnChangeEffect`
-- `de.heckenmann.visualagent.ui.conversation.conversationTimelineScrollSnapshot`
+- `de.heckenmann.danny.agent.LLMProvider.stream`
+- `de.heckenmann.danny.agent.AgentManager.streamMessage`
+- `de.heckenmann.danny.agent.text.AgentResponseCoordinator`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.ConversationScrollOnChangeEffect`
+- `de.heckenmann.danny.ui.conversation.conversationTimelineScrollSnapshot`
 
 ## Acceptance Criteria
 

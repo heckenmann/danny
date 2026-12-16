@@ -25,7 +25,7 @@ Desktop user.
 
 ## Result
 
-Destructive UI actions are deliberate and stay inside the Visual Agent workspace interaction model.
+Destructive UI actions are deliberate and stay inside the Danny workspace interaction model.
 
 ## Tool Calls
 
@@ -33,13 +33,13 @@ Destructive UI actions are deliberate and stay inside the Visual Agent workspace
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.modal.ComposeModalHost`
-- `de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal`
-- `de.heckenmann.visualagent.ui.modal.ModalDialogLayout`
-- `de.heckenmann.visualagent.ui.modal.ComposeModalRequester`
-- `de.heckenmann.visualagent.ui.modal.modalPrimaryButton`
-- `de.heckenmann.visualagent.ui.modal.modalSecondaryButton`
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
+- `de.heckenmann.danny.ui.modal.ComposeModalHost`
+- `de.heckenmann.danny.ui.modal.ComposeConfirmationModal`
+- `de.heckenmann.danny.ui.modal.ModalDialogLayout`
+- `de.heckenmann.danny.ui.modal.ComposeModalRequester`
+- `de.heckenmann.danny.ui.modal.modalPrimaryButton`
+- `de.heckenmann.danny.ui.modal.modalSecondaryButton`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
 
 ## Acceptance Criteria
 

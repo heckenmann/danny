@@ -7,7 +7,7 @@ request that requires more context capacity or tool calling.
 
 ## Primary Actor
 
-Visual Agent user.
+Danny user.
 
 ## Preconditions
 
@@ -34,7 +34,7 @@ Visual Agent user.
 
 The header keeps application identity separate from warnings: a non-interactive
 40 x 40 dp logo is vertically centered beside the title and subtitle, without a frame or colored
-tile. Its tooltip and accessibility label identify Visual Agent. The bundled
+tile. Its tooltip and accessibility label identify Danny. The bundled
 asset loads off the UI thread into a reserved area to avoid layout shifts.
 The navigation rail contains no duplicate application logo.
 The subtitle aligns with the title text, not with the logo.
@@ -50,9 +50,9 @@ presented as an unsupported capability.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.status.modelCapabilityWarnings`
-- `de.heckenmann.visualagent.ui.status.ModelCapabilityWarningBadges`
-- `de.heckenmann.visualagent.ui.workspace.rail.ComposeWorkspaceHeader`
+- `de.heckenmann.danny.ui.status.modelCapabilityWarnings`
+- `de.heckenmann.danny.ui.status.ModelCapabilityWarningBadges`
+- `de.heckenmann.danny.ui.workspace.rail.ComposeWorkspaceHeader`
 
 ## Acceptance Criteria
 

@@ -31,12 +31,12 @@ The conversation contains a durable visual snapshot that can be persisted and re
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.canvas.CanvasTool`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasPngRenderer`
-- `de.heckenmann.visualagent.canvas.CanvasCaptureLimits`
-- `de.heckenmann.visualagent.canvas.CanvasImageRasterizer`
-- `de.heckenmann.visualagent.canvas.CanvasTextRasterizer`
+- `de.heckenmann.danny.agent.tools.canvas.CanvasTool`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasPngRenderer`
+- `de.heckenmann.danny.canvas.CanvasCaptureLimits`
+- `de.heckenmann.danny.canvas.CanvasImageRasterizer`
+- `de.heckenmann.danny.canvas.CanvasTextRasterizer`
 
 ## Acceptance Criteria
 

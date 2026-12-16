@@ -1,0 +1,306 @@
+package de.heckenmann.danny.server
+
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.provider.ModelStatus
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.OnboardingValidationCode
+import de.heckenmann.danny.protocol.ProviderModel
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.test.runTest
+import reactor.core.publisher.Mono
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+import de.heckenmann.danny.protocol.ProviderAdapter as ProtocolProviderAdapter
+
+/** Verifies the safe, server-owned parts of the onboarding protocol adapter. */
+class SpringOnboardingPortTest {
+    private val preferences = mockk<PreferenceStore>()
+    private val catalog = mockk<ProviderCatalogService>()
+    private val port = SpringOnboardingPort(preferences, catalog, mockk<LLMProvider>(), mockk())
+
+    @Test
+    fun `provider views do not return stored credentials`() {
+        every { catalog.listProviders() } returns
+            listOf(ProviderProfile("openai", "OpenAI", ProviderAdapter.OPENAI_COMPATIBLE, "https://api.example", "secret"))
+
+        val profile = port.providers().single()
+
+        assertTrue(profile.credentialConfigured)
+        assertEquals("https://api.example", profile.baseUrl)
+        assertTrue(profile.toString().contains("secret").not())
+    }
+
+    @Test
+    fun `dismiss changes only the onboarding status`() {
+        every { preferences.setPreference(any(), any()) } returns Unit
+
+        port.dismiss()
+
+        verify { preferences.setPreference("ui.onboarding.v1", OnboardingStatus.DISMISSED.name) }
+    }
+
+    @Test
+    fun `complete marks onboarding completed after optional agent setup`() {
+        every { preferences.setPreference(any(), any()) } returns Unit
+
+        port.complete()
+
+        verify { preferences.setPreference("ui.onboarding.v1", OnboardingStatus.COMPLETED.name) }
+    }
+
+    @Test
+    fun `invalid persisted status is surfaced as recoverable startup failure`() {
+        every { preferences.getPreference("ui.onboarding.v1") } returns "unknown"
+
+        assertFailsWith<IllegalStateException> { port.state() }
+    }
+
+    @Test
+    fun `validation probes the exact staged provider and selected model`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                    defaultModel = "verified-model",
+                )
+            every { catalog.getProvider("openai") } returns null
+            every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
+                Mono.just(listOf(ProviderModelConfig("verified-model")))
+            every { provider.chatReactive(any<ChatRequestContext>()) } returns
+                Mono.just(ChatResponse("verified-model", Message("assistant", "READY"), true))
+
+            val result = port.validate(draft, "verified-model")
+
+            assertTrue(result.success)
+            verify {
+                provider.chatReactive(
+                    match<ChatRequestContext> { request ->
+                        request.model == "verified-model" && request.providerProfile?.id == "openai" && request.parameters.maxTokens == 8
+                    },
+                )
+            }
+        }
+
+    @Test
+    fun `validation reports incomplete http profile as invalid configuration`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "",
+                )
+            every { catalog.getProvider("openai") } returns null
+
+            val result = port.validate(draft, "selected-model")
+
+            assertEquals(OnboardingValidationCode.INVALID_CONFIGURATION, result.code)
+            verify(exactly = 0) { provider.getModelConfigsReactive(any<ProviderProfile>()) }
+        }
+
+    @Test
+    fun `finish commits catalog selection after readiness succeeds`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                )
+            every { catalog.getProvider("openai") } returns null
+            every { catalog.listProviders() } returns emptyList()
+            every { catalog.saveOnboardingProfile(any(), any()) } returns Mono.empty()
+            every { preferences.setPreference(any(), any()) } returns Unit
+            every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
+                Mono.just(listOf(ProviderModelConfig("verified-model")))
+            every { provider.chatReactive(any<ChatRequestContext>()) } returns
+                Mono.just(ChatResponse("verified-model", Message("assistant", "READY"), true))
+
+            val validation = port.validate(draft, "verified-model")
+            port.finish(draft, ProviderModel("verified-model"), checkNotNull(validation.validationFingerprint))
+
+            verify {
+                catalog.saveOnboardingProfile(
+                    match { it.id == "openai" && it.defaultModel == "verified-model" },
+                    null,
+                )
+            }
+            verify(exactly = 0) { preferences.setPreference("ui.onboarding.v1", OnboardingStatus.COMPLETED.name) }
+        }
+
+    @Test
+    fun `finish persists server-discovered model metadata instead of client-provided metadata`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                )
+            val discovered = ProviderModelConfig("verified-model", name = "Verified", contextLimit = 131072)
+            every { catalog.getProvider("openai") } returns null
+            every { catalog.listProviders() } returns emptyList()
+            every { catalog.saveOnboardingProfile(any(), any()) } returns Mono.empty()
+            every { preferences.setPreference(any(), any()) } returns Unit
+            every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns Mono.just(listOf(discovered))
+            every { provider.chatReactive(any<ChatRequestContext>()) } returns
+                Mono.just(ChatResponse("verified-model", Message("assistant", "READY"), true))
+
+            val validation = port.validate(draft, "verified-model")
+            port.finish(
+                draft,
+                ProviderModel("verified-model", name = "Injected", contextLimit = 1),
+                checkNotNull(validation.validationFingerprint),
+            )
+
+            verify {
+                catalog.saveOnboardingProfile(
+                    match {
+                        it.models.single().name == "Verified" && it.models.single().contextLimit == 131072
+                    },
+                    null,
+                )
+            }
+        }
+
+    @Test
+    fun `finish preserves existing provider model configuration`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val configured =
+                ProviderProfile(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                    models =
+                        listOf(
+                            ProviderModelConfig(
+                                id = "selected-model",
+                                options = mapOf("temperature" to "0.2"),
+                                variants = mapOf("fast" to mapOf("reasoning" to "low")),
+                                contextLimit = 65536,
+                            ),
+                            ProviderModelConfig(id = "other-model", contextLimit = 32768),
+                        ),
+                )
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                )
+            every { catalog.getProvider("openai") } returns configured
+            every { catalog.listProviders() } returns listOf(configured)
+            every { catalog.saveOnboardingProfile(any(), any()) } returns Mono.empty()
+            every { preferences.setPreference(any(), any()) } returns Unit
+            every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
+                Mono.just(listOf(ProviderModelConfig("selected-model")))
+            every { provider.chatReactive(any<ChatRequestContext>()) } returns
+                Mono.just(ChatResponse("selected-model", Message("assistant", "READY"), true))
+
+            val validation = port.validate(draft, "selected-model")
+            port.finish(draft, ProviderModel("selected-model"), checkNotNull(validation.validationFingerprint))
+
+            verify {
+                catalog.saveOnboardingProfile(
+                    match {
+                        val models = it.models.associateBy { model -> model.id }
+                        models.keys == setOf("selected-model", "other-model") &&
+                            models.getValue("selected-model").options == mapOf("temperature" to "0.2") &&
+                            models.getValue("selected-model").variants == mapOf("fast" to mapOf("reasoning" to "low")) &&
+                            models.getValue("selected-model").contextLimit == 65536 &&
+                            models.getValue("other-model").contextLimit == 32768
+                    },
+                    configured,
+                )
+            }
+        }
+
+    @Test
+    fun `model discovery preserves provider metadata`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                )
+            every { catalog.getProvider("openai") } returns null
+            every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
+                Mono.just(
+                    listOf(
+                        ProviderModelConfig(
+                            id = "vision-model",
+                            name = "Vision Model",
+                            contextLimit = 131072,
+                            outputLimit = 8192,
+                            capabilities = setOf("vision"),
+                        ),
+                    ),
+                )
+
+            val model = port.discoverModels(draft).single()
+
+            assertEquals("Vision Model", model.name)
+            assertEquals(131072, model.contextLimit)
+            assertEquals(8192, model.outputLimit)
+            assertEquals(setOf("vision"), model.capabilities)
+        }
+
+    @Test
+    fun `model discovery excludes disabled models`() =
+        runTest {
+            val provider = mockk<LLMProvider>()
+            val port = SpringOnboardingPort(preferences, catalog, provider, mockk())
+            val draft =
+                OnboardingProviderDraft(
+                    id = "openai",
+                    name = "OpenAI",
+                    adapter = ProtocolProviderAdapter.OPENAI_COMPATIBLE,
+                    baseUrl = "https://api.example",
+                )
+            every { catalog.getProvider("openai") } returns null
+            every { provider.getModelConfigsReactive(any<ProviderProfile>()) } returns
+                Mono.just(
+                    listOf(
+                        ProviderModelConfig("available"),
+                        ProviderModelConfig("disabled", status = ModelStatus.DISABLED),
+                    ),
+                )
+
+            assertEquals(listOf("available"), port.discoverModels(draft).map(ProviderModel::id))
+        }
+}

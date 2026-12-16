@@ -1,8 +1,8 @@
-# UC-0000120: Query Visual Agent Server Time
+# UC-0000120: Query Danny Server Time
 
 ## Goal
 
-Allow an enabled model to query the clock and timezone of the Visual Agent server, including when
+Allow an enabled model to query the clock and timezone of the Danny server, including when
 the UI is connected to a remote server.
 
 ## Primary Actor
@@ -31,7 +31,7 @@ or assumptions about the desktop client's timezone.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.ServerTimeTool`
+- `de.heckenmann.danny.agent.tools.ServerTimeTool`
 - `java.time.Clock`
 
 ## Acceptance Criteria

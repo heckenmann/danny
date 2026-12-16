@@ -21,11 +21,11 @@ Actual-model trials are disabled by default. Provision a local model manually, c
 
 ```sh
 ./gradlew :application:test --tests '*TaskModelEvaluationTest' \
-  -Dvisualagent.taskEval.live=true \
-  -Dvisualagent.taskEval.provider=local-profile-id \
-  -Dvisualagent.taskEval.model=your-provisioned-model \
-  -Dvisualagent.taskEval.trials=3 \
-  -Dvisualagent.taskEval.label=candidate
+  -Ddanny.taskEval.live=true \
+  -Ddanny.taskEval.provider=local-profile-id \
+  -Ddanny.taskEval.model=your-provisioned-model \
+  -Ddanny.taskEval.trials=3 \
+  -Ddanny.taskEval.label=candidate
 ```
 
 An explicitly chosen remote profile can incur provider charges. Installing or running ordinary tests never starts these trials. The live harness reuses corpus artifact/criterion fixtures and reads existing synthetic evidence under a read-only task policy. It uses the actual Spring provider, worker, reviewer, tools, database and workspace. Scripted worker outcomes do not dictate live-model responses. Each live trial has a 90-second deadline and emits a separate JSON report under `build/reports/task-evaluations/`; it never stores credentials or raw tool output.

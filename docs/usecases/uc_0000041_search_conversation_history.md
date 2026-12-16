@@ -30,9 +30,9 @@ Older context remains accessible without injecting the full history into every r
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.HistoryTool`
-- `de.heckenmann.visualagent.knowledge.ConversationStore`
-- `de.heckenmann.visualagent.agent.conversation.AgentConversationHistoryOps`
+- `de.heckenmann.danny.agent.tools.HistoryTool`
+- `de.heckenmann.danny.knowledge.ConversationStore`
+- `de.heckenmann.danny.agent.conversation.AgentConversationHistoryOps`
 
 ## Acceptance Criteria
 

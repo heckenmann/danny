@@ -30,8 +30,8 @@ Agents can self-discover available tool usage without global prompt bloat.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.ManualTool`
-- `de.heckenmann.visualagent.agent.tools.ToolRegistry`
+- `de.heckenmann.danny.agent.tools.ManualTool`
+- `de.heckenmann.danny.agent.tools.ToolRegistry`
 
 ## Acceptance Criteria
 

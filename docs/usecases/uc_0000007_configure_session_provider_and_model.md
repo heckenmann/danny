@@ -11,7 +11,7 @@ Desktop user; an explicitly permitted agent can change the same active selection
 
 ## Preconditions
 
-- The desktop is connected to a Visual Agent server.
+- The desktop is connected to a Danny server.
 - The Conversation panel is visible. Its header need not be visible.
 
 ## Main Flow

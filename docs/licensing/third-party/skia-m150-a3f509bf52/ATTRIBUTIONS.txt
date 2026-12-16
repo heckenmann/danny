@@ -13,4 +13,4 @@ The accompanying native graphics notices retain the original terms for Skia
 and its pinned dependency candidates. A notice's inclusion does not assert
 that every candidate is linked into every platform binary. Other copyrights,
 patent grants, disclaimers, and license conditions remain as stated in the
-original component texts; Visual Agent's MIT license does not replace them.
+original component texts; Danny's MIT license does not replace them.
