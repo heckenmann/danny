@@ -97,7 +97,7 @@ internal class AgentTodoTrigger(
                     val action =
                         when (terminalTodo.status) {
                             TodoStatus.COMPLETED ->
-                                "was just completed by the sub-agent. " +
+                                "was just completed by the Expert. " +
                                     "Review the result. If the task was done correctly, inform the user. " +
                                     "Do NOT create, update, restart, or reassign this terminal todo during this " +
                                     "automatic review. If the result is incomplete or incorrect, report that to the " +
@@ -170,7 +170,7 @@ internal class AgentTodoTrigger(
                             Message(
                                 role = "system",
                                 content =
-                                    "The main agent could not be triggered to review a todo change: " +
+                                    "Danny could not be triggered to review a todo change: " +
                                         "${error.message ?: error::class.simpleName ?: "unknown error"}.",
                                 conversationRequestId = requestId,
                             ),

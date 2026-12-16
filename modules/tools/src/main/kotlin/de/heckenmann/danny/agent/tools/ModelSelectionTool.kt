@@ -35,7 +35,7 @@ class ModelSelectionTool(
                     "refreshModels queries that provider's API, saves the refreshed catalog, and returns a model page " +
                     "without changing your selection. " +
                     "set requires modelId and optionally providerId. Main-agent changes update Conversation settings; " +
-                    "sub-agent changes affect only the caller and require an explicit tool grant. " +
+                    "Expert changes affect only the caller and require an explicit tool grant. " +
                     "Changes apply to the next agent request, not the current in-flight provider request.",
             input = modelSelectionToolInput,
         )

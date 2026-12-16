@@ -34,7 +34,7 @@ class WorkspaceDownloadNotificationServiceTest {
             manager.appendSystemMessage(
                 match {
                     it.contains("Workspace download completed: downloads/report.pdf") &&
-                        it.contains("available to the main agent")
+                        it.contains("available to Danny")
                 },
                 match {
                     it.orEmpty().contains("workspace_download") &&

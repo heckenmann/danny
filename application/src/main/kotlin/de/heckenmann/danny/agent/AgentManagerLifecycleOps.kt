@@ -164,7 +164,7 @@ internal class AgentManagerLifecycleOps(
                 owner.autonomousCoordinator.cancelAgentTodo(id, agent)
                 owner.subAgentStore.deleteAgent(id)
                 owner.subAgentExecutionControl.removeAgent(id)
-                persistTodoChangeMessage("Deleted sub-agent $id (${agent.name})")
+                persistTodoChangeMessage("Deleted Expert $id (${agent.name})")
                 logger.info { "Deleted agent: $id" }
                 true
             }

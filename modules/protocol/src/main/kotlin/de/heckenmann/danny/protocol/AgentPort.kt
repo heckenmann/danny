@@ -56,7 +56,7 @@ interface AgentPort {
     fun setMainAgentTool(
         id: String,
         selected: Boolean,
-    ): Unit = error("Main Agent tool settings are unavailable.")
+    ): Unit = error("Danny's tool settings are unavailable.")
 
     /** Approves the selected main-only certificate tool through the user-owned Settings surface. */
     fun approveMainCertificateTool(id: String): Unit = error("Certificate tool approval is unavailable.")

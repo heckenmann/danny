@@ -22,7 +22,7 @@ internal class MainAgentToolSelection(
         id: String,
         selected: Boolean,
     ) {
-        val store = checkNotNull(preferences) { "Main Agent tool settings are unavailable." }
+        val store = checkNotNull(preferences) { "Danny's tool settings are unavailable." }
         val next = overrides() + (id to selected)
         store.setPreference(PREFERENCE, next.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" })
     }

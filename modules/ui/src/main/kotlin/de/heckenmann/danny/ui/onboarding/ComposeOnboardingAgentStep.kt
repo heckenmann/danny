@@ -43,7 +43,7 @@ internal fun OnboardingAgentStep(
     listHeight: Dp = 280.dp,
 ) {
     Text("Create your first Expert", style = MaterialTheme.typography.titleLarge)
-    Text("Describe a helper for the main model to create. You can also do this later in the conversation.")
+    Text("Describe an Expert for Danny to create. You can also do this later in the conversation.")
     availability?.takeUnless { it.available }?.let { unavailable ->
         Text(unavailable.reason.orEmpty(), color = MaterialTheme.colorScheme.error)
         if (unavailable.canSelectAnotherModel) {
@@ -66,7 +66,7 @@ internal fun OnboardingAgentStep(
         state = description,
         scrollState = descriptionScroll,
         label = { Text("Describe the Expert") },
-        supportingText = { Text("This text is sent to the main model as a normal conversation request.") },
+        supportingText = { Text("This text is sent to Danny as a normal conversation request.") },
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 3),
         trailingIcon = { TextFieldScrollbar(descriptionScroll, "Expert description scrollbar") },
         modifier = Modifier.fillMaxWidth(),
