@@ -77,41 +77,62 @@ interface WorkspaceFilePort {
 /** Persisted workspace file metadata exposed to the UI. */
 @Serializable
 data class WorkspaceFile(
+    /** Stable metadata identifier used to rename or delete the file. */
     val id: String,
+    /** File location relative to the managed workspace root. */
     val relativePath: String,
+    /** Source or requested name recorded independently of the stored path. */
     val originalName: String,
+    /** Media type used to identify the file contents. */
     val mimeType: String,
+    /** Size of the stored file in bytes. */
     val sizeBytes: Long,
+    /** SHA-256 digest of the stored file contents. */
     val sha256: String,
+    /** Timestamp when the file metadata was first recorded. */
     val importedAt: String,
+    /** Timestamp of the most recent metadata update. */
     val updatedAt: String,
 )
 
 /** Counts produced by workspace metadata synchronization. */
 @Serializable
 data class WorkspaceSyncResult(
+    /** Metadata records created for files discovered on disk. */
     val added: Int,
+    /** Existing metadata records refreshed from files on disk. */
     val updated: Int,
+    /** Stale records removed because their files were absent. */
     val removed: Int,
+    /** Number of managed file records remaining after synchronization. */
     val total: Int,
 )
 
 /** Result of deleting a managed workspace directory. */
 @Serializable
 data class WorkspaceDirectoryDeletion(
+    /** Workspace-relative location of the removed directory. */
     val relativePath: String,
+    /** Whether the deletion included descendants. */
     val recursive: Boolean,
+    /** Number of files removed from disk by the operation. */
     val deletedFiles: Int,
+    /** Number of persisted file records deleted by the operation. */
     val deletedMetadata: Int,
 )
 
 /** Server-owned download progress exposed to the file browser. */
 @Serializable
 data class WorkspaceDownload(
+    /** Identifier used to pause, resume, or cancel this transfer. */
     val id: String,
+    /** Workspace-relative destination for the downloaded file. */
     val relativePath: String,
+    /** Whether the transfer is running or paused. */
     val state: WorkspaceDownloadState,
+    /** Number of bytes already downloaded. */
     val downloadedBytes: Long,
+    /** Expected transfer size, when the server knows it. */
     val totalBytes: Long? = null,
 )
 
