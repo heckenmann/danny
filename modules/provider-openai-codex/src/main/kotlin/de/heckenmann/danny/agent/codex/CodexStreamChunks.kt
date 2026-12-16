@@ -4,7 +4,9 @@ import de.heckenmann.danny.agent.StreamSectionBoundary
 
 /** One assistant delta associated with its native Codex item identity. */
 internal data class CodexAssistantTextDelta(
+    /** New text fragment to append to the assistant response. */
     val text: String,
+    /** Native Codex item identifier, or null if the event does not carry one. */
     val itemId: String?,
 )
 

@@ -2,30 +2,43 @@ package de.heckenmann.danny.agent.tools.api
 
 /** Model-safe projection of a persisted directory grant. */
 data class ToolDirectoryGrant(
+    /** Grant identifier the model supplies when addressing this root. */
     val id: String,
+    /** User-assigned label that identifies the shared directory. */
     val displayName: String,
+    /** Whether the filesystem root is owned by the client or server. */
     val origin: String,
+    /** Access mode granted for operations beneath the root. */
     val mode: String,
+    /** Whether the root is currently available to operations. */
     val available: Boolean,
 )
 
 /** Model-safe projection of an entry beneath a grant. */
 data class ToolDirectoryEntry(
+    /** Path of the entry relative to the granted root. */
     val path: String,
+    /** Whether the result describes a directory. */
     val directory: Boolean,
+    /** Reported file size, when available. */
     val sizeBytes: Long?,
 )
 
 /** Model-safe text-search match beneath a grant. */
 data class ToolDirectoryMatch(
+    /** Path of the matching file relative to the granted root. */
     val path: String,
+    /** Number of the line where the match was found. */
     val line: Int,
+    /** Bounded excerpt containing the search match. */
     val snippet: String,
 )
 
 /** Content-derived MIME information for a file beneath a grant. */
 data class ToolDirectoryMimeType(
+    /** Media type inferred from the file contents. */
     val detectedMimeType: String,
+    /** Number of bytes inspected to infer the media type. */
     val inspectedBytes: Int,
 )
 

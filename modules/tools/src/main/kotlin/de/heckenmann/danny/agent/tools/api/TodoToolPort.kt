@@ -73,18 +73,27 @@ interface TodoToolPort {
 
 /** Todo projection used by the tools module. */
 data class ToolTodo(
+    /** Persistent identifier used for further task operations. */
     val id: String,
+    /** Description of the work associated with this task. */
     val description: String,
+    /** Current lifecycle state reported by the task store. */
     val status: String,
+    /** Position of the item in the task list. */
     val position: Int,
+    /** Identifier of the assigned agent, if any. */
     val assignedAgentId: String?,
+    /** Structured execution requirements when a contract exists. */
     val contract: de.heckenmann.danny.task.TaskContract? = null,
+    /** Reported reason execution requirements have not been met, if any. */
     val executionGap: String? = null,
 )
 
 /** Result of an atomic todo creation attempt. */
 data class ToolTodoCreation(
+    /** New task or the existing normalized-description match. */
     val todo: ToolTodo,
+    /** Whether this request inserted a new task rather than reusing one. */
     val created: Boolean,
 )
 
@@ -97,11 +106,18 @@ enum class TodoAssignmentMode {
 
 /** Transport-neutral todo update request with explicit assignment semantics. */
 data class TodoUpdateRequest(
+    /** Persistent identifier of the task to update. */
     val id: String,
+    /** Replacement description when supplied. */
     val description: String? = null,
+    /** Whether to preserve, clear, or replace the current assignment. */
     val assignmentMode: TodoAssignmentMode = TodoAssignmentMode.UNCHANGED,
+    /** Agent to assign when the assignment mode requests a replacement. */
     val assignedAgentId: String? = null,
+    /** Replacement lifecycle state when supplied. */
     val status: String? = null,
+    /** Contract to store when the update replaces execution requirements. */
     val contract: de.heckenmann.danny.task.TaskContract? = null,
+    /** Whether the update replaces the existing contract instead of preserving it. */
     val replaceContract: Boolean = false,
 )

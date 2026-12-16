@@ -44,6 +44,7 @@ data class SubAgent(
     val createdAt: Long = System.currentTimeMillis(),
     var updatedAt: Long = System.currentTimeMillis(),
 ) {
+    /** Logger for this sub-agent’s lifecycle messages. */
     private val logger = KotlinLogging.logger {}
 
     /**

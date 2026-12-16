@@ -59,14 +59,24 @@ internal object ResponseTelemetryMetadata {
 /** Safe provider-turn values retained for conversation diagnostics and presentation. */
 @Serializable
 internal data class PersistedResponseTelemetry(
+    /** Model identifier reported for the turn. */
     val model: String,
+    /** Presentation-safe reasoning summary, retained only when explicitly permitted. */
     val reasoning: String? = null,
+    /** Reason the provider stopped generating, if reported. */
     val finishReason: ProviderFinishReason? = null,
+    /** Total turn duration in milliseconds, if reported. */
     val totalMillis: Long? = null,
+    /** Time until the first token in milliseconds, if reported. */
     val timeToFirstTokenMillis: Long? = null,
+    /** Prompt evaluation time in milliseconds, if reported. */
     val promptEvaluationMillis: Long? = null,
+    /** Generation time in milliseconds, if reported. */
     val generationMillis: Long? = null,
+    /** Number of input tokens reported by the provider. */
     val promptTokens: Int? = null,
+    /** Number of output tokens reported by the provider. */
     val completionTokens: Int? = null,
+    /** Total token usage reported by the provider. */
     val totalTokens: Int? = null,
 )

@@ -9,7 +9,9 @@ private val safeErrorKey = Metadata.Key.of("danny-error-bin", Metadata.BINARY_BY
 
 @Serializable
 private data class DesktopRpcError(
+    /** Structured failure details safe to display in the desktop client. */
     val error: UserFacingError,
+    /** Whether certificate trust needs attention before retrying. */
     val certificateTrustRequired: Boolean,
 )
 

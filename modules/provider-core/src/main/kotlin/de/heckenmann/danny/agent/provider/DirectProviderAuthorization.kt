@@ -4,7 +4,9 @@ import reactor.core.publisher.Mono
 
 /** Browser authorization instructions; URLs may contain identity hints and must not be logged. */
 data class ProviderAuthorizationSession(
+    /** Identifier used to await or cancel this authorization session. */
     val id: String,
+    /** Browser URL that begins authorization; do not include it in diagnostics. */
     val authorizationUrl: String,
 ) {
     override fun toString(): String = "ProviderAuthorizationSession(redacted)"
@@ -12,7 +14,9 @@ data class ProviderAuthorizationSession(
 
 /** Safe result of authorizing a server-owned registration, containing no tokens. */
 data class ProviderAuthorizationResult(
+    /** Opaque reference to the stored credential, not an access token. */
     val credentialReference: String,
+    /** Account label shown to the user after authorization. */
     val accountLabel: String,
 )
 

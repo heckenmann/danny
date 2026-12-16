@@ -14,9 +14,13 @@ interface MainAgentMemoryPort {
 
 /** Durable main-agent memory visible to the presentation and model layers. */
 data class MainAgentMemorySnapshot(
+    /** Current text of the durable memory document. */
     val content: String,
+    /** Length of the stored content as measured against the configured limit. */
     val contentLength: Int,
+    /** Maximum allowed length for a replacement document. */
     val limit: Int,
+    /** Optimistic revision required by the next replacement request. */
     val revision: Long,
 )
 
@@ -24,11 +28,13 @@ data class MainAgentMemorySnapshot(
 sealed interface MainAgentMemoryUpdate {
     /** A replacement committed successfully. */
     data class Saved(
+        /** Document and revision after the successful replacement. */
         val snapshot: MainAgentMemorySnapshot,
     ) : MainAgentMemoryUpdate
 
     /** A replacement was rejected because the document changed concurrently. */
     data class Conflict(
+        /** Latest document and revision returned after rejecting a stale replacement. */
         val snapshot: MainAgentMemorySnapshot,
     ) : MainAgentMemoryUpdate
 }

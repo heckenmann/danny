@@ -16,7 +16,9 @@ fun interface ServerTrustManagerProvider {
 
 /** Trust policy and its provider-owned revision, which must change whenever validation policy changes. */
 data class ServerTrustSnapshot(
+    /** Trust manager used to validate remote server certificates. */
     val manager: X509TrustManager,
+    /** Provider-managed trust policy revision, or null when no revision is supplied. */
     val revision: String? = null,
 )
 

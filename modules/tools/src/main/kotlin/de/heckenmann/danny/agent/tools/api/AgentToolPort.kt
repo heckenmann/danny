@@ -64,51 +64,82 @@ interface AgentToolPort {
 
 /** Tool-owned sub-agent projection. */
 data class ToolAgent(
+    /** Identifier used to look up this sub-agent. */
     val id: String,
+    /** Display name shown in sub-agent listings. */
     val name: String,
+    /** Assigned role that describes the sub-agent’s responsibilities. */
     val role: String,
+    /** Reported lifecycle status of the sub-agent. */
     val status: String,
+    /** Description of the work in progress, if any. */
     val currentTask: String?,
+    /** Identifier of the to-do currently assigned to the sub-agent, if any. */
     val currentTodoId: String?,
+    /** Configuration exposed to sub-agent tools. */
     val config: ToolAgentConfig,
 )
 
 /** Tool-owned agent configuration. */
 data class ToolAgentConfig(
+    /** Configured execution time limit. */
     val timeout: Int = 60,
+    /** Maximum number of retry attempts. */
     val maxRetries: Int = 3,
+    /** Configured memory limit in megabytes. */
     val memoryLimitMb: Long = 512,
+    /** Provider selected for this agent, if explicitly configured. */
     val provider: String? = null,
+    /** Model selected for this agent, if explicitly configured. */
     val model: String? = null,
+    /** Sampling temperature override, if set. */
     val temperature: Double? = null,
+    /** Nucleus sampling threshold override, if set. */
     val topP: Double? = null,
+    /** Maximum token count override, if set. */
     val maxTokens: Int? = null,
+    /** Optional variant of the selected model. */
     val variant: String? = null,
+    /** Additional model or provider options keyed by option name. */
     val options: Map<String, String> = emptyMap(),
+    /** Explicit tool identifiers, or null when no list was specified. */
     val tools: List<String>? = null,
+    /** Name of the template used for this configuration, if available. */
     val templateName: String? = null,
+    /** Capabilities enabled for this sub-agent. */
     val enabledCapabilities: Set<String> = setOf("CHAT"),
+    /** Model selections keyed by capability. */
     val capabilityModels: Map<String, String> = emptyMap(),
 )
 
 /** Current sub-agent scheduler counts. */
 data class ToolAgentQueue(
+    /** Number of sub-agent executions currently active. */
     val active: Int,
+    /** Number of sub-agent executions waiting to start. */
     val queued: Int,
 )
 
 /** Tool-facing projection of the shared sub-agent execution gates. */
 data class ToolAgentExecutionStatus(
+    /** Identifier of the agent queried or changed, if the action targets one. */
     val agentId: String?,
+    /** Execution gate state shared by all sub-agents. */
     val globalState: String,
+    /** Individual gate state when an agent is targeted. */
     val agentState: String?,
+    /** Execution state after applying the global and individual gates. */
     val effectiveState: String,
+    /** Explanation of the reported pause state. */
     val pauseReason: String,
+    /** Identifiers of sub-agents with an individual pause in effect. */
     val pausedAgentIds: List<String>,
 )
 
 /** One persisted sub-agent work-log entry. */
 data class ToolAgentLog(
+    /** Time the entry was recorded. */
     val createdAt: Instant,
+    /** Text recorded in the sub-agent’s work log. */
     val content: String,
 )

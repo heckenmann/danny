@@ -48,10 +48,15 @@ internal object MainAgentRuntimeStatePrompt {
         )
 
     private data class TodoCounts(
+        /** Count of pending to-dos. */
         val open: Int,
+        /** Count of to-dos currently in progress. */
         val inProgress: Int,
+        /** Count of completed to-dos. */
         val done: Int,
+        /** Count of cancelled to-dos. */
         val cancelled: Int,
+        /** Size of the persisted to-do inventory. */
         val total: Int,
     )
 }

@@ -27,17 +27,29 @@ interface ActivityPort {
 /** One tool execution transition. */
 @Serializable
 data class ToolActivity(
+    /** Stable identifier of the tool being executed. */
     val toolId: String,
+    /** Request that owns this execution, or null when no request was associated. */
     val requestId: String? = null,
+    /** Lifecycle transition represented by this event. */
     val phase: ToolActivityPhase,
+    /** Success flag for the execution outcome, meaningful when it finishes. */
     val success: Boolean = true,
+    /** Tool-call identifier assigned by the model provider, when available. */
     val providerToolCallId: String? = null,
+    /** Assistant turn that owns the tool presentation row, when known. */
     val parentAssistantTurnId: String? = null,
+    /** Ordering value used to place the tool call within its presentation context. */
     val sequence: Int? = null,
+    /** Identifier shared by the members of a tool batch, when applicable. */
     val batchId: String? = null,
+    /** Position of this call in its batch, when applicable. */
     val batchSequence: Int? = null,
+    /** Latest structured live snapshot, or null if no snapshot was attached. */
     val liveState: ToolLiveState? = null,
+    /** Server execution identifier used for tracking or cancellation, when available. */
     val executionId: String? = null,
+    /** Workspace area that may need refreshing after the tool changes it. */
     val changedArea: String? = null,
 )
 
@@ -52,7 +64,9 @@ enum class ToolActivityPhase {
 /** One sub-agent lifecycle transition. */
 @Serializable
 data class AgentActivity(
+    /** Identifier of the sub-agent producing the activity. */
     val agentId: String,
+    /** Whether the sub-agent started or finished. */
     val phase: AgentActivityPhase,
 )
 
@@ -66,15 +80,25 @@ enum class AgentActivityPhase {
 /** A server-owned workspace download status transition. */
 @Serializable
 data class DownloadActivity(
+    /** Identifier that correlates progress updates for the same download. */
     val id: String,
+    /** Destination path relative to the managed workspace. */
     val relativePath: String,
+    /** Current lifecycle state reported by the downloader. */
     val status: DownloadActivityStatus,
+    /** Number of bytes transferred so far. */
     val downloadedBytes: Long,
+    /** Expected download length in bytes, or null if the server did not supply it. */
     val totalBytes: Long? = null,
+    /** Additional status or failure detail, when available. */
     val detail: String? = null,
+    /** Reported media type of the downloaded content, when available. */
     val mimeType: String? = null,
+    /** Size of the resulting workspace artifact in bytes, when known. */
     val sizeBytes: Long? = null,
+    /** SHA-256 digest recorded for the downloaded artifact, when available. */
     val sha256: String? = null,
+    /** Artifact validation outcome, or null when no outcome was reported. */
     val validationResult: String? = null,
 )
 

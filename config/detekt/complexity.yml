@@ -15,6 +15,12 @@ complexity:
     active: true
     allowedLines: 60
 
+# First inventory for #700; strict enforcement follows property documentation backfill.
+danny:
+  DataClassPropertyKDoc:
+    active: true
+    severity: warning
+
 # Public API documentation applies only to handwritten production sources.
 comments:
   active: true

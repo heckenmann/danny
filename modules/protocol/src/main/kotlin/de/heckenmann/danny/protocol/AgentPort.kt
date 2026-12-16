@@ -71,13 +71,21 @@ interface AgentPort {
 /** Persisted sub-agent DTO independent of application implementation types. */
 @Serializable
 data class Agent(
+    /** Persistent identifier for configuration and execution requests. */
     val id: String,
+    /** Display name shown in the agent list. */
     val name: String,
+    /** Configured role that describes the agent's responsibilities. */
     val role: String,
+    /** Current runtime availability of the agent. */
     val status: AgentStatus,
+    /** Description of the work currently assigned, if any. */
     val currentTask: String? = null,
+    /** Persistent to-do associated with the current run, if any. */
     val currentTodoId: String? = null,
+    /** Recorded conversation messages associated with this agent. */
     val chatHistory: List<ConversationMessage> = emptyList(),
+    /** Execution and model settings stored for the agent. */
     val config: AgentConfig = AgentConfig(),
 )
 
@@ -91,19 +99,33 @@ enum class AgentStatus {
 /** Runtime and model configuration for a sub-agent. */
 @Serializable
 data class AgentConfig(
+    /** Configured timeout for running the agent. */
     val timeout: Int = 60,
+    /** Maximum number of retries allowed by the agent configuration. */
     val maxRetries: Int = 3,
+    /** Configured memory limit in megabytes. */
     val memoryLimitMb: Long = 512,
+    /** Provider selected for this agent, when overridden. */
     val provider: String? = null,
+    /** Model selected for the agent, when overridden. */
     val model: String? = null,
+    /** Optional sampling temperature passed to the model. */
     val temperature: Double? = null,
+    /** Optional nucleus sampling threshold passed to the model. */
     val topP: Double? = null,
+    /** Optional model token limit. */
     val maxTokens: Int? = null,
+    /** Optional variant of the selected model. */
     val variant: String? = null,
+    /** Additional option values associated with the model configuration. */
     val options: Map<String, String> = emptyMap(),
+    /** Explicit tool selection when one is stored. */
     val tools: List<String>? = null,
+    /** Name of the template used to seed these settings, if recorded. */
     val templateName: String? = null,
+    /** Capability names enabled for this agent. */
     val enabledCapabilities: Set<String> = setOf("CHAT"),
+    /** Model selections keyed by capability name. */
     val capabilityModels: Map<String, String> = emptyMap(),
 ) {
     /** Provides the role templates used by agent creation and transport clients. */
@@ -126,22 +148,30 @@ data class AgentConfig(
 /** Global and per-agent execution gate state. */
 @Serializable
 data class AgentExecutionSnapshot(
+    /** Whether execution is paused for all sub-agents. */
     val globallyPaused: Boolean,
+    /** Identifiers of agents with individual pause gates set. */
     val pausedAgentIds: Set<String> = emptySet(),
 )
 
 /** Tool metadata displayed in the sub-agent editor. */
 @Serializable
 data class ToolDefinition(
+    /** Identifier used to select the tool in configuration. */
     val id: String,
+    /** User-facing summary of what the tool does. */
     val description: String,
 )
 
 /** The user's choice is distinct from whether the tool can execute in this runtime. */
 @Serializable
 data class MainAgentToolSetting(
+    /** Tool metadata for rendering this settings entry. */
     val definition: ToolDefinition,
+    /** Whether the user selected the tool, independently of runtime restrictions. */
     val selected: Boolean,
+    /** Reason the selected tool cannot currently run, when applicable. */
     val restriction: String? = null,
+    /** Whether settings may offer the explicit certificate-access approval action. */
     val canApproveCertificateAccess: Boolean = false,
 )

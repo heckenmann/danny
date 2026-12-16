@@ -68,6 +68,7 @@ data class ToolResult(
     val content: String,
     val error: String? = null,
     val data: JsonElement? = null,
+    /** Whether the tool made a canvas change that can reveal the panel. */
     @kotlinx.serialization.Transient val canvasVisibleChange: Boolean = false,
 )
 
@@ -87,9 +88,13 @@ public enum class ToolErrorCode {
 /** Safe, actionable failure information returned to a model by a tool callback. */
 @Serializable
 public data class ToolError(
+    /** Machine-readable category describing the failure. */
     val code: ToolErrorCode,
+    /** Safe explanation to return to the requesting model. */
     val message: String,
+    /** Suggested corrective step the model can take. */
     val remediation: String,
+    /** Whether repeating the request can be appropriate. */
     val retryable: Boolean,
 )
 

@@ -6,7 +6,9 @@ import java.util.UUID
 /** Request for server-generated follow-up questions for one completed assistant turn. */
 @Serializable
 data class ConversationSuggestionRequest(
+    /** Completed assistant entry to use when generating suggestions. */
     val assistantEntryId: String,
+    /** Earlier suggestions supplied so the same questions need not be returned again. */
     val previousQuestions: List<String> = emptyList(),
 ) {
     init {
@@ -19,14 +21,18 @@ data class ConversationSuggestionRequest(
 /** Result of a suggestion request; an empty list means that no safe suggestions are available. */
 @Serializable
 data class ConversationSuggestionResult(
+    /** Assistant entry for which these suggestions were produced. */
     val assistantEntryId: String,
+    /** Follow-up questions that passed validation, empty if none did. */
     val questions: List<String>,
 )
 
 /** Notification emitted after a successful assistant response has been persisted. */
 @Serializable
 data class ConversationCompletionEvent(
+    /** Assistant entry that was successfully persisted. */
     val assistantEntryId: String,
+    /** Timeline position of the completed entry, when known. */
     val timelineSequence: Long?,
 )
 

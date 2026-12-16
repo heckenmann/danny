@@ -20,12 +20,19 @@ fun isSinglePublicCertificatePem(input: String): Boolean {
 /** Public identity of a certificate stored on the connected Danny server. */
 @Serializable
 data class TrustedCertificate(
+    /** Identifier used to look up this certificate in the managed trust store. */
     val alias: String,
+    /** Distinguished name of the certificate subject. */
     val subject: String,
+    /** Distinguished name of the certificate issuer. */
     val issuer: String,
+    /** Beginning of the certificate's validity period. */
     val notBefore: String,
+    /** End of the certificate's validity period. */
     val notAfter: String,
+    /** SHA-256 fingerprint of the public certificate. */
     val sha256: String,
+    /** Endpoint associated with the certificate, when one is known. */
     val endpoint: String? = null,
 )
 
@@ -39,15 +46,20 @@ enum class PresentedCertificateKind {
 /** Certificate metadata for explicit trust review. */
 @Serializable
 data class PresentedCertificate(
+    /** Public certificate metadata shown during the review. */
     val certificate: TrustedCertificate,
+    /** Role of this certificate in the presented TLS chain. */
     val kind: PresentedCertificateKind,
+    /** Whether the review permits selecting this certificate for import. */
     val canImport: Boolean,
 )
 
 /** Public certificates presented by the named HTTPS endpoint. */
 @Serializable
 data class PresentedCertificateChain(
+    /** HTTPS endpoint from which the public chain was read. */
     val endpoint: String,
+    /** Public certificates returned for the explicit trust review. */
     val certificates: List<PresentedCertificate>,
 )
 

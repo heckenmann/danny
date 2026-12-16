@@ -5,9 +5,13 @@ import kotlinx.serialization.Serializable
 /** Snapshot of the durable document owned by the main agent. */
 @Serializable
 data class MainAgentMemorySnapshot(
+    /** Current text of the durable memory document. */
     val content: String,
+    /** Version to supply when requesting a conditional replacement. */
     val revision: Long,
+    /** Current document size in characters. */
     val size: Int,
+    /** Maximum permitted document size in characters. */
     val limit: Int,
 )
 
@@ -15,11 +19,13 @@ data class MainAgentMemorySnapshot(
 sealed interface MainAgentMemoryEditResult {
     /** Successfully saved snapshot. */
     data class Saved(
+        /** Snapshot of the document after the successful write. */
         val snapshot: MainAgentMemorySnapshot,
     ) : MainAgentMemoryEditResult
 
     /** Current snapshot returned when the expected revision is stale. */
     data class Conflict(
+        /** Current saved snapshot to consult before retrying against its revision. */
         val snapshot: MainAgentMemorySnapshot,
     ) : MainAgentMemoryEditResult
 }

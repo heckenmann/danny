@@ -11,29 +11,43 @@ enum class DirectoryGrantOrigin { SERVER, CLIENT }
 /** User-facing directory grant state returned through the protocol boundary. */
 @Serializable
 data class DirectoryGrantView(
+    /** Persistent identifier used to update or revoke the grant. */
     val id: String,
+    /** Label shown to the user in the grants list. */
     val displayName: String,
+    /** Whether the filesystem root belongs to the server or the client. */
     val origin: DirectoryGrantOrigin,
+    /** Display label identifying the filesystem owner. */
     val ownerLabel: String,
+    /** Read-only or read-write permission assigned to the root. */
     val mode: DirectoryAccessMode,
+    /** Displayable location when the protocol can expose one. */
     val location: String?,
+    /** Whether the grant's root can currently be used. */
     val available: Boolean,
+    /** Optional explanation when access cannot currently be used. */
     val diagnostic: String?,
 )
 
 /** One server-owned directory offered by the direct-user directory picker. */
 @Serializable
 data class ServerDirectoryPickerEntry(
+    /** Opaque handle for browsing or selecting this server directory. */
     val selectionId: String,
+    /** Label displayed for this entry in the directory picker. */
     val displayName: String,
+    /** Displayable location of the server directory. */
     val location: String,
+    /** Opaque handle for navigating to the parent, if offered. */
     val parentSelectionId: String?,
 )
 
 /** One bounded page from the direct-user server directory browser. */
 @Serializable
 data class ServerDirectoryPickerPage(
+    /** Directories returned in this page of the picker. */
     val entries: List<ServerDirectoryPickerEntry>,
+    /** Continuation token, or null when no further page is available. */
     val nextPageToken: String?,
 )
 

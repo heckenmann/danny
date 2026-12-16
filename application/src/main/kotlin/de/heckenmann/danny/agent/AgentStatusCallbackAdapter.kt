@@ -69,6 +69,8 @@ class AgentStatusCallbackAdapter {
 
 /** One user-facing sub-agent lifecycle message. */
 data class AgentStatusEvent(
+    /** Identifier of the sub-agent that emitted the update. */
     val agentId: String,
+    /** Lifecycle message shown to the user. */
     val message: String,
 )

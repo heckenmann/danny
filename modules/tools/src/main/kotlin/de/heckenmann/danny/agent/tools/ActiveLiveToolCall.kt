@@ -2,8 +2,11 @@ package de.heckenmann.danny.agent.tools
 
 /** Invocation-owned state retained only until the underlying execution terminates. */
 internal data class ActiveLiveToolCall(
+    /** Cancellation handle owned by this invocation. */
     val token: ToolCancellationToken,
+    /** Initial lifecycle event used to construct current snapshots. */
     val started: ToolCallEvent,
+    /** Live session holding the latest presentation state. */
     val session: ToolLiveSession,
 ) {
     /** Returns a start snapshot without exposing client request handles or raw input credentials. */

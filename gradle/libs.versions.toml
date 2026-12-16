@@ -45,6 +45,8 @@ commons-csv = "1.14.1"
 xz = "1.12"
 
 [libraries]
+detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
+detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 skiko = { module = "org.jetbrains.skiko:skiko", version.ref = "skiko" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }

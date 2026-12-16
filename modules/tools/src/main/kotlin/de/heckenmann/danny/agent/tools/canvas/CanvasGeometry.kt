@@ -225,9 +225,13 @@ internal object CanvasGeometry {
         }
 
     private data class Bounds(
+        /** Horizontal origin of the axis-aligned bounds. */
         val x: Double,
+        /** Vertical origin of the axis-aligned bounds. */
         val y: Double,
+        /** Horizontal extent of the computed bounds. */
         val width: Double,
+        /** Vertical extent of the computed bounds. */
         val height: Double,
     ) {
         fun expand(value: Double) = Bounds(x - value, y - value, width + value * 2.0, height + value * 2.0)

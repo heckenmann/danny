@@ -8,21 +8,29 @@ import kotlinx.serialization.json.JsonPrimitive
 internal sealed interface CodexRpcMessage {
     /** JSON-RPC response correlated with a client request. */
     data class Response(
+        /** Identifier of the client request this response answers. */
         val id: JsonElement,
+        /** Successful response payload, or null when the server returned an error. */
         val result: JsonObject?,
+        /** Server error payload, or null for a response without an error. */
         val error: JsonObject?,
     ) : CodexRpcMessage
 
     /** JSON-RPC request initiated by the Codex app server. */
     data class Request(
+        /** Server request identifier that the client must echo in its response. */
         val id: JsonElement,
+        /** JSON-RPC operation requested by the app server. */
         val method: String,
+        /** Arguments supplied by the app server for this operation. */
         val params: JsonObject,
     ) : CodexRpcMessage
 
     /** JSON-RPC notification initiated by the Codex app server. */
     data class Notification(
+        /** Name of the notification emitted by the app server. */
         val method: String,
+        /** Payload sent with the notification. */
         val params: JsonObject,
     ) : CodexRpcMessage
 }

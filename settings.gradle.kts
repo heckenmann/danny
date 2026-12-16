@@ -23,6 +23,7 @@ include(
     ":tool-javascript",
     ":tools",
     ":release-tools",
+    ":quality-rules",
 )
 
 project(":ui").projectDir = file("modules/ui")
@@ -40,6 +41,7 @@ project(":tool-standard").projectDir = file("modules/tools")
 project(":tool-javascript").projectDir = file("modules/tool-javascript")
 project(":tools").projectDir = file("modules/tools-bundle")
 project(":release-tools").projectDir = file("modules/release-tools")
+project(":quality-rules").projectDir = file("modules/quality-rules")
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"

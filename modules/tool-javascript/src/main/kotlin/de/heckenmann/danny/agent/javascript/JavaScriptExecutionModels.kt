@@ -6,7 +6,9 @@ import de.heckenmann.danny.agent.tools.api.ToolDefinition
 
 /** Limits applied to one untrusted JavaScript execution. */
 data class JavaScriptExecutionLimits(
+    /** Maximum duration of one script execution in milliseconds. */
     val timeoutMillis: Long = DEFAULT_TOOL_TIMEOUT_SECONDS * 1_000L,
+    /** Maximum number of characters allowed in the serialized script result. */
     val maxResultCharacters: Int = 500_000,
     /** Maximum UTF-8 bytes copied from one workspace file into JavaScript. */
     val maxWorkspaceReadBytes: Long = 256L * 1024L * 1024L,
@@ -14,27 +16,39 @@ data class JavaScriptExecutionLimits(
     val maxWorkspaceReadTotalBytes: Long = 512L * 1024L * 1024L,
     /** Maximum JSON-compatible tool argument characters materialized from JavaScript. */
     val maxToolArgumentCharacters: Int = 256 * 1024 * 1024,
+    /** Total number of tool invocations allowed in one execution. */
     val maxToolCalls: Int = 32,
+    /** Maximum number of tool invocations running at the same time. */
     val maxConcurrentToolCalls: Int = 4,
     /** Maximum independent calls in one guest batch. */
     val maxBatchItems: Int = 32,
+    /** Maximum bytes written by one workspace write. */
     val maxWorkspaceWriteBytes: Long = 50L * 1024L * 1024L,
+    /** Maximum bytes the execution may store in its workspace. */
     val maxWorkspaceBytes: Long = 100L * 1024L * 1024L,
+    /** Number of console entries the execution may retain. */
     val maxLogEntries: Int = 100,
+    /** Maximum number of characters retained for console output. */
     val maxLogCharacters: Int = 10_000,
 )
 
 /** Result of a hardened JavaScript workspace write. */
 data class JavaScriptWorkspaceWriteResult(
+    /** Path of the written file relative to the managed workspace root. */
     val relativePath: String,
+    /** Persisted length of the written file in bytes. */
     val sizeBytes: Long,
+    /** Media type assigned to the written file. */
     val mimeType: String,
 )
 
 /** Content read through the hardened workspace boundary. */
 data class JavaScriptWorkspaceReadResult(
+    /** Path of the file read, relative to the managed workspace root. */
     val relativePath: String,
+    /** UTF-8 text returned from the bounded file read. */
     val content: String,
+    /** Length of the source file in bytes. */
     val sizeBytes: Long,
 )
 
@@ -43,7 +57,9 @@ class JavaScriptWorkspaceReadLimitExceededException : RuntimeException()
 
 /** Result of a hardened JavaScript workspace deletion. */
 data class JavaScriptWorkspaceDeleteResult(
+    /** Workspace-relative path targeted for deletion. */
     val relativePath: String,
+    /** Whether a file was actually removed at that path. */
     val deleted: Boolean,
 )
 
@@ -74,10 +90,15 @@ fun interface JavaScriptWorkspaceWriter {
 
 /** Request passed to the JavaScript execution service. */
 data class JavaScriptExecutionRequest(
+    /** Guest JavaScript source submitted for this execution. */
     val source: String,
+    /** Tool identifiers that this request may invoke. */
     val enabledTools: Set<String>,
+    /** Request-scoped context passed to the tool execution service. */
     val requestContext: Map<String, Any> = emptyMap(),
+    /** Optional signal for stopping the execution. */
     val cancellationToken: CancellationToken? = null,
+    /** Budgets enforced for this particular execution. */
     val limits: JavaScriptExecutionLimits = JavaScriptExecutionLimits(),
     /** Invocation-local observer; never included in model context or persisted history. */
     val onLogs: (List<JavaScriptLogEntry>) -> Unit = {},
@@ -98,13 +119,17 @@ enum class JavaScriptErrorCategory {
 
 /** Diagnostic entry collected by the sandbox console implementation. */
 data class JavaScriptLogEntry(
+    /** Console severity chosen for the record. */
     val level: String,
+    /** Text emitted by the sandbox console. */
     val message: String,
 )
 
 /** Result returned by the execution service before tool serialization. */
 data class JavaScriptExecutionResult(
+    /** Script return value before it is serialized for the tool caller. */
     val value: Any?,
+    /** Retained console entries returned with the execution result. */
     val logs: List<JavaScriptLogEntry> = emptyList(),
 )
 
@@ -117,8 +142,11 @@ class JavaScriptExecutionException(
 
 /** Read-only metadata exposed by the request-scoped JavaScript tool API. */
 data class JavaScriptToolDescription(
+    /** Canonical name by which the guest calls the tool. */
     val name: String,
+    /** Tool description available to the guest when discovering its capabilities. */
     val description: String,
+    /** JSON schema describing valid tool arguments. */
     val inputSchema: String,
 )
 

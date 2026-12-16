@@ -160,30 +160,44 @@ interface CanvasToolPort {
 
 /** Canvas point crossing the application port. */
 data class ToolCanvasPoint(
+    /** Horizontal coordinate of the point in canvas space. */
     val x: Double,
+    /** Vertical coordinate of the point in canvas space. */
     val y: Double,
 )
 
 /** Immutable canvas image crossing the application port. */
 data class ToolCanvasImage(
+    /** Encoding name for the captured image. */
     val format: String,
+    /** Media type corresponding to the image's encoding. */
     val mimeType: String,
+    /** Encoded image data returned by the canvas capture. */
     val bytes: ByteArray,
+    /** Width of the encoded image in pixels. */
     val width: Int,
+    /** Height of the encoded image in pixels. */
     val height: Int,
 )
 
 /** Crop in the full capture's pixel coordinate space. */
 data class ToolCanvasRegion(
+    /** Horizontal start of the crop in full-capture pixels. */
     val x: Double,
+    /** Vertical start of the crop in full-capture pixels. */
     val y: Double,
+    /** Horizontal extent of the crop in full-capture pixels. */
     val width: Double,
+    /** Vertical extent of the crop in full-capture pixels. */
     val height: Double,
 )
 
 /** Image and source revision produced by a read-only inspection. */
 data class ToolCanvasPreview(
+    /** Encoded snapshot or cropped preview from the inspection. */
     val image: ToolCanvasImage,
+    /** Canvas revision from which the preview was produced. */
     val revision: Long,
+    /** Crop used to produce the preview, or null for a full capture. */
     val region: ToolCanvasRegion?,
 )

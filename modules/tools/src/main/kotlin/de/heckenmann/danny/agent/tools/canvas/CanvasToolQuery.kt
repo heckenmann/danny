@@ -305,9 +305,13 @@ internal object CanvasToolQuery {
 
     @kotlinx.serialization.Serializable
     private data class Cursor(
+        /** Snapshot revision to which the pagination position applies. */
         val revision: Long,
+        /** Identity of the canvas document originally queried. */
         val documentId: String,
+        /** Offset used to resume reading the filtered results. */
         val offset: Int,
+        /** Query identity used to reject a cursor from another filter. */
         val queryKey: String,
     )
 }

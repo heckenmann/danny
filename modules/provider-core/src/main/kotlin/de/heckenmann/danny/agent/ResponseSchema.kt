@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** Provider-neutral JSON Schema requested for a complete model response. */
 data class ResponseSchema(
+    /** JSON object describing the required response shape. */
     val json: String,
 ) {
     init {
