@@ -107,15 +107,23 @@ internal object CanvasDocumentCodec {
  */
 @Serializable
 internal data class CanvasDocument(
+    /** Format version used to validate and interpret the serialized payload. */
     val version: Int,
+    /** Canvas zoom expressed as a percentage of the original scale. */
     val zoomPercent: Int,
+    /** Whether the alignment grid is visible in the restored document. */
     val gridVisible: Boolean,
+    /** Stored figure snapshots; mind-map projections are rebuilt when decoding. */
     val figures: List<CanvasFigureSnapshot>,
+    /** Semantic mind maps used to reconstruct their projected figures. */
     val mindMaps: List<CanvasMindMap> = emptyList(),
+    /** Stable document identity used to associate persisted change records. */
     val documentId: String =
         java.util.UUID
             .randomUUID()
             .toString(),
+    /** Figure IDs in drawing order, used to restore layering during decoding. */
     val figureOrderIds: List<String> = emptyList(),
+    /** Persisted change records in increasing sequence order. */
     val changes: List<CanvasChangeRecord> = emptyList(),
 )

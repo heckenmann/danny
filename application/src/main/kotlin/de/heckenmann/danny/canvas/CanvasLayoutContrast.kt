@@ -3,7 +3,9 @@ package de.heckenmann.danny.canvas
 import kotlin.math.pow
 
 internal data class CanvasContrastResult(
+    /** Computed contrast ratio, or null when the colors cannot be evaluated. */
     val ratio: Double? = null,
+    /** Explanation of why the contrast ratio could not be calculated. */
     val unknownReason: String? = null,
 )
 
@@ -101,9 +103,13 @@ internal object CanvasLayoutContrast {
     }
 
     private data class Rgba(
+        /** Alpha byte used to composite the color with its background. */
         val alpha: Int,
+        /** Red component of the parsed color as an eight-bit value. */
         val red: Int,
+        /** Green component of the parsed color as an eight-bit value. */
         val green: Int,
+        /** Blue component of the parsed color as an eight-bit value. */
         val blue: Int,
     )
 }

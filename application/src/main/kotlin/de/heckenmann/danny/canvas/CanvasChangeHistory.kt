@@ -4,7 +4,9 @@ import de.heckenmann.danny.protocol.CanvasChangePage
 import de.heckenmann.danny.protocol.CanvasChangeRecord
 
 internal data class CanvasHistoryState(
+    /** Editable canvas state restored by this history entry. */
     val snapshot: CanvasSnapshot,
+    /** Change records associated with the saved document state. */
     val changes: List<CanvasChangeRecord>,
 )
 
