@@ -33,6 +33,7 @@ data class ToolCallEvent(
     val round: Int? = null,
     val sequence: Int? = null,
     val parentAssistantTurnId: String? = null,
+    /** Whether the event starts, updates, or finishes the call. */
     val phase: ToolCallPhase = ToolCallPhase.FINISHED,
     val inputJson: String,
     val context: Map<String, Any>,
@@ -40,7 +41,9 @@ data class ToolCallEvent(
     val startedAtUtc: Instant,
     val finishedAtUtc: Instant,
     val durationMillis: Long,
+    /** Current presentation state for a call that exposes live progress. */
     val liveState: ToolLiveState? = null,
+    /** Runtime execution identity used to correlate lifecycle events. */
     val executionId: String? = null,
 )
 
