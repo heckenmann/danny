@@ -45,7 +45,7 @@ class TodosToolAssignmentTest {
             val invalid = tool.execute("""{"action":"update","id":"$id","assignedAgentId":"missing"}""")
 
             assertFalse(invalid.success)
-            assertTrue(invalid.error!!.contains("must reference an existing sub-agent"))
+            assertTrue(invalid.error!!.contains("must reference an existing Expert"))
         } finally {
             db.close()
         }

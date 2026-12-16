@@ -154,7 +154,7 @@ class TodosToolTest {
 
             val invalid = tool.execute(json("action" to "add", "description" to "Bad agent", "assignedAgentId" to "missing"))
             assertFalse(invalid.success)
-            assertTrue(invalid.error!!.contains("must reference an existing sub-agent"))
+            assertTrue(invalid.error!!.contains("must reference an existing Expert"))
 
             val valid =
                 tool.execute(

@@ -120,7 +120,7 @@ class DannyComposeAppProtocolTest {
                 "chat" to "Clear conversation",
                 "todos" to "Add todo",
                 "files" to "Create folder in current folder",
-                "agents" to "Create sub-agent",
+                "agents" to "Create Expert",
                 "settings" to "UI scale",
                 "canvas" to "Drawing mode: Select",
                 "skills" to "Create skill",
