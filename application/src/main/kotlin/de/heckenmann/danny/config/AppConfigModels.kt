@@ -26,6 +26,7 @@ enum class ConversationInputPlacement {
     CONVERSATION_MESSAGE,
     ;
 
+    /** Translates saved input-placement names into the corresponding enum value. */
     companion object {
         /** Parse a persisted placement, falling back to the conversation message behavior. */
         fun fromString(value: String?): ConversationInputPlacement =

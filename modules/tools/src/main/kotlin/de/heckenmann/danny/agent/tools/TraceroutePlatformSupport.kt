@@ -16,6 +16,7 @@ enum class TraceroutePlatform {
     WINDOWS,
     ;
 
+    /** Selects the host-specific traceroute command family. */
     companion object {
         /** Map a JVM operating-system name to a supported platform. */
         fun fromOsName(osName: String): TraceroutePlatform? =

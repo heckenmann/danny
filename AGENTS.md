@@ -245,7 +245,7 @@ New or changed model-callable tools and JSON input schemas must follow the
 - **Provider key live updates**: non-blank `ollama.api.key` is sent as `Authorization: Bearer <key>` on every request; key changes apply without restart. Base URL changes still require restart.
 - **Tool-name guard**: `OllamaPromptFactory` and `OpenAiPromptFactory` emit a system message listing the exact allowed function names for the request, so the model cannot invent variants.
 - **File LOC policy**: 300 effective LOC per `.kt` file, 3000 per package. `locAndPackageSizeCheck` blocks on violations; no grandfathering or exceptions are allowed. Split files before they exceed the limit.
-- **KDoc required**: every public declaration needs a `/** ... */` immediately above. `ktlintJavadocCheck` walks the file and reports missing KDoc.
+- **KDoc required**: document public Kotlin classes, interfaces, objects, and functions with `/** ... */`. Detekt checks handwritten production code via `./gradlew check`; overrides can inherit the contract they implement.
 - **No suppressions in production code**: `@Suppress` annotations are allowed only in test sources. Address warnings and static-analysis violations through code or API changes instead.
 - **kotlinx.serialization**: data classes passed through `Json.encodeToString` / `decodeFromString` must be annotated `@Serializable`. After `parseToJsonElement()`, navigate with `.jsonObject` / `.jsonArray` / `.jsonPrimitive` extensions.
 

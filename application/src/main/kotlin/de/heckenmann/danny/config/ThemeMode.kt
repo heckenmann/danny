@@ -14,6 +14,7 @@ enum class ThemeMode {
 
     ;
 
+    /** Converts stored preference values to a supported appearance mode. */
     companion object {
         /**
          * Parses a stored theme-mode preference value.

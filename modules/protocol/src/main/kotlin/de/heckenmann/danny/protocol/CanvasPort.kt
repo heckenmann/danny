@@ -166,6 +166,7 @@ data class CanvasChangeRecord(
     val removedIds: List<String> = emptyList(),
 )
 
+/** Identifies whether a committed canvas change came from a user, a model, or the system. */
 @Serializable
 enum class CanvasChangeActor { USER, MODEL, SYSTEM }
 
@@ -179,7 +180,9 @@ data class CanvasChangePage(
     val resyncRequired: Boolean = false,
     val resyncReason: String? = null,
 ) {
+    /** Builds change-page responses that ask the client to resynchronize. */
     companion object {
+        /** Returns an empty page that tells the client to reload the canvas at the given sequence. */
         fun resync(
             reason: String,
             documentId: String,

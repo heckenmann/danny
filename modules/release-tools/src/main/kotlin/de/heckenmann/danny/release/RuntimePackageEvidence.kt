@@ -20,6 +20,7 @@ data class RuntimePackageEvidence(
     /** Unique source archive paths and their SHA-256 hashes. */
     val sourceArchives: Map<String, String>,
 ) {
+    /** Loads license-evidence mappings for native runtime packages. */
     companion object {
         /** Loads package mappings without converting pending evidence into publication approval. */
         fun load(

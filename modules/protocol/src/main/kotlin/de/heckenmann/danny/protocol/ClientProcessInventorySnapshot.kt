@@ -36,6 +36,7 @@ data class ClientProcessInventoryRequest(
         }
     }
 
+    /** Defines the supported request actions and maximum size of a process page. */
     companion object {
         private const val LIST_ACTION = "list"
         private const val SHOW_ACTION = "show"

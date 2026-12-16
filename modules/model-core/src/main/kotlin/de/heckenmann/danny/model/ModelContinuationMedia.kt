@@ -28,6 +28,7 @@ class ModelContinuationMediaCollector {
             queued.toList().also { queued.clear() }
         }
 
+    /** Defines where preview data is stored and how large a queued preview may be. */
     companion object {
         const val CONTEXT_KEY = "modelContinuationMediaCollector"
         const val VISION_SUPPORTED_CONTEXT_KEY = "modelSupportsVisionInput"

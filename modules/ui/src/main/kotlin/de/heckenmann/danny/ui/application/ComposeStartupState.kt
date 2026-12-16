@@ -46,6 +46,7 @@ data class StartupStatus(
             StartupPhase.FAILED -> detail ?: "${ProjectMetadata.DISPLAY_NAME} could not be started"
         }
 
+    /** Creates the status values shown while desktop startup moves through its phases. */
     companion object {
         /** Creates the first state visible before the bootstrap coroutine runs. */
         fun initial(): StartupStatus = StartupStatus(StartupPhase.STARTING_UI)

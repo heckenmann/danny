@@ -252,6 +252,7 @@ class AppConfigBean(
             KEY_INCLUDE_PRERELEASE_UPDATES to includePrereleaseUpdates.toString(),
         )
 
+    /** Defines keys shared by configuration loading and persistence. */
     companion object {
         internal const val KEY_LLM_PROVIDER = "llm.provider"
         internal const val KEY_OLLAMA_LOCAL_URL = "ollama.local.url"
