@@ -33,17 +33,17 @@ Canvas objects can be stored, searched, renamed, deleted, hashed, and reopened l
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.canvas.CanvasPanel`
-- `de.heckenmann.visualagent.ui.files.FilesPanel`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasDocumentCodec`
-- `de.heckenmann.visualagent.agent.tools.canvas.CanvasTool`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService.createManagedFile`
+- `de.heckenmann.danny.ui.canvas.CanvasPanel`
+- `de.heckenmann.danny.ui.files.FilesPanel`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasDocumentCodec`
+- `de.heckenmann.danny.agent.tools.canvas.CanvasTool`
+- `de.heckenmann.danny.workspace.WorkspaceFileService.createManagedFile`
 
 ## Acceptance Criteria
 
-- Saved canvas files use `application/vnd.visual-agent.canvas+xml`.
+- Saved canvas files use `application/vnd.danny.canvas+xml`.
 - Reopened documents remain editable.
 - Workspace management actions apply to saved canvas files.
 - Canvas files are stored as toolkit-neutral `.canvas` JSON documents.

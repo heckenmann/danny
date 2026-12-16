@@ -19,7 +19,7 @@ An enabled researcher or analyst sub-agent.
 1. The agent supplies one hostname or IP address, a port, an optional address family, and a bounded
    timeout.
 2. The server validates the host and input bounds; DNS resolution uses the JVM system resolver.
-3. JSSE performs a TLS handshake using platform roots plus the Visual Agent managed trust store. SNI is sent for DNS hostnames,
+3. JSSE performs a TLS handshake using platform roots plus the Danny managed trust store. SNI is sent for DNS hostnames,
    and the JVM HTTPS hostname verifier checks the peer identity before the result is accepted.
 4. The tool returns a normalized status, selected numeric address, negotiated protocol and cipher
    suite when available, verification results, and bounded public metadata from the peer certificate.
@@ -38,10 +38,10 @@ the independent `network:reverse-dns` tool.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkTlsTool`
-- `de.heckenmann.visualagent.agent.tools.JvmTlsDiagnosticProbe`
-- `de.heckenmann.visualagent.agent.tools.JvmTlsHandshakeProbe`
-- `de.heckenmann.visualagent.agent.tools.TlsDiagnosticProbe`
+- `de.heckenmann.danny.agent.tools.NetworkTlsTool`
+- `de.heckenmann.danny.agent.tools.JvmTlsDiagnosticProbe`
+- `de.heckenmann.danny.agent.tools.JvmTlsHandshakeProbe`
+- `de.heckenmann.danny.agent.tools.TlsDiagnosticProbe`
 
 ## Acceptance Criteria
 

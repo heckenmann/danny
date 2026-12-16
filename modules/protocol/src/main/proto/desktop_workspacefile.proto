@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package de.heckenmann.visualagent.protocol.v1;
+package de.heckenmann.danny.protocol.v1;
 
 option java_multiple_files = true;
-option java_package = "de.heckenmann.visualagent.protocol.v1";
+option java_package = "de.heckenmann.danny.protocol.v1";
 
 /** Desktop-only workspacefile operations. */
 service DesktopWorkspaceFileService {

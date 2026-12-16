@@ -2,17 +2,17 @@
 
 ## Goal
 
-Explain Visual Agent's core concepts, configure an LLM provider/model, and offer optional
+Explain Danny's core concepts, configure an LLM provider/model, and offer optional
 sub-agent creation and sandboxed server terminal access after the desktop client connects.
 
 ## Primary Actors
 
 - User
-- Connected Visual Agent server
+- Connected Danny server
 
 ## Preconditions
 
-- A Visual Agent server protocol connection is ready.
+- A Danny server protocol connection is ready.
 - The server-owned onboarding state is `NOT_STARTED`.
 
 ## Main Flow
@@ -40,7 +40,7 @@ in the wizard footer, where actions wrap at narrow widths and scroll separately 
 
 1. If discovery or validation fails because the issuer is untrusted, the wizard opens **Review server certificates**. The server fetches public certificates from the configured HTTPS endpoint without using provider credentials.
 2. The review lists the server certificate and the intermediate CAs and root CA that the endpoint presents. Each entry shows its SHA-256 fingerprint. An eligible root CA is recommended and preselected when available. The user compares the fingerprints with a trusted source and may select any combination before confirming **Import selected certificates**.
-3. The connected Visual Agent server verifies that the chain still matches the review and that TLS succeeds for the endpoint hostname with the selected trust. A CA-only selection must validate the chain through a selected CA. It saves the selection in its managed trust store (UC-0000132). A server certificate is trusted only for the reviewed hostname and port. Imported CAs apply to outbound TLS on the server.
+3. The connected Danny server verifies that the chain still matches the review and that TLS succeeds for the endpoint hostname with the selected trust. A CA-only selection must validate the chain through a selected CA. It saves the selection in its managed trust store (UC-0000132). A server certificate is trusted only for the reviewed hostname and port. Imported CAs apply to outbound TLS on the server.
 4. **Import CA certificate** also accepts one public X.509 CA from a trusted PEM file or pasted text, including when the server omits the root CA.
 5. The wizard keeps the staged provider and credentials and refreshes model discovery after a successful import in the model step. The user can then retry validation with the updated trust.
 
@@ -53,13 +53,13 @@ in the wizard footer, where actions wrap at narrow widths and scroll separately 
 ## Manual Re-run
 
 1. The user selects **Run onboarding again** in **Settings > Providers**.
-2. The wizard loads a safe draft from the currently connected Visual Agent server.
+2. The wizard loads a safe draft from the currently connected Danny server.
 3. Before saving, the user may select **Cancel**, close the window, or press `Esc` to discard the draft without changing onboarding state or provider configuration.
 4. Saving the provider advances through the optional sub-agent and Terminal Access steps. Finishing the Terminal Access step or skipping it stores `COMPLETED`.
 
 ## Result
 
-The selected Visual Agent server owns onboarding state, provider configuration, conversation request,
+The selected Danny server owns onboarding state, provider configuration, conversation request,
 and persisted sub-agents; the desktop never reads existing credentials.
 
 ## Tool Calls
@@ -69,15 +69,15 @@ and persisted sub-agents; the desktop never reads existing credentials.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.protocol.OnboardingPort`
-- `de.heckenmann.visualagent.server.SpringOnboardingPort`
-- `de.heckenmann.visualagent.server.OnboardingAgentService`
-- `de.heckenmann.visualagent.ui.onboarding.ComposeOnboardingWizard`
-- `de.heckenmann.visualagent.ui.onboarding.OnboardingAgentStep`
+- `de.heckenmann.danny.protocol.OnboardingPort`
+- `de.heckenmann.danny.server.SpringOnboardingPort`
+- `de.heckenmann.danny.server.OnboardingAgentService`
+- `de.heckenmann.danny.ui.onboarding.ComposeOnboardingWizard`
+- `de.heckenmann.danny.ui.onboarding.OnboardingAgentStep`
 
 ## Acceptance Criteria
 
-- Onboarding begins only after the Visual Agent server connection is ready.
+- Onboarding begins only after the Danny server connection is ready.
 - Onboarding shares the splash screen's initial 880 x 600 dp dimensions and
   decorative background resources. The connected server's theme selection
   determines the light/dark variant; System follows the OS appearance.
@@ -95,7 +95,7 @@ and persisted sub-agents; the desktop never reads existing credentials.
 - Skip changes only the server-owned onboarding state.
 - Manual cancellation does not change the server-owned onboarding state.
 - Settings > Providers can open the manual onboarding flow for the current server.
-- Provider/model validation occurs in the connected Visual Agent server environment.
+- Provider/model validation occurs in the connected Danny server environment.
 - CA import is available before provider discovery and validation. After a trust error, the user can import the CA and retry in the same wizard, preserving the provider draft. Hostname mismatches continue to fail.
 - Model discovery preserves provider-supplied metadata when available and can be refreshed without saving configuration.
 - Existing sub-agents are shown before the optional creation request.

@@ -20,7 +20,7 @@ Every use-case document must include a `## Tool Calls` section before `## Code E
 
 If the workflow has model-callable behavior, list the canonical tool IDs and relevant actions there, for example `workspace:file` with action `search`. If the workflow is UI-only or has no direct model tool call, write `- None.` explicitly.
 
-The build packages `docs/usecases/*.md` into runtime resources under `usecases/`. Agents can inspect those packaged documents through the `usecases` tool with `list`, `show`, and `search` actions, so user questions about Visual Agent functionality can be answered from the maintained product use cases instead of stale prompt text.
+The build packages `docs/usecases/*.md` into runtime resources under `usecases/`. Agents can inspect those packaged documents through the `usecases` tool with `list`, `show`, and `search` actions, so user questions about Danny functionality can be answered from the maintained product use cases instead of stale prompt text.
 
 ## Asynchronous Code
 

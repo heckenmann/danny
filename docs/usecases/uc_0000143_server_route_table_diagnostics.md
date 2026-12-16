@@ -2,12 +2,12 @@
 
 ## Goal
 
-Let an enabled model inspect the Visual Agent server's IPv4 and IPv6 routing tables without running arbitrary commands or probing arbitrary hosts.
+Let an enabled model inspect the Danny server's IPv4 and IPv6 routing tables without running arbitrary commands or probing arbitrary hosts.
 
 ## Actors
 
 - Researcher or analyst sub-agent with `network:routes` enabled.
-- Visual Agent server host.
+- Danny server host.
 
 ## Preconditions
 
@@ -38,6 +38,6 @@ The model can inspect the current server routing configuration while command exe
 
 ## Code Entry Points
 
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/NetworkRoutesTool.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/RouteTablePlatformSupport.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/DiagnosticProcessRunner.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/NetworkRoutesTool.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/RouteTablePlatformSupport.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/DiagnosticProcessRunner.kt`

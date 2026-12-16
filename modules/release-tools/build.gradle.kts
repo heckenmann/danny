@@ -7,7 +7,7 @@ plugins {
 }
 
 application {
-    mainClass.set("de.heckenmann.visualagent.release.ReleaseToolsMainKt")
+    mainClass.set("de.heckenmann.danny.release.ReleaseToolsMainKt")
 }
 
 tasks.named<JavaExec>("run") {
@@ -15,9 +15,9 @@ tasks.named<JavaExec>("run") {
     onlyIf("The release CLI was given arguments") { !args.isNullOrEmpty() }
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {
@@ -112,6 +112,7 @@ val releaseIntegrationTest =
 tasks.check { dependsOn(releaseIntegrationTest) }
 
 kotlin {
+    sourceSets.named("main") { kotlin.srcDir("../../gradle/branding") }
     jvmToolchain(
         libs.versions.java.toolchain
             .get()

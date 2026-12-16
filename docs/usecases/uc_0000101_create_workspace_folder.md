@@ -30,9 +30,9 @@ The new empty folder is visible and can receive imported or downloaded files.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.files.FilesPanel`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService`
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.ui.files.FilesPanel`
+- `de.heckenmann.danny.workspace.WorkspaceFileService`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
 
 ## Acceptance Criteria
 

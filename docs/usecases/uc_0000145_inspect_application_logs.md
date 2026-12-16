@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let the main agent inspect a bounded, recent window of Visual Agent server log events without
+Let the main agent inspect a bounded, recent window of Danny server log events without
 access to arbitrary log files or filesystem paths.
 
 ## Primary Actor
@@ -40,10 +40,10 @@ make enabling this capability safe for an untrusted agent.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.DiagnosticsLogsTool`
-- `de.heckenmann.visualagent.agent.tools.ServerLogDiagnosticsPortAdapter`
-- `de.heckenmann.visualagent.agent.tools.ServerLogBuffer`
-- `de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticsPort`
+- `de.heckenmann.danny.agent.tools.DiagnosticsLogsTool`
+- `de.heckenmann.danny.agent.tools.ServerLogDiagnosticsPortAdapter`
+- `de.heckenmann.danny.agent.tools.ServerLogBuffer`
+- `de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticsPort`
 
 ## Acceptance Criteria
 

@@ -1,6 +1,6 @@
 [versions]
 detekt = "2.0.0-alpha.8"
-visual-agent = "1.0.0"
+danny = "1.0.0"
 java-toolchain = "27"
 java-bytecode = "24"
 kotlin = "2.5.0"

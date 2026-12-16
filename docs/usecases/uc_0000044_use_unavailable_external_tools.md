@@ -31,8 +31,8 @@ The model can choose another strategy without trying a function that has no back
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.BrowserTool`
-- `de.heckenmann.visualagent.agent.tools.SearchTool`
+- `de.heckenmann.danny.agent.tools.BrowserTool`
+- `de.heckenmann.danny.agent.tools.SearchTool`
 
 ## Acceptance Criteria
 

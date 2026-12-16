@@ -30,10 +30,10 @@ The UI reflects user-selected visual preferences using Material3 light/dark colo
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.config.ThemeMode`
-- `de.heckenmann.visualagent.ui.theme.VisualAgentTheme`
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
+- `de.heckenmann.danny.config.ThemeMode`
+- `de.heckenmann.danny.ui.theme.DannyTheme`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
 
 ## Acceptance Criteria
 

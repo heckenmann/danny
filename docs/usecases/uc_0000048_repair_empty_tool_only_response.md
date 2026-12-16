@@ -30,8 +30,8 @@ The user sees useful feedback even when the model fails to summarize tool-only w
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ComposeConversationGateway`
-- `de.heckenmann.visualagent.protocol.ConversationPort`
+- `de.heckenmann.danny.ui.conversation.ComposeConversationGateway`
+- `de.heckenmann.danny.protocol.ConversationPort`
 
 ## Acceptance Criteria
 

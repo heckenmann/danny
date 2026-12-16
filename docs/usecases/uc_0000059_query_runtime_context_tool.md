@@ -34,8 +34,8 @@ also includes bounded OS/JVM details, JVM memory values, and optional physical-m
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.ContextTool`
-- `de.heckenmann.visualagent.agent.provider.ProviderCatalogService`
+- `de.heckenmann.danny.agent.tools.ContextTool`
+- `de.heckenmann.danny.agent.provider.ProviderCatalogService`
 
 ## Acceptance Criteria
 

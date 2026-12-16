@@ -6,7 +6,7 @@ The module is intentionally a leaf: it must not depend on `:application`, `:ui`,
 
 Concrete tools are annotated with `@AgentTool`, a Spring component stereotype. Spring is a compile-only dependency of this module; the consuming `:application` runtime supplies Spring and discovers the tool beans. UI integrations remain explicit and do not use tool discovery or reflection.
 
-Current contracts live under `de.heckenmann.visualagent.agent.tools.api`:
+Current contracts live under `de.heckenmann.danny.agent.tools.api`:
 
 - `ToolId`, `ToolDefinition`, and `ToolResult`
 - `ToolCallEvent` and `ToolCallPhase`

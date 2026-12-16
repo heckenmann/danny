@@ -44,11 +44,11 @@ The user may use the inspiration to compose a message while retaining complete c
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.protocol.ConversationSuggestionPort`
-- `de.heckenmann.visualagent.server.SpringConversationSuggestionPort`
-- `de.heckenmann.visualagent.ui.conversation.suggestions.ConversationSuggestionController`
-- `de.heckenmann.visualagent.ui.conversation.ConversationInputArea`
-- `de.heckenmann.visualagent.ui.settings.conversationSettingsSection`
+- `de.heckenmann.danny.protocol.ConversationSuggestionPort`
+- `de.heckenmann.danny.server.SpringConversationSuggestionPort`
+- `de.heckenmann.danny.ui.conversation.suggestions.ConversationSuggestionController`
+- `de.heckenmann.danny.ui.conversation.ConversationInputArea`
+- `de.heckenmann.danny.ui.settings.conversationSettingsSection`
 
 ## Acceptance Criteria
 

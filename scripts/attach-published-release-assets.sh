@@ -63,20 +63,19 @@ tools_dir="modules/release-tools/build/install/release-tools"
 artifacts="$(gh api --paginate --slurp "repos/$GH_REPO/actions/runs/$source_run_id/artifacts?per_page=100")"
 current_attempt="$(gh api "repos/$GH_REPO/actions/runs/$source_run_id" --jq .run_attempt)"
 [[ "$attempt" == "$current_attempt" ]] || { echo 'Source run was restarted during recovery.' >&2; exit 1; }
-for artifact in \
-  release-verification-tools \
-  visual-agent-linux-deb \
-  visual-agent-linux-rpm \
-  visual-agent-linux-appimage \
-  visual-agent-linux-x64-jar \
-  visual-agent-macos-arm64-jar \
-  visual-agent-macos-x64-jar \
-  visual-agent-windows-x64-jar \
-  visual-agent-macos-arm64 \
-  visual-agent-macos-x64 \
-  visual-agent-windows \
-  visual-agent-legal \
-  visual-agent-corresponding-sources; do
+asset_suffixes=(linux-deb linux-rpm linux-appimage linux-x64-jar macos-arm64-jar macos-x64-jar windows-x64-jar macos-arm64 macos-x64 windows legal corresponding-sources)
+asset_prefix=""
+for candidate in danny visual-agent; do
+  if jq -e --arg prefix "$candidate" --args '
+    [.[] | .artifacts[] | select(.expired == false) | .name] as $names |
+    all($ARGS.positional[]; (($prefix + "-" + .) as $expected | ($names | map(select(. == $expected)) | length) == 1))
+  ' -- "${asset_suffixes[@]}" <<< "$artifacts" >/dev/null; then
+    asset_prefix="$candidate"
+    break
+  fi
+done
+[[ -n "$asset_prefix" ]] || { echo 'Source run does not contain one complete retained release artifact set.' >&2; exit 1; }
+for artifact in release-verification-tools "${asset_suffixes[@]/#/$asset_prefix-}"; do
   id="$(jq -er --arg name "$artifact" '
     [.[] | .artifacts[] | select(.name == $name and .expired == false)] |
     if length == 1 then .[0].id else error("Expected one retained artifact: " + $name) end

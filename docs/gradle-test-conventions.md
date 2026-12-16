@@ -1,6 +1,6 @@
 # Gradle test conventions
 
-The root build applies `visual-agent.test-conventions` to each subproject.
+The root build applies `danny.test-conventions` to each subproject.
 The plugin comes from the included `build-logic` build and configures all
 Gradle `Test` tasks lazily. It removes display variables, enables AWT headless
 mode, and adds test lifecycle logging on GitHub Actions or when

@@ -37,6 +37,6 @@ A sandboxed terminal can also use a server-owned grant through the separate flow
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.agent.tools.DirectoryToolPortAdapter`
-- `de.heckenmann.visualagent.workspace.DirectoryGrantService`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.agent.tools.DirectoryToolPortAdapter`
+- `de.heckenmann.danny.workspace.DirectoryGrantService`

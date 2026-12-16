@@ -1,4 +1,4 @@
-# UC-0000130: Inspect Visual Agent Server Storage
+# UC-0000130: Inspect Danny Server Storage
 
 ## Goal
 
@@ -12,7 +12,7 @@ An enabled researcher or analyst sub-agent.
 ## Preconditions
 
 - The `system:filesystem` tool is enabled for the requesting agent.
-- The Visual Agent server has resolved its data, database, workspace, and temporary locations.
+- The Danny server has resolved its data, database, workspace, and temporary locations.
 
 ## Main Flow
 
@@ -31,19 +31,19 @@ paths. A JVM-backed in-memory database has no database-directory entry.
 
 ## Tool Calls
 
-- `system:filesystem`: inspect Visual Agent storage, for example `{}`.
+- `system:filesystem`: inspect Danny storage, for example `{}`.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SystemFilesystemTool`
-- `de.heckenmann.visualagent.agent.tools.JvmFilesystemSnapshotProvider`
-- `de.heckenmann.visualagent.agent.tools.FilesystemLocationProvider`
-- `de.heckenmann.visualagent.agent.tools.ServerFilesystemLocationProvider`
+- `de.heckenmann.danny.agent.tools.SystemFilesystemTool`
+- `de.heckenmann.danny.agent.tools.JvmFilesystemSnapshotProvider`
+- `de.heckenmann.danny.agent.tools.FilesystemLocationProvider`
+- `de.heckenmann.danny.agent.tools.ServerFilesystemLocationProvider`
 
 ## Acceptance Criteria
 
 - Uses standard JVM NIO APIs and adds no dependency.
-- Inspects only explicitly selected Visual Agent server locations.
+- Inspects only explicitly selected Danny server locations.
 - Reports total, usable, and unallocated bytes, access flags, and filesystem type where available.
 - Never returns full paths, performs writes, or claims a missing directory is writable based only on
   its nearest existing parent.

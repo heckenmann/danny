@@ -2,12 +2,12 @@
 
 ## Goal
 
-Let the main agent summarize core Visual Agent server health without returning detailed configuration, credentials, database records, or raw subsystem errors.
+Let the main agent summarize core Danny server health without returning detailed configuration, credentials, database records, or raw subsystem errors.
 
 ## Actors
 
 - Main agent with `diagnostics:health` enabled.
-- Visual Agent server database and active provider.
+- Danny server database and active provider.
 
 ## Preconditions
 
@@ -46,6 +46,6 @@ Stable reason codes include `database_unreachable`, `migration_history_unavailab
 
 ## Code Entry Points
 
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/DiagnosticsHealthTool.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ServerHealthDiagnosticsPortAdapter.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/api/ServerHealthDiagnosticsPort.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/DiagnosticsHealthTool.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/agent/tools/ServerHealthDiagnosticsPortAdapter.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/ServerHealthDiagnosticsPort.kt`

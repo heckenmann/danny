@@ -34,8 +34,8 @@ The user can stop unfinished sub-agent work while keeping completed todos unchan
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator`
-- `de.heckenmann.visualagent.ui.todo.TodoPanel`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator`
+- `de.heckenmann.danny.ui.todo.TodoPanel`
 
 ## Acceptance Criteria
 

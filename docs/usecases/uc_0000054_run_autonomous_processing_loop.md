@@ -38,10 +38,10 @@ The application can process a backlog without manual assignment for every task. 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator.startAutonomousProcessing`
-- `de.heckenmann.visualagent.orchestration.AutonomousTaskPlanner`
-- `de.heckenmann.visualagent.agent.AgentManager.startAutonomousProcessing`
-- `de.heckenmann.visualagent.ui.todo.TodoPanel`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator.startAutonomousProcessing`
+- `de.heckenmann.danny.orchestration.AutonomousTaskPlanner`
+- `de.heckenmann.danny.agent.AgentManager.startAutonomousProcessing`
+- `de.heckenmann.danny.ui.todo.TodoPanel`
 
 ## Acceptance Criteria
 

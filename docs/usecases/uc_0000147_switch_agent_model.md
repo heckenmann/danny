@@ -60,12 +60,12 @@ Main agent or explicitly authorized sub-agent.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.ModelSelectionTool`
-- `de.heckenmann.visualagent.agent.tools.api.ModelSelectionPort`
-- `de.heckenmann.visualagent.agent.tools.ModelSelectionPortAdapter`
-- `de.heckenmann.visualagent.agent.config.AgentToolConfigService`
-- `de.heckenmann.visualagent.agent.provider.ProviderCatalogService.setActiveSelection`
-- `de.heckenmann.visualagent.agent.AgentManager.updateAgent`
+- `de.heckenmann.danny.agent.tools.ModelSelectionTool`
+- `de.heckenmann.danny.agent.tools.api.ModelSelectionPort`
+- `de.heckenmann.danny.agent.tools.ModelSelectionPortAdapter`
+- `de.heckenmann.danny.agent.config.AgentToolConfigService`
+- `de.heckenmann.danny.agent.provider.ProviderCatalogService.setActiveSelection`
+- `de.heckenmann.danny.agent.AgentManager.updateAgent`
 
 ## Acceptance Criteria
 

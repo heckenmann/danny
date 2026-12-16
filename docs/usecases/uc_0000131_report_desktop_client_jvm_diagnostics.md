@@ -3,7 +3,7 @@
 ## Goal
 
 Allow the main agent to inspect safe runtime metrics from the desktop client's JVM independently
-from diagnostics collected by the Visual Agent server.
+from diagnostics collected by the Danny server.
 
 ## Primary Actor
 
@@ -39,11 +39,11 @@ history; do not enable the tool for data that must never be retained.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.desktop.JvmClientRuntimeDiagnosticsPort`
-- `de.heckenmann.visualagent.ui.application.ClientRuntimeConversationPort`
-- `de.heckenmann.visualagent.protocol.ClientDataRequestPort`
-- `de.heckenmann.visualagent.server.VisualAgentGrpcSessionService`
-- `de.heckenmann.visualagent.agent.tools.SystemClientRuntimeTool`
+- `de.heckenmann.danny.desktop.JvmClientRuntimeDiagnosticsPort`
+- `de.heckenmann.danny.ui.application.ClientRuntimeConversationPort`
+- `de.heckenmann.danny.protocol.ClientDataRequestPort`
+- `de.heckenmann.danny.server.DannyGrpcSessionService`
+- `de.heckenmann.danny.agent.tools.SystemClientRuntimeTool`
 
 ## Acceptance Criteria
 

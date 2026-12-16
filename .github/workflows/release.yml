@@ -268,12 +268,12 @@ jobs:
           package_file="$(find modules/desktop/build/compose/binaries -type f -name '*.${{ matrix.extension }}' -print -quit)"
           test -n "$package_file"
           mkdir release-assets
-          cp "$package_file" "release-assets/visual-agent-${{ matrix.platform }}.${{ matrix.extension }}"
+          cp "$package_file" "release-assets/danny-${{ matrix.platform }}.${{ matrix.extension }}"
 
       - name: Upload native package
         uses: actions/upload-artifact@v7
         with:
-          name: visual-agent-${{ matrix.platform }}
+          name: danny-${{ matrix.platform }}
           overwrite: true
           if-no-files-found: error
           path: release-assets/
@@ -349,34 +349,34 @@ jobs:
       - name: Upload recipient-candidate legal archive
         uses: actions/upload-artifact@v7
         with:
-          name: visual-agent-legal
+          name: danny-legal
           overwrite: true
           if-no-files-found: error
-          path: release-materials/recipient-candidates/visual-agent-legal.zip
+          path: release-materials/recipient-candidates/danny-legal.zip
 
       - name: Upload recipient-candidate source archive
         uses: actions/upload-artifact@v7
         with:
-          name: visual-agent-corresponding-sources
+          name: danny-corresponding-sources
           overwrite: true
           if-no-files-found: error
-          path: release-materials/recipient-candidates/visual-agent-corresponding-sources.zip
+          path: release-materials/recipient-candidates/danny-corresponding-sources.zip
 
       - name: Upload review-only legal archive
         uses: actions/upload-artifact@v7
         with:
-          name: visual-agent-legal-review
+          name: danny-legal-review
           overwrite: true
           if-no-files-found: error
-          path: release-materials/review-only/visual-agent-legal.zip
+          path: release-materials/review-only/danny-legal.zip
 
       - name: Upload review-only source archive
         uses: actions/upload-artifact@v7
         with:
-          name: visual-agent-corresponding-sources-review
+          name: danny-corresponding-sources-review
           overwrite: true
           if-no-files-found: error
-          path: release-materials/review-only/visual-agent-corresponding-sources.zip
+          path: release-materials/review-only/danny-corresponding-sources.zip
 
   smoke-linux-native:
     name: Smoke ${{ matrix.platform }} in ${{ matrix.image }}
@@ -408,7 +408,7 @@ jobs:
       - name: Download native package
         uses: actions/download-artifact@v8
         with:
-          name: visual-agent-${{ matrix.platform }}
+          name: danny-${{ matrix.platform }}
           path: artifact
 
       - name: Install Ubuntu desktop runtime dependencies
@@ -425,7 +425,7 @@ jobs:
           dnf install --assumeyes procps-ng gtk3 alsa-lib libX11-xcb libXrender libXtst libXi libXrandr mesa-libgbm xorg-x11-server-Xvfb xorg-x11-xauth dbus-x11
 
       - name: Install, launch, and verify native package
-        run: bash scripts/smoke-release-posix.sh linux "${{ matrix.kind }}" "artifact/visual-agent-${{ matrix.platform }}.${{ matrix.kind == 'appimage' && 'AppImage' || matrix.kind }}"
+        run: bash scripts/smoke-release-posix.sh linux "${{ matrix.kind }}" "artifact/danny-${{ matrix.platform }}.${{ matrix.kind == 'appimage' && 'AppImage' || matrix.kind }}"
 
   smoke-linux-jar:
     name: Smoke Linux executable JAR
@@ -448,14 +448,14 @@ jobs:
       - name: Download Linux JAR
         uses: actions/download-artifact@v8
         with:
-          name: visual-agent-linux-x64-jar
+          name: danny-linux-x64-jar
           path: artifact
 
       - name: Install virtual display
         run: sudo apt-get update && sudo apt-get install --yes xvfb xauth
 
       - name: Launch and verify Linux JAR
-        run: bash scripts/smoke-release-posix.sh linux jar artifact/visual-agent-linux-x64-jar.jar
+        run: bash scripts/smoke-release-posix.sh linux jar artifact/danny-linux-x64-jar.jar
 
   smoke-macos:
     name: Smoke ${{ matrix.platform }} ${{ matrix.kind }}
@@ -495,11 +495,11 @@ jobs:
       - name: Download release artifact
         uses: actions/download-artifact@v8
         with:
-          name: visual-agent-${{ matrix.platform }}
+          name: danny-${{ matrix.platform }}
           path: artifact
 
       - name: Launch and verify macOS artifact
-        run: bash scripts/smoke-release-posix.sh macos "${{ matrix.kind }}" "artifact/visual-agent-${{ matrix.platform }}.${{ matrix.kind }}"
+        run: bash scripts/smoke-release-posix.sh macos "${{ matrix.kind }}" "artifact/danny-${{ matrix.platform }}.${{ matrix.kind }}"
 
   smoke-windows:
     name: Smoke Windows ${{ matrix.kind }}
@@ -527,14 +527,14 @@ jobs:
       - name: Download release artifact
         uses: actions/download-artifact@v8
         with:
-          name: visual-agent-windows${{ matrix.kind == 'jar' && '-x64-jar' || '' }}
+          name: danny-windows${{ matrix.kind == 'jar' && '-x64-jar' || '' }}
           path: artifact
 
       - name: Install, launch, and verify Windows artifact
         shell: pwsh
         run: |
           ./scripts/test-windows-smoke-processes.ps1
-          ./scripts/smoke-release-windows.ps1 -Kind "${{ matrix.kind }}" -Artifact "artifact/visual-agent-windows${{ matrix.kind == 'jar' && '-x64-jar.jar' || '.msi' }}"
+          ./scripts/smoke-release-windows.ps1 -Kind "${{ matrix.kind }}" -Artifact "artifact/danny-windows${{ matrix.kind == 'jar' && '-x64-jar.jar' || '.msi' }}"
 
   draft:
     name: Attach verified assets to draft release
@@ -580,18 +580,18 @@ jobs:
           set -euo pipefail
           mkdir release-assets
           for artifact in \
-            visual-agent-linux-deb \
-            visual-agent-linux-rpm \
-            visual-agent-linux-appimage \
-            visual-agent-linux-x64-jar \
-            visual-agent-macos-arm64-jar \
-            visual-agent-macos-x64-jar \
-            visual-agent-windows-x64-jar \
-            visual-agent-macos-arm64 \
-            visual-agent-macos-x64 \
-            visual-agent-windows \
-            visual-agent-legal \
-            visual-agent-corresponding-sources; do
+            danny-linux-deb \
+            danny-linux-rpm \
+            danny-linux-appimage \
+            danny-linux-x64-jar \
+            danny-macos-arm64-jar \
+            danny-macos-x64-jar \
+            danny-windows-x64-jar \
+            danny-macos-arm64 \
+            danny-macos-x64 \
+            danny-windows \
+            danny-legal \
+            danny-corresponding-sources; do
             gh run download "$GITHUB_RUN_ID" --repo "$GH_REPO" --name "$artifact" --dir release-assets
           done
 

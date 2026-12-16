@@ -18,7 +18,7 @@ Let a user explicitly approve an additional local directory with a persistent, l
 
 1. The user opens **Directory access** and chooses **Browse local directories**.
 2. The embedded runtime validates folder selections through the existing paged picker. The desktop does not offer a remote host.
-3. The filesystem owner rejects missing, relative, unreadable, non-directory, duplicate, traversal, symlink-escaping, Visual-Agent-data, Visual-Agent-configuration, and ancestor roots.
+3. The filesystem owner rejects missing, relative, unreadable, non-directory, duplicate, traversal, symlink-escaping, Danny-data, Danny-configuration, and ancestor roots.
 4. The user supplies a display name and chooses **Read only** or **Read and write**.
 5. The runtime persists an opaque grant ID, validated canonical root, and mode. Existing local grants retain their IDs and modes. Legacy client grants with no retained root remain unavailable until the user expressly reselects the directory. Explicit reselection retains the approved canonical path on the same desktop while preserving the original ID, mode and client-only access; it does not grant terminal access.
 6. The panel shows its origin, access mode, display name, and current availability without exposing a native root path.
@@ -37,9 +37,9 @@ A server-owned grant can serve as the working context for an enabled [sandboxed 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.workspace.DirectoryGrantService`
-- `de.heckenmann.visualagent.server.SpringDirectoryGrantAdministrationPort`
-- `de.heckenmann.visualagent.ui.directories.DirectoryAccessPanel`
+- `de.heckenmann.danny.workspace.DirectoryGrantService`
+- `de.heckenmann.danny.server.SpringDirectoryGrantAdministrationPort`
+- `de.heckenmann.danny.ui.directories.DirectoryAccessPanel`
 
 ## Design Decision
 

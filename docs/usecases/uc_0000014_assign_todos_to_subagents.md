@@ -36,11 +36,11 @@ Todo work is delegated while keeping the main agent as an orchestration layer th
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.todo.TodoManager.add`
-- `de.heckenmann.visualagent.agent.tools.TodosTool`
-- `de.heckenmann.visualagent.agent.tools.AgentListTool`
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator`
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator.assignAndReturnIfReady`
+- `de.heckenmann.danny.todo.TodoManager.add`
+- `de.heckenmann.danny.agent.tools.TodosTool`
+- `de.heckenmann.danny.agent.tools.AgentListTool`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator.assignAndReturnIfReady`
 
 ## Acceptance Criteria
 

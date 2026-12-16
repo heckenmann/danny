@@ -40,14 +40,14 @@ The user's preferred main window size, panel set, panel order, and persisted pan
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.desktop.ComposeStartupHost`
-- `de.heckenmann.visualagent.ui.workspace.ComposeSplitWorkspace`
-- `de.heckenmann.visualagent.ui.workspace.ComposeWorkspaceModels`
-- `de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService`
-- `de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutPersistence`
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
-- `de.heckenmann.visualagent.ui.application.WorkspaceLayoutEffects`
-- `de.heckenmann.visualagent.ui.application.WorkspaceLayoutPersistenceCoordinator`
+- `de.heckenmann.danny.desktop.ComposeStartupHost`
+- `de.heckenmann.danny.ui.workspace.ComposeSplitWorkspace`
+- `de.heckenmann.danny.ui.workspace.ComposeWorkspaceModels`
+- `de.heckenmann.danny.workspace.layout.WorkspaceLayoutService`
+- `de.heckenmann.danny.workspace.layout.WorkspaceLayoutPersistence`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
+- `de.heckenmann.danny.ui.application.WorkspaceLayoutEffects`
+- `de.heckenmann.danny.ui.application.WorkspaceLayoutPersistenceCoordinator`
 
 ## Acceptance Criteria
 

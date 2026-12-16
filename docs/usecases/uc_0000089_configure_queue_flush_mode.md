@@ -33,10 +33,10 @@ The queue delivery behavior matches the user's preference.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.config.AppConfigBean.queueFlushMode`
-- `de.heckenmann.visualagent.config.AppConfig.queueFlushMode`
-- `de.heckenmann.visualagent.ui.settings.conversationSettingsSection`
-- `de.heckenmann.visualagent.ui.settings.forms.ConversationSettingsPage`
+- `de.heckenmann.danny.config.AppConfigBean.queueFlushMode`
+- `de.heckenmann.danny.config.AppConfig.queueFlushMode`
+- `de.heckenmann.danny.ui.settings.conversationSettingsSection`
+- `de.heckenmann.danny.ui.settings.forms.ConversationSettingsPage`
 
 ## Acceptance Criteria
 

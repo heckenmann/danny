@@ -6,7 +6,7 @@ local `:application` server in the same JVM.
 
 ## Responsibilities
 
-- Provides `de.heckenmann.visualagent.desktop.DesktopMain`, the desktop entry point.
+- Provides `de.heckenmann.danny.desktop.DesktopMain`, the desktop entry point.
 - Owns server-endpoint selection, protocol handshake, startup/shutdown coordination, and the
   desktop-only image port for local client files.
 - Packages native distributions for Linux, Windows, and macOS, plus the Linux AppImage.
