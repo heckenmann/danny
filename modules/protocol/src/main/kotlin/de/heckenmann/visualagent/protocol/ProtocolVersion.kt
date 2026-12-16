@@ -39,8 +39,12 @@ enum class ProtocolErrorCategory {
 /** Structured operation error independent from Spring and UI implementations. */
 @Serializable
 data class UserFacingError(
+    /** Presentation category used to group or render the error. */
     val category: ProtocolErrorCategory,
+    /** Short user-facing description of what failed. */
     val summary: String,
+    /** Additional user-facing context for the failed operation. */
     val detail: String,
+    /** Whether the caller may offer to try the operation again. */
     val retryable: Boolean = false,
 )
