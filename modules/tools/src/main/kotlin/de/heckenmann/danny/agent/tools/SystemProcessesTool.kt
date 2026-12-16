@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -18,13 +19,13 @@ import kotlinx.serialization.json.putJsonArray
 @AgentTool
 class SystemProcessesTool(
     private val probe: HostProcessInventoryProbe,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect every process visible to the Visual Agent server account, including PID and the full command line. " +
+                "Inspect every process visible to the $APP_NAME server account, including PID and the full command line. " +
                     "Returned values preserve operating-system commands without redaction or truncation. " +
                     "Use list pagination for the complete inventory, filter with a command substring, or show one PID. Input: " +
                     "{\"action\":\"list|filter|show\",\"offset\":0,\"pageSize\":50,\"pid\":1234,\"query\":\"java\"}.",
@@ -129,7 +130,7 @@ data class ProcessInventoryRequest(
 
 internal fun ProcessInventorySnapshot.toJson() =
     buildJsonObject {
-        put("runtimeScope", "visual-agent-$hostRole-host")
+        put("runtimeScope", "danny-$hostRole-host")
         put("hostRole", hostRole)
         put("action", action)
         put("offset", offset)

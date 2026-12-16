@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /** Starts one pending or cancelled todo through the autonomous coordinator. */
 fun AgentManager.startTodo(todoId: String): Boolean = autonomyOps.startTodo(todoId)

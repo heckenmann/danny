@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolSettings
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsUpdate
+import de.heckenmann.danny.agent.tools.api.ToolSettings
+import de.heckenmann.danny.agent.tools.api.ToolSettingsPort
+import de.heckenmann.danny.agent.tools.api.ToolSettingsUpdate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

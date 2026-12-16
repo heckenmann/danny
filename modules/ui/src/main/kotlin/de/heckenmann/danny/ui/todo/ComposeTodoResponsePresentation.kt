@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -35,14 +35,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.ui.components.ComposeMarkdown
-import de.heckenmann.visualagent.ui.components.ComposeStreamingMarkdown
-import de.heckenmann.visualagent.ui.components.labelizeEnumName
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalPrimaryButton
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.ui.components.ComposeMarkdown
+import de.heckenmann.danny.ui.components.ComposeStreamingMarkdown
+import de.heckenmann.danny.ui.components.labelizeEnumName
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalPrimaryButton
 
 /** Maximum number of response lines rendered in a compact todo card. */
 internal const val TODO_RESPONSE_PREVIEW_MAX_LINES = 4
@@ -58,7 +58,7 @@ internal class TodoResponseState {
         private set
     var isStreaming: Boolean by mutableStateOf(false)
         private set
-    var attempts: List<de.heckenmann.visualagent.task.TaskAttemptResult> by mutableStateOf(emptyList())
+    var attempts: List<de.heckenmann.danny.task.TaskAttemptResult> by mutableStateOf(emptyList())
         private set
     var isReviewing: Boolean by mutableStateOf(false)
         private set
@@ -102,7 +102,7 @@ internal class TodoResponseState {
     fun hydrateOutput(
         response: String,
         restoredAgentId: String? = null,
-        restoredAttempts: List<de.heckenmann.visualagent.task.TaskAttemptResult> = emptyList(),
+        restoredAttempts: List<de.heckenmann.danny.task.TaskAttemptResult> = emptyList(),
     ) {
         text = response
         if (agentId == null) agentId = restoredAgentId
@@ -113,7 +113,7 @@ internal class TodoResponseState {
     fun restore(
         response: String,
         restoredAgentId: String? = null,
-        restoredAttempts: List<de.heckenmann.visualagent.task.TaskAttemptResult> = emptyList(),
+        restoredAttempts: List<de.heckenmann.danny.task.TaskAttemptResult> = emptyList(),
     ) {
         executionId = null
         agentId = restoredAgentId
@@ -210,7 +210,7 @@ internal fun TodoResponseOverlay(
     responseState: TodoResponseState,
     onDismiss: () -> Unit,
 ) {
-    val openArtifact = de.heckenmann.visualagent.ui.files.LocalOpenWorkspaceArtifact.current
+    val openArtifact = de.heckenmann.danny.ui.files.LocalOpenWorkspaceArtifact.current
     ModalDialogLayout(
         body = {
             Text(todo.description, style = MaterialTheme.typography.titleMedium)

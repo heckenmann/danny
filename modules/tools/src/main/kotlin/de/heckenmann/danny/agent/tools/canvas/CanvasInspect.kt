@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools.canvas
+package de.heckenmann.danny.agent.tools.canvas
 
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasRegion
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.failure
-import de.heckenmann.visualagent.model.ModelContinuationMedia
-import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.api.ToolCanvasRegion
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.failure
+import de.heckenmann.danny.model.ModelContinuationMedia
+import de.heckenmann.danny.model.ModelContinuationMediaCollector
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

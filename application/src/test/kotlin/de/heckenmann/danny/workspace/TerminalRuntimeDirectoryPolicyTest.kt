@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
@@ -20,7 +20,7 @@ class TerminalRuntimeDirectoryPolicyTest {
         val root = temporaryDirectory.toRealPath()
         val binaries = Files.createDirectory(root.resolve("bin"))
         val libraries = Files.createDirectory(root.resolve("lib"))
-        val data = Files.createDirectory(libraries.resolve("visual-agent"))
+        val data = Files.createDirectory(libraries.resolve("danny"))
         val dataChild = Files.createDirectory(data.resolve("private"))
         val configuredRoot = Files.createSymbolicLink(root.resolve("configured-data"), data)
         val libraryAlias = Files.createSymbolicLink(root.resolve("lib64"), libraries)
@@ -28,7 +28,7 @@ class TerminalRuntimeDirectoryPolicyTest {
         val outside = Files.createDirectory(root.resolve("private-data"))
         val outsideAlias = Files.createSymbolicLink(root.resolve("libexec"), outside)
         val missing = root.resolve("missing")
-        val policy = VisualAgentProtectedDirectoryPolicy(configuredRoot)
+        val policy = DannyProtectedDirectoryPolicy(configuredRoot)
 
         assertEquals(
             mapOf(binaries to binaries, binaryAlias to binaries),
@@ -39,8 +39,8 @@ class TerminalRuntimeDirectoryPolicyTest {
     @Test
     fun `runtime mounts resolve the data root when called and require it to exist`() {
         val libraries = Files.createDirectory(temporaryDirectory.resolve("lib"))
-        val data = libraries.resolve("visual-agent")
-        val policy = VisualAgentProtectedDirectoryPolicy(data)
+        val data = libraries.resolve("danny")
+        val policy = DannyProtectedDirectoryPolicy(data)
 
         assertFailsWith<NoSuchFileException> { policy.terminalRuntimeSources(listOf(libraries)) }
 

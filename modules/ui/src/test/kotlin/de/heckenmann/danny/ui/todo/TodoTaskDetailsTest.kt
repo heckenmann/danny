@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskCheckState
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskCriterion
-import de.heckenmann.visualagent.task.TaskObservation
-import de.heckenmann.visualagent.task.TaskOutcome
-import de.heckenmann.visualagent.task.WorkerHandoff
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskCheckState
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskCriterion
+import de.heckenmann.danny.task.TaskObservation
+import de.heckenmann.danny.task.TaskOutcome
+import de.heckenmann.danny.task.WorkerHandoff
 import org.junit.Rule
 import org.junit.Test
 

@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -22,13 +23,13 @@ import java.net.UnknownHostException
 @AgentTool
 class NetworkTracerouteTool(
     private val probe: TracerouteProbe,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Trace the route from the Visual Agent server to one host. Intermediate routers may not respond. " +
+                "Trace the route from the $APP_NAME server to one host. Intermediate routers may not respond. " +
                     "Input: {\"host\":\"example.org\",\"family\":\"auto\",\"maxHops\":20,\"timeoutSeconds\":30}.",
             input = networkTracerouteToolInput,
         )

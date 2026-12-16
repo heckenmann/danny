@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsEnabled
@@ -8,14 +8,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
-import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
-import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.protocol.MainAgentMemoryUpdate
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.settings.agent.AgentSettingsPage
-import de.heckenmann.visualagent.ui.settings.agent.MainAgentMemoryEditor
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsPageDraft
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.MainAgentMemoryUpdate
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.settings.agent.AgentSettingsPage
+import de.heckenmann.danny.ui.settings.agent.MainAgentMemoryEditor
+import de.heckenmann.danny.ui.settings.navigation.SettingsPageDraft
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

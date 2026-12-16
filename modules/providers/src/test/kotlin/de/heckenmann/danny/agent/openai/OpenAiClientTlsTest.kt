@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.openai
+package de.heckenmann.danny.agent.openai
 
-import de.heckenmann.visualagent.agent.TestProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.TestToolRegistry
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.TestProviderRuntimeConfig
+import de.heckenmann.danny.agent.TestToolRegistry
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
 import org.junit.jupiter.api.Test
 import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomizer
 import org.springframework.ai.openai.http.okhttp.SpringAiOpenAiHttpClient

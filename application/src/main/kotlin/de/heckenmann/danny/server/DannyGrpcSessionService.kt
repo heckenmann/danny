@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.ProtocolVersion
-import de.heckenmann.visualagent.protocol.v1.CancelRequest
-import de.heckenmann.visualagent.protocol.v1.ClientFrame
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
-import de.heckenmann.visualagent.protocol.v1.VisualAgentSessionServiceGrpc
+import de.heckenmann.danny.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.ProtocolVersion
+import de.heckenmann.danny.protocol.v1.CancelRequest
+import de.heckenmann.danny.protocol.v1.ClientFrame
+import de.heckenmann.danny.protocol.v1.DannySessionServiceGrpc
+import de.heckenmann.danny.protocol.v1.ServerFrame
 import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -20,9 +20,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Bridges one bidirectional protocol session to the application services. */
 @Component
-class VisualAgentGrpcSessionService(
+class DannyGrpcSessionService(
     private val conversationPort: ConversationPort,
-) : VisualAgentSessionServiceGrpc.VisualAgentSessionServiceImplBase() {
+) : DannySessionServiceGrpc.DannySessionServiceImplBase() {
     override fun openSession(responseObserver: StreamObserver<ServerFrame>): StreamObserver<ClientFrame> {
         val session = Session(responseObserver)
         return object : StreamObserver<ClientFrame> {

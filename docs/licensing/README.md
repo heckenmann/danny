@@ -1,6 +1,6 @@
 # Release Materials
 
-Issue #410 tracks license notices and source materials shipped with Visual Agent.
+Issue #410 tracks license notices and source materials shipped with Danny.
 The project reuses Gradle License Report for dependency metadata and packages
 original notices with the application. The legal archive contains recipient-facing
 license materials; the corresponding-sources archive contains collected source and
@@ -35,7 +35,7 @@ duplicated in a manual release-approval file.
 
 `./gradlew :desktop:prepareRuntimeLegalMaterials` collects original source-JDK
 legal files and vendor readme/notice files into the native application resources.
-The project MIT license is separate under `legal/visual-agent`. The native
+The project MIT license is separate under `legal/danny`. The native
 distribution retains these files before signing; signed bundles are not patched
 after packaging. Runtime provenance is recorded outside signed application
 bundles. These measures preserve notices and build evidence but do not establish

@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.model.ToolLiveState
-import de.heckenmann.visualagent.todo.TodoEventBus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.model.ToolLiveState
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.mockk
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -19,13 +19,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerToolHistoryPersistenceTest {
     @Test
     fun `tool lifecycle updates one child row and preserves parent through paging and restart`() {
-        val tempDb = createTempDirectory("visual-agent-turn-history-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-turn-history-test").resolve("history.db").toString()
         val db1 =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val bus = ToolEventBus()
         val manager1 =
@@ -96,7 +96,7 @@ class AgentManagerToolHistoryPersistenceTest {
         db1.close()
 
         val db2 =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val manager2 =
             AgentManager(db2, mockk(relaxed = true), AgentToolConfigService(db2), ToolEventBus(), TodoEventBus(), AppConfigBean(db2))
@@ -112,9 +112,9 @@ class AgentManagerToolHistoryPersistenceTest {
 
     @Test
     fun `finished tool call is persisted in conversation history with metadata`() {
-        val tempDb = createTempDirectory("visual-agent-tool-history-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-tool-history-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -131,7 +131,7 @@ class AgentManagerToolHistoryPersistenceTest {
                 inputJson = """{"action":"list"}""",
                 context = mapOf("sessionId" to "main", "batchId" to "batch-42", "batchSequence" to 2),
                 result =
-                    de.heckenmann.visualagent.agent.tools.api
+                    de.heckenmann.danny.agent.tools.api
                         .ToolResult(toolId = "todos", success = true, content = "- [PENDING] A"),
                 startedAtUtc = now,
                 finishedAtUtc = now,
@@ -156,9 +156,9 @@ class AgentManagerToolHistoryPersistenceTest {
 
     @Test
     fun `tool timeout and cancellation statuses keep their explicit parent relationship`() {
-        val tempDb = createTempDirectory("visual-agent-tool-failure-history-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-tool-failure-history-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val manager = AgentManager(db, mockk(relaxed = true), AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
         val parentId = UUID.randomUUID().toString()
@@ -206,9 +206,9 @@ class AgentManagerToolHistoryPersistenceTest {
 
     @Test
     fun `persisted tool call is loaded again after manager restart`() {
-        val tempDb = createTempDirectory("visual-agent-tool-history-restart-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-tool-history-restart-test").resolve("history.db").toString()
         val db1 =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider1 = mockk<LLMProvider>(relaxed = true)
         val manager1 = AgentManager(db1, provider1, AgentToolConfigService(db1), ToolEventBus(), TodoEventBus(), AppConfigBean(db1))
@@ -221,7 +221,7 @@ class AgentManagerToolHistoryPersistenceTest {
                 inputJson = """{"action":"list"}""",
                 context = mapOf("sessionId" to "main"),
                 result =
-                    de.heckenmann.visualagent.agent.tools.api.ToolResult(
+                    de.heckenmann.danny.agent.tools.api.ToolResult(
                         toolId = "todos",
                         success = true,
                         content = "- [IN_PROGRESS] Example",
@@ -234,7 +234,7 @@ class AgentManagerToolHistoryPersistenceTest {
         db1.close()
 
         val db2 =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider2 = mockk<LLMProvider>(relaxed = true)
         val manager2 = AgentManager(db2, provider2, AgentToolConfigService(db2), ToolEventBus(), TodoEventBus(), AppConfigBean(db2))

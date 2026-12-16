@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.config.ServerDataPathResolver
+import de.heckenmann.danny.config.ServerDataPathResolver
 import io.r2dbc.spi.ConnectionFactories
 import io.r2dbc.spi.ConnectionFactory
 import io.r2dbc.spi.ConnectionFactoryOptions
@@ -86,7 +86,7 @@ internal class KnowledgePersistenceConfig {
                 .builder()
                 .option(ConnectionFactoryOptions.DRIVER, "h2")
                 .option(ConnectionFactoryOptions.PROTOCOL, "mem")
-                .option(ConnectionFactoryOptions.DATABASE, memoryName.ifBlank { "visual-agent" })
+                .option(ConnectionFactoryOptions.DATABASE, memoryName.ifBlank { "danny" })
                 .option(ConnectionFactoryOptions.USER, credentials.user)
                 .option(ConnectionFactoryOptions.PASSWORD, credentials.password)
                 .option(Option.valueOf("options"), "DB_CLOSE_DELAY=-1")
@@ -140,7 +140,7 @@ internal class KnowledgePersistenceConfig {
                     .substringAfter("jdbc:h2:mem:")
                     .substringBefore(';')
                     .trim()
-                    .ifBlank { "visual-agent" }
+                    .ifBlank { "danny" }
             return "jdbc:h2:mem:$memoryName;DB_CLOSE_DELAY=-1"
         }
         val configuredPath =
@@ -155,7 +155,7 @@ internal class KnowledgePersistenceConfig {
     }
 
     private companion object {
-        const val DATABASE_FILE = "visual-agent"
+        const val DATABASE_FILE = "danny"
     }
 }
 

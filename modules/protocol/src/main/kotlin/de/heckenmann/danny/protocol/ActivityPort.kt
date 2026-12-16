@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.model.ToolLiveState
 import kotlinx.serialization.Serializable
 
 /** Application activity events translated for the presentation layer. */

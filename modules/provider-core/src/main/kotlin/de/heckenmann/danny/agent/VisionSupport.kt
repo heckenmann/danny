@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import org.springframework.ai.content.Media
 import org.springframework.core.io.ByteArrayResource

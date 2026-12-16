@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasSnapshot
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals

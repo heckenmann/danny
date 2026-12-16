@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.error
+package de.heckenmann.danny.error
 
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingError
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.provider.ProviderUserFacingError
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

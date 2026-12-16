@@ -30,9 +30,9 @@ The workspace starts with actionable UX improvement tasks.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.UxSeedTasks`
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator.seedUxTodos`
-- `de.heckenmann.visualagent.agent.AgentManager.seedUxTodos`
+- `de.heckenmann.danny.orchestration.UxSeedTasks`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator.seedUxTodos`
+- `de.heckenmann.danny.agent.AgentManager.seedUxTodos`
 
 ## Acceptance Criteria
 

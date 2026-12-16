@@ -32,9 +32,9 @@ The user can chat through OpenAI-compatible model endpoints.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.openai.OpenAiClient`
-- `de.heckenmann.visualagent.agent.openai.OpenAiEndpointNormalizer`
-- `de.heckenmann.visualagent.agent.openai.OpenAiPromptFactory`
+- `de.heckenmann.danny.agent.openai.OpenAiClient`
+- `de.heckenmann.danny.agent.openai.OpenAiEndpointNormalizer`
+- `de.heckenmann.danny.agent.openai.OpenAiPromptFactory`
 
 ## Acceptance Criteria
 

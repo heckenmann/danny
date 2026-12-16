@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.Message
+import de.heckenmann.danny.agent.Message
 
 /**
  * Immutable page of persisted conversation messages.

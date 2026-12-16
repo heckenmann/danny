@@ -1,20 +1,21 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 
 /**
- * Exposes packaged Visual Agent use-case documents to enabled model calls.
+ * Exposes packaged Danny use-case documents to enabled model calls.
  *
  * Use cases: UC-0000067.
  */
 @AgentTool
-class UseCaseTool : VisualAgentTool {
+class UseCaseTool : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId(TOOL_ID),
@@ -49,7 +50,7 @@ class UseCaseTool : VisualAgentTool {
         val documents = loadDocuments().take(limit.coerceIn(1, MAX_RESULTS))
         val content =
             buildString {
-                appendLine("# Visual Agent Use Cases")
+                appendLine("# $APP_NAME Use Cases")
                 documents.forEach { document ->
                     appendLine("- ${document.id}: ${document.title} (`${document.fileName}`)")
                 }
@@ -187,7 +188,7 @@ class UseCaseTool : VisualAgentTool {
         val USE_CASE_FILE_REGEX = Regex("""uc_\d{7}_[a-z0-9_]+\.md""")
 
         fun useCaseToolDescription(): String =
-            "List, show, and search packaged Visual Agent use-case documents. Actions:\n" +
+            "List, show, and search packaged $APP_NAME use-case documents. Actions:\n" +
                 "- list: {\"action\":\"list\",\"limit\":100}. Lists all use cases with ID and title.\n" +
                 "- show: {\"action\":\"show\",\"id\":\"UC-0000067\"} or " +
                 "{\"action\":\"show\",\"file\":\"uc_0000067_query_use_case_catalog.md\"}. Shows full use case content.\n" +

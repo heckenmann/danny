@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
-import de.heckenmann.visualagent.canvas.withCanvasService
-import de.heckenmann.visualagent.server.SpringCanvasPort
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.canvas.withCanvasService
+import de.heckenmann.danny.server.SpringCanvasPort
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -112,7 +112,7 @@ class CanvasParityTest {
             service.requestView("zoomIn", 0.0, 0.0)
             val pending = service.requestView("panBy", 1.0, 2.0)
             val view =
-                de.heckenmann.visualagent.protocol
+                de.heckenmann.danny.protocol
                     .CanvasViewState(pending.viewGeneration, 1, 1.25f, 4f, 5f, false, "PAN")
             assertTrue(desktop.reportView(view))
             val current = desktop.snapshot()

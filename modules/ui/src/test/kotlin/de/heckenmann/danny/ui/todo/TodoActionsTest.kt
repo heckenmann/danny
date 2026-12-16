@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
-import de.heckenmann.visualagent.ui.modal.ComposeInfoModal
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.modal.ComposeInfoModal
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.channels.Channel

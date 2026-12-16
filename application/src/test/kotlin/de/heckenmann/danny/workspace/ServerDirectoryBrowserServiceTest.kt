@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import org.junit.jupiter.api.Test
 import java.util.UUID

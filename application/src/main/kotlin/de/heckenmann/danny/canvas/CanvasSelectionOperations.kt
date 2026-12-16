@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasSelectionAction
-import de.heckenmann.visualagent.protocol.CanvasSelectionOperation
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasSelectionAction
+import de.heckenmann.danny.protocol.CanvasSelectionOperation
 import java.util.UUID
 
 internal fun InMemoryCanvasService.applyCanvasSelectionOperation(edit: CanvasEdit): CanvasSnapshot {

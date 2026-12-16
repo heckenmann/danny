@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
-import de.heckenmann.visualagent.model.capabilityKey
+import de.heckenmann.danny.model.capabilityKey
 
 /** Merges discovered model metadata without losing user-configured model settings. */
 fun List<ProviderModelConfig>.mergeWithExisting(existing: Map<String, ProviderModelConfig>): List<ProviderModelConfig> =

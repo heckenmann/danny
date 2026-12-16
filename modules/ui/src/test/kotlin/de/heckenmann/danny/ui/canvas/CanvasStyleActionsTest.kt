@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
@@ -9,9 +9,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.CanvasStackingAction
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasStackingAction
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

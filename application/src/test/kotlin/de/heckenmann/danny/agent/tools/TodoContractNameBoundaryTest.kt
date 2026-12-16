@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolTodo
-import de.heckenmann.visualagent.agent.tools.api.ToolTodoCreation
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskOutcome
-import de.heckenmann.visualagent.task.TaskToolObservation
-import de.heckenmann.visualagent.task.WorkerHandoff
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolTodo
+import de.heckenmann.danny.agent.tools.api.ToolTodoCreation
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskOutcome
+import de.heckenmann.danny.task.TaskToolObservation
+import de.heckenmann.danny.task.WorkerHandoff
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -26,7 +26,7 @@ class TodoContractNameBoundaryTest {
     @Test
     fun `todo tool persists ids and returns function names for contracts and attempt evidence`() {
         val workspace =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("workspace:file"), "workspace_file", "Workspace", "{}")
 
                 override fun execute(

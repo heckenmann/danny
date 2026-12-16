@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.modal
+package de.heckenmann.danny.ui.modal
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.saveActionButton
+import de.heckenmann.danny.ui.components.saveActionButton
 
 /** Renders the standard secondary text action used in every modal title bar and footer. */
 @Composable

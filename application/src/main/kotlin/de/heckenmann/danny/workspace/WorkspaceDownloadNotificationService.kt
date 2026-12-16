@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.protocol.DownloadActivity
-import de.heckenmann.visualagent.protocol.DownloadActivityStatus
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.DownloadActivityStatus
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.springframework.beans.factory.DisposableBean

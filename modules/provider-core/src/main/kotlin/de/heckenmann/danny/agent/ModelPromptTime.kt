@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import java.time.Clock
 import java.time.OffsetDateTime

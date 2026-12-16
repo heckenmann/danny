@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationResult
-import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationTarget
+import de.heckenmann.danny.agent.provider.ProviderAuthorizationResult
+import de.heckenmann.danny.agent.provider.ProviderAuthorizationTarget
 import reactor.core.Disposable
 import reactor.core.publisher.Sinks
 import reactor.netty.DisposableServer

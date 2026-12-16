@@ -1,21 +1,21 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelParameters
-import de.heckenmann.visualagent.agent.conversation.ConversationCompletionEventBus
-import de.heckenmann.visualagent.agent.text.ThinkingMarkup
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.ConversationRecord
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.ConversationSuggestionRequest
-import de.heckenmann.visualagent.protocol.ConversationSuggestionResult
-import de.heckenmann.visualagent.protocol.MAX_QUESTION_LENGTH
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelParameters
+import de.heckenmann.danny.agent.conversation.ConversationCompletionEventBus
+import de.heckenmann.danny.agent.text.ThinkingMarkup
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.ConversationRecord
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.ConversationSuggestionRequest
+import de.heckenmann.danny.protocol.ConversationSuggestionResult
+import de.heckenmann.danny.protocol.MAX_QUESTION_LENGTH
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.withContext
@@ -24,7 +24,7 @@ import kotlinx.serialization.json.Json
 import org.springframework.stereotype.Component
 import java.text.Normalizer
 import java.util.Locale
-import de.heckenmann.visualagent.agent.CancellationToken as ApplicationCancellationToken
+import de.heckenmann.danny.agent.CancellationToken as ApplicationCancellationToken
 
 /** Server-side adapter for non-persistent, tool-less follow-up question generation. */
 @Component

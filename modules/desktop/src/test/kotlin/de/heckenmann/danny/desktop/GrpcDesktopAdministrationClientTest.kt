@@ -1,20 +1,20 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
-import de.heckenmann.visualagent.protocol.DirectoryGrantView
-import de.heckenmann.visualagent.protocol.TerminalConsentPort
-import de.heckenmann.visualagent.protocol.TerminalConsentSnapshot
-import de.heckenmann.visualagent.protocol.TrustedCertificate
-import de.heckenmann.visualagent.server.GrpcDesktopAdministrationService
-import de.heckenmann.visualagent.server.GrpcDesktopDirectoryGrantAdministrationService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.protocol.DirectoryGrantView
+import de.heckenmann.danny.protocol.TerminalConsentPort
+import de.heckenmann.danny.protocol.TerminalConsentSnapshot
+import de.heckenmann.danny.protocol.TrustedCertificate
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopAdministrationService
+import de.heckenmann.danny.server.GrpcDesktopDirectoryGrantAdministrationService
 import io.grpc.StatusRuntimeException
 import io.mockk.every
 import io.mockk.mockk
@@ -59,8 +59,8 @@ class GrpcDesktopAdministrationClientTest {
             every { capabilities.prepareDirectoryGrant("/fixture", DirectoryAccessMode.READ_ONLY) } returns registration
             every { grants.addClientGrant(registration, "Folder", DirectoryAccessMode.READ_ONLY) } returns grant
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

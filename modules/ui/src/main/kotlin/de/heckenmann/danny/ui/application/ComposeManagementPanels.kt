@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,23 +17,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.status.PanelStatus
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.status.PanelStatus
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 import kotlinx.coroutines.launch
 
 /**

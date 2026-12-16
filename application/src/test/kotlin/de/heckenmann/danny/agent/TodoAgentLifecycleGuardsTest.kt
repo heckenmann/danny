@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.testsupport.DatabaseTest
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.testsupport.DatabaseTest
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoStatus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred

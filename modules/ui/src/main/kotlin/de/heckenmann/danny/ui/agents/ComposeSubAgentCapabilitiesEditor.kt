@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.agents
+package de.heckenmann.danny.ui.agents
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
@@ -8,13 +8,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.PanelCheckbox
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
-import de.heckenmann.visualagent.ui.settings.selectableModels
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.PanelCheckbox
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
+import de.heckenmann.danny.ui.settings.selectableModels
 
 /** Specialized capabilities that may be enabled independently of the mandatory CHAT capability. */
 internal val SPECIALIZED_MODEL_CAPABILITIES =

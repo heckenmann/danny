@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.openai.errors.OpenAIInvalidDataException
 import com.openai.errors.OpenAIIoException
 import com.openai.errors.OpenAIServiceException
 import com.openai.errors.SseException
-import de.heckenmann.visualagent.agent.ContextWindowExceededException
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingError
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.ContextWindowExceededException
+import de.heckenmann.danny.agent.provider.ProviderUserFacingError
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
 import org.springframework.ai.openai.responses.OpenAiResponsesException
 import org.springframework.security.oauth2.core.OAuth2AuthorizationException
 import org.springframework.security.oauth2.jwt.JwtException

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.model.ToolLiveState
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
+import de.heckenmann.danny.model.ToolLiveState
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ScrollableColumn
 
 /** Compact text has visual line limits; expansion exposes only the entries actually retained by the runtime. */
 @Composable

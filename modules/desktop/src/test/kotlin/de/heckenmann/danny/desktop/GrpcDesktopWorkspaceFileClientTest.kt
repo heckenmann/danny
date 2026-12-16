@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.WorkspaceDirectoryDeletion
-import de.heckenmann.visualagent.protocol.WorkspaceFile
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.server.GrpcDesktopWorkspaceFileService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
+import de.heckenmann.danny.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopWorkspaceFileService
 import io.grpc.StatusRuntimeException
 import io.mockk.every
 import io.mockk.mockk
@@ -51,8 +51,8 @@ class GrpcDesktopWorkspaceFileClientTest {
                 publish.complete(firstArg())
                 AutoCloseable { closed.complete(Unit) }
             }
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

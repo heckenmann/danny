@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.modal
+package de.heckenmann.danny.ui.modal
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing

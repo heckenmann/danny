@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -6,7 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.model.ToolLiveSeries
+import de.heckenmann.danny.model.ToolLiveSeries
 
 /** Accessible numeric-series presentation using Material text instead of a custom chart engine. */
 @Composable

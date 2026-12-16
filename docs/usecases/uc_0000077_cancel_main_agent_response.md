@@ -34,14 +34,14 @@ The user regains control immediately and the conversation keeps whatever the mod
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.CancellationToken`
-- `de.heckenmann.visualagent.agent.AgentManager.streamMessage`
-- `de.heckenmann.visualagent.agent.conversation.AgentManagerConversationOps.streamMessage`
-- `de.heckenmann.visualagent.agent.OllamaClient`
-- `de.heckenmann.visualagent.agent.openai.OpenAiClient`
-- `de.heckenmann.visualagent.agent.ToolCallingLoop`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.ConversationInputArea`
+- `de.heckenmann.danny.agent.CancellationToken`
+- `de.heckenmann.danny.agent.AgentManager.streamMessage`
+- `de.heckenmann.danny.agent.conversation.AgentManagerConversationOps.streamMessage`
+- `de.heckenmann.danny.agent.OllamaClient`
+- `de.heckenmann.danny.agent.openai.OpenAiClient`
+- `de.heckenmann.danny.agent.ToolCallingLoop`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.ConversationInputArea`
 
 ## Acceptance Criteria
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -12,7 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationMessage
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

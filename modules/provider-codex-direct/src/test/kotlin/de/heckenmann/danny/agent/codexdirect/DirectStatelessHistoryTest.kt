@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelPromptTime
-import de.heckenmann.visualagent.agent.ProviderReplayCodec
-import de.heckenmann.visualagent.agent.ReactiveResponsesToolLoop
-import de.heckenmann.visualagent.agent.metrics.ResponsesExecutionMetrics
-import de.heckenmann.visualagent.agent.openai.OpenAiPromptFactory
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelPromptTime
+import de.heckenmann.danny.agent.ProviderReplayCodec
+import de.heckenmann.danny.agent.ReactiveResponsesToolLoop
+import de.heckenmann.danny.agent.metrics.ResponsesExecutionMetrics
+import de.heckenmann.danny.agent.openai.OpenAiPromptFactory
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.every
 import io.mockk.mockk
@@ -111,8 +111,8 @@ class DirectStatelessHistoryTest {
                         .verifyComplete()
                 }
                 assertEquals(2, fixture.requests.size)
-                assertEquals(20.0, metrics.get("visualagent.responses.input.tokens").counter().count())
-                assertEquals(8.0, metrics.get("visualagent.responses.cached.input.tokens").counter().count())
+                assertEquals(20.0, metrics.get("danny.responses.input.tokens").counter().count())
+                assertEquals(8.0, metrics.get("danny.responses.cached.input.tokens").counter().count())
                 fixture.requests.forEach { body ->
                     val json = Json.parseToJsonElement(body).jsonObject
                     assertEquals("false", json.getValue("store").jsonPrimitive.content)

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import org.junit.jupiter.api.Test
 import java.util.concurrent.Callable

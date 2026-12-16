@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasChangeActor
+import de.heckenmann.danny.protocol.CanvasChangeActor
 import org.springframework.stereotype.Component
 
 /** Supplies trusted origin metadata around synchronous application boundary calls. */

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.stereotype.Component

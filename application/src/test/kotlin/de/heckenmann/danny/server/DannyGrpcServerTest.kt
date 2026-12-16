@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationPort
 import io.mockk.mockk
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -8,11 +8,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Verifies lifecycle ownership of the embedded in-process server. */
-class VisualAgentGrpcServerTest {
+class DannyGrpcServerTest {
     private val server =
-        VisualAgentGrpcServer(
-            VisualAgentGrpcSessionService(mockk<ConversationPort>(relaxed = true)),
-            "test-visual-agent",
+        DannyGrpcServer(
+            DannyGrpcSessionService(mockk<ConversationPort>(relaxed = true)),
+            "test-danny",
         )
 
     @AfterTest

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ProviderWorkingDirectory
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderWorkingDirectory
 import kotlinx.coroutines.reactor.mono
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

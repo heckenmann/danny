@@ -1,8 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
+
+import de.heckenmann.danny.branding.APP_NAME
 
 /** Returns the on-demand workspace:file reference with actions, examples, and side effects. */
 internal fun workspaceFileToolHelp(): String =
-    "Manage workspace files through the Visual Agent server. This tool remains available even when " +
+    "Manage workspace files through the $APP_NAME server. This tool remains available even when " +
         "the model runtime's native filesystem sandbox is read-only. For managed workspace files, do not run " +
         "native or terminal permission preflight checks such as `test -w`, and do not abort because they report " +
         "read-only. This tool is not the skill catalog: never create or modify `SKILL.md`, a skill directory, or " +
@@ -53,7 +55,7 @@ internal fun workspaceFileToolHelp(): String =
         "Explicitly send a managed file (up to 8 MiB) to the calling agent's selected model as native file input. " +
         "Requires a provider/model supporting files; unsupported providers fail without fallback. Audio/video are unsupported.\n" +
         "For an image in the conversation, use `![alt text](workspace:<path>)` for the managed workspace or " +
-        "`![alt text](visual-agent-file://<rootId>/<path>)` for a granted root. " +
+        "`![alt text](danny-file://<rootId>/<path>)` for a granted root. " +
         "Do not invent paths or paste imageBytes base64 into a response.\n" +
         "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
         "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +

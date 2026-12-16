@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.metrics.ResponsesExecutionMetrics
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.metrics.ResponsesExecutionMetrics
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
 import org.springframework.ai.chat.metadata.Usage
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.model.MessageAggregator
@@ -86,7 +86,7 @@ class ReactiveResponsesToolLoop(
                     aggregated::set,
                 ).index()
                 .map { indexed ->
-                    indexed.t2.toVisualAgentResponse(
+                    indexed.t2.toDannyResponse(
                         requestId = request.metadata["requestId"]?.toString(),
                         round = round,
                         sequence = indexed.t1.toInt(),

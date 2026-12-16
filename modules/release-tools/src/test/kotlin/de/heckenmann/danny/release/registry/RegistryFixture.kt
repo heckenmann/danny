@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.release.registry
+package de.heckenmann.danny.release.registry
 
-import de.heckenmann.visualagent.release.EvidenceJson
-import de.heckenmann.visualagent.release.SupplementalEvidence
-import de.heckenmann.visualagent.release.text
+import de.heckenmann.danny.release.EvidenceJson
+import de.heckenmann.danny.release.SupplementalEvidence
+import de.heckenmann.danny.release.text
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

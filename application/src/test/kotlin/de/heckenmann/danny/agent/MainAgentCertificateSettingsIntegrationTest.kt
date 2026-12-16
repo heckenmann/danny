@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.VisualAgentApplication
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.server.SpringAgentPort
+import de.heckenmann.danny.DannyApplication
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.server.SpringAgentPort
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -27,11 +27,11 @@ class MainAgentCertificateSettingsIntegrationTest {
 
     @Test
     fun `desktop approval enables real managed certificate callbacks without terminal`() {
-        SpringApplicationBuilder(VisualAgentApplication::class.java)
+        SpringApplicationBuilder(DannyApplication::class.java)
             .web(WebApplicationType.NONE)
             .properties(
-                "visual-agent.ui.enabled=false",
-                "visual-agent.db.path=$temporaryDirectory/database",
+                "danny.ui.enabled=false",
+                "danny.db.path=$temporaryDirectory/database",
                 "spring.main.lazy-initialization=true",
             ).run()
             .use { context ->

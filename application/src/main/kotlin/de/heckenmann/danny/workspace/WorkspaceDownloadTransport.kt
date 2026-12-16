@@ -1,6 +1,8 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.apache.commons.net.ftp.FTP
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPReply
@@ -102,7 +104,7 @@ class WorkspaceDownloadTransport(
             require(FTPReply.isPositiveCompletion(client.replyCode)) { "FTP server rejected the connection" }
             client.enterLocalPassiveMode()
             client.setFileType(FTP.BINARY_FILE_TYPE)
-            require(client.login("anonymous", "anonymous@visual-agent.invalid")) { "FTP authentication failed" }
+            require(client.login("anonymous", "anonymous@danny.invalid")) { "FTP authentication failed" }
             val input = client.retrieveFileStream(source.path) ?: throw IOException("FTP file was not found")
             input.use { stream ->
                 Files.newOutputStream(destination).use { output ->
@@ -159,7 +161,7 @@ class WorkspaceDownloadTransport(
         const val DEFAULT_SSH_PORT = 22
         const val HTTP_CONNECT_TIMEOUT_MILLIS = 5_000
         const val TRANSFER_TIMEOUT_MILLIS = 15_000
-        const val USER_AGENT = "VisualAgent/0.1 (https://github.com/heckenmann/visual-agent)"
+        const val USER_AGENT = "$APP_NAME/0.1 (${ProjectMetadata.REPOSITORY_URL})"
     }
 }
 

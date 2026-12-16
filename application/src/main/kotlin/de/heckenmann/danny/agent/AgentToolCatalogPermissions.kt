@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.ToolId
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.ToolId
 
 /** Builds the list of eligible existing sub-agents for each registered tool, not a permission grant. */
 internal fun AgentToolConfigService.catalogWorkers(

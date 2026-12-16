@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.model.DEFAULT_MAX_AGENT_TURNS
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.model.DEFAULT_MAX_AGENT_TURNS
 import org.springframework.ai.tool.ToolCallback
 import reactor.core.publisher.Mono
 import java.nio.file.Path
@@ -142,14 +142,14 @@ interface ProviderToolCallbacks {
      * @return Handle clearing the correlation after execution
      */
     fun bindToolCallRound(
-        toolCalls: List<de.heckenmann.visualagent.agent.ProviderToolCall>,
+        toolCalls: List<de.heckenmann.danny.agent.ProviderToolCall>,
         round: Int,
         parentAssistantTurnId: String? = null,
     ): AutoCloseable = AutoCloseable {}
 
     /** Executes an ordered native call group with immutable child correlation, when supported. */
     fun executeToolCallRound(
-        toolCalls: List<de.heckenmann.visualagent.agent.ProviderToolCall>,
+        toolCalls: List<de.heckenmann.danny.agent.ProviderToolCall>,
         round: Int,
         parentAssistantTurnId: String?,
         enabledFunctionNames: Set<String>,
@@ -158,7 +158,7 @@ interface ProviderToolCallbacks {
 
     /** Persists visible assistant prose for a tool-calling turn before its tools execute. */
     fun recordAssistantToolTurn(
-        turn: de.heckenmann.visualagent.agent.ProviderTurnResponse,
+        turn: de.heckenmann.danny.agent.ProviderTurnResponse,
         context: Map<String, Any>,
     ): String? = null
 }

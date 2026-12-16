@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelPromptTime
-import de.heckenmann.visualagent.agent.ProviderFinishReason
-import de.heckenmann.visualagent.agent.ResponseSchema
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelPromptTime
+import de.heckenmann.danny.agent.ProviderFinishReason
+import de.heckenmann.danny.agent.ResponseSchema
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import io.mockk.mockk
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.runBlocking

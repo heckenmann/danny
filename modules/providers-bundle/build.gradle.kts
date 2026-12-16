@@ -2,8 +2,8 @@ plugins {
     `java-library`
 }
 
-group = "de.heckenmann.visualagent"
-version = libs.versions.visual.agent.get()
+group = "de.heckenmann.danny"
+version = libs.versions.danny.get()
 
 repositories {
     mavenCentral()

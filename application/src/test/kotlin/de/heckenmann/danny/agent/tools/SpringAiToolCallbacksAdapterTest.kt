@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
 import io.mockk.mockk
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -13,7 +13,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.agent.ToolId as ProviderToolId
+import de.heckenmann.danny.agent.ToolId as ProviderToolId
 
 /** Verifies provider callback execution through the registry's function-name contract. */
 class SpringAiToolCallbacksAdapterTest {
@@ -42,7 +42,7 @@ class SpringAiToolCallbacksAdapterTest {
     @Test
     fun `does not inject globally disabled tool help into provider callbacks`() {
         val regularTool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("workspace:file"), "workspace_file", "Reads files", "{}")
 
                 override fun execute(
@@ -61,7 +61,7 @@ class SpringAiToolCallbacksAdapterTest {
     @Test
     fun `batch callback requires an eligible enabled sibling and respects disabled policy`() {
         val read =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Read", "{}")
 
                 override fun execute(
@@ -114,7 +114,7 @@ class SpringAiToolCallbacksAdapterTest {
     fun `structured agent list callback executes the matching internal tool`() {
         var executions = 0
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("agent:list"), "agent_list", "Lists agents", "{}")
 
                 override fun execute(

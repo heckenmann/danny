@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 /** Request-scoped capability for server tools to ask the desktop client for diagnostics on demand. */
 interface ClientDataRequester {

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.metrics
+package de.heckenmann.danny.agent.metrics
 
 import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.ai.chat.metadata.Usage
@@ -20,8 +20,8 @@ class ResponsesExecutionMetrics(
         val input = usage.promptTokens
         val cached = usage.cacheReadInputTokens ?: return
         if (input < 0 || cached < 0 || cached > input.toLong()) return
-        meters.counter("visualagent.responses.input.tokens").increment(input.toDouble())
-        meters.counter("visualagent.responses.cached.input.tokens").increment(cached.toDouble())
+        meters.counter("danny.responses.input.tokens").increment(input.toDouble())
+        meters.counter("danny.responses.cached.input.tokens").increment(cached.toDouble())
     }
 
     /** Measures one native model stream independently of later tool execution or continuations. */
@@ -38,13 +38,13 @@ class ResponsesExecutionMetrics(
                             ?.isNotEmpty() == true &&
                         first.compareAndSet(false, true)
                     ) {
-                        meters.timer("visualagent.responses.model.first.text").record(
+                        meters.timer("danny.responses.model.first.text").record(
                             meters.config().clock().monotonicTime() - start,
                             TimeUnit.NANOSECONDS,
                         )
                     }
                 }.doFinally { signal ->
-                    meters.timer("visualagent.responses.model.round", "termination", signal.name).record(
+                    meters.timer("danny.responses.model.round", "termination", signal.name).record(
                         meters.config().clock().monotonicTime() - start,
                         TimeUnit.NANOSECONDS,
                     )
@@ -58,7 +58,7 @@ class ResponsesExecutionMetrics(
         return Mono.defer {
             val start = meters.config().clock().monotonicTime()
             source.doFinally { signal ->
-                meters.timer("visualagent.responses.tools.round", "termination", signal.name).record(
+                meters.timer("danny.responses.tools.round", "termination", signal.name).record(
                     meters.config().clock().monotonicTime() - start,
                     TimeUnit.NANOSECONDS,
                 )

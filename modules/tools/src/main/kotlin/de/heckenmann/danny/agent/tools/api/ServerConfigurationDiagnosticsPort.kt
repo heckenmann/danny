@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.api
+package de.heckenmann.danny.agent.tools.api
 
 /** Sanitized view of the active provider profile and model. */
 data class ProviderConfigurationDiagnostic(

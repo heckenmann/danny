@@ -1,25 +1,25 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ConversationOpsProvider
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentExecutionControl
-import de.heckenmann.visualagent.agent.SubAgentJobScheduler
-import de.heckenmann.visualagent.agent.SubAgentOpsProvider
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
-import de.heckenmann.visualagent.error.ErrorMessageMapper
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoApproval
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoTerminalReason
-import de.heckenmann.visualagent.todo.getByIdReactive
-import de.heckenmann.visualagent.todo.transitionReactive
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ConversationOpsProvider
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentExecutionControl
+import de.heckenmann.danny.agent.SubAgentJobScheduler
+import de.heckenmann.danny.agent.SubAgentOpsProvider
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.error.ErrorMessageMapper
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoApproval
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoTerminalReason
+import de.heckenmann.danny.todo.getByIdReactive
+import de.heckenmann.danny.todo.transitionReactive
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
 import reactor.core.publisher.Sinks
@@ -51,7 +51,7 @@ internal class AutonomousTodoProcessor(
     private val conversationRequestId: String? = null,
     private val retryDelay: (Long) -> Mono<Void>,
     private val toolScopes: () -> ToolExecutionScope = ::ToolExecutionScope,
-    private val taskExecutionService: de.heckenmann.visualagent.task.TaskExecutionService? = null,
+    private val taskExecutionService: de.heckenmann.danny.task.TaskExecutionService? = null,
     private val onRetryPending: (String) -> Unit = {},
     private val onCleanup: () -> Unit = {},
     private val withLifecycleLock: (() -> Unit) -> Unit = { it() },

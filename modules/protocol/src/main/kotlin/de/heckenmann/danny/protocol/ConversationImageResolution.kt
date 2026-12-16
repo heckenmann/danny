@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Result of resolving one Markdown image through a server or client media boundary. */
 sealed interface ConversationImageResolution {

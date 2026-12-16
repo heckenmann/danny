@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled agent check whether the Visual Agent server can establish a TCP connection to one
+Let an enabled agent check whether the Danny server can establish a TCP connection to one
 explicit host and port.
 
 ## Primary Actor
@@ -35,9 +35,9 @@ connection failures for one explicit endpoint. The tool does not scan ports or d
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkTcpTool`
-- `de.heckenmann.visualagent.agent.tools.TcpConnectionProbe`
-- `de.heckenmann.visualagent.agent.tools.JvmTcpConnectionProbe`
+- `de.heckenmann.danny.agent.tools.NetworkTcpTool`
+- `de.heckenmann.danny.agent.tools.TcpConnectionProbe`
+- `de.heckenmann.danny.agent.tools.JvmTcpConnectionProbe`
 
 ## Acceptance Criteria
 

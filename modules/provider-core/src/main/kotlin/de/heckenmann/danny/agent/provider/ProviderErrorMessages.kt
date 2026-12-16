@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 /** Safe structured description of a provider failure. */
 data class ProviderUserFacingError(

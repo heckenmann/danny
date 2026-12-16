@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.interaction
+package de.heckenmann.danny.ui.workspace.interaction
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.v2.ScrollbarAdapter
@@ -8,10 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 
 /** Uses known pane widths instead of extrapolating the current LazyRow sample to hidden slots. */
 @Composable

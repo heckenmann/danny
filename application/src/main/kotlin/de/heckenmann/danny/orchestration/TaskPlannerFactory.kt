@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.todo.TodoManager
 
 /** Wires current effective capabilities into the production planner without changing test defaults. */
 internal fun configuredTaskPlanner(

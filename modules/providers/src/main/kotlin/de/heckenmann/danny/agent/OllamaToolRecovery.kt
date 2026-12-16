@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.ollama
+package de.heckenmann.danny.agent.ollama
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.Message
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.Message
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.stereotype.Component
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
 import org.apache.tika.Tika
 import org.springframework.context.annotation.Bean

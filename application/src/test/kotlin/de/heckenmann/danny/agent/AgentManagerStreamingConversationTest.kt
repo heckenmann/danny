@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.conversation.ConversationCompletionEventBus
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingError
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.conversation.ConversationCompletionEventBus
+import de.heckenmann.danny.agent.provider.ProviderUserFacingError
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerStreamingConversationTest {
     @Test
     fun `follow-up request includes the previous assistant Markdown response from the database`() =

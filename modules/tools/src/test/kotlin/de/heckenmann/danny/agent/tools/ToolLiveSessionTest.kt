@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.model.ToolLiveSeries
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.model.ToolLiveSeries
+import de.heckenmann.danny.model.ToolLiveState
 import reactor.test.scheduler.VirtualTimeScheduler
 import java.time.Duration
 import kotlin.test.Test

@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.protocol.CANVAS_STROKE_POINT_LIMIT
-import de.heckenmann.visualagent.protocol.CanvasChangePage
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.protocol.CANVAS_STROKE_POINT_LIMIT
+import de.heckenmann.danny.protocol.CanvasChangePage
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import org.springframework.stereotype.Service
 import kotlin.math.max
 
@@ -22,13 +22,13 @@ class InMemoryCanvasService(
     internal val changeActorContext: CanvasChangeActorContext = CanvasChangeActorContext(),
 ) : CanvasOperations {
     internal val lock = Any()
-    internal val viewRequests = ArrayDeque<de.heckenmann.visualagent.protocol.CanvasViewRequest>()
+    internal val viewRequests = ArrayDeque<de.heckenmann.danny.protocol.CanvasViewRequest>()
     internal final var viewSequence = 0L
     internal final var viewGeneration = 1L
         internal set
-    internal final var appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null
+    internal final var appliedView: de.heckenmann.danny.protocol.CanvasViewState? = null
 
-    override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean = acceptView(view)
+    override fun reportView(view: de.heckenmann.danny.protocol.CanvasViewState): Boolean = acceptView(view)
 
     override fun requestView(
         action: String,
@@ -147,8 +147,7 @@ class InMemoryCanvasService(
             persistMutation()
         }
 
-    override fun applyConnectorEdit(edit: de.heckenmann.visualagent.protocol.CanvasConnectorEdit): CanvasSnapshot =
-        applyCanvasConnectorEdit(edit)
+    override fun applyConnectorEdit(edit: de.heckenmann.danny.protocol.CanvasConnectorEdit): CanvasSnapshot = applyCanvasConnectorEdit(edit)
 
     override fun drawStroke(
         points: List<CanvasPoint>,
@@ -284,7 +283,7 @@ class InMemoryCanvasService(
             applyMindMapDesktopEdit(resolved)
         }
 
-    override fun applyBatch(edit: de.heckenmann.visualagent.protocol.CanvasBatchEdit): CanvasBatchResult = applyCanvasBatch(edit)
+    override fun applyBatch(edit: de.heckenmann.danny.protocol.CanvasBatchEdit): CanvasBatchResult = applyCanvasBatch(edit)
 
     private fun requireRevision(expectedRevision: Long) {
         if (expectedRevision != revision) {

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Tag
@@ -45,7 +45,7 @@ class RuntimeLegalIntegrationTest {
         assertTrue(Files.readString(fixture.output.resolve("README.txt")).contains("not complete corresponding source"))
         assertContentEquals(
             Files.readAllBytes(fixture.root.resolve("project-LICENSE")),
-            Files.readAllBytes(fixture.root.resolve("build/materials/common/legal/visual-agent/LICENSE")),
+            Files.readAllBytes(fixture.root.resolve("build/materials/common/legal/danny/LICENSE")),
         )
     }
 

@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.knowledge.PersistedSubAgent
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoChangeType
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.knowledge.PersistedSubAgent
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoChangeType
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.serialization.encodeToString
@@ -101,8 +101,8 @@ internal class AgentManagerLifecycleOps(
         owner.todoManager
             .getAll()
             .filter {
-                it.status != de.heckenmann.visualagent.todo.TodoStatus.COMPLETED &&
-                    it.status != de.heckenmann.visualagent.todo.TodoStatus.CANCELLED
+                it.status != de.heckenmann.danny.todo.TodoStatus.COMPLETED &&
+                    it.status != de.heckenmann.danny.todo.TodoStatus.CANCELLED
             }.forEach { owner.todoManager.cancelTodo(it.id) }
     }
 
@@ -117,10 +117,10 @@ internal class AgentManagerLifecycleOps(
         val todos = owner.todoStore.listTodos()
         return TodoSummary(
             total = todos.size,
-            open = todos.count { it.status == de.heckenmann.visualagent.todo.TodoStatus.PENDING },
-            inProgress = todos.count { it.status == de.heckenmann.visualagent.todo.TodoStatus.IN_PROGRESS },
-            completed = todos.count { it.status == de.heckenmann.visualagent.todo.TodoStatus.COMPLETED },
-            cancelled = todos.count { it.status == de.heckenmann.visualagent.todo.TodoStatus.CANCELLED },
+            open = todos.count { it.status == de.heckenmann.danny.todo.TodoStatus.PENDING },
+            inProgress = todos.count { it.status == de.heckenmann.danny.todo.TodoStatus.IN_PROGRESS },
+            completed = todos.count { it.status == de.heckenmann.danny.todo.TodoStatus.COMPLETED },
+            cancelled = todos.count { it.status == de.heckenmann.danny.todo.TodoStatus.CANCELLED },
         )
     }
 
@@ -195,10 +195,10 @@ internal class AgentManagerLifecycleOps(
                 runCatching { mapAgentRecord(row, resetStatusToIdle = false) }.getOrNull()
             }
 
-    fun persistTodoChange(change: de.heckenmann.visualagent.todo.TodoChange) {
+    fun persistTodoChange(change: de.heckenmann.danny.todo.TodoChange) {
         when (change.type) {
-            de.heckenmann.visualagent.todo.TodoChangeType.ADDED,
-            de.heckenmann.visualagent.todo.TodoChangeType.UPDATED,
+            de.heckenmann.danny.todo.TodoChangeType.ADDED,
+            de.heckenmann.danny.todo.TodoChangeType.UPDATED,
             -> {
                 val todo = change.todo ?: return
                 persistTodoChangeMessage(
@@ -206,14 +206,14 @@ internal class AgentManagerLifecycleOps(
                     todoChangeMetadata(change.type, todo),
                 )
             }
-            de.heckenmann.visualagent.todo.TodoChangeType.REMOVED -> {
+            de.heckenmann.danny.todo.TodoChangeType.REMOVED -> {
                 val todoId = change.todoId ?: return
                 persistTodoChangeMessage(
                     "Removed todo $todoId",
                     Json.encodeToString(mapOf("type" to "todo", "todoId" to todoId, "status" to "removed")),
                 )
             }
-            de.heckenmann.visualagent.todo.TodoChangeType.REORDERED -> {
+            de.heckenmann.danny.todo.TodoChangeType.REORDERED -> {
                 val moved = change.todo?.let { " (${it.description.take(60)}, id=${it.id})" } ?: ""
                 persistTodoChangeMessage(
                     "Reordered todo list$moved",
@@ -221,7 +221,7 @@ internal class AgentManagerLifecycleOps(
                     ConversationContextPolicy.AUDIT_ONLY,
                 )
             }
-            de.heckenmann.visualagent.todo.TodoChangeType.CLEARED -> {
+            de.heckenmann.danny.todo.TodoChangeType.CLEARED -> {
                 persistTodoChangeMessage("Cleared all todos")
             }
         }

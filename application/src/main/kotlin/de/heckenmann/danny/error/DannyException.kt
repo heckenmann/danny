@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.error
+package de.heckenmann.danny.error
 
 /**
  * Base exception for errors that should be shown to the user in a structured way.
@@ -12,7 +12,7 @@ package de.heckenmann.visualagent.error
  * @param retryable Whether the operation can reasonably be retried
  * @param cause Optional underlying exception (must never contain credentials or user PII)
  */
-internal open class VisualAgentException(
+internal open class DannyException(
     val category: ErrorCategory,
     val summary: String,
     val detail: String,
@@ -33,7 +33,7 @@ internal class WorkspaceFileException(
     detail: String,
     retryable: Boolean = false,
     cause: Throwable? = null,
-) : VisualAgentException(ErrorCategory.WORKSPACE, summary, detail, retryable, cause)
+) : DannyException(ErrorCategory.WORKSPACE, summary, detail, retryable, cause)
 
 /**
  * Canvas operation error (import, export, figure manipulation, document codec failure).
@@ -48,7 +48,7 @@ internal class CanvasOperationException(
     detail: String,
     retryable: Boolean = false,
     cause: Throwable? = null,
-) : VisualAgentException(ErrorCategory.CANVAS, summary, detail, retryable, cause)
+) : DannyException(ErrorCategory.CANVAS, summary, detail, retryable, cause)
 
 /**
  * Tool execution or tool-input validation error.
@@ -63,7 +63,7 @@ internal class ToolExecutionException(
     detail: String,
     retryable: Boolean = false,
     cause: Throwable? = null,
-) : VisualAgentException(ErrorCategory.TOOL, summary, detail, retryable, cause)
+) : DannyException(ErrorCategory.TOOL, summary, detail, retryable, cause)
 
 /**
  * Persistence layer error (database, repository, store failure).
@@ -78,4 +78,4 @@ internal class PersistenceException(
     detail: String,
     retryable: Boolean = false,
     cause: Throwable? = null,
-) : VisualAgentException(ErrorCategory.PERSISTENCE, summary, detail, retryable, cause)
+) : DannyException(ErrorCategory.PERSISTENCE, summary, detail, retryable, cause)

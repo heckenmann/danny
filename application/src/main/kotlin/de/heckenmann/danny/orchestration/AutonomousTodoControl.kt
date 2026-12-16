@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentJobScheduler
-import de.heckenmann.visualagent.agent.SubAgentOpsProvider
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoTerminalReason
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentJobScheduler
+import de.heckenmann.danny.agent.SubAgentOpsProvider
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoTerminalReason
 import reactor.core.Disposable
 
 /** Applies individual and bulk todo cancellation to the todo, worker, decomposition, and queue. */

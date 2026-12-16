@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -28,8 +28,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ManipulationCursor
-import de.heckenmann.visualagent.ui.components.manipulationCursor
+import de.heckenmann.danny.ui.components.ManipulationCursor
+import de.heckenmann.danny.ui.components.manipulationCursor
 import kotlin.math.roundToInt
 
 @Composable

@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import org.springframework.stereotype.Service
 import reactor.core.publisher.Mono
 import java.time.Clock

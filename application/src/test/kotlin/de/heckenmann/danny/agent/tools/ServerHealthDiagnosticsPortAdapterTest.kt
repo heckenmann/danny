@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.EffectiveServerConfigurationDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ProviderConfigurationDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerConfigurationDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ServerProviderDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerProviderDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.EffectiveServerConfigurationDiagnostic
+import de.heckenmann.danny.agent.tools.api.ProviderConfigurationDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerConfigurationDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerProviderDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerProviderDiagnosticsPort
 import reactor.core.publisher.Mono
 import kotlin.test.Test
 import kotlin.test.assertEquals

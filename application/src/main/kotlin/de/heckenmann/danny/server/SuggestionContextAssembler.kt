@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.Message
+import de.heckenmann.danny.agent.Message
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator
 import org.springframework.ai.tokenizer.TokenCountEstimator
 

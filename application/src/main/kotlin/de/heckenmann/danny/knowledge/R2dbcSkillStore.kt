@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockList
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockNullable
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockRequired
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockList
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockNullable
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockRequired
 import org.springframework.context.annotation.DependsOn
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Service

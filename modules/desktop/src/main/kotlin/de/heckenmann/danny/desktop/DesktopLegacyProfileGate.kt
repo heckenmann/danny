@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProjectMetadata
 
 /** Prevents a legacy remote selection from being silently replaced by the local workspace. */
 internal class DesktopLegacyProfileGate(
@@ -15,7 +15,7 @@ internal class DesktopLegacyProfileGate(
         }
         return when (val loaded = bookmarks.load()) {
             is DesktopServerBookmarkLoadResult.Loaded ->
-                if (loaded.state.lastSelectedVisualAgentServerId == LOCAL_SERVER_ID) {
+                if (loaded.state.lastSelectedDannyServerId == LOCAL_SERVER_ID) {
                     LegacyProfileDecision.Local
                 } else {
                     LegacyProfileDecision.ConfirmLocal(loaded.state)
@@ -30,7 +30,7 @@ internal class DesktopLegacyProfileGate(
         check(current == DesktopServerBookmarkLoadResult.Loaded(confirmation.state)) {
             "Saved server bookmarks changed while confirmation was open"
         }
-        bookmarks.save(confirmation.state.copy(lastSelectedVisualAgentServerId = LOCAL_SERVER_ID))
+        bookmarks.save(confirmation.state.copy(lastSelectedDannyServerId = LOCAL_SERVER_ID))
     }
 }
 

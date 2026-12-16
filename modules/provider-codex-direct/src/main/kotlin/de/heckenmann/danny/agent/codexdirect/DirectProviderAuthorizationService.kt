@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthorization
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationCatalog
-import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationResult
-import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationSession
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.DirectProviderAuthorization
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAuthorizationCatalog
+import de.heckenmann.danny.agent.provider.ProviderAuthorizationResult
+import de.heckenmann.danny.agent.provider.ProviderAuthorizationSession
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.branding.APP_NAME
 import io.netty.handler.codec.http.QueryStringDecoder
 import org.slf4j.LoggerFactory
 import org.springframework.context.SmartLifecycle
@@ -240,13 +241,13 @@ internal class DirectProviderAuthorizationService(
                     }
                 }.flatMap { result ->
                     response
-                        .sendString(Mono.just("ChatGPT authorization completed. You may return to Visual Agent."))
+                        .sendString(Mono.just("ChatGPT authorization completed. You may return to $APP_NAME."))
                         .then()
                         .doFinally { transaction.result.tryEmitValue(result) }
                 }.onErrorResume {
                     response
                         .status(400)
-                        .sendString(Mono.just("ChatGPT authorization failed. Return to Visual Agent and try again."))
+                        .sendString(Mono.just("ChatGPT authorization failed. Return to $APP_NAME and try again."))
                         .then()
                         .doFinally {
                             transaction.result.tryEmitError(IllegalStateException("ChatGPT authorization failed; retry sign-in"))
@@ -295,7 +296,7 @@ internal class DirectProviderAuthorizationService(
             synchronized(transaction) {
                 if (!transaction.claimed.get()) close(transaction)
             }
-            transaction.result.tryEmitError(IllegalStateException("Visual Agent is shutting down"))
+            transaction.result.tryEmitError(IllegalStateException("$APP_NAME is shutting down"))
         }
         Flux
             .fromIterable(pending)
@@ -312,7 +313,7 @@ internal class DirectProviderAuthorizationService(
     }
 
     private class StagedAuthorizationTarget(
-        val target: de.heckenmann.visualagent.agent.provider.ProviderAuthorizationTarget,
+        val target: de.heckenmann.danny.agent.provider.ProviderAuthorizationTarget,
     ) {
         @Volatile
         var expiry: Disposable? = null

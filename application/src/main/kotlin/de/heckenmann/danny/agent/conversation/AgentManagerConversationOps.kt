@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentJobResult
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ProviderTurnResponse
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.error.ErrorMessageMapper
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.agent.AgentJobResult
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ProviderTurnResponse
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.error.ErrorMessageMapper
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -161,7 +161,7 @@ internal class AgentManagerConversationOps(
         onChunk: (ConversationStreamUpdate) -> Unit,
         userEntryId: String,
         assistantEntryId: String,
-        clientDataRequester: de.heckenmann.visualagent.protocol.ClientDataRequestPort? = null,
+        clientDataRequester: de.heckenmann.danny.protocol.ClientDataRequestPort? = null,
     ): String = streamingOps.streamMessage(content, token, onChunk, userEntryId, assistantEntryId, clientDataRequester)
 
     /** Composes and persists the welcome message displayed after a history reset. */

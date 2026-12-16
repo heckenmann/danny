@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
 import java.util.concurrent.atomic.AtomicLong
 

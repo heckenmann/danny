@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
@@ -7,19 +7,19 @@ import java.nio.file.Path
 import kotlin.test.assertTrue
 
 /** Runs the opt-in authenticated Codex app-server smoke test. */
-@EnabledIfSystemProperty(named = "visualagent.codex.smoke", matches = "true")
+@EnabledIfSystemProperty(named = "danny.codex.smoke", matches = "true")
 class CodexCliSmokeTest {
     @Test
     fun `authenticated Codex app server forwards text before turn completion`() {
         val model =
             System
-                .getProperty("visualagent.codex.smoke.model")
+                .getProperty("danny.codex.smoke.model")
                 ?.takeIf(String::isNotBlank)
-                ?: error("Set visualagent.codex.smoke.model for the Codex smoke test")
+                ?: error("Set danny.codex.smoke.model for the Codex smoke test")
         val executable =
             Path.of(
                 System
-                    .getProperty("visualagent.codex.smoke.executable")
+                    .getProperty("danny.codex.smoke.executable")
                     ?.takeIf(String::isNotBlank)
                     ?: "codex",
             )
@@ -69,13 +69,13 @@ class CodexCliSmokeTest {
     fun `authenticated Codex app server returns a response`() {
         val model =
             System
-                .getProperty("visualagent.codex.smoke.model")
+                .getProperty("danny.codex.smoke.model")
                 ?.takeIf(String::isNotBlank)
-                ?: error("Set visualagent.codex.smoke.model for the Codex smoke test")
+                ?: error("Set danny.codex.smoke.model for the Codex smoke test")
         val executable =
             Path.of(
                 System
-                    .getProperty("visualagent.codex.smoke.executable")
+                    .getProperty("danny.codex.smoke.executable")
                     ?.takeIf(String::isNotBlank)
                     ?: "codex",
             )

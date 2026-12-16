@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -7,8 +7,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.rememberStreamingMarkdownState
-import de.heckenmann.visualagent.protocol.ClientImagePort
-import de.heckenmann.visualagent.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ClientImagePort
+import de.heckenmann.danny.protocol.ConversationPort
 
 /**
  * Renders an append-only Markdown stream with the renderer's incremental parser.

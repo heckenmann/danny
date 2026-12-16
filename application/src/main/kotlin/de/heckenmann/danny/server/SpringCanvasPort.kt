@@ -1,23 +1,23 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.canvas.CanvasOperations
-import de.heckenmann.visualagent.canvas.svg.SvgImportService
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasDocumentReference
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
-import de.heckenmann.visualagent.protocol.CanvasImageSnapshot
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.CanvasSvgImportResult
+import de.heckenmann.danny.canvas.CanvasOperations
+import de.heckenmann.danny.canvas.svg.SvgImportService
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasDocumentReference
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasImageSnapshot
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasSvgImportResult
 import org.springframework.stereotype.Component
-import de.heckenmann.visualagent.canvas.CanvasDocumentReference as ApplicationCanvasDocumentReference
-import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot as ApplicationCanvasFigureSnapshot
-import de.heckenmann.visualagent.canvas.CanvasImageSnapshot as ApplicationCanvasImageSnapshot
-import de.heckenmann.visualagent.canvas.CanvasPoint as ApplicationCanvasPoint
-import de.heckenmann.visualagent.canvas.CanvasSnapshot as ApplicationCanvasSnapshot
+import de.heckenmann.danny.canvas.CanvasDocumentReference as ApplicationCanvasDocumentReference
+import de.heckenmann.danny.canvas.CanvasFigureSnapshot as ApplicationCanvasFigureSnapshot
+import de.heckenmann.danny.canvas.CanvasImageSnapshot as ApplicationCanvasImageSnapshot
+import de.heckenmann.danny.canvas.CanvasPoint as ApplicationCanvasPoint
+import de.heckenmann.danny.canvas.CanvasSnapshot as ApplicationCanvasSnapshot
 
 /** Maps the application canvas implementation to the neutral [CanvasPort]. */
 @Component
@@ -117,7 +117,7 @@ class SpringCanvasPort(
 
     override fun deleteSelectedFigures(): CanvasSnapshot = protocolBoundary { canvasOperations.deleteSelectedFigures().toProtocol() }
 
-    override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean =
+    override fun reportView(view: de.heckenmann.danny.protocol.CanvasViewState): Boolean =
         protocolBoundary {
             canvasOperations.reportView(view)
         }

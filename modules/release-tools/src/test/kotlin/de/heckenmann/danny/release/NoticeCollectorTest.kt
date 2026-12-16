@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

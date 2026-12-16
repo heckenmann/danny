@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.ProtocolOperationException
 
 /** Converts a protocol failure into a presentation-safe status message. */
 internal fun Throwable.toUiErrorMessage(): String =

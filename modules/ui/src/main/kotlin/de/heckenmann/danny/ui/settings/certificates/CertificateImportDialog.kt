@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.certificates
+package de.heckenmann.danny.ui.settings.certificates
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -17,16 +17,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.protocol.MAX_TRUST_CERTIFICATE_PEM_BYTES
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.isSinglePublicCertificatePem
-import de.heckenmann.visualagent.ui.components.TextFieldScrollbar
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalPrimaryButton
-import de.heckenmann.visualagent.ui.modal.modalSecondaryButton
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.protocol.MAX_TRUST_CERTIFICATE_PEM_BYTES
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.isSinglePublicCertificatePem
+import de.heckenmann.danny.ui.components.TextFieldScrollbar
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalPrimaryButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.CancellationException

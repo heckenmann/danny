@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.task.TaskContract
+import de.heckenmann.danny.task.TaskContract
 import kotlinx.serialization.Serializable
 
 /** Explicit desktop RPC arguments for DesktopTodoContractRequest. */

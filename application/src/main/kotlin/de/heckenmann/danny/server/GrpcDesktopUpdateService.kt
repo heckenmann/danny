@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopInstallRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopUpdateRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopUpdateResult
-import de.heckenmann.visualagent.protocol.v1.DesktopUpdateServiceGrpc
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.v1.DesktopInstallRequest
+import de.heckenmann.danny.protocol.v1.DesktopUpdateRequest
+import de.heckenmann.danny.protocol.v1.DesktopUpdateResult
+import de.heckenmann.danny.protocol.v1.DesktopUpdateServiceGrpc
 import io.grpc.Status
 import io.grpc.stub.StreamObserver
 import kotlinx.serialization.json.Json

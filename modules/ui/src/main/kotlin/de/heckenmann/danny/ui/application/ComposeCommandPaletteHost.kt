@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,20 +38,20 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.conversation.input.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.input.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.rail.*
 
 @Composable
 internal fun ComposeCommandPaletteHost(

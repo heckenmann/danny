@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
 import java.net.Socket
 import java.security.cert.CertificateException

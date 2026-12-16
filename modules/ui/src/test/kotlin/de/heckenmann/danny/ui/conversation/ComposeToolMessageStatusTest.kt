@@ -1,6 +1,6 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports", "FunctionName")
 
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -17,7 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationMessage
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

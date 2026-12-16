@@ -1,30 +1,31 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Clock
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** Reports the current Visual Agent server time in UTC and the server or requested time zone. */
+/** Reports the current Danny server time in UTC and the server or requested time zone. */
 @AgentTool
 class ServerTimeTool(
     private val clock: Clock,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
-            batchSafety = de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety.READ_ONLY_PARALLEL,
+            batchSafety = de.heckenmann.danny.agent.tools.api.ToolBatchSafety.READ_ONLY_PARALLEL,
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Return the current Visual Agent server time, including UTC, server-local time, timezone, and epoch milliseconds. " +
+                "Return the current $APP_NAME server time, including UTC, server-local time, timezone, and epoch milliseconds. " +
                     "Optionally pass a Java timezone such as Europe/Berlin. Input: {\"zoneId\":\"Europe/Berlin\"}.",
             input = serverTimeToolInput,
         )

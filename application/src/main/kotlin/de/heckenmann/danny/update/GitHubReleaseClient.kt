@@ -1,7 +1,9 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.agent.provider.resolveSslContext
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.resolveSslContext
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.protocol.ProjectMetadata
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -57,7 +59,7 @@ internal interface GitHubReleaseClient {
         Flux.error(UnsupportedOperationException("Asset download is not configured"))
 }
 
-/** Public unauthenticated GitHub Releases API client for the Visual Agent repository. */
+/** Public unauthenticated GitHub Releases API client for the Danny repository. */
 @Component
 internal class GitHubReleaseHttpClient(
     webClientOverride: WebClient? = null,
@@ -113,10 +115,10 @@ internal class GitHubReleaseHttpClient(
             }
 
     private companion object {
-        const val API_BASE_URL = "https://api.github.com/repos/heckenmann/visual-agent"
+        const val API_BASE_URL = "https://api.github.com/repos/${ProjectMetadata.PROJECT_OWNER}/${ProjectMetadata.REPOSITORY_NAME}"
         const val GITHUB_API_VERSION = "2026-03-10"
         const val MAX_RELEASES = 100
-        const val USER_AGENT = "VisualAgentUpdateCheck/1.0"
+        const val USER_AGENT = "${APP_NAME}UpdateCheck/1.0"
 
         fun defaultWebClient(serverTrustManagerProvider: ServerTrustManagerProvider?): WebClient {
             val httpClient =

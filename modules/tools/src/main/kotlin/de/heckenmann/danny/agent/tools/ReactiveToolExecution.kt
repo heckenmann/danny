@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.model.ModelContinuationMediaCollector
+import de.heckenmann.danny.model.ToolLiveState
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
 import reactor.core.scheduler.Schedulers
@@ -41,7 +41,7 @@ internal class ReactiveToolExecution(
 
     /** Execute a prepared tool invocation and emit its structured result. */
     fun execute(
-        tool: VisualAgentTool,
+        tool: DannyTool,
         definition: ToolDefinition,
         functionInput: String,
         context: Map<String, Any>,
@@ -51,7 +51,7 @@ internal class ReactiveToolExecution(
     ): Mono<ToolResult> =
         Mono.defer {
             val liveSession =
-                if (tool is LiveVisualAgentTool) {
+                if (tool is LiveDannyTool) {
                     ToolLiveSession { state ->
                         publishEvent(
                             definition,
@@ -135,7 +135,7 @@ internal class ReactiveToolExecution(
         }
 
     private fun executeWithTimeout(
-        tool: VisualAgentTool,
+        tool: DannyTool,
         toolId: String,
         functionInput: String,
         effectiveContext: Map<String, Any>,
@@ -157,7 +157,7 @@ internal class ReactiveToolExecution(
                                         toolId,
                                         parseObject(functionInput),
                                     )
-                                    if (tool is LiveVisualAgentTool && liveSession != null) {
+                                    if (tool is LiveDannyTool && liveSession != null) {
                                         tool.executeLiveReactive(functionInput, effectiveContext, liveSession)
                                     } else {
                                         tool.executeReactive(functionInput, effectiveContext)

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 import org.springframework.stereotype.Service
 import reactor.core.publisher.Mono

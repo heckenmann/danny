@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import java.nio.file.Path
 
-/** Selects only storage locations owned by the Visual Agent server. */
+/** Selects only storage locations owned by the Danny server. */
 @Component
 class ServerFilesystemLocationProvider(
     @Qualifier("serverDataRoot") private val serverDataRoot: Path,

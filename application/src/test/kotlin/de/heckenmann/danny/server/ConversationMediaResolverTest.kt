@@ -1,13 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
 import com.sun.net.httpserver.HttpServer
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_BYTES
-import de.heckenmann.visualagent.testsupport.TestPng
-import de.heckenmann.visualagent.workspace.UnifiedFileService
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_BYTES
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.testsupport.TestPng
+import de.heckenmann.danny.workspace.UnifiedFileService
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.mockk.every
 import io.mockk.mockk
 import org.apache.tika.Tika
@@ -48,7 +49,7 @@ class ConversationMediaResolverTest {
             assertEquals(200, result.status)
             assertEquals("image/png", result.contentType)
             assertTrue(result.bytes.contentEquals(bytes))
-            assertEquals("VisualAgent/0.1 (https://github.com/heckenmann/visual-agent)", userAgent.get())
+            assertEquals("${ProjectMetadata.DISPLAY_NAME}/0.1 (${ProjectMetadata.REPOSITORY_URL})", userAgent.get())
         } finally {
             server.stop(0)
         }

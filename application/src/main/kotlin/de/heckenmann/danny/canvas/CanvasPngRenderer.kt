@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.EncodedImageFormat

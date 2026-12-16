@@ -1,27 +1,28 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Exposes explicitly requested values from the Visual Agent server process environment. */
+/** Exposes explicitly requested values from the Danny server process environment. */
 @AgentTool
 class SystemEnvironmentTool(
     private val environment: EnvironmentVariablesProvider,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect environment variables of the Visual Agent server process. Values, including secrets, are returned " +
+                "Inspect environment variables of the $APP_NAME server process. Values, including secrets, are returned " +
                     "unchanged; this tool is globally disabled until explicitly enabled by the user. " +
                     "Use list/search with offset, pageSize, and valueLimit, or get with name, valueOffset, and valueLimit. " +
                     "Input: {\"action\":\"list|search|get\",\"query\":\"PATH\",\"name\":\"OPENAI_API_KEY\"," +
@@ -120,7 +121,7 @@ class SystemEnvironmentTool(
         val page = matching.drop(offset).take(pageSize)
         val data =
             buildJsonObject {
-                put("runtimeScope", "visual-agent-server-process")
+                put("runtimeScope", "danny-server-process")
                 put("action", action)
                 put("offset", offset)
                 put("totalVariables", matching.size)

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import java.util.Base64
 import kotlin.io.path.fileSize

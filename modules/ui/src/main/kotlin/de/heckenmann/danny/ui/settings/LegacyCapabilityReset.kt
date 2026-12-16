@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.runtime.Composable
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.PanelInfoBox
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.PanelInfoBox
 
 /** Discards only legacy whole-list overrides after an explicit user action. */
 internal fun ProviderSettingsDraft.resetLegacyCapabilities(providerId: String): ProviderSettingsDraft =

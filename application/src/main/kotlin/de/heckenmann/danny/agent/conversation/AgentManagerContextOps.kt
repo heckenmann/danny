@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ContextWindow
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.config.catalogWorkers
-import de.heckenmann.visualagent.agent.context.MainAgentLongTermMemoryPrompt
-import de.heckenmann.visualagent.agent.context.MainAgentRuntimeStatePrompt
-import de.heckenmann.visualagent.agent.context.MainSystemPromptComposer
-import de.heckenmann.visualagent.agent.context.MainToolDiscoveryPrompt
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ContextWindow
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.config.catalogWorkers
+import de.heckenmann.danny.agent.context.MainAgentLongTermMemoryPrompt
+import de.heckenmann.danny.agent.context.MainAgentRuntimeStatePrompt
+import de.heckenmann.danny.agent.context.MainSystemPromptComposer
+import de.heckenmann.danny.agent.context.MainToolDiscoveryPrompt
 
 /** Builds bounded, provider-safe request context for the main agent. */
 internal class AgentManagerContextOps(

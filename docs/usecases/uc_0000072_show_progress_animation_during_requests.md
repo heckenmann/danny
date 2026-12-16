@@ -44,16 +44,16 @@ text. The indicator never occupies layout space when nothing is in flight.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.status.InFlightState`
-- `de.heckenmann.visualagent.ui.status.InFlightIndicator`
-- `de.heckenmann.visualagent.ui.status.rememberInFlightState`
-- `de.heckenmann.visualagent.ui.workspace.rail.ComposeWorkspaceHeader`
-- `de.heckenmann.visualagent.ui.application.ComposePanelServices`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.protocol.ActivityPort`
+- `de.heckenmann.danny.ui.status.InFlightState`
+- `de.heckenmann.danny.ui.status.InFlightIndicator`
+- `de.heckenmann.danny.ui.status.rememberInFlightState`
+- `de.heckenmann.danny.ui.workspace.rail.ComposeWorkspaceHeader`
+- `de.heckenmann.danny.ui.application.ComposePanelServices`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.protocol.ActivityPort`
 
 ## Acceptance Criteria
 

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import de.heckenmann.visualagent.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderPort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

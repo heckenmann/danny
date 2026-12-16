@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.directories
+package de.heckenmann.danny.ui.directories
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,15 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.DirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.ServerDirectoryPickerEntry
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.PanelContentCard
-import de.heckenmann.visualagent.ui.components.PanelInfoBox
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalPrimaryButton
-import de.heckenmann.visualagent.ui.modal.modalSecondaryButton
+import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.ServerDirectoryPickerEntry
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.PanelContentCard
+import de.heckenmann.danny.ui.components.PanelInfoBox
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalPrimaryButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

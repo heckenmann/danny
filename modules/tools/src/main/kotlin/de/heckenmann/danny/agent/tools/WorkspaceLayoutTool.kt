@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.ToolWindowState
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceLayoutToolPort
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolWindowState
+import de.heckenmann.danny.agent.tools.api.WorkspaceLayoutToolPort
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
@@ -21,7 +21,7 @@ import kotlinx.serialization.json.jsonPrimitive
 @AgentTool
 class WorkspaceLayoutTool(
     private val workspaceLayout: WorkspaceLayoutToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("workspace:layout"),

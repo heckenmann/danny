@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.LoggerContext
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.AppenderBase
-import de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticEntry
-import de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ServerLogQuery
+import de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticEntry
+import de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerLogQuery
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.beans.factory.InitializingBean

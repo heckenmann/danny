@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.TerminalHost
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxExecution
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxRequest
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.workspace.DirectoryGrantService
-import de.heckenmann.visualagent.workspace.ServerTerminalDirectories
-import de.heckenmann.visualagent.workspace.ServerTerminalDirectory
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.TerminalHost
+import de.heckenmann.danny.agent.tools.TerminalSandboxExecution
+import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.workspace.DirectoryGrantService
+import de.heckenmann.danny.workspace.ServerTerminalDirectories
+import de.heckenmann.danny.workspace.ServerTerminalDirectory
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

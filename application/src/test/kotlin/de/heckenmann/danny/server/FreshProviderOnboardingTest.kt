@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderConfiguration
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderConfiguration
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.reactor.awaitSingleOrNull
@@ -111,7 +111,7 @@ class FreshProviderOnboardingTest {
                     ProviderProfile(
                         id = "existing-profile",
                         name = "Existing profile",
-                        adapter = de.heckenmann.visualagent.agent.provider.ProviderAdapter.OPENAI_COMPATIBLE,
+                        adapter = de.heckenmann.danny.agent.provider.ProviderAdapter.OPENAI_COMPATIBLE,
                         baseUrl = "https://api.example",
                         apiKey = "original-key",
                         models = listOf(ProviderModelConfig("verified-model")),

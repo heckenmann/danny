@@ -1,23 +1,23 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.clearTodos
-import de.heckenmann.visualagent.agent.conversation.ResponseTelemetryMetadata
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.error.ErrorMessageMapper
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.ConversationClearResult
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
-import de.heckenmann.visualagent.protocol.ConversationInputPlacement
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationPreferences
-import de.heckenmann.visualagent.protocol.ConversationResponseTelemetry
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamResult
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.clearTodos
+import de.heckenmann.danny.agent.conversation.ResponseTelemetryMetadata
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.error.ErrorMessageMapper
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.ConversationClearResult
+import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.ConversationInputPlacement
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationPreferences
+import de.heckenmann.danny.protocol.ConversationResponseTelemetry
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamResult
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.withContext
@@ -27,7 +27,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import org.springframework.stereotype.Component
 import java.util.Base64
-import de.heckenmann.visualagent.agent.CancellationToken as ApplicationCancellationToken
+import de.heckenmann.danny.agent.CancellationToken as ApplicationCancellationToken
 
 /** Spring-side adapter that keeps application models behind the conversation protocol port. */
 @Component
@@ -127,8 +127,8 @@ class SpringConversationPort(
         return withContext(Dispatchers.IO) {
             val result = protocolBoundary { agentManager.addWelcomeMessageAfterReset() }
             when (result) {
-                is de.heckenmann.visualagent.agent.conversation.WelcomeResult.Generated -> ConversationClearResult()
-                is de.heckenmann.visualagent.agent.conversation.WelcomeResult.Fallback ->
+                is de.heckenmann.danny.agent.conversation.WelcomeResult.Generated -> ConversationClearResult()
+                is de.heckenmann.danny.agent.conversation.WelcomeResult.Fallback ->
                     ConversationClearResult(
                         ErrorMessageMapper.map(result.error).detail,
                     )
@@ -140,8 +140,8 @@ class SpringConversationPort(
         ConversationPreferences(
             inputPlacement =
                 when (appConfig.conversationInputPlacement) {
-                    de.heckenmann.visualagent.config.ConversationInputPlacement.FIXED -> ConversationInputPlacement.FIXED
-                    de.heckenmann.visualagent.config.ConversationInputPlacement.CONVERSATION_MESSAGE ->
+                    de.heckenmann.danny.config.ConversationInputPlacement.FIXED -> ConversationInputPlacement.FIXED
+                    de.heckenmann.danny.config.ConversationInputPlacement.CONVERSATION_MESSAGE ->
                         ConversationInputPlacement.CONVERSATION_MESSAGE
                 },
             queueFlushMode = appConfig.queueFlushMode,
@@ -150,16 +150,16 @@ class SpringConversationPort(
     override fun updatePreferences(preferences: ConversationPreferences) {
         appConfig.conversationInputPlacement =
             when (preferences.inputPlacement) {
-                ConversationInputPlacement.FIXED -> de.heckenmann.visualagent.config.ConversationInputPlacement.FIXED
+                ConversationInputPlacement.FIXED -> de.heckenmann.danny.config.ConversationInputPlacement.FIXED
                 ConversationInputPlacement.CONVERSATION_MESSAGE ->
-                    de.heckenmann.visualagent.config.ConversationInputPlacement.CONVERSATION_MESSAGE
+                    de.heckenmann.danny.config.ConversationInputPlacement.CONVERSATION_MESSAGE
             }
         appConfig.queueFlushMode = preferences.queueFlushMode
         appConfig.save()
     }
 }
 
-private fun de.heckenmann.visualagent.agent.conversation.ConversationHistoryPage.toConversationPage(
+private fun de.heckenmann.danny.agent.conversation.ConversationHistoryPage.toConversationPage(
     mediaResolver: ConversationMediaResolver,
 ): ConversationHistoryPage =
     ConversationHistoryPage(

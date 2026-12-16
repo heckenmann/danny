@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.SemanticsActions

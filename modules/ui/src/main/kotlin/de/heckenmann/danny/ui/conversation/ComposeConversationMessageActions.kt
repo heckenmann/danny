@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,14 +30,14 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.ScrollableMenuContent
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ScrollableMenuContent
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 /** Renders compact contextual actions and an optional hover timestamp for one message. */
 @Composable

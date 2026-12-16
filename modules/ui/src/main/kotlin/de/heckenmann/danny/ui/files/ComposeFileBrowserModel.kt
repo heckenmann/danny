@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
-import de.heckenmann.visualagent.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.WorkspaceFile
 
 /** One direct child directory in the current workspace-browser location. */
 internal data class WorkspaceDirectoryEntry(

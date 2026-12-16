@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.javascript.JavaScriptWorkspaceReadLimitExceededException
-import de.heckenmann.visualagent.testsupport.TestPng
+import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceReadLimitExceededException
+import de.heckenmann.danny.testsupport.TestPng
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
@@ -25,13 +25,13 @@ class WorkspaceFileServiceTest {
     @Test
     fun `workspace rejects relative database paths instead of using the working directory`() {
         assertFailsWith<IllegalArgumentException> {
-            WorkspaceFileService(FakeWorkspaceFileStore(), "relative/visual-agent.db")
+            WorkspaceFileService(FakeWorkspaceFileStore(), "relative/danny.db")
         }
     }
 
     @Test
     fun `workspace root is derived from database directory`() =
-        withDatabasePath("jdbc:h2:file:${tempDir().resolve("db/visual-agent")}") { dbPath ->
+        withDatabasePath("jdbc:h2:file:${tempDir().resolve("db/danny")}") { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
 
             assertTrue(service.workspaceRoot().endsWith("db/workspace"))
@@ -39,7 +39,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `import stores metadata hash duplicate names rename and delete`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val store = FakeWorkspaceFileStore()
             val service = WorkspaceFileService(store, dbPath)
             val source = tempDir().resolve("notes.txt")
@@ -60,7 +60,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `recording a generated file updates existing metadata instead of inserting a duplicate`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val store = FakeWorkspaceFileStore()
             val service = WorkspaceFileService(store, dbPath)
             val writer = WorkspaceJavaScriptWriter(service)
@@ -78,7 +78,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `copy and move retain managed workspace metadata`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             service.createManagedFile("reports", "source.md", "content".toByteArray(), "text/markdown")
 
@@ -95,7 +95,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `javascript workspace reads enforce their byte limit before string materialization`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val writer = WorkspaceJavaScriptWriter(service)
             writer.write("reports/large.txt", "0123456789")
@@ -108,7 +108,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `javascript writer rejects symlinked ancestor before creating children`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val writer = WorkspaceJavaScriptWriter(service)
             val outside = tempDir().resolve("outside").also { it.createDirectories() }
@@ -124,7 +124,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `deleting a managed JavaScript file publishes one activity event`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val events = WorkspaceFileActivityEventBus()
             val messages = mutableListOf<String>()
             val registration = events.addListener { messages += it.message }
@@ -141,7 +141,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `delete removes stale metadata when the managed file is already missing`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val store = FakeWorkspaceFileStore()
             val service = WorkspaceFileService(store, dbPath)
             val record = service.createManagedFile("imports", "stale.txt", "gone".toByteArray(), "text/plain")
@@ -153,7 +153,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `byte import targets the requested browser directory`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
 
             val imported = service.importFile("projects/demo", "notes.txt", "hello".toByteArray())
@@ -163,7 +163,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `create directory lists an empty workspace folder`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
 
             assertEquals("projects/demo", service.createDirectory("projects", "demo"))
@@ -172,7 +172,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `directory deletion requires explicit recursion and removes nested metadata`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val store = FakeWorkspaceFileStore()
             val service = WorkspaceFileService(store, dbPath)
             val nested = service.importFile("projects/demo/nested", "notes.txt", "content".toByteArray())
@@ -193,7 +193,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `directory deletion does not allow deleting the workspace root`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
 
             assertFailsWith<IllegalArgumentException> { service.deleteDirectory("", recursive = true) }
@@ -201,7 +201,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `pdf text extraction and page preview rendering create generated workspace image`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val pdf = tempDir().resolve("sample.pdf")
             writePdf(pdf, "Hello PDF")
@@ -221,7 +221,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `image metadata and base64 are available`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val imagePath = tempDir().resolve("pixel.png")
             TestPng.write(imagePath, 2, 3)
@@ -238,7 +238,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `MIME detection uses content instead of extension or stored metadata`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val imported = service.createManagedFile("imports", "notes.png", "plain text".toByteArray(), "image/png")
 
@@ -252,7 +252,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `search matches metadata and text content`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val textFile = tempDir().resolve("notes.txt")
             Files.writeString(textFile, "Project Falcon is ready")
@@ -295,7 +295,7 @@ class WorkspaceFileServiceTest {
 
     @Test
     fun `sync reconciles missing changed and unmanaged workspace files`() =
-        withDatabasePath(tempDir().resolve("data/visual-agent.db").toString()) { dbPath ->
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val store = FakeWorkspaceFileStore()
             val service = WorkspaceFileService(store, dbPath)
             val created =
@@ -303,7 +303,7 @@ class WorkspaceFileServiceTest {
                     "canvas",
                     "diagram.draw",
                     "<drawing/>".toByteArray(),
-                    "application/vnd.visual-agent.canvas+xml",
+                    "application/vnd.danny.canvas+xml",
                 )
             val removed = service.createManagedFile("imports", "removed.txt", "gone".toByteArray(), "text/plain")
             service.resolveManagedPath(created.relativePath).writeText("<drawing>changed</drawing>")
@@ -328,7 +328,7 @@ class WorkspaceFileServiceTest {
         block(path)
     }
 
-    private fun tempDir(): Path = Files.createTempDirectory("visual-agent-workspace-test")
+    private fun tempDir(): Path = Files.createTempDirectory("danny-workspace-test")
 
     private fun writePdf(
         path: Path,

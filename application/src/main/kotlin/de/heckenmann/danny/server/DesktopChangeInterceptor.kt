@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.DesktopChangeReference
+import de.heckenmann.danny.agent.DesktopChangeReference
 import io.grpc.ForwardingServerCall
 import io.grpc.Metadata
 import io.grpc.ServerCall

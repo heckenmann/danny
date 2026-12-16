@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.context
+package de.heckenmann.danny.agent.context
 
-import de.heckenmann.visualagent.agent.ToolId
+import de.heckenmann.danny.agent.ToolId
 import kotlinx.serialization.json.JsonPrimitive
 
 /** Formats a complete, compact inventory without adding native schemas or authorizing calls. */

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
@@ -10,12 +10,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
-import de.heckenmann.visualagent.protocol.OnboardingState
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderProfile
+import de.heckenmann.danny.protocol.OnboardingState
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProviderAdapter
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -85,7 +86,7 @@ class ComposeOnboardingWindowTest {
         compose.onNodeWithText("Unsaved provider").assertIsDisplayed()
 
         cancel(closeWindow)
-        compose.onNodeWithText("Set up Danny").assertDoesNotExist()
+        compose.onNodeWithText("Set up ${ProjectMetadata.DISPLAY_NAME}").assertDoesNotExist()
         compose.runOnIdle { open.value = true }
         openProviderStep()
         compose.onNodeWithText("Unsaved provider").assertDoesNotExist()

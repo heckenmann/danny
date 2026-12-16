@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Server-owned reusable Markdown skill catalog used by the skills panel. */
 interface SkillPort {

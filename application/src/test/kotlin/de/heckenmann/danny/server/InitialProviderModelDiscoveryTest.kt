@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -19,10 +19,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.agent.provider.ProviderProfile as SavedProfile
-import de.heckenmann.visualagent.protocol.ProviderAdapter as ProtocolAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel as ProtocolModel
-import de.heckenmann.visualagent.protocol.ProviderProfile as ProtocolProfile
+import de.heckenmann.danny.agent.provider.ProviderProfile as SavedProfile
+import de.heckenmann.danny.protocol.ProviderAdapter as ProtocolAdapter
+import de.heckenmann.danny.protocol.ProviderModel as ProtocolModel
+import de.heckenmann.danny.protocol.ProviderProfile as ProtocolProfile
 
 /** Exercises save, one-shot discovery, and the persisted catalog through the provider port. */
 class InitialProviderModelDiscoveryTest {

@@ -1,6 +1,6 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports", "FunctionName")
 
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -22,8 +22,8 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage as ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.ConversationHistoryPage as ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 /** Verifies that a loading-row viewport update does not cancel an older-page request. */
 class ConversationHistoryPagingRequestTest {

@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
-import de.heckenmann.visualagent.agent.tools.api.UpdateAssetInfo
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckPort
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckRequest
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckResult
-import de.heckenmann.visualagent.protocol.UpdateAsset
-import de.heckenmann.visualagent.protocol.UpdateDownloadResult
-import de.heckenmann.visualagent.protocol.UpdateInstallResult
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.UpdateStatus
+import de.heckenmann.danny.agent.tools.api.UpdateAssetInfo
+import de.heckenmann.danny.agent.tools.api.UpdateCheckPort
+import de.heckenmann.danny.agent.tools.api.UpdateCheckRequest
+import de.heckenmann.danny.agent.tools.api.UpdateCheckResult
+import de.heckenmann.danny.protocol.UpdateAsset
+import de.heckenmann.danny.protocol.UpdateDownloadResult
+import de.heckenmann.danny.protocol.UpdateInstallResult
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.UpdateStatus
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
@@ -193,7 +193,7 @@ internal class GitHubReleaseUpdateService(
 
 private object InstallationPlatform {
     fun defaultPackageType(): String? =
-        System.getProperty("visual-agent.package.type")?.trim()?.takeIf(String::isNotEmpty)
+        System.getProperty("danny.package.type")?.trim()?.takeIf(String::isNotEmpty)
             ?: when {
                 System.getProperty("os.name").contains("win", ignoreCase = true) ->
                     if (runningFromJar()) "windows-jar" else "windows-msi"
@@ -206,8 +206,8 @@ private object InstallationPlatform {
     private fun linuxPackageType(): String? =
         when {
             !System.getenv("APPIMAGE").isNullOrBlank() -> "linux-appimage"
-            packageManagerReportsInstalled("dpkg-query", "-W", "-f=\${Status}", "visual-agent") -> "linux-deb"
-            packageManagerReportsInstalled("rpm", "-q", "visual-agent") -> "linux-rpm"
+            packageManagerReportsInstalled("dpkg-query", "-W", "-f=\${Status}", "danny") -> "linux-deb"
+            packageManagerReportsInstalled("rpm", "-q", "danny") -> "linux-rpm"
             runningFromJar() -> "linux-jar"
             else -> null
         }

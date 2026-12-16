@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.ResponseSchema
+import de.heckenmann.danny.agent.ResponseSchema
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

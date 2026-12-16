@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.ProviderReplayState
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.ProviderReplayState
 import io.r2dbc.spi.Row
 import kotlinx.serialization.json.Json
 import java.time.Instant

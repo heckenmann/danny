@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import kotlin.test.Test
@@ -7,8 +7,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage as ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.ConversationHistoryPage as ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 class ConversationUiStateTest {
     @Test

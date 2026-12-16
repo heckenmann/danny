@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.input
+package de.heckenmann.danny.ui.conversation.input
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.*
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin

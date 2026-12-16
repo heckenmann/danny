@@ -32,12 +32,12 @@ The user can recover from a pile-up of parallel work with a single click.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.AgentManager.cancelAllRunningActions`
-- `de.heckenmann.visualagent.agent.SubAgentJobScheduler`
-- `de.heckenmann.visualagent.ui.status.ActivityIndicator`
-- `de.heckenmann.visualagent.ui.status.InFlightIndicator`
-- `de.heckenmann.visualagent.ui.workspace.rail.ComposeWorkspaceHeader`
-- `de.heckenmann.visualagent.desktop.ComposeStartupHost`
+- `de.heckenmann.danny.agent.AgentManager.cancelAllRunningActions`
+- `de.heckenmann.danny.agent.SubAgentJobScheduler`
+- `de.heckenmann.danny.ui.status.ActivityIndicator`
+- `de.heckenmann.danny.ui.status.InFlightIndicator`
+- `de.heckenmann.danny.ui.workspace.rail.ComposeWorkspaceHeader`
+- `de.heckenmann.danny.desktop.ComposeStartupHost`
 
 ## Acceptance Criteria
 

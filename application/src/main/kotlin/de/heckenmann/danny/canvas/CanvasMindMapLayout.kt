@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapNode
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapNode
 
 internal data class CanvasMindMapNodeBounds(
     val x: Double,

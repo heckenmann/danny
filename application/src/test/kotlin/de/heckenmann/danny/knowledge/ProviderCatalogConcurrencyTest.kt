@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.provider.DefaultProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderConfiguration
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderPreferenceStore
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.agent.provider.DefaultProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderConfiguration
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderPreferenceStore
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Test
 import reactor.core.publisher.Mono
 import reactor.core.scheduler.Schedulers

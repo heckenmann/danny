@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.certificates
+package de.heckenmann.danny.ui.settings.certificates
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -17,12 +17,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.protocol.PresentedCertificateChain
-import de.heckenmann.visualagent.protocol.TrustedCertificate
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalHost
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.protocol.PresentedCertificateChain
+import de.heckenmann.danny.protocol.TrustedCertificate
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalHost
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicReference

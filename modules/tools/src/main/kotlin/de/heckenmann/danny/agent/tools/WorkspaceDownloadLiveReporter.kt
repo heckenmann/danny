@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDownloadPhase
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.visualagent.model.ToolLiveArtifact
-import de.heckenmann.visualagent.model.ToolLiveProgress
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.agent.tools.api.ToolDownloadPhase
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
+import de.heckenmann.danny.model.ToolLiveArtifact
+import de.heckenmann.danny.model.ToolLiveProgress
+import de.heckenmann.danny.model.ToolLiveState
 
 /** Combines canonical transfer phases and measured byte counts without losing a paused state. */
 internal class WorkspaceDownloadLiveReporter(

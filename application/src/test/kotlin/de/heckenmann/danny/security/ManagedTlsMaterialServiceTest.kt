@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import de.heckenmann.visualagent.agent.tools.ServerTlsStore
+import de.heckenmann.danny.agent.tools.ServerTlsStore
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.slf4j.LoggerFactory

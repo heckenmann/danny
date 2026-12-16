@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import kotlin.test.assertEquals
@@ -59,8 +59,8 @@ class CanvasFigureBuildersTest {
     fun `requireFigure throws for missing index`() {
         val dbPath =
             Files
-                .createTempDirectory("visual-agent-figure-test")
-                .resolve("data/visual-agent.db")
+                .createTempDirectory("danny-figure-test")
+                .resolve("data/danny.db")
                 .toString()
         val service =
             InMemoryCanvasService(

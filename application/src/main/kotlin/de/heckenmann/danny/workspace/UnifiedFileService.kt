@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.protocol.FileReference
+import de.heckenmann.danny.protocol.FileReference
 import org.springframework.stereotype.Service
 
 /**

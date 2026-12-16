@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.DesktopImportCaRequest
-import de.heckenmann.visualagent.protocol.DesktopImportEndpointRequest
-import de.heckenmann.visualagent.protocol.DesktopRemoveCertificateRequest
-import de.heckenmann.visualagent.protocol.toDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.v1.DesktopAdminCapabilities
-import de.heckenmann.visualagent.protocol.v1.DesktopAdminValue
-import de.heckenmann.visualagent.protocol.v1.DesktopAdministrationServiceGrpc
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.DesktopImportCaRequest
+import de.heckenmann.danny.protocol.DesktopImportEndpointRequest
+import de.heckenmann.danny.protocol.DesktopRemoveCertificateRequest
+import de.heckenmann.danny.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopAdminCapabilities
+import de.heckenmann.danny.protocol.v1.DesktopAdminValue
+import de.heckenmann.danny.protocol.v1.DesktopAdministrationServiceGrpc
 import io.grpc.stub.StreamObserver
 import kotlinx.serialization.json.Json
 import org.springframework.stereotype.Component

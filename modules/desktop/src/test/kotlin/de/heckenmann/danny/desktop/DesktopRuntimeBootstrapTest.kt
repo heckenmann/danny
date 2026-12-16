@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ApplicationConnection
+import de.heckenmann.danny.protocol.ApplicationConnection
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

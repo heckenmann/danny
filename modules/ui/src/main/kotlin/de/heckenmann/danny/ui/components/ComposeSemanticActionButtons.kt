@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -12,7 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.theme.LocalSemanticActionColors
+import de.heckenmann.danny.ui.theme.LocalSemanticActionColors
 
 /** Renders the shared green save action with a checkmark icon. */
 @Composable

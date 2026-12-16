@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import org.junit.jupiter.api.Test
 import org.springframework.ai.chat.messages.UserMessage

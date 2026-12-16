@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMapNodeInput
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -255,8 +255,8 @@ class CanvasMindMapTest {
         }
     }
 
-    private fun createMindMapForLayout(): de.heckenmann.visualagent.model.CanvasMindMap {
-        var result: de.heckenmann.visualagent.model.CanvasMindMap? = null
+    private fun createMindMapForLayout(): de.heckenmann.danny.model.CanvasMindMap {
+        var result: de.heckenmann.danny.model.CanvasMindMap? = null
         withCanvasService { service, _ ->
             result =
                 service

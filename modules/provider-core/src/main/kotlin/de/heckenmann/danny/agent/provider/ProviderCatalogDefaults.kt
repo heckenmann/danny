@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 /** Constructs the first catalog from legacy configuration without replacing an existing catalog. */
 internal fun legacyProviderCatalog(config: ProviderRuntimeConfig): CatalogState {

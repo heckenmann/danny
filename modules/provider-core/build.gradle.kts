@@ -6,9 +6,9 @@ plugins {
     jacoco
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.modal
+package de.heckenmann.danny.ui.modal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,9 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.ui.components.ScrollableActionFooter
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.ui.components.ScrollableActionFooter
+import de.heckenmann.danny.ui.components.ScrollableColumn
 
 /** Renders one modal's type-specific content inside the shared modal frame. */
 @Composable

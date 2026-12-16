@@ -4,7 +4,7 @@
 
 - JDK 27 for development, compilation, tests, and native packaging/runtime. Point `JAVA_HOME` at JDK 27 when running Gradle; CI installs JDK 27 explicitly. Gradle can also resolve the configured toolchain automatically. No second development JDK is required.
 - CI pins Azul Zulu JDK `27.0.1.0.3+1` across all platforms, including Intel macOS, so packaged runtime provenance stays aligned with the reviewed vendor materials. Temurin stopped publishing macOS x64 builds starting with JDK 27; using the same supported distribution throughout avoids an architecture-specific Java-version fallback.
-- The Gradle wrapper version is defined centrally in `gradle/wrapper/gradle-wrapper.properties` and is independent of the Visual Agent application version. The Wrapper JAR is intentionally excluded from version control. In a fresh clone, run `gradle wrapper --gradle-version <version from gradle-wrapper.properties> --no-daemon` once before using `./gradlew`.
+- The Gradle wrapper version is defined centrally in `gradle/wrapper/gradle-wrapper.properties` and is independent of the Danny application version. The Wrapper JAR is intentionally excluded from version control. In a fresh clone, run `gradle wrapper --gradle-version <version from gradle-wrapper.properties> --no-daemon` once before using `./gradlew`.
 - A configured model provider: Ollama (local or remote), OpenAI-compatible, Codex CLI, or Codex Direct. Ollama must be running (`ollama serve`) only when using that provider.
 - H2 is embedded and accessed through Spring Data R2DBC. Versioned schema migrations run automatically before the stores are created.
 
@@ -25,7 +25,7 @@ JetBrains Runtime used by Hot Reload.
 
 ```bash
 smoke_dir=$(mktemp -d)
-VISUAL_AGENT_DB_PATH="$smoke_dir/visual-agent.db" \
+DANNY_DB_PATH="$smoke_dir/danny.db" \
   ./gradlew -Pcompose.reload.jbr.autoProvisioningEnabled=true :desktop:hotRun
 ```
 
@@ -37,9 +37,9 @@ replace the example path with the absolute path to the checkout.
 
 ```toml
 [mcp_servers.compose-hot-reload]
-command = "/path/to/visual-agent/gradlew"
+command = "/path/to/danny/gradlew"
 args = ["--no-daemon", "--quiet", "--console=plain", ":desktop:hotMcpServer"]
-cwd = "/path/to/visual-agent"
+cwd = "/path/to/danny"
 ```
 
 The client starts the server, which connects to the Hot Reload app from the
@@ -60,7 +60,7 @@ is not a determination that the distribution audit's open findings are resolved.
 
 | Operating system | Architecture | Release package | Installation |
 | --- | --- | --- | --- |
-| macOS | Apple Silicon, Intel | DMG | Open the disk image and move Visual Agent to Applications. |
+| macOS | Apple Silicon, Intel | DMG | Open the disk image and move Danny to Applications. |
 | Windows | x64 | MSI | Run the installer. |
 | Debian / Ubuntu Linux | x86_64 | DEB | Install with the system package manager. |
 | Fedora / openSUSE / RHEL Linux | x86_64 | RPM | Install with the system package manager. |
@@ -75,7 +75,7 @@ Build the portable AppImage from source on Linux x86_64 with:
 The task downloads pinned, SHA-256-verified copies of the official `appimagetool` and AppImage
 Type 2 runtime into the Gradle build directory and writes the result to
 `modules/desktop/build/compose/binaries/main/packages/`. The release workflow publishes the same
-file as `visual-agent-linux-appimage.AppImage`.
+file as `danny-linux-appimage.AppImage`.
 
 Build the executable JAR staged for a GitHub release with:
 
@@ -86,10 +86,10 @@ Build the executable JAR staged for a GitHub release with:
 The [release workflow](releases.md) builds a JAR on every supported platform and
 attaches it alongside native packages to a draft only after all smoke checks pass:
 
-- `visual-agent-linux-x64-jar.jar`
-- `visual-agent-macos-arm64-jar.jar`
-- `visual-agent-macos-x64-jar.jar`
-- `visual-agent-windows-x64-jar.jar`
+- `danny-linux-x64-jar.jar`
+- `danny-macos-arm64-jar.jar`
+- `danny-macos-x64-jar.jar`
+- `danny-windows-x64-jar.jar`
 
 Before publishing, the package-and-smoke workflow installs and launches the uploaded package artifacts on
 their target systems. DEB and AppImage are tested in Ubuntu containers; RPM is tested in a Fedora
@@ -109,7 +109,7 @@ Release automation accepts `v`-prefixed Semantic Version tags, for example
 The Gradle property used for local reproduction also accepts an unprefixed version.
 The workflow supplies the tag to every Gradle build through `ORG_GRADLE_PROJECT_releaseTag`.
 `gradle/release-version.settings.gradle.kts` validates it, removes the optional `v`, and overrides
-the shared `visual-agent` catalog entry. No source file or Git commit is changed by the release build.
+the shared `danny` catalog entry. No source file or Git commit is changed by the release build.
 
 All application modules, executable JARs, and runtime version metadata receive the full version.
 Native installer metadata uses only `MAJOR.MINOR.PATCH`; Windows MSI limits major/minor to 255
@@ -204,21 +204,21 @@ Leaving the key blank omits the `Authorization` header. Profile URL and key chan
 ## Persistence Runtime
 
 - The embedded desktop runtime defaults to the platform-specific server data root:
-  Linux `$XDG_DATA_HOME/Visual Agent/server/` (fallback `~/.local/share/Visual Agent/server/`),
-  macOS `~/Library/Application Support/Visual Agent/server/`, or Windows
-  `%LOCALAPPDATA%/Visual Agent/server/`.
-- The database is `<server-data-root>/visual-agent.db`; the managed workspace is
+  Linux `$XDG_DATA_HOME/Danny/server/` (fallback `~/.local/share/Danny/server/`),
+  macOS `~/Library/Application Support/Danny/server/`, or Windows
+  `%LOCALAPPDATA%/Danny/server/`.
+- The database is `<server-data-root>/danny.db`; the managed workspace is
   `<server-data-root>/workspace/`.
-- Override the server root with `visual-agent.server.data-root` or the database directly with
-  `visual-agent.db.path` (use absolute file-backed paths). The UI never resolves or transmits
+- Override the server root with `danny.server.data-root` or the database directly with
+  `danny.db.path` (use absolute file-backed paths). The UI never resolves or transmits
   these paths.
 - The desktop client retains its legacy startup bookmarks separately in its per-user config
-  directory (`startup-servers.json`): Linux `$XDG_CONFIG_HOME/Visual Agent/` (fallback
-  `~/.config/Visual Agent/`), macOS `~/Library/Preferences/Visual Agent/`, or Windows
-  `%LOCALAPPDATA%/Visual Agent/`. This file contains no provider settings or secrets.
+  directory (`startup-servers.json`): Linux `$XDG_CONFIG_HOME/Danny/` (fallback
+  `~/.config/Danny/`), macOS `~/Library/Preferences/Danny/`, or Windows
+  `%LOCALAPPDATA%/Danny/`. This file contains no provider settings or secrets.
 - Runtime configuration is stored in H2 `user_preferences`; it is unavailable to the UI until
   the embedded runtime connection is ready.
-- Gradle development tasks explicitly opt into repository-local `data/visual-agent.db`; installed
+- Gradle development tasks explicitly opt into repository-local `data/danny.db`; installed
   packages do not depend on the process working directory.
 - Files panel search covers metadata and bounded text/PDF content. The `Sync DB` action reconciles metadata with files found below the managed workspace directory.
 - Editable canvas documents saved from the Canvas or Files panel are stored as regular workspace files under `<server-data-root>/workspace/canvas/`.
@@ -255,13 +255,13 @@ An HTTP `401` or `403` usually indicates a missing or invalid API key, or an end
 
 ### H2 lock issues
 
-If a lock persists after a crash, verify that no Visual Agent process is still running and restart the app. H2 releases its file lock when the owning process exits.
+If a lock persists after a crash, verify that no Danny process is still running and restart the app. H2 releases its file lock when the owning process exits.
 
 ### Migration startup issues
 
 If schema migration fails during startup, verify the resolved server data root and that the server
 process can create and write its per-user directory. For an intentional legacy repository-local
-store, pass its absolute path explicitly with `-Dvisual-agent.db.path=/path/to/data/visual-agent.db`.
+store, pass its absolute path explicitly with `-Ddanny.db.path=/path/to/data/danny.db`.
 The application never merges a legacy `./data/` directory into an existing target automatically;
 keep the server stopped while copying a complete legacy database/workspace to a new empty root.
 An existing H2 database receives a private snapshot under `migration-backups/` before a pending

@@ -39,10 +39,10 @@ The importer converts `rect`, `circle`, `ellipse`, `line`, `path`, `polyline`, `
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.canvas.CanvasTool`
-- `de.heckenmann.visualagent.agent.tools.CanvasToolPortAdapter`
-- `de.heckenmann.visualagent.canvas.svg.SvgImportService`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.agent.tools.canvas.CanvasTool`
+- `de.heckenmann.danny.agent.tools.CanvasToolPortAdapter`
+- `de.heckenmann.danny.canvas.svg.SvgImportService`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
 
 ## Acceptance Criteria
 

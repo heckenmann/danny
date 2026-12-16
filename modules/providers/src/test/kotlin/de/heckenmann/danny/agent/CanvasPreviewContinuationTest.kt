@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.openai.OpenAiPromptFactory
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.model.ModelContinuationMedia
-import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
+import de.heckenmann.danny.agent.openai.OpenAiPromptFactory
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.model.ModelContinuationMedia
+import de.heckenmann.danny.model.ModelContinuationMediaCollector
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

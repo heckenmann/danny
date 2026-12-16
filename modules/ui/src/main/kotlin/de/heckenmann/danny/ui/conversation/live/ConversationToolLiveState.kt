@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.staticCompositionLocalOf
-import de.heckenmann.visualagent.model.ToolLiveState
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.ToolActivityPhase
+import de.heckenmann.danny.model.ToolLiveState
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.ToolActivityPhase
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import kotlinx.serialization.Serializable
 
@@ -125,7 +125,7 @@ data class ProviderResponseTiming(
  * @property rawFinishReason Provider's unmodified finish-reason value
  * @property systemFingerprint Provider system fingerprint when available
  * @property createdAtIso Provider creation timestamp in ISO-8601 form
- * @property requestId Visual Agent request identifier
+ * @property requestId Danny request identifier
  * @property round Zero-based tool-loop round
  * @property sequence Zero-based response sequence within the request
  */

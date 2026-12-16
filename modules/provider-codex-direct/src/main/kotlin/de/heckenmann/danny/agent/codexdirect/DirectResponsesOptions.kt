@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ModelParameters
-import de.heckenmann.visualagent.agent.nativeResponseSchema
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ModelParameters
+import de.heckenmann.danny.agent.nativeResponseSchema
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
 import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions
 import org.springframework.ai.tool.ToolCallback
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.canvas
+package de.heckenmann.danny.agent.tools.canvas
 
 import kotlin.test.Test
 import kotlin.test.assertFalse

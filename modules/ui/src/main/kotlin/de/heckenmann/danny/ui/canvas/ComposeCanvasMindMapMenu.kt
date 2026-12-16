@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
@@ -17,7 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import de.heckenmann.visualagent.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ActionIconButton
 
 @Composable
 internal fun CanvasMindMapMenu(
@@ -81,7 +81,7 @@ private fun CanvasMindMapMenuItem(
 }
 
 internal fun requestMindMapNodeText(
-    requester: de.heckenmann.visualagent.ui.modal.ComposeModalRequester,
+    requester: de.heckenmann.danny.ui.modal.ComposeModalRequester,
     title: String,
     onSubmit: (String) -> Unit,
 ) = requester.requestCanvasInput(title, "Node text", "", "Add node", onSubmit = onSubmit)

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
 import io.grpc.Server
 import io.grpc.inprocess.InProcessServerBuilder
@@ -8,9 +8,9 @@ import java.util.concurrent.TimeUnit
 
 /** Owns the embedded in-process gRPC server lifecycle. */
 @Component
-class VisualAgentGrpcServer(
-    private val sessionService: VisualAgentGrpcSessionService,
-    @Value("\${visualagent.server.in-process-name:visual-agent-local}") private val inProcessName: String,
+class DannyGrpcServer(
+    private val sessionService: DannyGrpcSessionService,
+    @Value("\${danny.server.in-process-name:danny-local}") private val inProcessName: String,
     private val desktopServices: List<DesktopOnlyGrpcService> = emptyList(),
     private val changes: DesktopChangeInterceptor = DesktopChangeInterceptor(),
 ) : AutoCloseable {

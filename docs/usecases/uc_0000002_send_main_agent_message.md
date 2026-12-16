@@ -43,11 +43,11 @@ The user receives a complete response and the conversation survives application 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.protocol.ConversationPort`
-- `de.heckenmann.visualagent.agent.AgentManager`
-- `de.heckenmann.visualagent.agent.conversation.AgentManagerConversationOps`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.protocol.ConversationPort`
+- `de.heckenmann.danny.agent.AgentManager`
+- `de.heckenmann.danny.agent.conversation.AgentManagerConversationOps`
 
 ## Acceptance Criteria
 

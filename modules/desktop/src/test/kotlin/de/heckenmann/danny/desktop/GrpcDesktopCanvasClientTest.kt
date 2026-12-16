@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.protocol.CanvasImageSnapshot
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.server.GrpcDesktopCanvasService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.protocol.CanvasImageSnapshot
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopCanvasService
 import io.grpc.StatusRuntimeException
 import io.mockk.every
 import io.mockk.mockk
@@ -28,7 +28,7 @@ class GrpcDesktopCanvasClientTest {
             val canvas = mockk<CanvasPort>()
             val snapshot = CanvasSnapshot(0, 100, true, figures = emptyList())
             val view =
-                de.heckenmann.visualagent.protocol
+                de.heckenmann.danny.protocol
                     .CanvasViewState(1, 2, 1.25f, 4f, 5f, false, "PAN")
             every { canvas.reportView(view) } returns true
             val edit =
@@ -51,8 +51,8 @@ class GrpcDesktopCanvasClientTest {
             every { canvas.applyEdit(edit) } returns snapshot.copy(revision = 8)
             every { canvas.captureImage("png") } returns image
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

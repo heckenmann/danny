@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ProtocolVersion
-import de.heckenmann.visualagent.protocol.v1.ChatRequest
-import de.heckenmann.visualagent.protocol.v1.ClientFrame
-import de.heckenmann.visualagent.protocol.v1.Hello
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ProtocolVersion
+import de.heckenmann.danny.protocol.v1.ChatRequest
+import de.heckenmann.danny.protocol.v1.ClientFrame
+import de.heckenmann.danny.protocol.v1.Hello
+import de.heckenmann.danny.protocol.v1.ServerFrame
 import io.grpc.stub.StreamObserver
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -15,12 +15,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /** Verifies request correlation and validation for user-submitted chat payloads. */
-class VisualAgentGrpcSessionPayloadTest {
+class DannyGrpcSessionPayloadTest {
     @Test
     fun `frames from another session are rejected after handshake`() {
         val conversationPort = mockk<ConversationPort>(relaxed = true)
         val observer = RecordingObserver<ServerFrame>()
-        val requestObserver = VisualAgentGrpcSessionService(conversationPort).openSession(observer)
+        val requestObserver = DannyGrpcSessionService(conversationPort).openSession(observer)
         requestObserver.onNext(
             ClientFrame
                 .newBuilder()
@@ -57,7 +57,7 @@ class VisualAgentGrpcSessionPayloadTest {
     fun `blank submitted text is rejected without starting the conversation`() {
         val conversationPort = mockk<ConversationPort>(relaxed = true)
         val observer = RecordingObserver<ServerFrame>()
-        val requestObserver = VisualAgentGrpcSessionService(conversationPort).openSession(observer)
+        val requestObserver = DannyGrpcSessionService(conversationPort).openSession(observer)
         requestObserver.onNext(
             ClientFrame
                 .newBuilder()

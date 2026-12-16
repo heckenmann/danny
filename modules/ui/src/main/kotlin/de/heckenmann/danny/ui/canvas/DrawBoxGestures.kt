@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,12 +8,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntSize
-import de.heckenmann.visualagent.protocol.CANVAS_STROKE_POINT_LIMIT
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasConnectorEditAction
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CANVAS_STROKE_POINT_LIMIT
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasConnectorEditAction
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.CanvasSnapshot
 import io.ak1.drawbox.domain.model.Element
 import io.ak1.drawbox.domain.model.Intent
 import io.ak1.drawbox.domain.model.Mode
@@ -55,7 +55,7 @@ internal class DrawBoxGestures {
 
     fun resetView() = reduce(Intent.ResetCamera)
 
-    fun restoreView(view: de.heckenmann.visualagent.protocol.CanvasViewState) {
+    fun restoreView(view: de.heckenmann.danny.protocol.CanvasViewState) {
         state = state.copy(viewport = Viewport(offset = Offset(view.offsetX, view.offsetY), scale = view.scale))
     }
 

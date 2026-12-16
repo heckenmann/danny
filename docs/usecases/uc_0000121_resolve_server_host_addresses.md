@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled model inspect IPv4 and IPv6 DNS answers as seen from the Visual Agent server, using
+Let an enabled model inspect IPv4 and IPv6 DNS answers as seen from the Danny server, using
 the operating-system resolver or an explicitly selected DNS server.
 
 ## Primary Actor
@@ -38,9 +38,9 @@ targets.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkDnsTool`
-- `de.heckenmann.visualagent.agent.tools.HostResolver`
-- `de.heckenmann.visualagent.agent.tools.JvmHostResolver`
+- `de.heckenmann.danny.agent.tools.NetworkDnsTool`
+- `de.heckenmann.danny.agent.tools.HostResolver`
+- `de.heckenmann.danny.agent.tools.JvmHostResolver`
 
 ## Implementation Decision
 

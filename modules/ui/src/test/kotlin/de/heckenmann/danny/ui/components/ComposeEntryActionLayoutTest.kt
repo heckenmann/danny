@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -14,19 +14,19 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.Agent
-import de.heckenmann.visualagent.protocol.AgentExecutionSnapshot
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.AgentStatus
-import de.heckenmann.visualagent.protocol.LifecycleState
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.application.SubAgentsPanel
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.theme.VisualAgentTheme
-import de.heckenmann.visualagent.ui.todo.TodoPanel
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.Agent
+import de.heckenmann.danny.protocol.AgentExecutionSnapshot
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.AgentStatus
+import de.heckenmann.danny.protocol.LifecycleState
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.application.SubAgentsPanel
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.theme.DannyTheme
+import de.heckenmann.danny.ui.todo.TodoPanel
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -49,7 +49,7 @@ class ComposeEntryActionLayoutTest {
         every { todos.agents() } returns emptyList()
 
         composeTestRule.setContent {
-            VisualAgentTheme(darkTheme = true, fontSize = 24) {
+            DannyTheme(darkTheme = true, fontSize = 24) {
                 Box(Modifier.size(300.dp, 400.dp)) {
                     TodoPanel(todos, ComposeModalRequester { }, LifecycleState())
                 }
@@ -97,7 +97,7 @@ class ComposeEntryActionLayoutTest {
         val fontSize = mutableStateOf(14)
         val showTodos = mutableStateOf(false)
         composeTestRule.setContent {
-            VisualAgentTheme(darkTheme = true, fontSize = fontSize.value) {
+            DannyTheme(darkTheme = true, fontSize = fontSize.value) {
                 Box(Modifier.size(width.value, 400.dp).testTag("panel")) {
                     if (showTodos.value) {
                         TodoPanel(todos, ComposeModalRequester { }, LifecycleState())

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.gradle
+package de.heckenmann.danny.gradle
 
 import java.io.File
 import java.nio.file.Files
@@ -22,7 +22,7 @@ fun verifyJarProjectLegalMaterials(
     projectRoot: File,
 ) {
     verifyProjectLegalMaterials(projectRoot) { relative ->
-        val name = "META-INF/visual-agent/legal/$relative"
+        val name = "META-INF/danny/legal/$relative"
         check(archive.entries().asSequence().count { it.name == name } <= 1) { "Duplicate bundled legal entry: $relative" }
         archive.getJarEntry(name)?.let { entry ->
             check(entry.size in 1..MAX_LEGAL_BYTES.toLong()) { "Invalid bundled legal entry size: $relative" }
@@ -41,7 +41,7 @@ private fun verifyProjectLegalMaterials(
 ) {
     val upstream = projectRoot.resolve("docs/licensing/third-party")
     check(upstream.resolve("sources.json").isFile) { "Curated legal source registry is missing" }
-    val files = sortedMapOf("visual-agent/LICENSE" to projectRoot.resolve("LICENSE"))
+    val files = sortedMapOf("danny/LICENSE" to projectRoot.resolve("LICENSE"))
     upstream
         .walkTopDown()
         .onEnter { directory ->

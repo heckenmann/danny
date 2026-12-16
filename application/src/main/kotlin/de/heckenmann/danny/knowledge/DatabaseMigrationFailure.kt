@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
+import de.heckenmann.danny.branding.APP_NAME
 import java.nio.file.Path
 
 /** Identifies a database startup failure without exposing SQL or stored values. */
@@ -24,7 +25,7 @@ class DatabaseMigrationFailure(
     fun userMessage(): String =
         when (kind) {
             DatabaseMigrationFailureKind.NEWER_SCHEMA ->
-                "This database was opened by a newer Visual Agent version. Use that version or restore a compatible backup."
+                "This database was opened by a newer $APP_NAME version. Use that version or restore a compatible backup."
             DatabaseMigrationFailureKind.BACKUP_FAILED ->
                 "A pre-upgrade backup could not be created. The database was not migrated; check disk space and server data permissions."
             DatabaseMigrationFailureKind.MIGRATION_FAILED ->

@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.parseHexColor
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.parseHexColor
 import io.ak1.drawbox.SelectionChromeStyle
 import io.ak1.drawbox.domain.model.Element
 import io.ak1.drawbox.domain.model.ShapeType

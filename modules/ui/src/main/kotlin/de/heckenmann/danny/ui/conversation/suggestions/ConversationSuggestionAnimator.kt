@@ -1,5 +1,5 @@
-package de.heckenmann.visualagent.ui.conversation.suggestions
-import de.heckenmann.visualagent.ui.conversation.*
+package de.heckenmann.danny.ui.conversation.suggestions
+import de.heckenmann.danny.ui.conversation.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.text.BreakIterator
 import java.util.Locale

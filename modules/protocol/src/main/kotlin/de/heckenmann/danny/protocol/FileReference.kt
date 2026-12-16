@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /**
  * Transport-neutral reference to a file or directory below an opaque root.

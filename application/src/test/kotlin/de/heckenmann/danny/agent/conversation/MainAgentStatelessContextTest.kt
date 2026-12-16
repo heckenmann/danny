@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ProviderReplayCodec
-import de.heckenmann.visualagent.testsupport.DatabaseTest
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ProviderReplayCodec
+import de.heckenmann.danny.testsupport.DatabaseTest
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest

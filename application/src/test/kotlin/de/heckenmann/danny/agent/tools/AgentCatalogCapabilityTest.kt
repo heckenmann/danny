@@ -1,20 +1,20 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentConfig
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.config.catalogWorkers
-import de.heckenmann.visualagent.knowledge.SubAgentConfigStore
-import de.heckenmann.visualagent.task.TaskModelCapabilities
+import de.heckenmann.danny.agent.AgentConfig
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.config.catalogWorkers
+import de.heckenmann.danny.knowledge.SubAgentConfigStore
+import de.heckenmann.danny.task.TaskModelCapabilities
 import io.mockk.every
 import io.mockk.mockk
 import org.springframework.beans.factory.ObjectProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.agent.tools.api.ToolId as RegistryToolId
+import de.heckenmann.danny.agent.tools.api.ToolId as RegistryToolId
 
 /** Covers the catalog's handoff to the per-agent discovery tools. */
 class AgentCatalogCapabilityTest {

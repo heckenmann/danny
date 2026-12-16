@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.model.ToolLiveState
 import reactor.core.publisher.Mono
 import reactor.core.publisher.Sinks
 import java.util.concurrent.CopyOnWriteArrayList
@@ -100,7 +100,7 @@ class ToolRegistryLiveExecutionTest {
 
     private class ControlledTool(
         private val report: Boolean = true,
-    ) : LiveVisualAgentTool {
+    ) : LiveDannyTool {
         override val definition = ToolDefinition(ToolId("context"), "context", "Test", "{}")
         val result = Sinks.one<ToolResult>()
         val reported = CountDownLatch(1)

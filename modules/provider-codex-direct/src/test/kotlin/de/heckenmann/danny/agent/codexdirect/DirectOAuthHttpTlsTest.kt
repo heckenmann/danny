@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.sun.net.httpserver.HttpsConfigurator
 import com.sun.net.httpserver.HttpsServer
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import reactor.test.StepVerifier

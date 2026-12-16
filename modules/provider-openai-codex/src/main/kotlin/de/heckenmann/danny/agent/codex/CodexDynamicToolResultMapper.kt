@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -11,7 +11,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** Maps Visual Agent tool results to Codex app-server dynamic-tool content items. */
+/** Maps Danny tool results to Codex app-server dynamic-tool content items. */
 internal object CodexDynamicToolResultMapper {
     /**
      * Converts a serialized callback result into a Codex dynamic-tool response.

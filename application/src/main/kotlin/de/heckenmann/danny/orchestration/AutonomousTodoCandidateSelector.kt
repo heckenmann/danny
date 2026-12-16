@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentExecutionControl
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.Todo
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentExecutionControl
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.Todo
 
 /** Selects executable todos while respecting decomposition and agent eligibility. */
 internal class AutonomousTodoCandidateSelector(

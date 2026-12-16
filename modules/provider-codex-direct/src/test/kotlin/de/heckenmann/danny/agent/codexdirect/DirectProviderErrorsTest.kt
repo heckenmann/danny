@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.openai.errors.OpenAIServiceException
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

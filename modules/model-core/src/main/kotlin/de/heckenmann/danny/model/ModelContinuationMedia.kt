@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.model
+package de.heckenmann.danny.model
 
 /** Request-scoped image supplied to exactly one transient provider continuation. */
 data class ModelContinuationMedia(
@@ -31,7 +31,7 @@ class ModelContinuationMediaCollector {
     companion object {
         const val CONTEXT_KEY = "modelContinuationMediaCollector"
         const val VISION_SUPPORTED_CONTEXT_KEY = "modelSupportsVisionInput"
-        const val PREVIEW_MESSAGE_METADATA_KEY = "visualAgentCanvasPreview"
+        const val PREVIEW_MESSAGE_METADATA_KEY = "dannyCanvasPreview"
         const val MAX_CONTINUATION_IMAGE_BYTES = 8 * 1024 * 1024
     }
 }

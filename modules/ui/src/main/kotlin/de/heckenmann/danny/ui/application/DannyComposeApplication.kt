@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,24 +25,24 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsNavigationState
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.theme.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.ComposerEscapeTracking
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.settings.navigation.SettingsNavigationState
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.theme.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.ComposerEscapeTracking
+import de.heckenmann.danny.ui.workspace.rail.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,7 +50,7 @@ import kotlin.math.roundToInt
 
 /** Renders the ready workspace using only the transport boundary supplied by the desktop host. */
 @Composable
-fun VisualAgentComposeApp(
+fun DannyComposeApp(
     deps: ComposeApplicationDependencies,
     onCloseApplication: () -> Unit,
     persistedWindows: List<LayoutWindowState>,
@@ -176,8 +176,8 @@ fun VisualAgentComposeApp(
     }
 
     val darkTheme = isSystemInDarkTheme(settings.uiThemeMode)
-    ApplyVisualAgentUiScale(settings.uiScalePercent) {
-        VisualAgentTheme(darkTheme, settings.fontSize) {
+    ApplyDannyUiScale(settings.uiScalePercent) {
+        DannyTheme(darkTheme, settings.fontSize) {
             WorkspaceArtifactNavigation(activateWindow, darkTheme) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     ComposerEscapeTracking(Modifier.fillMaxSize()) {

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.panels
+package de.heckenmann.danny.ui.workspace.panels
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
@@ -12,10 +12,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertTrue

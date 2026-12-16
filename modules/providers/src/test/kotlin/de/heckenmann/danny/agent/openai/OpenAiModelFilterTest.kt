@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.openai
+package de.heckenmann.danny.agent.openai
 
 import org.junit.jupiter.api.Test
 import java.net.URI

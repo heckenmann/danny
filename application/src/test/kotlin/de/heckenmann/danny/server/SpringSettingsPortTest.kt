@@ -1,22 +1,22 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.config.ThemeMode
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemory
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderConfiguration
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.config.ThemeMode
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemory
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderConfiguration
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsSnapshot
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import de.heckenmann.visualagent.protocol.ThemeMode as ProtocolThemeMode
+import de.heckenmann.danny.protocol.ThemeMode as ProtocolThemeMode
 
 /** Verifies that settings exposed to the UI are read from and written to the server bean. */
 class SpringSettingsPortTest {
@@ -32,7 +32,7 @@ class SpringSettingsPortTest {
                 "https://api.openai.com",
                 defaultModel = "selected",
                 models = listOf(ProviderModel("selected")),
-                directAuthMode = de.heckenmann.visualagent.protocol.DirectProviderAuthMode.CHATGPT_OAUTH,
+                directAuthMode = de.heckenmann.danny.protocol.DirectProviderAuthMode.CHATGPT_OAUTH,
                 credentialReference = "opaque-reference",
             )
 
@@ -45,7 +45,7 @@ class SpringSettingsPortTest {
             catalog.replaceConfiguration(
                 match { configuration ->
                     configuration.providers.single().let { saved ->
-                        saved.directAuthMode == de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH &&
+                        saved.directAuthMode == de.heckenmann.danny.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH &&
                             saved.credentialReference == "opaque-reference" &&
                             saved.apiKey.isEmpty()
                     }

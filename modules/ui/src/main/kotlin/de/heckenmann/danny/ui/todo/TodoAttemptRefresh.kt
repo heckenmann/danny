@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoState
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

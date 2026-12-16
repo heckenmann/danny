@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.knowledge.ConversationRecord
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.knowledge.ConversationRecord
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
@@ -51,7 +51,7 @@ internal class AgentConversationHistoryOps(
 
     fun recordToolCall(event: ToolCallEvent): Unit =
         synchronized(projectionLock) {
-            if (event.phase == de.heckenmann.visualagent.agent.tools.ToolCallPhase.UPDATED) return@synchronized
+            if (event.phase == de.heckenmann.danny.agent.tools.ToolCallPhase.UPDATED) return@synchronized
             val status = toolCallStatus(event)
             val firstDetailLine =
                 event.result.content
@@ -123,7 +123,7 @@ internal class AgentConversationHistoryOps(
         }
 
     private fun toolCallStatus(event: ToolCallEvent): String {
-        if (event.phase == de.heckenmann.visualagent.agent.tools.ToolCallPhase.STARTED) return "running"
+        if (event.phase == de.heckenmann.danny.agent.tools.ToolCallPhase.STARTED) return "running"
         if (event.result.success) return "ok"
         return when (
             event.result.error

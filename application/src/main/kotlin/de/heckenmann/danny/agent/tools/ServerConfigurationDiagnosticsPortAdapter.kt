@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.capabilitySupport
-import de.heckenmann.visualagent.agent.tools.api.EffectiveServerConfigurationDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ProviderConfigurationDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerConfigurationDiagnosticsPort
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.model.CapabilitySupport
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.capabilitySupport
+import de.heckenmann.danny.agent.tools.api.EffectiveServerConfigurationDiagnostic
+import de.heckenmann.danny.agent.tools.api.ProviderConfigurationDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerConfigurationDiagnosticsPort
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.model.CapabilitySupport
 import org.springframework.stereotype.Component
 import java.net.URI
 

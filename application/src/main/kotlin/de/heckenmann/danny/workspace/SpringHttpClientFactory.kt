@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.agent.provider.resolveTrustManager
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.resolveTrustManager
 import org.apache.hc.client5.http.DnsResolver
 import org.apache.hc.client5.http.config.ConnectionConfig
 import org.apache.hc.client5.http.config.RequestConfig

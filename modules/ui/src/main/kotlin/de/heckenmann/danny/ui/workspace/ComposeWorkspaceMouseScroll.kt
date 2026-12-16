@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace
+package de.heckenmann.danny.ui.workspace
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState

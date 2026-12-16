@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.input
+package de.heckenmann.danny.ui.conversation.input
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -28,18 +28,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ConversationInputPlacement
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.protocol.ConversationInputPlacement
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 import kotlin.math.min
 
 /** Renders the conversation composer with the shared message-panel styling. */

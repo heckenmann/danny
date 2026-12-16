@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString

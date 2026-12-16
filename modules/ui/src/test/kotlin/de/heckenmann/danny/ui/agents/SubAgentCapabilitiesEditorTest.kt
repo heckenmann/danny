@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.agents
+package de.heckenmann.danny.ui.agents
 
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderProfile
 import org.junit.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

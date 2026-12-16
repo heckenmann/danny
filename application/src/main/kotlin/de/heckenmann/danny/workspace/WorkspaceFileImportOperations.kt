@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path

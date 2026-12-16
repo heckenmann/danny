@@ -1,8 +1,9 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
+import de.heckenmann.danny.branding.APP_NAME
 import org.springframework.stereotype.Component
 
-/** Supplies the version embedded in the running Visual Agent distribution. */
+/** Supplies the version embedded in the running Danny distribution. */
 internal fun interface ApplicationVersionSource {
     /** Return the normalized application version without a leading `v`. */
     fun currentVersion(): String
@@ -17,9 +18,9 @@ internal class PackagedApplicationVersionSource : ApplicationVersionSource {
             ?.bufferedReader()
             ?.use { it.readText().trim() }
             ?.takeIf(String::isNotBlank)
-            ?: error("The packaged Visual Agent version is unavailable")
+            ?: error("The packaged $APP_NAME version is unavailable")
 
     private companion object {
-        const val VERSION_RESOURCE = "visual-agent-version.txt"
+        const val VERSION_RESOURCE = "danny-version.txt"
     }
 }

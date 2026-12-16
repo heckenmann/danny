@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.time.Instant
@@ -9,11 +9,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class KnowledgeDbWorkspaceFileTest {
     @Test
     fun `workspace file store saves lists finds and deletes metadata`() {
-        val dbFile = Files.createTempFile("visual-agent-workspace", ".db")
+        val dbFile = Files.createTempFile("danny-workspace", ".db")
         KnowledgeDbTestFactory.create(dbFile.toString()).use { db ->
             val record =
                 WorkspaceFileRecord(

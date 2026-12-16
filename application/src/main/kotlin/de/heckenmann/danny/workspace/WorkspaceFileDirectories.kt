@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import java.nio.file.Files
 import java.nio.file.LinkOption

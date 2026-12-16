@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.ui.input.pointer.PointerIcon
-import de.heckenmann.visualagent.ui.components.ManipulationPointerIcons
+import de.heckenmann.danny.ui.components.ManipulationPointerIcons
 import java.awt.Cursor
 
 /** Bridges the native cursor types not named by Compose's common API. */

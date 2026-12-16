@@ -1,11 +1,12 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.config.AppConfigBean
 import kotlinx.coroutines.reactor.awaitSingle
 import mu.KotlinLogging
 
@@ -119,7 +120,7 @@ class WelcomeMessageComposer(
                 "\n\nRespect these user preferences for the entire response:\n$userInstruction"
             }
         return """
-            You are Visual Agent.
+            You are $APP_NAME.
             Greet the user after a conversation reset in a friendly, concise way.
             Then list in short bullet points what you can do in this app as the main orchestrator:
             - coordinate worker agents

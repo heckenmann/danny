@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ApplicationInformation
-import de.heckenmann.visualagent.protocol.ApplicationInformationPort
+import de.heckenmann.danny.protocol.ApplicationInformation
+import de.heckenmann.danny.protocol.ApplicationInformationPort
 import org.springframework.stereotype.Component
 
 /** Supplies non-sensitive metadata from the local packaged runtime. */
 @Component
 internal class RunningApplicationInformationPort(
-    private val versionSource: de.heckenmann.visualagent.update.ApplicationVersionSource,
+    private val versionSource: de.heckenmann.danny.update.ApplicationVersionSource,
 ) : ApplicationInformationPort {
     override fun current(): ApplicationInformation =
         ApplicationInformation(

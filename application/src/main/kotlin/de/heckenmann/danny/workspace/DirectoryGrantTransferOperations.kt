@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -41,7 +41,7 @@ internal class DirectoryGrantTransferOperations(
     ) {
         val sourceSize = Files.size(source)
         val sourceHash = WorkspaceFilePaths.sha256(source)
-        val temporary = Files.createTempFile(requireNotNull(target.parent), ".visual-agent-transfer-", ".part")
+        val temporary = Files.createTempFile(requireNotNull(target.parent), ".danny-transfer-", ".part")
         try {
             Files.copy(source, temporary, REPLACE_EXISTING)
             require(Files.size(temporary) == sourceSize && WorkspaceFilePaths.sha256(temporary) == sourceHash) {

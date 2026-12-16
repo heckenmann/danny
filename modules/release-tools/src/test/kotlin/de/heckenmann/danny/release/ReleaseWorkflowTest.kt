@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import org.junit.jupiter.api.BeforeEach
@@ -78,7 +79,7 @@ class ReleaseWorkflowTest {
 
     @Test
     fun `missing asset stops before GitHub operations`() {
-        Files.delete(fixture.assets.resolve("visual-agent-windows.msi"))
+        Files.delete(fixture.assets.resolve("danny-windows.msi"))
         assertTrue(fixture.run().first != 0)
         assertEquals("", fixture.log())
     }
@@ -95,7 +96,7 @@ class ReleaseWorkflowTest {
         ReleaseAssets.requiredNames.forEach { assertTrue(log.contains(fixture.assets.resolve(it).toString())) }
         assertTrue(log.contains("--draft --prerelease=false"))
         assertTrue(log.contains("--title v1.2.3 --generate-notes"))
-        assertFalse(log.contains("Visual Agent v1.2.3"))
+        assertFalse(log.contains("$APP_NAME v1.2.3"))
     }
 
     @Test
@@ -132,7 +133,7 @@ class ReleaseWorkflowTest {
 
     @Test
     fun `published retry uploads missing files only`() {
-        val name = "visual-agent-windows.msi"
+        val name = "danny-windows.msi"
         val existing = Files.readString(root.resolve("uploaded.json"))
         val partial =
             Json
@@ -172,7 +173,7 @@ class ReleaseWorkflowTest {
             fixture.run(
                 "attach-published-release-assets.sh",
                 "EXISTING" to "published",
-                "INITIAL_ASSETS" to """[[{"id":41,"name":"visual-agent-windows.msi","state":"starter","size":0}]]""",
+                "INITIAL_ASSETS" to """[[{"id":41,"name":"danny-windows.msi","state":"starter","size":0}]]""",
             )
 
         assertEquals(0, result.first, result.second)

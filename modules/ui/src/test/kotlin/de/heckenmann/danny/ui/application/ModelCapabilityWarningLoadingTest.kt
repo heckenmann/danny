@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import de.heckenmann.visualagent.protocol.ModelDetails
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.ModelDetails
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

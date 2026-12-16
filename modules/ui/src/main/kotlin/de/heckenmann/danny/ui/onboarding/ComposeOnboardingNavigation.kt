@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -16,8 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ScrollableActionFooter
-import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.components.ScrollableActionFooter
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
 
 /** Renders onboarding navigation while preserving the optional agent-creation exit. */
 @Composable

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import de.heckenmann.visualagent.desktop.generated.resources.Res
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.ui.theme.isSystemInDarkTheme
+import de.heckenmann.danny.desktop.generated.resources.Res
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.ui.theme.isSystemInDarkTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

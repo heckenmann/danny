@@ -33,11 +33,11 @@ Mind maps remain structured, editable, and shared across the desktop UI, model t
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.canvas.CanvasMindMapMenu`
-- `de.heckenmann.visualagent.agent.tools.canvas.CanvasTool`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasMindMapLayout`
-- `de.heckenmann.visualagent.protocol.CanvasMindMap`
+- `de.heckenmann.danny.ui.canvas.CanvasMindMapMenu`
+- `de.heckenmann.danny.agent.tools.canvas.CanvasTool`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasMindMapLayout`
+- `de.heckenmann.danny.protocol.CanvasMindMap`
 
 ## Acceptance Criteria
 

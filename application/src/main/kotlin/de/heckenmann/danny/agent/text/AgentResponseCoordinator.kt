@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.text
+package de.heckenmann.danny.agent.text
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ConversationOpsProvider
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ProviderResponseContentNormalizer
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ConversationOpsProvider
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ProviderResponseContentNormalizer
 import kotlinx.coroutines.reactor.awaitSingle
 
 /**

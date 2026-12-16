@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.AgentActivity
-import de.heckenmann.visualagent.protocol.AgentActivityPhase
-import de.heckenmann.visualagent.protocol.DownloadActivity
-import de.heckenmann.visualagent.protocol.DownloadActivityStatus
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.ToolActivityPhase
-import de.heckenmann.visualagent.server.GrpcDesktopActivityService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentActivity
+import de.heckenmann.danny.protocol.AgentActivityPhase
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.DownloadActivityStatus
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.ToolActivityPhase
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopActivityService
 import io.grpc.StatusRuntimeException
 import io.mockk.every
 import io.mockk.mockk
@@ -42,8 +42,8 @@ class GrpcDesktopActivityClientTest {
             every { serverActivity.cancelToolExecution("execution", "request") } returns true
             every { serverActivity.cancelToolExecution("other", null) } returns false
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasToolMutationResult
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasToolQuery
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.canvas.CanvasToolMutationResult
+import de.heckenmann.danny.agent.tools.canvas.CanvasToolQuery
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

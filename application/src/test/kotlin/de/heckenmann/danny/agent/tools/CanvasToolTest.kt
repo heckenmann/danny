@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasImage
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPreview
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasRegion
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.api.ToolCanvasImage
+import de.heckenmann.danny.agent.tools.api.ToolCanvasPreview
+import de.heckenmann.danny.agent.tools.api.ToolCanvasRegion
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.ModelContinuationMediaCollector
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

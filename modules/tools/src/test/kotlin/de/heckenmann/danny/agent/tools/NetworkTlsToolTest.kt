@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import java.net.InetAddress
 import java.net.UnknownHostException

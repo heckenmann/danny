@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

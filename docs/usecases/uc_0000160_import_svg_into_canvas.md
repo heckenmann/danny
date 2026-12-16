@@ -31,11 +31,11 @@ Supported SVG geometry becomes editable Canvas objects fitted to the visible imp
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.canvas.CanvasPanelSession`
-- `de.heckenmann.visualagent.ui.canvas.ComposeCanvasPanel`
-- `de.heckenmann.visualagent.ui.files.ComposeFilesPanel`
-- `de.heckenmann.visualagent.canvas.svg.SvgImportService`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.ui.canvas.CanvasPanelSession`
+- `de.heckenmann.danny.ui.canvas.ComposeCanvasPanel`
+- `de.heckenmann.danny.ui.files.ComposeFilesPanel`
+- `de.heckenmann.danny.canvas.svg.SvgImportService`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
 
 ## Acceptance Criteria
 

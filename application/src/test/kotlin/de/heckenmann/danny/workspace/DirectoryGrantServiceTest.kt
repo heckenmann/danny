@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.DirectoryGrantRecord
-import de.heckenmann.visualagent.knowledge.DirectoryGrantStore
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryEntry
-import de.heckenmann.visualagent.protocol.ClientDirectoryFileAccess
-import de.heckenmann.visualagent.protocol.ClientDirectoryMatch
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
-import de.heckenmann.visualagent.server.LocalClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.knowledge.DirectoryGrantRecord
+import de.heckenmann.danny.knowledge.DirectoryGrantStore
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryEntry
+import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
+import de.heckenmann.danny.protocol.ClientDirectoryMatch
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.server.LocalClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -38,7 +38,7 @@ class DirectoryGrantServiceTest {
             DirectoryGrantService(
                 store,
                 capabilities,
-                VisualAgentProtectedDirectoryPolicy(temp.resolve("protected/database").toString()),
+                DannyProtectedDirectoryPolicy(temp.resolve("protected/database").toString()),
             )
     }
 
@@ -161,7 +161,7 @@ class DirectoryGrantServiceTest {
     @Test
     fun `existing and newly created folders retain their physical paths across database reopen`() {
         val databasePath = temp.resolve("profile/database").toString()
-        val policy = VisualAgentProtectedDirectoryPolicy(databasePath)
+        val policy = DannyProtectedDirectoryPolicy(databasePath)
         val existingRoot = Files.createDirectory(temp.resolve("existing"))
         val workspaceRoot = Files.createDirectory(temp.resolve("workspace"))
         val createdRoot = workspaceRoot.resolve("created")
@@ -178,12 +178,12 @@ class DirectoryGrantServiceTest {
                     )
                 val second = grants.addServerGrant(workspaceRoot.toString(), "Workspace", DirectoryAccessMode.READ_WRITE)
                 grants.createDirectory(second.id, "created")
-                grants.writeText(second.id, "created/sentinel.txt", "created by Visual Agent")
+                grants.writeText(second.id, "created/sentinel.txt", "created by Danny")
                 first to second
             }
 
         assertTrue(Files.isDirectory(existingRoot))
-        assertEquals("created by Visual Agent", Files.readString(createdRoot.resolve("sentinel.txt")))
+        assertEquals("created by Danny", Files.readString(createdRoot.resolve("sentinel.txt")))
 
         KnowledgeDbTestFactory.create(databasePath).use { db ->
             val registry = ClientDirectoryCapabilityRegistry { "desktop-a" }
@@ -201,8 +201,8 @@ class DirectoryGrantServiceTest {
                 assertEquals(workspace.mode, restored.getValue(workspace.id).mode)
                 assertTrue(grants.isAvailable(restored.getValue(legacy.id)))
                 assertTrue(Files.isDirectory(existingRoot))
-                assertEquals("created by Visual Agent", Files.readString(createdRoot.resolve("sentinel.txt")))
-                assertEquals("created by Visual Agent", grants.readText(workspace.id, "created/sentinel.txt"))
+                assertEquals("created by Danny", Files.readString(createdRoot.resolve("sentinel.txt")))
+                assertEquals("created by Danny", grants.readText(workspace.id, "created/sentinel.txt"))
             }
         }
     }
@@ -211,7 +211,7 @@ class DirectoryGrantServiceTest {
     fun `configuration and data roots cannot be granted directly or through a parent`() {
         val protectedData = temp.resolve("data")
         Files.createDirectories(protectedData)
-        val protectedPolicy = VisualAgentProtectedDirectoryPolicy(protectedData.resolve("visual-agent.db").toString())
+        val protectedPolicy = DannyProtectedDirectoryPolicy(protectedData.resolve("danny.db").toString())
         val protectedService = DirectoryGrantService(store, capabilities, protectedPolicy)
         val sibling = temp.resolve("project")
         Files.createDirectory(sibling)

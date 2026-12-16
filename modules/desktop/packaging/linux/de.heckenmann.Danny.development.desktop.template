@@ -8,4 +8,4 @@ Type=Application
 Categories=Utility;
 NoDisplay=true
 StartupNotify=true
-StartupWMClass=de-heckenmann-visualagent-desktop-DesktopMain
+StartupWMClass=de-heckenmann-danny-desktop-DesktopMain

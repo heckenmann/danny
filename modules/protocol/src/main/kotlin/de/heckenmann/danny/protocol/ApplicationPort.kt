@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Complete bidirectional contract used by the desktop presentation. */
 interface ApplicationPort {
@@ -35,7 +35,7 @@ interface ApplicationPort {
     /** Application update discovery, staging, and explicit installation commands. */
     val updates: UpdatePort
 
-    /** First-run provider and model onboarding owned by the connected Visual Agent server. */
+    /** First-run provider and model onboarding owned by the connected Danny server. */
     val onboarding: OnboardingPort
 
     /** Durable editable memory owned by the main agent. */

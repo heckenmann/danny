@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.agents
+package de.heckenmann.danny.ui.agents
 
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
-import de.heckenmann.visualagent.ui.components.labelWithCapabilities
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.PanelSelectOption
+import de.heckenmann.danny.ui.components.labelWithCapabilities
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

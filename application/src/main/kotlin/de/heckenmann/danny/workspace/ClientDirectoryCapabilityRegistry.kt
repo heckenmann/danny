@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryFileAccess
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.nio.file.Path
@@ -105,6 +105,6 @@ class ClientDirectoryCapabilityRegistry internal constructor(
 }
 
 private fun persistentDesktopClientId(): String {
-    val preferences = Preferences.userRoot().node("de.heckenmann.visualagent.desktop")
+    val preferences = Preferences.userRoot().node("de.heckenmann.danny.desktop")
     return preferences.get("client.id", null) ?: UUID.randomUUID().toString().also { preferences.put("client.id", it) }
 }

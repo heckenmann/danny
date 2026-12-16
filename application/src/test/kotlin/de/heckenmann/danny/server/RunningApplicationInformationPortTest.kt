@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.update.ApplicationVersionSource
+import de.heckenmann.danny.update.ApplicationVersionSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

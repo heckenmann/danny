@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
-import de.heckenmann.visualagent.protocol.TerminalConsentPort
-import de.heckenmann.visualagent.protocol.TerminalConsentSnapshot
-import de.heckenmann.visualagent.workspace.DirectoryGrantService
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.protocol.TerminalConsentPort
+import de.heckenmann.danny.protocol.TerminalConsentSnapshot
+import de.heckenmann.danny.workspace.DirectoryGrantService
 import org.springframework.stereotype.Component
 
 /** Administration reached directly by the embedded desktop, outside model-facing tool settings. */

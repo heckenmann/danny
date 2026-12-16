@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManager
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.springframework.beans.factory.DisposableBean

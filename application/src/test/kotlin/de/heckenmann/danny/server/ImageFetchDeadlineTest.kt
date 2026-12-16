@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
 import io.mockk.every
 import io.mockk.mockk

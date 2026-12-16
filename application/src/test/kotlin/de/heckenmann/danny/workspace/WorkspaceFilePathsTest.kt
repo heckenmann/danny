@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -11,7 +11,7 @@ class WorkspaceFilePathsTest {
     fun `workspace root is canonical before resolving nested paths`(
         @TempDir tempDirectory: Path,
     ) {
-        val databasePath = tempDirectory.resolve("data/visual-agent.db")
+        val databasePath = tempDirectory.resolve("data/danny.db")
         databasePath.parent.createDirectories()
 
         val root = WorkspaceFilePaths.workspaceRoot(databasePath.toString())

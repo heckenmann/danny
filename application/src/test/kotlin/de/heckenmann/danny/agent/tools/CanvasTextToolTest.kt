@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
-import de.heckenmann.visualagent.canvas.withCanvasService
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.canvas.withCanvasService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

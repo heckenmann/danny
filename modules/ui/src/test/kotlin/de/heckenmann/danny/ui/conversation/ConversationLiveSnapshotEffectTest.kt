@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.IdlingResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import de.heckenmann.visualagent.model.ToolLiveState
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.ToolActivityPhase
+import de.heckenmann.danny.model.ToolLiveState
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.ToolActivityPhase
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk

@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentConfig
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskOperation
-import de.heckenmann.visualagent.task.TaskPolicy
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.AgentConfig
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskOperation
+import de.heckenmann.danny.task.TaskPolicy
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoManager
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test

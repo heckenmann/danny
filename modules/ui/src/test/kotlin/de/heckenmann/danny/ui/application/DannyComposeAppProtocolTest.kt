@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -20,32 +20,32 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationPreferences
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
-import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.protocol.ModelDetails
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.SkillPort
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutPort
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutSnapshot
-import de.heckenmann.visualagent.ui.CompletionIdlingResource
-import de.heckenmann.visualagent.ui.awaitCompletion
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationPreferences
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.ModelDetails
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.SkillPort
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.WorkspaceLayoutSnapshot
+import de.heckenmann.danny.ui.CompletionIdlingResource
+import de.heckenmann.danny.ui.awaitCompletion
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -56,7 +56,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Verifies that the ready workspace composes every panel through protocol ports. */
-class VisualAgentComposeAppProtocolTest {
+class DannyComposeAppProtocolTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -70,7 +70,7 @@ class VisualAgentComposeAppProtocolTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                VisualAgentComposeApp(
+                DannyComposeApp(
                     deps = ComposeApplicationDependencies(port),
                     onCloseApplication = {},
                     persistedWindows = allPanels,
@@ -99,7 +99,7 @@ class VisualAgentComposeAppProtocolTest {
         val panels = listOf(LayoutWindowState(id = "chat", order = 0, visible = true, preferredWidth = 480.0))
         composeTestRule.setContent {
             Box(Modifier.size(246.dp, 420.dp)) {
-                VisualAgentComposeApp(
+                DannyComposeApp(
                     deps = ComposeApplicationDependencies(port),
                     onCloseApplication = {},
                     persistedWindows = panels,
@@ -131,7 +131,7 @@ class VisualAgentComposeAppProtocolTest {
         val panels = actions.keys.mapIndexed { index, id -> LayoutWindowState(id, order = index, visible = true, preferredWidth = 280.0) }
         composeTestRule.setContent {
             Box(Modifier.size(440.dp, 380.dp)) {
-                VisualAgentComposeApp(
+                DannyComposeApp(
                     deps = ComposeApplicationDependencies(port),
                     onCloseApplication = {},
                     persistedWindows = panels,
@@ -167,7 +167,7 @@ class VisualAgentComposeAppProtocolTest {
             MaterialTheme {
                 Box(Modifier.size(900.dp, 600.dp)) {
                     key(restored.value != null) {
-                        VisualAgentComposeApp(ComposeApplicationDependencies(port), {}, restored.value ?: initial)
+                        DannyComposeApp(ComposeApplicationDependencies(port), {}, restored.value ?: initial)
                     }
                 }
             }
@@ -204,7 +204,7 @@ class VisualAgentComposeAppProtocolTest {
         composeTestRule.awaitCompletion(modelDetailsLoaded) {
             composeTestRule.setContent {
                 MaterialTheme {
-                    VisualAgentComposeApp(
+                    DannyComposeApp(
                         deps = ComposeApplicationDependencies(port),
                         onCloseApplication = {},
                         persistedWindows = emptyList(),
@@ -237,7 +237,7 @@ class VisualAgentComposeAppProtocolTest {
         every { agents.addExecutionListener(any()) } returns AutoCloseable { }
         every { agents.addChangeListener(any()) } returns AutoCloseable { }
         every { agents.executionSnapshot() } returns
-            de.heckenmann.visualagent.protocol
+            de.heckenmann.danny.protocol
                 .AgentExecutionSnapshot(false)
 
         val providers = mockk<ProviderPort>(relaxed = true)
@@ -266,7 +266,7 @@ class VisualAgentComposeAppProtocolTest {
 
         val canvas = mockk<CanvasPort>(relaxed = true)
         every { canvas.snapshot() } returns
-            de.heckenmann.visualagent.protocol
+            de.heckenmann.danny.protocol
                 .CanvasSnapshot(0, 100, true, figures = emptyList())
         val layout = mockk<WorkspaceLayoutPort>(relaxed = true)
         every { layout.report() } returns WorkspaceLayoutSnapshot()

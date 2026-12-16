@@ -1,6 +1,7 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.noticeSha256
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.release.noticeSha256
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -72,8 +73,8 @@ internal class BundleFixture(
               "components":[{"coordinate":"example:component:1","reviewStatus":"unreviewed",
               "licenseMetadata":{"declaredLicenses":[{"name":"Apache-2.0"}]},"noticeStatus":"retained",
               "notices":[{"path":"artifacts/package-hash/LICENSE","sha256":"${noticeSha256(notice)}"}]}],
-              "runtimeLegal":{"packagePath":"Visual Agent/resources/legal/java-runtime","reviewStatus":"unreviewed",
-              "files":[{"packagePath":"Visual Agent/resources/legal/java-runtime/vendor/readme.txt",
+              "runtimeLegal":{"packagePath":"$APP_NAME/resources/legal/java-runtime","reviewStatus":"unreviewed",
+              "files":[{"packagePath":"$APP_NAME/resources/legal/java-runtime/vendor/readme.txt",
               "path":"runtime-legal/vendor/readme.txt",
               "sha256":"${noticeSha256(runtimeNotice)}","size":${Files.size(runtimeNotice)}}]}$appImage}""",
             )

@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.OnboardingFinishRequest
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingValidateRequest
-import de.heckenmann.visualagent.protocol.toDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.v1.DesktopOnboardingServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopOnboardingValue
+import de.heckenmann.danny.protocol.OnboardingFinishRequest
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingValidateRequest
+import de.heckenmann.danny.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopOnboardingServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopOnboardingValue
 import io.grpc.stub.ServerCallStreamObserver
 import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.Dispatchers

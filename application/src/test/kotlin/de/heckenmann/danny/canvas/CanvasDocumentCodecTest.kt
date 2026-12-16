@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasChangeActor
-import de.heckenmann.visualagent.protocol.CanvasChangeRecord
+import de.heckenmann.danny.protocol.CanvasChangeActor
+import de.heckenmann.danny.protocol.CanvasChangeRecord
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

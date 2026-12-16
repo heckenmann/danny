@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AssistantTurnIdentity
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ProviderToolCall
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AssistantTurnIdentity
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ProviderToolCall
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.tools.api.ToolId
 import org.springframework.ai.chat.model.ToolContext
 import org.springframework.ai.tool.ToolCallback
 import reactor.core.publisher.Mono
-import de.heckenmann.visualagent.agent.ToolId as ProviderToolId
+import de.heckenmann.danny.agent.ToolId as ProviderToolId
 import org.springframework.ai.tool.definition.ToolDefinition as SpringToolDefinition
 
 /** Spring AI adaptation kept at the application composition boundary. */
@@ -91,7 +91,7 @@ class SpringAiToolCallbacksAdapter(
         )
 
     override fun recordAssistantToolTurn(
-        turn: de.heckenmann.visualagent.agent.ProviderTurnResponse,
+        turn: de.heckenmann.danny.agent.ProviderTurnResponse,
         context: Map<String, Any>,
     ): String? {
         if (context["agent"] != "main") return null

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

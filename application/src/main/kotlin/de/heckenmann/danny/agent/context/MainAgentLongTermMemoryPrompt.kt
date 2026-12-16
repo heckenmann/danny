@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.context
+package de.heckenmann.danny.agent.context
 
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemory
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemory
 
 /** Produces the low-priority reference section that exposes durable main-agent memory. */
 internal object MainAgentLongTermMemoryPrompt {

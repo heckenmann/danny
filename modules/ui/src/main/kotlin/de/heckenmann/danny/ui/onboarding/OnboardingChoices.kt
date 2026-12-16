@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
 
 /** Displays choices in a bounded, independently scrolling selection list. */
 @Composable

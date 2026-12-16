@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
@@ -22,7 +22,7 @@ class ServerLogDiagnosticsPortAdapterTest {
             val matches =
                 adapter
                     .search(
-                        de.heckenmann.visualagent.agent.tools.api
+                        de.heckenmann.danny.agent.tools.api
                             .ServerLogQuery(query = "unique diagnostic failure"),
                     ).block()!!
 

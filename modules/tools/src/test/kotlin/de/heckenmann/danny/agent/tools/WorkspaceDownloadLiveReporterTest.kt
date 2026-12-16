@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDownloadPhase
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.agent.tools.api.ToolDownloadPhase
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.model.ToolLiveState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

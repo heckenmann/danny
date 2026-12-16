@@ -33,9 +33,9 @@ Assigned work is completed without exceeding configured concurrency and its resu
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator`
-- `de.heckenmann.visualagent.agent.SubAgentJobScheduler`
-- `de.heckenmann.visualagent.agent.AgentManager`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator`
+- `de.heckenmann.danny.agent.SubAgentJobScheduler`
+- `de.heckenmann.danny.agent.AgentManager`
 
 ## Acceptance Criteria
 

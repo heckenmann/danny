@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 /** Invocation-owned state retained only until the underlying execution terminates. */
 internal data class ActiveLiveToolCall(

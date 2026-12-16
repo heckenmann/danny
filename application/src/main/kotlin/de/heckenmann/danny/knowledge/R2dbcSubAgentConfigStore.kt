@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.config.SubAgentToolConfig
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockCompletion
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockList
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockNullable
+import de.heckenmann.danny.agent.config.SubAgentToolConfig
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockCompletion
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockList
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockNullable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.springframework.context.annotation.DependsOn

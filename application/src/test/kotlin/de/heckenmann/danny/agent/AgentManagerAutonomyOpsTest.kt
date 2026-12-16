@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerAutonomyOpsTest {
     @Test
     fun `seed ux todos adds predefined tasks when absent`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -26,7 +26,7 @@ class AgentManagerAutonomyOpsTest {
     @Test
     fun `seed ux todos adds missing tasks without duplicating existing ones`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))

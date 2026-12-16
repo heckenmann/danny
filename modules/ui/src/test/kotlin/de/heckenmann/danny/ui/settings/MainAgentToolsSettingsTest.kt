@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsOn
@@ -6,10 +6,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.MainAgentToolSetting
-import de.heckenmann.visualagent.protocol.ToolDefinition
-import de.heckenmann.visualagent.ui.settings.agent.MainAgentToolsSettings
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.MainAgentToolSetting
+import de.heckenmann.danny.protocol.ToolDefinition
+import de.heckenmann.danny.ui.settings.agent.MainAgentToolsSettings
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

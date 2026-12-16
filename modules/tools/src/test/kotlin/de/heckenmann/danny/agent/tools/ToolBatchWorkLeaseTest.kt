@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolBatchSafety
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CountDownLatch
@@ -34,7 +34,7 @@ class ToolBatchWorkLeaseTest {
         val calls = AtomicInteger()
         val admission = Semaphore(1)
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("held"), "held", "Test", "{}", ToolBatchSafety.READ_ONLY_PARALLEL)
 
                 override fun execute(
@@ -74,7 +74,7 @@ class ToolBatchWorkLeaseTest {
             assertTrue(entered.await(5, TimeUnit.SECONDS))
             if (timeout) {
                 assertEquals(
-                    de.heckenmann.visualagent.agent.tools.api.ToolErrorCode.TIMEOUT,
+                    de.heckenmann.danny.agent.tools.api.ToolErrorCode.TIMEOUT,
                     checkNotNull(first.get(5, TimeUnit.SECONDS)).single().errorCode,
                 )
             } else {

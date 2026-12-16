@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.noticeSha256
+import de.heckenmann.danny.release.noticeSha256
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
@@ -74,8 +74,8 @@ object ReleaseMaterialBundles {
             }
         val marker = if (request.recipientCandidate) null else REVIEW_NOTICE
         Files.createDirectories(output)
-        val legalArchive = output.resolve("visual-agent-legal.zip")
-        val sourceArchive = output.resolve("visual-agent-corresponding-sources.zip")
+        val legalArchive = output.resolve("danny-legal.zip")
+        val sourceArchive = output.resolve("danny-corresponding-sources.zip")
         writeBundleArchive(legalArchive, legalEntries, marker)
         writeBundleArchive(sourceArchive, sourceEntries, marker)
         return legalArchive to sourceArchive

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.conversation.input
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.conversation.*
+package de.heckenmann.danny.ui.conversation.input
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.conversation.*
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

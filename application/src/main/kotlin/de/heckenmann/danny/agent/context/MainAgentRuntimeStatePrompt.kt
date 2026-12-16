@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.context
+package de.heckenmann.danny.agent.context
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoStatus
 
 /** Builds the optional current-state prompt for the main agent. */
 internal object MainAgentRuntimeStatePrompt {

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 import kotlinx.serialization.Serializable
 
@@ -9,7 +9,7 @@ enum class OnboardingStatus {
     COMPLETED,
 }
 
-/** Versioned onboarding state read only after a Visual Agent server connection is ready. */
+/** Versioned onboarding state read only after a Danny server connection is ready. */
 @Serializable
 data class OnboardingState(
     val status: OnboardingStatus,
@@ -34,11 +34,11 @@ data class OnboardingProviderProfile(
 /** Write-only instruction for the credential of one staged provider configuration. */
 @Serializable
 sealed interface CredentialUpdate {
-    /** Keeps the currently configured credential on the selected Visual Agent server. */
+    /** Keeps the currently configured credential on the selected Danny server. */
     @Serializable
     data object Unchanged : CredentialUpdate
 
-    /** Removes the credential from the selected Visual Agent server. */
+    /** Removes the credential from the selected Danny server. */
     @Serializable
     data object Clear : CredentialUpdate
 
@@ -49,7 +49,7 @@ sealed interface CredentialUpdate {
     ) : CredentialUpdate
 }
 
-/** One staged provider profile sent to the connected Visual Agent server for onboarding. */
+/** One staged provider profile sent to the connected Danny server for onboarding. */
 @Serializable
 data class OnboardingProviderDraft(
     val id: String,
@@ -111,7 +111,7 @@ enum class OnboardingValidationCode {
 
 /** Transport-neutral contract for the onboarding state and staged provider setup. */
 interface OnboardingPort {
-    /** Reads the current versioned onboarding state from the connected Visual Agent server. */
+    /** Reads the current versioned onboarding state from the connected Danny server. */
     fun state(): OnboardingState
 
     /** Returns safe provider views without returning stored credential values. */

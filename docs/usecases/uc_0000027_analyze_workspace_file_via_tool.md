@@ -36,10 +36,10 @@ Agents can work with imported files while content access remains explicit and au
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceFileTool`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService`
-- `de.heckenmann.visualagent.agent.LLMProvider.vision`
-- `de.heckenmann.visualagent.agent.LLMProvider.fileReactive`
+- `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
+- `de.heckenmann.danny.workspace.WorkspaceFileService`
+- `de.heckenmann.danny.agent.LLMProvider.vision`
+- `de.heckenmann.danny.agent.LLMProvider.fileReactive`
 
 ## Acceptance Criteria
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono

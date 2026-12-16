@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.models
+package de.heckenmann.danny.ui.conversation.models
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,14 +37,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.ModelStatus
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.ScrollableMenuContent
-import de.heckenmann.visualagent.ui.components.labelWithCapabilities
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.ModelStatus
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ScrollableMenuContent
+import de.heckenmann.danny.ui.components.labelWithCapabilities
 
 /** One row selectable in the composer; provider identity prevents duplicate model names colliding. */
 internal data class ConversationModelOption(

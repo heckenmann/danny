@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.tools.ServerCertificateInfo
-import de.heckenmann.visualagent.protocol.MAX_TRUST_CERTIFICATE_PEM_BYTES
-import de.heckenmann.visualagent.protocol.isSinglePublicCertificatePem
+import de.heckenmann.danny.agent.tools.ServerCertificateInfo
+import de.heckenmann.danny.protocol.MAX_TRUST_CERTIFICATE_PEM_BYTES
+import de.heckenmann.danny.protocol.isSinglePublicCertificatePem
 import java.io.ByteArrayInputStream
 import java.net.IDN
 import java.net.InetAddress

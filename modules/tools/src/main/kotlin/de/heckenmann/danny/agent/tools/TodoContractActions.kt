@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.mapToolNames
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.mapToolNames
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull

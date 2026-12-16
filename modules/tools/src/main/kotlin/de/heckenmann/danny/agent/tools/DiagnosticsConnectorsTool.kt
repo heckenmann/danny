@@ -1,9 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerConnectorDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ServerConnectorDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -11,13 +12,13 @@ import kotlinx.serialization.json.put
 @AgentTool
 class DiagnosticsConnectorsTool(
     private val diagnostics: ServerConnectorDiagnosticsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect whether the Visual Agent connector diagnostics framework is available. " +
+                "Inspect whether the $APP_NAME connector diagnostics framework is available. " +
                     "This read-only tool never returns connector credentials. Input: {}.",
             input = emptyClosedToolInput,
         )
@@ -38,7 +39,7 @@ class DiagnosticsConnectorsTool(
                 .getOrElse { return failure(TOOL_ID.value, "Connector diagnostics are unavailable.") }
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 put("status", if (snapshot.available) "available" else "not_available")
                 snapshot.configuredCount?.let { put("configuredCount", it) }
                 snapshot.reason?.let { put("reason", it) }

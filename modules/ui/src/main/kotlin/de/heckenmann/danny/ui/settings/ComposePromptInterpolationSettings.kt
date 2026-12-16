@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,14 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
 
 /** Stages interpolation settings independently of the main-agent model. */
 @Composable

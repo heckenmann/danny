@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
@@ -13,10 +13,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.WorkspaceFilePort
 import io.ak1.drawbox.domain.model.Mode
 import io.mockk.every
 import io.mockk.mockk

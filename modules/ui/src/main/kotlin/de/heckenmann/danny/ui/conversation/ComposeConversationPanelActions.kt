@@ -1,26 +1,26 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.conversation.input.*
-import de.heckenmann.visualagent.ui.conversation.queue.*
-import de.heckenmann.visualagent.ui.conversation.suggestions.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.input.*
+import de.heckenmann.danny.ui.conversation.queue.*
+import de.heckenmann.danny.ui.conversation.suggestions.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -28,12 +28,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 /** Persist conversation placement without blocking the Compose main dispatcher. */
 internal suspend fun persistConversationInputPlacement(
     conversationPort: ConversationPort,
-    placement: de.heckenmann.visualagent.protocol.ConversationInputPlacement,
+    placement: de.heckenmann.danny.protocol.ConversationInputPlacement,
 ) {
     withContext(Dispatchers.IO) {
         val current = conversationPort.preferences()
@@ -46,11 +46,11 @@ internal fun conversationInputPlacementChange(
     scope: CoroutineScope,
     conversationPort: ConversationPort,
     listState: LazyListState,
-    onPlacementChanged: (de.heckenmann.visualagent.protocol.ConversationInputPlacement) -> Unit,
-): (de.heckenmann.visualagent.protocol.ConversationInputPlacement) -> Unit =
+    onPlacementChanged: (de.heckenmann.danny.protocol.ConversationInputPlacement) -> Unit,
+): (de.heckenmann.danny.protocol.ConversationInputPlacement) -> Unit =
     { placement ->
         onPlacementChanged(placement)
-        if (placement == de.heckenmann.visualagent.protocol.ConversationInputPlacement.CONVERSATION_MESSAGE) {
+        if (placement == de.heckenmann.danny.protocol.ConversationInputPlacement.CONVERSATION_MESSAGE) {
             scope.launch {
                 withFrameNanos { }
                 listState.jumpToLatest()

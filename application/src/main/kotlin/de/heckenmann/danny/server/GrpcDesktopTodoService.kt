@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.DesktopTodoAssignmentRequest
-import de.heckenmann.visualagent.protocol.DesktopTodoContractRequest
-import de.heckenmann.visualagent.protocol.DesktopTodoDescriptionRequest
-import de.heckenmann.visualagent.protocol.DesktopTodoStatusRequest
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoUpdate
-import de.heckenmann.visualagent.protocol.toDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.v1.DesktopTodoServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopTodoValue
+import de.heckenmann.danny.protocol.DesktopTodoAssignmentRequest
+import de.heckenmann.danny.protocol.DesktopTodoContractRequest
+import de.heckenmann.danny.protocol.DesktopTodoDescriptionRequest
+import de.heckenmann.danny.protocol.DesktopTodoStatusRequest
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoUpdate
+import de.heckenmann.danny.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopTodoServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopTodoValue
 import io.grpc.stub.ServerCallStreamObserver
 import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.Dispatchers

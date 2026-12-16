@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ConversationHistoryEntry
-import de.heckenmann.visualagent.agent.tools.api.ConversationHistoryPort
-import de.heckenmann.visualagent.knowledge.ConversationStore
+import de.heckenmann.danny.agent.tools.api.ConversationHistoryEntry
+import de.heckenmann.danny.agent.tools.api.ConversationHistoryPort
+import de.heckenmann.danny.knowledge.ConversationStore
 import org.springframework.stereotype.Component
 
 /**
@@ -24,6 +24,6 @@ class ConversationHistoryPortAdapter(
         limit: Int,
     ): List<ConversationHistoryEntry> = conversationStore.searchConversationMessages(sessionId, query, limit).map(::toEntry)
 
-    private fun toEntry(record: de.heckenmann.visualagent.knowledge.ConversationRecord): ConversationHistoryEntry =
+    private fun toEntry(record: de.heckenmann.danny.knowledge.ConversationRecord): ConversationHistoryEntry =
         ConversationHistoryEntry(record.createdAt, record.role, record.content)
 }

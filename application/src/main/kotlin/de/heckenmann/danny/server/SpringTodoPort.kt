@@ -1,22 +1,22 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.startAllTodos
-import de.heckenmann.visualagent.agent.startTodo
-import de.heckenmann.visualagent.agent.stopAllTodos
-import de.heckenmann.visualagent.agent.stopTodo
-import de.heckenmann.visualagent.protocol.AgentSummary
-import de.heckenmann.visualagent.protocol.TodoChange
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoProgress
-import de.heckenmann.visualagent.protocol.TodoResponseSnapshot
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.protocol.TodoUpdate
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.startAllTodos
+import de.heckenmann.danny.agent.startTodo
+import de.heckenmann.danny.agent.stopAllTodos
+import de.heckenmann.danny.agent.stopTodo
+import de.heckenmann.danny.protocol.AgentSummary
+import de.heckenmann.danny.protocol.TodoChange
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoProgress
+import de.heckenmann.danny.protocol.TodoResponseSnapshot
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.protocol.TodoUpdate
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoStatus
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -59,7 +59,7 @@ class SpringTodoPort(
 
     override fun addContract(
         description: String,
-        contract: de.heckenmann.visualagent.task.TaskContract,
+        contract: de.heckenmann.danny.task.TaskContract,
         assignedAgentId: String?,
     ): TodoItem =
         agentManager.todoManager
@@ -74,12 +74,12 @@ class SpringTodoPort(
 
     override fun update(update: TodoUpdate): Boolean =
         agentManager.todoManager.update(
-            de.heckenmann.visualagent.todo.TodoUpdateCommand(
+            de.heckenmann.danny.todo.TodoUpdateCommand(
                 id = update.todoId,
                 description = update.description,
                 assignment =
-                    update.assignedAgentId?.let(de.heckenmann.visualagent.todo.TodoAssignmentChange::Set)
-                        ?: de.heckenmann.visualagent.todo.TodoAssignmentChange.Clear,
+                    update.assignedAgentId?.let(de.heckenmann.danny.todo.TodoAssignmentChange::Set)
+                        ?: de.heckenmann.danny.todo.TodoAssignmentChange.Clear,
                 status = update.status.toTodoStatus(),
                 contract = update.contract,
                 replaceContract = update.replaceContract,
@@ -118,8 +118,8 @@ class SpringTodoPort(
                 TodoChange(
                     todo = change.todo?.toTodoItem(),
                     todoId = change.todoId,
-                    removed = change.type == de.heckenmann.visualagent.todo.TodoChangeType.REMOVED,
-                    reordered = change.type == de.heckenmann.visualagent.todo.TodoChangeType.REORDERED,
+                    removed = change.type == de.heckenmann.danny.todo.TodoChangeType.REMOVED,
+                    reordered = change.type == de.heckenmann.danny.todo.TodoChangeType.REORDERED,
                 ),
             )
         }
@@ -172,7 +172,7 @@ private fun TodoState.toTodoStatus(): TodoStatus =
         TodoState.CANCELLED -> TodoStatus.CANCELLED
     }
 
-private fun de.heckenmann.visualagent.knowledge.Memory.todoResponseText(): String =
+private fun de.heckenmann.danny.knowledge.Memory.todoResponseText(): String =
     runCatching {
         Json
             .parseToJsonElement(content)

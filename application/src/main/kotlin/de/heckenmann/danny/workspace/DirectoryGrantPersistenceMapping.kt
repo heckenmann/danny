@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.DirectoryGrantRecord
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.knowledge.DirectoryGrantRecord
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 
 /** Converts a persisted grant to its authorization model. */
 internal fun DirectoryGrantRecord.toDomain() =

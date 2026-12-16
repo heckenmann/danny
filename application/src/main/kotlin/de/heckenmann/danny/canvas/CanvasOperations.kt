@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.protocol.CanvasBatchEdit
-import de.heckenmann.visualagent.protocol.CanvasChangePage
-import de.heckenmann.visualagent.protocol.CanvasChangeRecord
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.protocol.CanvasBatchEdit
+import de.heckenmann.danny.protocol.CanvasChangePage
+import de.heckenmann.danny.protocol.CanvasChangeRecord
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasEdit
 import kotlinx.serialization.Serializable
 
 /**
@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  */
 interface CanvasOperations {
     /** Accepts presentation state only for the current document. */
-    fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean = false
+    fun reportView(view: de.heckenmann.danny.protocol.CanvasViewState): Boolean = false
 
     /**
      * Reads the current canvas state.
@@ -276,9 +276,9 @@ data class CanvasSnapshot(
     val mindMaps: List<CanvasMindMap> = emptyList(),
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
-    val viewRequests: List<de.heckenmann.visualagent.protocol.CanvasViewRequest> = emptyList(),
+    val viewRequests: List<de.heckenmann.danny.protocol.CanvasViewRequest> = emptyList(),
     val viewGeneration: Long = 0,
-    val appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null,
+    val appliedView: de.heckenmann.danny.protocol.CanvasViewState? = null,
     val documentId: String =
         java.util.UUID
             .randomUUID()

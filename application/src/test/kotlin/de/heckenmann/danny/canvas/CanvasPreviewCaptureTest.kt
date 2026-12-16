@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasEdit
 import org.jetbrains.skia.Image
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockCompletion
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockList
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockNullable
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockRequired
-import de.heckenmann.visualagent.task.TaskContractCodec
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockCompletion
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockList
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockNullable
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockRequired
+import de.heckenmann.danny.task.TaskContractCodec
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoStatus
 import org.springframework.context.annotation.DependsOn
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Service

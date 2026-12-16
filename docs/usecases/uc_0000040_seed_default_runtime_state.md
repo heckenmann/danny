@@ -30,9 +30,9 @@ The application remains usable on first run or after the user deletes all option
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.AgentManagerLifecycleOps`
-- `de.heckenmann.visualagent.orchestration.UxSeedTasks`
-- `de.heckenmann.visualagent.knowledge.PersistenceStores`
+- `de.heckenmann.danny.agent.AgentManagerLifecycleOps`
+- `de.heckenmann.danny.orchestration.UxSeedTasks`
+- `de.heckenmann.danny.knowledge.PersistenceStores`
 
 ## Acceptance Criteria
 

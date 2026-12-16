@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,11 +13,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.todo.requestTodoResponse
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.todo.requestTodoResponse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

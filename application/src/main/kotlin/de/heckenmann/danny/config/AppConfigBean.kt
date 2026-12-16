@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.model.DEFAULT_MAX_AGENT_TURNS
+import de.heckenmann.danny.agent.provider.ProviderRuntimeConfig
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.model.DEFAULT_MAX_AGENT_TURNS
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux

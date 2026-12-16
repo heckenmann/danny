@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

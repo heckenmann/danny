@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.Message
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.Message
 import io.micrometer.core.instrument.MockClock
 import io.micrometer.core.instrument.simple.SimpleConfig
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
@@ -31,7 +31,7 @@ class DirectRequestMetricsTest {
             }
             val timer =
                 registry
-                    .get("visualagent.codex.direct.stage")
+                    .get("danny.codex.direct.stage")
                     .tag("stage", "CREDENTIAL")
                     .tag("termination", "ON_ERROR")
                     .timer()
@@ -58,10 +58,10 @@ class DirectRequestMetricsTest {
             repeat(2) {
                 StepVerifier.create(measured).expectNextCount(3).verifyComplete()
             }
-            val first = registry.get("visualagent.codex.direct.first.text").timer()
+            val first = registry.get("danny.codex.direct.first.text").timer()
             assertEquals(2L, first.count())
             assertEquals(40.0, first.totalTime(TimeUnit.MILLISECONDS))
-            val total = registry.get("visualagent.codex.direct.request").tag("termination", "ON_COMPLETE").timer()
+            val total = registry.get("danny.codex.direct.request").tag("termination", "ON_COMPLETE").timer()
             assertEquals(2L, total.count())
             assertEquals(60.0, total.totalTime(TimeUnit.MILLISECONDS))
         } finally {
@@ -77,12 +77,12 @@ class DirectRequestMetricsTest {
             assertEquals(
                 1L,
                 registry
-                    .get("visualagent.codex.direct.request")
+                    .get("danny.codex.direct.request")
                     .tag("termination", "CANCEL")
                     .timer()
                     .count(),
             )
-            assertEquals(null, registry.find("visualagent.codex.direct.first.text").timer())
+            assertEquals(null, registry.find("danny.codex.direct.first.text").timer())
         } finally {
             registry.close()
         }

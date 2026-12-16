@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.canvas.CanvasOperations
-import de.heckenmann.visualagent.protocol.CanvasPoint
+import de.heckenmann.danny.canvas.CanvasOperations
+import de.heckenmann.danny.protocol.CanvasPoint
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot as ApplicationCanvasFigureSnapshot
-import de.heckenmann.visualagent.canvas.CanvasPoint as ApplicationCanvasPoint
-import de.heckenmann.visualagent.canvas.CanvasSnapshot as ApplicationCanvasSnapshot
+import de.heckenmann.danny.canvas.CanvasFigureSnapshot as ApplicationCanvasFigureSnapshot
+import de.heckenmann.danny.canvas.CanvasPoint as ApplicationCanvasPoint
+import de.heckenmann.danny.canvas.CanvasSnapshot as ApplicationCanvasSnapshot
 
 class SpringCanvasPortTest {
     @Test

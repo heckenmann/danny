@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.skills
+package de.heckenmann.danny.ui.skills
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ActionIconButton
 
 /** Renders the skill search field and catalog actions. */
 @Composable

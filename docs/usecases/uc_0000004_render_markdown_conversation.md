@@ -54,12 +54,12 @@ The model must use only image sources supplied by the user or returned by a tool
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.components.ComposeMarkdown`
-- `de.heckenmann.visualagent.server.ConversationMediaResolver`
-- `de.heckenmann.visualagent.protocol.ConversationPort.resolveImage`
-- `de.heckenmann.visualagent.protocol.ClientImagePort`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.components.ComposeMarkdown`
+- `de.heckenmann.danny.server.ConversationMediaResolver`
+- `de.heckenmann.danny.protocol.ConversationPort.resolveImage`
+- `de.heckenmann.danny.protocol.ClientImagePort`
 - `com.mikepenz.markdown.m3.Markdown`
 
 ## Acceptance Criteria

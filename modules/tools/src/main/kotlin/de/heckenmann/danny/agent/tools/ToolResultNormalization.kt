@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolError
-import de.heckenmann.visualagent.agent.tools.api.ToolErrorCode
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.tools.api.ToolError
+import de.heckenmann.danny.agent.tools.api.ToolErrorCode
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive

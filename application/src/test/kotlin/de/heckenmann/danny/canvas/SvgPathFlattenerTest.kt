@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.canvas.svg.SvgPathFlattener
-import de.heckenmann.visualagent.canvas.svg.SvgXmlReader
+import de.heckenmann.danny.canvas.svg.SvgPathFlattener
+import de.heckenmann.danny.canvas.svg.SvgXmlReader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -11,7 +11,7 @@ class SvgPathFlattenerTest {
     @Test
     fun `imports supported SVG primitives as editable Canvas figures`() {
         val result =
-            de.heckenmann.visualagent.canvas.svg.SvgImportService().importSvg(
+            de.heckenmann.danny.canvas.svg.SvgImportService().importSvg(
                 """<svg viewBox="0 0 100 50"><rect x="10" y="10" width="20" height="12" fill="#ff0000"/><circle cx="60" cy="20" r="8"/><path d="M 5 40 C 20 20 30 50 45 40" stroke="#0000ff" fill="none"/></svg>""",
                 targetWidth = 200.0,
                 targetHeight = 100.0,
@@ -30,7 +30,7 @@ class SvgPathFlattenerTest {
     @Test
     fun `inherits group styles and retains opacity and shorthand colors`() {
         val result =
-            de.heckenmann.visualagent.canvas.svg.SvgImportService().importSvg(
+            de.heckenmann.danny.canvas.svg.SvgImportService().importSvg(
                 """<svg viewBox="0 0 20 20"><g fill="#f00" opacity="0.5"><rect style="fill: rgb(0,0,255)" width="10" height="10"/></g></svg>""",
             )
 
@@ -41,7 +41,7 @@ class SvgPathFlattenerTest {
     @Test
     fun `keeps multiple path subpaths as separate editable figures`() {
         val result =
-            de.heckenmann.visualagent.canvas.svg.SvgImportService().importSvg(
+            de.heckenmann.danny.canvas.svg.SvgImportService().importSvg(
                 """<svg viewBox="0 0 20 20"><path d="M1 1 L2 2 M10 10 L12 12" fill="none" stroke="#f00"/></svg>""",
             )
 
@@ -66,7 +66,7 @@ class SvgPathFlattenerTest {
     @Test
     fun `composes group and element translate scale and rotation transforms`() {
         val result =
-            de.heckenmann.visualagent.canvas.svg.SvgImportService().importSvg(
+            de.heckenmann.danny.canvas.svg.SvgImportService().importSvg(
                 """<svg viewBox="0 0 100 100"><g transform="translate(5 5)"><rect transform="scale(2)" x="1" y="2" width="10" height="5"/><path transform="rotate(90)" d="M10 10 L20 10" fill="none" stroke="red"/></g></svg>""",
                 targetWidth = 100.0,
                 targetHeight = 100.0,

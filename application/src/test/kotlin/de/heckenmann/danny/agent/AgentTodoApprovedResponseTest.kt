@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.LifecyclePort
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoApproval
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.LifecyclePort
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoApproval
+import de.heckenmann.danny.todo.TodoStatus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 
 /** Proves approved review responses reach persisted conversation history without another model call. */
 @OptIn(ExperimentalCoroutinesApi::class)
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentTodoApprovedResponseTest {
     @Test
     fun `worker completion invokes one main review and publishes its feedback through the terminal listener`(): Unit =

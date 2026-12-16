@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.ui.status
+package de.heckenmann.danny.ui.status
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.ToolActivityPhase
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.ToolActivityPhase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 

@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.ServerTerminalConsent
-import de.heckenmann.visualagent.knowledge.DirectoryGrantRecord
-import de.heckenmann.visualagent.knowledge.DirectoryGrantStore
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryFileAccess
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.agent.ServerTerminalConsent
+import de.heckenmann.danny.knowledge.DirectoryGrantRecord
+import de.heckenmann.danny.knowledge.DirectoryGrantStore
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -21,7 +21,7 @@ import java.util.UUID
 class DirectoryGrantService(
     private val store: DirectoryGrantStore,
     private val clientCapabilities: ClientDirectoryCapabilityRegistry,
-    private val protectedDirectories: VisualAgentProtectedDirectoryPolicy,
+    private val protectedDirectories: DannyProtectedDirectoryPolicy,
     private val terminalConsent: ServerTerminalConsent? = null,
 ) {
     private val pathPolicy = DirectoryGrantPathPolicy()

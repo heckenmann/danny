@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.interaction
+package de.heckenmann.danny.ui.workspace.interaction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,11 +24,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.LifecycleState
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.protocol.LifecycleState
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import io.mockk.mockk
 import org.junit.Rule
 import org.junit.Test

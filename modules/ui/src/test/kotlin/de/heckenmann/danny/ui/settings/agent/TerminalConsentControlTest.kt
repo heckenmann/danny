@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.agent
+package de.heckenmann.danny.ui.settings.agent
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,11 +22,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.TerminalConsentPort
-import de.heckenmann.visualagent.protocol.TerminalConsentSnapshot
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalHost
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.TerminalConsentPort
+import de.heckenmann.danny.protocol.TerminalConsentSnapshot
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalHost
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList

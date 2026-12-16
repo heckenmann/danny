@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.tools.DEFAULT_TOOL_TIMEOUT_SECONDS
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.tools.DEFAULT_TOOL_TIMEOUT_SECONDS
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
 
 /** Limits applied to one untrusted JavaScript execution. */
 data class JavaScriptExecutionLimits(

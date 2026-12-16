@@ -2,12 +2,12 @@
 Name=@DISPLAY_NAME@
 Comment=A workspace for you and your AI specialists
 Exec=@NATIVE_NAME@
-Icon=de.heckenmann.VisualAgent
+Icon=de.heckenmann.Danny
 Terminal=false
 Type=Application
 Categories=Utility;
 StartupNotify=true
-StartupWMClass=de-heckenmann-visualagent-desktop-DesktopMain
+StartupWMClass=de-heckenmann-danny-desktop-DesktopMain
 X-AppImage-Name=@NATIVE_NAME@
 X-AppImage-Version=APPLICATION_VERSION
 X-AppImage-Arch=x86_64

@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.server.settings
+package de.heckenmann.danny.server.settings
 
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.server.validation.validateInterpolationSelection
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.server.validation.validateInterpolationSelection
 
 /** Applies only owned fields to the live configuration; never replay a stale full UI snapshot. */
 internal fun AppConfigBean.applySettingsSection(
@@ -17,7 +17,7 @@ internal fun AppConfigBean.applySettingsSection(
     when (section) {
         SettingsSection.APPEARANCE -> {
             uiThemeMode =
-                de.heckenmann.visualagent.config.ThemeMode
+                de.heckenmann.danny.config.ThemeMode
                     .valueOf(settings.uiThemeMode.name)
             fontSize = settings.fontSize
             uiScalePercent = settings.uiScalePercent?.coerceIn(50..200)

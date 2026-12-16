@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -13,11 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.components.settingsDraftActionRow
-import de.heckenmann.visualagent.ui.theme.VisualAgentTheme
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.components.settingsDraftActionRow
+import de.heckenmann.danny.ui.theme.DannyTheme
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -70,7 +70,7 @@ class ComposeProtocolSettingsPanelTest {
     fun `narrow settings actions remain on one row at maximum font size`() {
         var saved = false
         composeTestRule.setContent {
-            VisualAgentTheme(darkTheme = true, fontSize = 24) {
+            DannyTheme(darkTheme = true, fontSize = 24) {
                 Box(Modifier.width(250.dp)) {
                     settingsDraftActionRow(
                         hasUnsavedChanges = true,

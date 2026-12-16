@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.protocol.CanvasPoint as ProtocolCanvasPoint
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.protocol.CanvasPoint as ProtocolCanvasPoint
 
 internal fun InMemoryCanvasService.resolveCanvasEdit(edit: CanvasEdit): CanvasEdit {
     if (edit.documentId != documentId) {

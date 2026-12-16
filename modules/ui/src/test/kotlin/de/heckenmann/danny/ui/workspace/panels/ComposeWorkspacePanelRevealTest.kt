@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.panels
+package de.heckenmann.danny.ui.workspace.panels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -10,10 +10,10 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

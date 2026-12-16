@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.skills
+package de.heckenmann.danny.ui.skills
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -10,11 +10,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.protocol.SkillSearchResult
-import de.heckenmann.visualagent.ui.components.PanelInfoBox
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalSaveButton
-import de.heckenmann.visualagent.ui.modal.modalSecondaryButton
+import de.heckenmann.danny.protocol.SkillSearchResult
+import de.heckenmann.danny.ui.components.PanelInfoBox
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalSaveButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 
 /** Renders the skill editor body and its modal footer actions. */
 @Composable

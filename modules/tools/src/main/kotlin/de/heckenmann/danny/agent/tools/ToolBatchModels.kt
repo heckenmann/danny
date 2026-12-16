@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -41,7 +41,7 @@ data class ToolBatchOutcome(
     val id: String,
     val name: String,
     val status: ToolBatchStatus,
-    val result: de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope,
+    val result: de.heckenmann.danny.agent.tools.api.ToolResultEnvelope,
     val durationMillis: Long = 0,
 ) {
     /** Indicates whether the canonical child result succeeded. */
@@ -51,7 +51,7 @@ data class ToolBatchOutcome(
     val error: String? get() = result.error?.message
 
     /** Identifies argument errors that must abort a batch immediately. */
-    val errorCode: de.heckenmann.visualagent.agent.tools.api.ToolErrorCode? get() = result.error?.code
+    val errorCode: de.heckenmann.danny.agent.tools.api.ToolErrorCode? get() = result.error?.code
 }
 
 /** Rejects an entire batch before any child starts. */

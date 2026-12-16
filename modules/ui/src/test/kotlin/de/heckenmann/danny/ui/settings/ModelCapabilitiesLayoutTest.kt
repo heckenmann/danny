@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -15,7 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderModel
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

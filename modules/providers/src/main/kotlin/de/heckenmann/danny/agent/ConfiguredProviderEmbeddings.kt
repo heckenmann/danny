@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.openai.OpenAiClient
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.supportsCapability
+import de.heckenmann.danny.agent.openai.OpenAiClient
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.supportsCapability
 import reactor.core.publisher.Mono
 import reactor.core.scheduler.Schedulers
 

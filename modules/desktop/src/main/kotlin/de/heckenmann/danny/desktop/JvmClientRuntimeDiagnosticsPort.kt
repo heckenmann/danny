@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ClientRuntimeDiagnosticsPort
-import de.heckenmann.visualagent.protocol.ClientRuntimeSnapshot
+import de.heckenmann.danny.protocol.ClientRuntimeDiagnosticsPort
+import de.heckenmann.danny.protocol.ClientRuntimeSnapshot
 import java.lang.management.ManagementFactory
 
 /** Captures safe desktop-client JVM metrics for explicit transfer with the next chat request. */

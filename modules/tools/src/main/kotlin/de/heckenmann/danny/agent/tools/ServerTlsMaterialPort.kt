@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 /** Identifies one application-owned server TLS store. */
 enum class ServerTlsStore {

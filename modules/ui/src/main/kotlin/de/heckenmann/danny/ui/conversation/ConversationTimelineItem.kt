@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.ui.todo.TodoResponseState
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.ui.todo.TodoResponseState
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 internal sealed interface ConversationTimelineItem {
     val stableKey: String

@@ -1,8 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -11,13 +12,13 @@ import kotlinx.serialization.json.putJsonArray
 @AgentTool
 class SystemGcTool(
     private val probe: GcDiagnosticsProbe,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect garbage-collection counters and bounded memory-pool usage for the Visual Agent server JVM. " +
+                "Inspect garbage-collection counters and bounded memory-pool usage for the $APP_NAME server JVM. " +
                     "Input: {}. Counts and times may be unavailable when the JVM does not expose them.",
             input = emptyClosedToolInput,
         )
@@ -81,7 +82,7 @@ fun interface GcDiagnosticsProbe {
 
 private fun GcDiagnosticsSnapshot.toJson() =
     buildJsonObject {
-        put("runtimeScope", "visual-agent-server-jvm")
+        put("runtimeScope", "danny-server-jvm")
         put("truncated", truncated)
         putJsonArray("collectors") {
             collectors.forEach { collector ->

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.context
+package de.heckenmann.danny.agent.context
 
-import de.heckenmann.visualagent.agent.ToolId
+import de.heckenmann.danny.agent.ToolId
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.EvidenceJson
+import de.heckenmann.danny.release.EvidenceJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -100,7 +100,7 @@ class BundleFailureTest {
         val fixture = BundleFixture(root)
         change(fixture)
         assertFails { ReleaseMaterialBundles.build(fixture.request) }
-        assertFalse(Files.exists(fixture.output.resolve("visual-agent-legal.zip")))
-        assertFalse(Files.exists(fixture.output.resolve("visual-agent-corresponding-sources.zip")))
+        assertFalse(Files.exists(fixture.output.resolve("danny-legal.zip")))
+        assertFalse(Files.exists(fixture.output.resolve("danny-corresponding-sources.zip")))
     }
 }

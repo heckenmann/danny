@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

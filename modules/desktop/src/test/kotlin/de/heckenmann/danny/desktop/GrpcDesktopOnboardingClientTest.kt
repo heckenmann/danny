@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.CredentialUpdate
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingState
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.OnboardingValidationCode
-import de.heckenmann.visualagent.protocol.OnboardingValidationResult
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.server.GrpcDesktopOnboardingService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.CredentialUpdate
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingState
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.OnboardingValidationCode
+import de.heckenmann.danny.protocol.OnboardingValidationResult
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopOnboardingService
 import io.grpc.StatusRuntimeException
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -45,8 +45,8 @@ class GrpcDesktopOnboardingClientTest {
             coEvery { onboarding.discoverModels(draft) } returns listOf(model)
             coEvery { onboarding.validate(draft, model.id) } returns validation
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

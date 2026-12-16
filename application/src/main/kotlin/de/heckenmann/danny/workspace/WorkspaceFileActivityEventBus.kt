@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.ConversationContextPolicy
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux

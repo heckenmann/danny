@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 /** Returns a compact text excerpt around the supplied character index. */
 internal fun String.snippet(index: Int): String {

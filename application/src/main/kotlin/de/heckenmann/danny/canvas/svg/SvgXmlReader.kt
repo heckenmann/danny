@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas.svg
+package de.heckenmann.danny.canvas.svg
 
-import de.heckenmann.visualagent.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
+import de.heckenmann.danny.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import org.xml.sax.SAXException

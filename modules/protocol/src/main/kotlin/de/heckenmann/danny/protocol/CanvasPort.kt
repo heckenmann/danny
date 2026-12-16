@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapCommand
 import kotlinx.serialization.Serializable
 
 /** Maximum number of points kept in a freehand stroke. */
@@ -146,9 +146,9 @@ data class CanvasSnapshot(
     val mindMaps: List<CanvasMindMap> = emptyList(),
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
-    val viewRequests: List<de.heckenmann.visualagent.protocol.CanvasViewRequest> = emptyList(),
+    val viewRequests: List<de.heckenmann.danny.protocol.CanvasViewRequest> = emptyList(),
     val viewGeneration: Long = 0,
-    val appliedView: de.heckenmann.visualagent.protocol.CanvasViewState? = null,
+    val appliedView: de.heckenmann.danny.protocol.CanvasViewState? = null,
     val documentId: String = "",
     val latestChange: CanvasChangeRecord? = null,
 )

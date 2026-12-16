@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.model.DEFAULT_MAX_AGENT_TURNS
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.model.DEFAULT_MAX_AGENT_TURNS
 import mu.KotlinLogging
 import org.springframework.ai.chat.model.ChatModel
 import org.springframework.ai.chat.prompt.ChatOptions
@@ -18,7 +18,7 @@ import org.springframework.ai.chat.model.ChatResponse as SpringChatResponse
  *
  * Spring AI 2.0 no longer runs the tool loop inside the low-level [ChatModel]; it has
  * moved to the [org.springframework.ai.chat.client.advisor.ToolCallingAdvisor] in
- * [org.springframework.ai.chat.client.ChatClient]. Visual Agent calls the model directly,
+ * [org.springframework.ai.chat.client.ChatClient]. Danny calls the model directly,
  * so this helper runs the loop explicitly: detect tool calls, execute them through the
  * configured tools, feed the results back, and call the model again until a text
  * response is produced or the round limit is hit.
@@ -58,7 +58,7 @@ internal class ToolCallingLoop(
                 responseSchema = responseSchema,
             )
         if (toolCallbacks.isEmpty()) {
-            return fitPrompt(budgetRequest, initialPrompt).let(chatModel::call).toVisualAgentResponse()
+            return fitPrompt(budgetRequest, initialPrompt).let(chatModel::call).toDannyResponse()
         }
         val boundPrompt = bindToolCallbacks(initialPrompt, toolCallbacks)
         val toolCallingManager = buildToolCallingManager()
@@ -69,7 +69,7 @@ internal class ToolCallingLoop(
             logger.debug { "Tool calling round ${round + 1}/$maxRounds" }
             val boundedPrompt = fitPrompt(budgetRequest, prompt, toolCallbacks)
             val response = chatModel.call(boundedPrompt)
-            if (!response.hasToolCalls()) return response.toVisualAgentResponse(round = round)
+            if (!response.hasToolCalls()) return response.toDannyResponse(round = round)
 
             val turn = ProviderTurnResponseMapper.fromSpring(response, round = round)
             val parentTurnId = callCorrelation?.recordAssistantToolTurn(turn, requestMetadata)
@@ -155,7 +155,7 @@ internal class ToolCallingLoop(
             if (toolCallbacks.isEmpty()) {
                 return@defer chatModel.stream(boundedPrompt).map { springResponse ->
                     token?.throwIfCancelled()
-                    springResponse.toVisualAgentResponse()
+                    springResponse.toDannyResponse()
                 }
             }
             val boundPrompt = bindToolCallbacks(boundedPrompt, toolCallbacks)
@@ -167,7 +167,7 @@ internal class ToolCallingLoop(
                 .index()
                 .map { indexed ->
                     token?.throwIfCancelled()
-                    indexed.t2.toVisualAgentResponse(
+                    indexed.t2.toDannyResponse(
                         requestId = requestMetadata["requestId"]?.toString(),
                         round = 0,
                         sequence = indexed.t1.toInt(),
@@ -247,7 +247,7 @@ internal class ToolCallingLoop(
             if (!finalResponse.hasToolCalls()) {
                 return StreamSectionBoundary.separateResponse(
                     initialVisibleText,
-                    finalResponse.toVisualAgentResponse(requestId = requestId, round = round),
+                    finalResponse.toDannyResponse(requestId = requestId, round = round),
                 )
             }
 

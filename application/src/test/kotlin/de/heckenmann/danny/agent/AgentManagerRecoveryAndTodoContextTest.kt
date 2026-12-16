@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -15,13 +15,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerRecoveryAndTodoContextTest {
     @Test
     fun `main request includes current todo list in system context`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             val requestSlot = slot<ChatRequestContext>()
@@ -59,9 +59,9 @@ class AgentManagerRecoveryAndTodoContextTest {
     @Test
     fun `explicit follow-up includes the interrupted conversation in model context`() =
         runBlocking {
-            val tempDb = createTempDirectory("visual-agent-resume-test").resolve("resume.db").toString()
+            val tempDb = createTempDirectory("danny-resume-test").resolve("resume.db").toString()
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             db.saveConversationMessage("main", "user", "Please continue after restart")
 
@@ -106,9 +106,9 @@ class AgentManagerRecoveryAndTodoContextTest {
     @Test
     fun `provider failure is recorded only after an explicit follow-up`() =
         runBlocking {
-            val tempDb = createTempDirectory("visual-agent-resume-failure-test").resolve("resume.db").toString()
+            val tempDb = createTempDirectory("danny-resume-failure-test").resolve("resume.db").toString()
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             db.saveConversationMessage("main", "user", "Please continue after restart")
 

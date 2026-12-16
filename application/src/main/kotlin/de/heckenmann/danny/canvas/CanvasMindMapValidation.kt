@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapNode
-import de.heckenmann.visualagent.model.MAX_CANVAS_MIND_MAP_DEPTH
-import de.heckenmann.visualagent.model.MAX_CANVAS_MIND_MAP_NODES
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapNode
+import de.heckenmann.danny.model.MAX_CANVAS_MIND_MAP_DEPTH
+import de.heckenmann.danny.model.MAX_CANVAS_MIND_MAP_NODES
 
 internal fun CanvasMindMap.validate() {
     require(id.isNotBlank()) { "Mind-map ids cannot be blank." }

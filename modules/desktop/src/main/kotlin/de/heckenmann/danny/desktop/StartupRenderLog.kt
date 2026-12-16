@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import org.slf4j.LoggerFactory
@@ -9,7 +9,7 @@ internal val LocalStartupRenderLog = staticCompositionLocalOf<StartupRenderLog> 
 
 /** Writes startup events in the background so a slow log destination cannot stall the UI. */
 internal class StartupRenderLog : AutoCloseable {
-    private val logger = LoggerFactory.getLogger("de.heckenmann.visualagent.desktop.StartupRendering")
+    private val logger = LoggerFactory.getLogger("de.heckenmann.danny.desktop.StartupRendering")
     private val events = ArrayBlockingQueue<String>(128)
 
     @Volatile

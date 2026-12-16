@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools.canvas
+package de.heckenmann.danny.agent.tools.canvas
 
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

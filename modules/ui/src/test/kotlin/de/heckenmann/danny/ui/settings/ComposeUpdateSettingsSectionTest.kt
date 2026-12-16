@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -8,14 +8,15 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.StagedUpdate
-import de.heckenmann.visualagent.protocol.UpdateAsset
-import de.heckenmann.visualagent.protocol.UpdateDownloadResult
-import de.heckenmann.visualagent.protocol.UpdateInstallResult
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.UpdateStatus
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.StagedUpdate
+import de.heckenmann.danny.protocol.UpdateAsset
+import de.heckenmann.danny.protocol.UpdateDownloadResult
+import de.heckenmann.danny.protocol.UpdateInstallResult
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.UpdateStatus
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -76,7 +77,7 @@ class ComposeUpdateSettingsSectionTest {
         composeTestRule.onNodeWithContentDescription("Check for updates").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Danny is up to date").assertExists()
+        composeTestRule.onNodeWithText("${ProjectMetadata.DISPLAY_NAME} is up to date").assertExists()
     }
 
     @Test

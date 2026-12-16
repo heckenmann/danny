@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.LayoutPosition
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutPort
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutSnapshot
-import de.heckenmann.visualagent.workspace.layout.DesktopState
-import de.heckenmann.visualagent.workspace.layout.StagePosition
-import de.heckenmann.visualagent.workspace.layout.StageState
-import de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService
-import de.heckenmann.visualagent.workspace.layout.WorkspaceWindowState
+import de.heckenmann.danny.protocol.LayoutPosition
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.WorkspaceLayoutSnapshot
+import de.heckenmann.danny.workspace.layout.DesktopState
+import de.heckenmann.danny.workspace.layout.StagePosition
+import de.heckenmann.danny.workspace.layout.StageState
+import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
+import de.heckenmann.danny.workspace.layout.WorkspaceWindowState
 import org.springframework.stereotype.Component
 
 /** Adapts the Spring workspace layout service to the transport-neutral protocol. */

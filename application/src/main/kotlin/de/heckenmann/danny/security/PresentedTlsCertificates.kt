@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.tools.HostResolver
-import de.heckenmann.visualagent.agent.tools.JvmHostResolver
-import de.heckenmann.visualagent.protocol.PresentedCertificate
-import de.heckenmann.visualagent.protocol.PresentedCertificateChain
-import de.heckenmann.visualagent.protocol.PresentedCertificateKind
-import de.heckenmann.visualagent.protocol.TrustedCertificate
+import de.heckenmann.danny.agent.tools.HostResolver
+import de.heckenmann.danny.agent.tools.JvmHostResolver
+import de.heckenmann.danny.protocol.PresentedCertificate
+import de.heckenmann.danny.protocol.PresentedCertificateChain
+import de.heckenmann.danny.protocol.PresentedCertificateKind
+import de.heckenmann.danny.protocol.TrustedCertificate
 import org.springframework.stereotype.Component
 import java.io.IOException
 import java.net.InetAddress

@@ -1,6 +1,7 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports", "FunctionName")
 
-package de.heckenmann.visualagent.ui.workspace
+package de.heckenmann.danny.ui.workspace
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -12,21 +13,22 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.theme.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.theme.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -46,21 +48,21 @@ class ComposeWorkspaceHeaderTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Danny").assertExists()
+        composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).assertExists()
         composeTestRule.waitUntil(10_000) {
-            composeTestRule.onAllNodesWithContentDescription("Danny").fetchSemanticsNodes().isNotEmpty()
+            composeTestRule.onAllNodesWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNodes().isNotEmpty()
         }
         composeTestRule
-            .onNodeWithContentDescription("Danny")
+            .onNodeWithContentDescription(ProjectMetadata.DISPLAY_NAME)
             .assertIsDisplayed()
             .assertHasNoClickAction()
             .assertWidthIsEqualTo(40.dp)
             .assertHeightIsEqualTo(40.dp)
         composeTestRule.onNodeWithText("Compose Multiplatform workspace").assertExists()
-        val titleBounds = composeTestRule.onNodeWithText("Danny").fetchSemanticsNode().boundsInRoot
+        val titleBounds = composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNode().boundsInRoot
         val subtitleBounds = composeTestRule.onNodeWithText("Compose Multiplatform workspace").fetchSemanticsNode().boundsInRoot
         assertEquals(titleBounds.left, subtitleBounds.left)
-        val logoBounds = composeTestRule.onNodeWithContentDescription("Danny").fetchSemanticsNode().boundsInRoot
+        val logoBounds = composeTestRule.onNodeWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNode().boundsInRoot
         assertEquals((titleBounds.top + subtitleBounds.bottom) / 2f, logoBounds.center.y)
         composeTestRule.onNodeWithText("Provider", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Model", substring = true).assertDoesNotExist()

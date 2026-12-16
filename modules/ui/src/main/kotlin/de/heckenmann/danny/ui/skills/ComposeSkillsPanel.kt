@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.skills
+package de.heckenmann.danny.ui.skills
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,18 +9,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.SkillCreateResult
-import de.heckenmann.visualagent.protocol.SkillDeleteResult
-import de.heckenmann.visualagent.protocol.SkillDocument
-import de.heckenmann.visualagent.protocol.SkillPort
-import de.heckenmann.visualagent.protocol.SkillSearchResult
-import de.heckenmann.visualagent.protocol.SkillUpdateResult
-import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.modal.requestConfirmation
-import de.heckenmann.visualagent.ui.status.ToolEventRefreshEffect
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.SkillCreateResult
+import de.heckenmann.danny.protocol.SkillDeleteResult
+import de.heckenmann.danny.protocol.SkillDocument
+import de.heckenmann.danny.protocol.SkillPort
+import de.heckenmann.danny.protocol.SkillSearchResult
+import de.heckenmann.danny.protocol.SkillUpdateResult
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.modal.requestConfirmation
+import de.heckenmann.danny.ui.status.ToolEventRefreshEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

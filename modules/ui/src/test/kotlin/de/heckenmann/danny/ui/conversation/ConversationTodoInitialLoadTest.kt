@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.TodoChange
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoProgress
-import de.heckenmann.visualagent.protocol.TodoResponseSnapshot
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.todo.TodoResponseState
+import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.TodoChange
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoProgress
+import de.heckenmann.danny.protocol.TodoResponseSnapshot
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.todo.TodoResponseState
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapNode
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapNode
 
 private val mindMapBranchColors = listOf("#bfdbfe", "#ddd6fe", "#bbf7d0", "#fde68a", "#fecaca", "#a5f3fc")
 

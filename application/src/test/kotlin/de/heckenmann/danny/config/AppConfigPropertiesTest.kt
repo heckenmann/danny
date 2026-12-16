@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.config.ThemeMode
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.config.ThemeMode
 import org.junit.jupiter.api.Test
 import java.util.Properties
 import kotlin.test.assertEquals

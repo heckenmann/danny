@@ -34,10 +34,10 @@ The user sees a concise, actionable explanation of what went wrong instead of a 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.modal.ComposeErrorModal`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.ui.modal.ComposeModalRequester.requestError`
-- `de.heckenmann.visualagent.error.ErrorMessageMapper`
+- `de.heckenmann.danny.ui.modal.ComposeErrorModal`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.modal.ComposeModalRequester.requestError`
+- `de.heckenmann.danny.error.ErrorMessageMapper`
 
 ## Acceptance Criteria
 

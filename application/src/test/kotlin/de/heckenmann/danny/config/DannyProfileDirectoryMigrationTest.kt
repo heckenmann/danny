@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.channels.FileChannel
@@ -22,8 +23,8 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `first launch copies the legacy profile and second launch retains Danny edits`() {
-        val old = Files.createDirectory(root.resolve("Visual Agent"))
-        val target = root.resolve("Danny")
+        val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+        val target = root.resolve(ProjectMetadata.PROFILE_NAME)
         val server = Files.createDirectory(old.resolve("server"))
         val database = Files.writeString(server.resolve("visual-agent.db.mv.db"), "synthetic database")
         val settings = Files.writeString(old.resolve("settings"), "old settings")
@@ -41,8 +42,8 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `failed staging never creates an empty profile and a retry can succeed`() {
-        val old = Files.createDirectory(root.resolve("Visual Agent"))
-        val target = root.resolve("Danny")
+        val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+        val target = root.resolve(ProjectMetadata.PROFILE_NAME)
         val settings = Files.writeString(old.resolve("settings"), "old settings")
         val failing =
             DannyProfileDirectoryMigration { _, staging ->
@@ -60,15 +61,15 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `an open legacy database blocks the copy without touching the old profile`() {
-        val old = Files.createDirectory(root.resolve("Visual Agent"))
-        val target = root.resolve("Danny")
+        val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+        val target = root.resolve(ProjectMetadata.PROFILE_NAME)
         val database = Files.writeString(old.resolve("visual-agent.db.mv.db"), "synthetic database")
 
         FileChannel.open(database, WRITE).use { channel ->
             channel.lock().use {
                 val error = assertFailsWith<DannyProfileMigrationFailure> { DannyProfileDirectoryMigration().migrate(old, target) }
                 assertEquals(DannyProfileMigrationFailure.Kind.LEGACY_RUNNING, error.kind)
-                assertTrue(error.userMessage().startsWith("Close Visual Agent"))
+                assertTrue(error.userMessage().startsWith("Close ${ProjectMetadata.LEGACY_PROFILE_NAME}"))
             }
         }
         assertFalse(Files.exists(target))
@@ -124,8 +125,8 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `an existing Danny directory without a migration marker is never overwritten`() {
-        val old = Files.createDirectory(root.resolve("Visual Agent"))
-        val target = Files.createDirectory(root.resolve("Danny"))
+        val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+        val target = Files.createDirectory(root.resolve(ProjectMetadata.PROFILE_NAME))
         Files.writeString(old.resolve("settings"), "old settings")
         val settings = Files.writeString(target.resolve("settings"), "Danny settings")
 
@@ -137,8 +138,8 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `a terminated process leaves only a private stage that the next launch replaces`() {
-        val old = Files.createDirectory(root.resolve("Visual Agent"))
-        val target = root.resolve("Danny")
+        val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+        val target = root.resolve(ProjectMetadata.PROFILE_NAME)
         val staging = root.resolve(".Danny-profile-staging-v1")
         val settings = Files.writeString(old.resolve("settings"), "old settings")
         val child = startInterruptedCopy(old, target)
@@ -161,8 +162,8 @@ class DannyProfileDirectoryMigrationTest {
 
     @Test
     fun `an unrecognized staging directory is left untouched`() {
-        val old = Files.createDirectory(root.resolve("Visual Agent"))
-        val target = root.resolve("Danny")
+        val old = Files.createDirectory(root.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}"))
+        val target = root.resolve(ProjectMetadata.PROFILE_NAME)
         val staging = Files.createDirectory(root.resolve(".Danny-profile-staging-v1"))
         val unrelatedFile = Files.writeString(staging.resolve("notes"), "keep")
 

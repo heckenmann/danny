@@ -6,9 +6,9 @@ plugins {
     jacoco
 }
 
-group = "de.heckenmann.visualagent"
+group = "de.heckenmann.danny"
 version =
-    libs.versions.visual.agent
+    libs.versions.danny
         .get()
 
 repositories {
@@ -43,7 +43,7 @@ tasks.register<JavaExec>("benchmarkDirectProvider") {
     description = "Measures direct-provider setup, encoding, and loopback HTTP/SSE overhead without external API calls."
     dependsOn(tasks.testClasses)
     classpath = sourceSets.test.get().runtimeClasspath
-    mainClass.set("de.heckenmann.visualagent.agent.codexdirect.DirectProviderBenchmarkKt")
+    mainClass.set("de.heckenmann.danny.agent.codexdirect.DirectProviderBenchmarkKt")
     javaLauncher.set(
         javaToolchains.launcherFor {
             languageVersion.set(

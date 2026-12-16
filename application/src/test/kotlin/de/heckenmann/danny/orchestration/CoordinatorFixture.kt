@@ -1,24 +1,24 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.ConversationOpsProvider
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ParallelismProvider
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentExecutionControl
-import de.heckenmann.visualagent.agent.SubAgentJobScheduler
-import de.heckenmann.visualagent.agent.SubAgentOpsProvider
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.toFunctionName
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.ConversationOpsProvider
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ParallelismProvider
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentExecutionControl
+import de.heckenmann.danny.agent.SubAgentJobScheduler
+import de.heckenmann.danny.agent.SubAgentOpsProvider
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.toFunctionName
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -120,9 +120,9 @@ internal fun buildFixture(
     reviewResponseGate: CompletableDeferred<Unit>? = null,
     reviewResponses: List<String> = listOf(reviewContent),
     reviewFailure: Exception? = null,
-    todoStore: de.heckenmann.visualagent.knowledge.TodoStore = FakeTodoStore(),
-    enabledWorkerTools: Set<de.heckenmann.visualagent.agent.ToolId> = emptySet(),
-    taskExecutionService: de.heckenmann.visualagent.task.TaskExecutionService? = null,
+    todoStore: de.heckenmann.danny.knowledge.TodoStore = FakeTodoStore(),
+    enabledWorkerTools: Set<de.heckenmann.danny.agent.ToolId> = emptySet(),
+    taskExecutionService: de.heckenmann.danny.task.TaskExecutionService? = null,
     providerSignalsOn: reactor.core.scheduler.Scheduler? = null,
 ): CoordinatorFixture {
     val todoEventBus = TodoEventBus()
@@ -153,14 +153,14 @@ internal fun buildFixture(
             override fun searchMemories(
                 query: String,
                 limit: Int,
-            ): List<de.heckenmann.visualagent.knowledge.Memory> = emptyList()
+            ): List<de.heckenmann.danny.knowledge.Memory> = emptyList()
         }
     val toolConfig = mockk<AgentToolConfigService>()
     every { toolConfig.mainAgentTools() } returns emptySet()
     every { toolConfig.toolsFor(any<SubAgent>()) } returns enabledWorkerTools
     every { toolConfig.registeredTools() } returns enabledWorkerTools
     every { toolConfig.providerToolName(any()) } answers {
-        de.heckenmann.visualagent.agent.tools.api
+        de.heckenmann.danny.agent.tools.api
             .ToolId(firstArg<String>())
             .toFunctionName()
     }

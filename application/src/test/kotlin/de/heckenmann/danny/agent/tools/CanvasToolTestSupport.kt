@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.canvas.CanvasDocumentReference
-import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot
-import de.heckenmann.visualagent.canvas.CanvasImageSnapshot
-import de.heckenmann.visualagent.canvas.CanvasLayoutValidationReport
-import de.heckenmann.visualagent.canvas.CanvasLayoutValidationRequest
-import de.heckenmann.visualagent.canvas.CanvasLayoutValidator
-import de.heckenmann.visualagent.canvas.CanvasOperations
-import de.heckenmann.visualagent.canvas.CanvasPoint
-import de.heckenmann.visualagent.canvas.CanvasSnapshot
-import de.heckenmann.visualagent.knowledge.ConversationRecord
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.danny.canvas.CanvasDocumentReference
+import de.heckenmann.danny.canvas.CanvasFigureSnapshot
+import de.heckenmann.danny.canvas.CanvasImageSnapshot
+import de.heckenmann.danny.canvas.CanvasLayoutValidationReport
+import de.heckenmann.danny.canvas.CanvasLayoutValidationRequest
+import de.heckenmann.danny.canvas.CanvasLayoutValidator
+import de.heckenmann.danny.canvas.CanvasOperations
+import de.heckenmann.danny.canvas.CanvasPoint
+import de.heckenmann.danny.canvas.CanvasSnapshot
+import de.heckenmann.danny.knowledge.ConversationRecord
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.protocol.CanvasEdit
 
 internal class FakeCanvasOperations : CanvasOperations {
     override fun applyEdit(edit: CanvasEdit): CanvasSnapshot = error("Desktop canvas editing is unavailable in this tool fixture")
@@ -181,7 +181,7 @@ internal class FakeCanvasOperations : CanvasOperations {
         return CanvasDocumentReference(
             id = "canvas-1",
             relativePath = "canvas/$requestedName.canvas",
-            mimeType = "application/vnd.visual-agent.canvas+xml",
+            mimeType = "application/vnd.danny.canvas+xml",
             sha256 = "abc123",
         )
     }
@@ -226,12 +226,12 @@ internal class FakeConversationStore : ConversationStore {
         role: String,
         content: String,
         metadata: String?,
-        contextPolicy: de.heckenmann.visualagent.agent.ConversationContextPolicy,
+        contextPolicy: de.heckenmann.danny.agent.ConversationContextPolicy,
         parentAssistantTurnId: String?,
         turnOrder: Int?,
         assistantToolTurn: Boolean,
         conversationRequestId: String?,
-        providerReplay: de.heckenmann.visualagent.agent.ProviderReplayState?,
+        providerReplay: de.heckenmann.danny.agent.ProviderReplayState?,
     ): String {
         saved += SavedMessage(sessionId, role, content, metadata, conversationRequestId, providerReplay)
         return "message-${saved.size}"
@@ -281,5 +281,5 @@ internal data class SavedMessage(
     val content: String,
     val metadata: String?,
     val conversationRequestId: String? = null,
-    val providerReplay: de.heckenmann.visualagent.agent.ProviderReplayState? = null,
+    val providerReplay: de.heckenmann.danny.agent.ProviderReplayState? = null,
 )

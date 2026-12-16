@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ModelStatus
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.capabilitySupport
-import de.heckenmann.visualagent.model.CapabilitySupport
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ModelStatus
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.capabilitySupport
+import de.heckenmann.danny.model.CapabilitySupport
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 

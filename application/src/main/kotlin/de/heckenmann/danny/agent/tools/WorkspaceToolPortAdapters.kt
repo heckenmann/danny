@@ -1,37 +1,37 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelSelection
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.tools.api.ToolDownloadRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolExtractedText
-import de.heckenmann.visualagent.agent.tools.api.ToolFileAnalysis
-import de.heckenmann.visualagent.agent.tools.api.ToolImageAnalysis
-import de.heckenmann.visualagent.agent.tools.api.ToolImageBytes
-import de.heckenmann.visualagent.agent.tools.api.ToolImageInfo
-import de.heckenmann.visualagent.agent.tools.api.ToolMimeType
-import de.heckenmann.visualagent.agent.tools.api.ToolWindowState
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceDirectoryDeletion
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceMatch
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceSearch
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceSync
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceTextMatch
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceFileToolPort
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceLayoutToolPort
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadRequest
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadService
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
-import de.heckenmann.visualagent.workspace.globFiles
-import de.heckenmann.visualagent.workspace.grepText
-import de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService
-import de.heckenmann.visualagent.workspace.layout.WorkspaceWindowState
-import de.heckenmann.visualagent.workspace.replaceText
-import de.heckenmann.visualagent.workspace.searchFiles
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelSelection
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.tools.api.ToolDownloadRequest
+import de.heckenmann.danny.agent.tools.api.ToolExtractedText
+import de.heckenmann.danny.agent.tools.api.ToolFileAnalysis
+import de.heckenmann.danny.agent.tools.api.ToolImageAnalysis
+import de.heckenmann.danny.agent.tools.api.ToolImageBytes
+import de.heckenmann.danny.agent.tools.api.ToolImageInfo
+import de.heckenmann.danny.agent.tools.api.ToolMimeType
+import de.heckenmann.danny.agent.tools.api.ToolWindowState
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceDirectoryDeletion
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceMatch
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceSearch
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceSync
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceTextMatch
+import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
+import de.heckenmann.danny.agent.tools.api.WorkspaceLayoutToolPort
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.workspace.WorkspaceDownloadRequest
+import de.heckenmann.danny.workspace.WorkspaceDownloadService
+import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.globFiles
+import de.heckenmann.danny.workspace.grepText
+import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
+import de.heckenmann.danny.workspace.layout.WorkspaceWindowState
+import de.heckenmann.danny.workspace.replaceText
+import de.heckenmann.danny.workspace.searchFiles
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.springframework.ai.content.Media
@@ -257,7 +257,7 @@ class WorkspaceFileToolPortAdapter(
     override fun download(
         request: ToolDownloadRequest,
         onProgress: (Long, Long?) -> Unit,
-        onPhase: (de.heckenmann.visualagent.agent.tools.api.ToolDownloadPhase) -> Unit,
+        onPhase: (de.heckenmann.danny.agent.tools.api.ToolDownloadPhase) -> Unit,
     ): ToolWorkspaceFile =
         requireNotNull(downloads) { "Workspace downloads are not configured" }
             .download(
@@ -265,7 +265,7 @@ class WorkspaceFileToolPortAdapter(
                 onProgress,
                 onStatus = {
                     onPhase(
-                        de.heckenmann.visualagent.agent.tools.api.ToolDownloadPhase
+                        de.heckenmann.danny.agent.tools.api.ToolDownloadPhase
                             .valueOf(it.name),
                     )
                 },

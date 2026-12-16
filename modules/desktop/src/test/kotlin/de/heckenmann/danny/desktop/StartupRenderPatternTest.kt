@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat

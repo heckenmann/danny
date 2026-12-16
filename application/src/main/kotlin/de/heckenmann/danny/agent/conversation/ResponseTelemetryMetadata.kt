@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.ProviderFinishReason
-import de.heckenmann.visualagent.agent.ProviderTurnResponse
+import de.heckenmann.danny.agent.ProviderFinishReason
+import de.heckenmann.danny.agent.ProviderTurnResponse
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

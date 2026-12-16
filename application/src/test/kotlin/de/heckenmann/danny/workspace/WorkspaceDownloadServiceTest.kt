@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
-import de.heckenmann.visualagent.protocol.DownloadActivityStatus
-import de.heckenmann.visualagent.protocol.WorkspaceDownloadState
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.protocol.DownloadActivityStatus
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -43,7 +43,7 @@ class WorkspaceDownloadServiceTest {
 
     @Test
     fun `download uses downloads default and detects content MIME`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val store = FakeWorkspaceFileStore()
         val files = WorkspaceFileService(store, dbPath)
         val transfer = writingTransfer("<!doctype html><title>ok</title>".toByteArray())
@@ -59,7 +59,7 @@ class WorkspaceDownloadServiceTest {
 
     @Test
     fun `download supports nested destination and unique names`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val store = FakeWorkspaceFileStore()
         val files = WorkspaceFileService(store, dbPath)
         val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)))
@@ -76,7 +76,7 @@ class WorkspaceDownloadServiceTest {
     fun `download publishes started and completed status events`() {
         val store = FakeWorkspaceFileStore()
         val files = WorkspaceFileService(store, tempDir().resolve("db.h2").toString())
-        val events = mutableListOf<de.heckenmann.visualagent.protocol.DownloadActivity>()
+        val events = mutableListOf<de.heckenmann.danny.protocol.DownloadActivity>()
         val eventBus = WorkspaceDownloadEventBus()
         eventBus.addListener(events::add)
         val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)), eventBus = eventBus)
@@ -136,7 +136,7 @@ class WorkspaceDownloadServiceTest {
     fun `failed transfer removes temporary partial file`() {
         val root = tempDir()
         val store = FakeWorkspaceFileStore()
-        val files = WorkspaceFileService(store, root.resolve("db/visual-agent.db").toString())
+        val files = WorkspaceFileService(store, root.resolve("db/danny.db").toString())
         val transfer =
             WorkspaceDownloadTransfer { _, destination, _ ->
                 destination.writeBytes(byteArrayOf(1, 2))
@@ -157,7 +157,7 @@ class WorkspaceDownloadServiceTest {
         val phases = java.util.concurrent.CopyOnWriteArrayList<DownloadActivityStatus>()
         val root = tempDir()
         val store = FakeWorkspaceFileStore()
-        val files = WorkspaceFileService(store, root.resolve("db/visual-agent.db").toString())
+        val files = WorkspaceFileService(store, root.resolve("db/danny.db").toString())
         val started = CountDownLatch(1)
         val firstWriteCompleted = CountDownLatch(1)
         val continueTransfer = CountDownLatch(1)
@@ -213,7 +213,7 @@ class WorkspaceDownloadServiceTest {
     fun `cancelling a download removes partial workspace data`() {
         val root = tempDir()
         val store = FakeWorkspaceFileStore()
-        val files = WorkspaceFileService(store, root.resolve("db/visual-agent.db").toString())
+        val files = WorkspaceFileService(store, root.resolve("db/danny.db").toString())
         val started = CountDownLatch(1)
         val downloadCompleted = CountDownLatch(1)
         val transfer =
@@ -244,7 +244,7 @@ class WorkspaceDownloadServiceTest {
 
     private fun writingTransfer(bytes: ByteArray) = WorkspaceDownloadTransfer { _, destination, _ -> destination.writeBytes(bytes) }
 
-    private fun tempDir(): Path = Files.createTempDirectory("visual-agent-download-test")
+    private fun tempDir(): Path = Files.createTempDirectory("danny-download-test")
 
     private class FakeWorkspaceFileStore : WorkspaceFileStore {
         val records = linkedMapOf<String, WorkspaceFileRecord>()

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test

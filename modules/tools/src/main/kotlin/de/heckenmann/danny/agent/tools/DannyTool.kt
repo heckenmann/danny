@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import reactor.core.publisher.Mono
 
 /**
  * Application-level tool that can be exposed to an LLM through Spring AI.
  */
-interface VisualAgentTool {
+interface DannyTool {
     /**
      * Provider-neutral tool definition.
      */

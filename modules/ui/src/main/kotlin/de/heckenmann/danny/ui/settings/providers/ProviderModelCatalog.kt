@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.providers
+package de.heckenmann.danny.ui.settings.providers
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,22 +23,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelInfoBox
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
-import de.heckenmann.visualagent.ui.components.labelWithCapabilities
-import de.heckenmann.visualagent.ui.settings.LegacyCapabilityReset
-import de.heckenmann.visualagent.ui.settings.ModelCapabilitiesEditor
-import de.heckenmann.visualagent.ui.settings.ProviderSettingsDraft
-import de.heckenmann.visualagent.ui.settings.resetLegacyCapabilities
-import de.heckenmann.visualagent.ui.settings.toSettingsMap
-import de.heckenmann.visualagent.ui.settings.toSettingsMapText
-import de.heckenmann.visualagent.ui.settings.withModelCapabilities
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelInfoBox
+import de.heckenmann.danny.ui.components.PanelSelectOption
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.ui.components.labelWithCapabilities
+import de.heckenmann.danny.ui.settings.LegacyCapabilityReset
+import de.heckenmann.danny.ui.settings.ModelCapabilitiesEditor
+import de.heckenmann.danny.ui.settings.ProviderSettingsDraft
+import de.heckenmann.danny.ui.settings.resetLegacyCapabilities
+import de.heckenmann.danny.ui.settings.toSettingsMap
+import de.heckenmann.danny.ui.settings.toSettingsMapText
+import de.heckenmann.danny.ui.settings.withModelCapabilities
 
 /** Compact provider directory; selecting an entry never changes the main-agent model. */
 @Composable

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.supportsCapability
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.supportsCapability
 import org.springframework.stereotype.Component
 
 /** Checks that explicit capability overrides resolve to usable, declared provider models. */

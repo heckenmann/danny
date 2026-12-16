@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.config.SubAgentToolConfig
-import de.heckenmann.visualagent.agent.provider.ProviderPreferenceStore
+import de.heckenmann.danny.agent.config.SubAgentToolConfig
+import de.heckenmann.danny.agent.provider.ProviderPreferenceStore
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
 import java.time.Instant

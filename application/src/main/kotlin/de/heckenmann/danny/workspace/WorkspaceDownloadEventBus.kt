@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.DownloadActivity
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux

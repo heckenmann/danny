@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.forms
+package de.heckenmann.danny.ui.settings.forms
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,14 +13,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.components.settingsDraftActionRow
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsPageDraft
-import de.heckenmann.visualagent.ui.status.PanelStatus
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.components.settingsDraftActionRow
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.settings.navigation.SettingsPageDraft
+import de.heckenmann.danny.ui.status.PanelStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

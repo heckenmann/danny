@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -10,9 +10,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.settings.certificates.certificateImportModal
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.settings.certificates.certificateImportModal
 
 /** Holds the import dialog separately from the provider draft and step. */
 internal class OnboardingCertificateImport(

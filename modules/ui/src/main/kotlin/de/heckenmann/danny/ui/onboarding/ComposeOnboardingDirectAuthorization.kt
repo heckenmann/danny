@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import de.heckenmann.visualagent.protocol.DirectProviderAuthMode
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.ui.settings.DirectAuthorizationControls
+import de.heckenmann.danny.protocol.DirectProviderAuthMode
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.ui.settings.DirectAuthorizationControls
 
 /** Reuses the settings authentication flow without losing draft edits made during sign-in. */
 @Composable

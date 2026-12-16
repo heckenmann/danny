@@ -1,28 +1,28 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentCapabilityValidator
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentStatusCallbackAdapter
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentExecutionSnapshot
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.getActiveJobCount
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.protocol.Agent
-import de.heckenmann.visualagent.protocol.AgentConfig
-import de.heckenmann.visualagent.protocol.AgentExecutionSnapshot
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.AgentStatus
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.MainAgentToolSetting
-import de.heckenmann.visualagent.protocol.ToolDefinition
+import de.heckenmann.danny.agent.AgentCapabilityValidator
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentStatusCallbackAdapter
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentExecutionSnapshot
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.getActiveJobCount
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.protocol.Agent
+import de.heckenmann.danny.protocol.AgentConfig
+import de.heckenmann.danny.protocol.AgentExecutionSnapshot
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.AgentStatus
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.MainAgentToolSetting
+import de.heckenmann.danny.protocol.ToolDefinition
 import kotlinx.coroutines.reactor.awaitSingle
 import org.springframework.stereotype.Component
-import de.heckenmann.visualagent.agent.AgentConfig as ApplicationAgentConfig
-import de.heckenmann.visualagent.agent.AgentStatus as ApplicationAgentStatus
-import de.heckenmann.visualagent.agent.Message as ApplicationMessage
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition as ApplicationToolDefinition
+import de.heckenmann.danny.agent.AgentConfig as ApplicationAgentConfig
+import de.heckenmann.danny.agent.AgentStatus as ApplicationAgentStatus
+import de.heckenmann.danny.agent.Message as ApplicationMessage
+import de.heckenmann.danny.agent.tools.api.ToolDefinition as ApplicationToolDefinition
 
 /** Maps agent orchestration services to the neutral [AgentPort]. */
 @Component

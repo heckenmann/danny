@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.certificates
+package de.heckenmann.danny.ui.settings.certificates
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,17 +29,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.TrustedCertificate
-import de.heckenmann.visualagent.ui.components.TextFieldScrollbar
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalSecondaryButton
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.TrustedCertificate
+import de.heckenmann.danny.ui.components.TextFieldScrollbar
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import io.github.vinceglb.filekit.dialogs.compose.rememberFileSaverLauncher

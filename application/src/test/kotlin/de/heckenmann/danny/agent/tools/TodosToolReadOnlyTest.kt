@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -14,12 +14,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class TodosToolReadOnlyTest {
     @Test
     fun `sub-agent can read todos but cannot change lifecycle`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-read-only-worker")
+            createTempDirectory("danny-todos-tool-read-only-worker")
                 .resolve("todos-tool.db")
                 .toString()
         val db = KnowledgeDbTestFactory.create(tempDb)

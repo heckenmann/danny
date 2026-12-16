@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
-import de.heckenmann.visualagent.protocol.OnboardingAgent
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationResult
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
-import de.heckenmann.visualagent.protocol.OnboardingState
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.OnboardingValidationCode
-import de.heckenmann.visualagent.protocol.OnboardingValidationResult
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.ui.CompletionIdlingResource
+import de.heckenmann.danny.protocol.OnboardingAgent
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.protocol.OnboardingAgentCreationResult
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingProviderProfile
+import de.heckenmann.danny.protocol.OnboardingState
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.OnboardingValidationCode
+import de.heckenmann.danny.protocol.OnboardingValidationResult
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.ui.CompletionIdlingResource
 import java.util.concurrent.CopyOnWriteArrayList
 
 internal class TestOnboardingPort(

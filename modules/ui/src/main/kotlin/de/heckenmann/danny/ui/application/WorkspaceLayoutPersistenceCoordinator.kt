@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -30,8 +30,8 @@ Agents can wait for asynchronous state changes without busy-looping.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.SleepTool`
-- `de.heckenmann.visualagent.agent.tools.ToolRegistry`
+- `de.heckenmann.danny.agent.tools.SleepTool`
+- `de.heckenmann.danny.agent.tools.ToolRegistry`
 
 ## Acceptance Criteria
 

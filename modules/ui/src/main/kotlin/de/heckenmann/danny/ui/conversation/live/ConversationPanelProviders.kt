@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.ClientImagePort
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.ui.components.LocalClientImagePort
-import de.heckenmann.visualagent.ui.components.LocalConversationPort
-import de.heckenmann.visualagent.ui.conversation.ConversationUiState
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.ClientImagePort
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.ui.components.LocalClientImagePort
+import de.heckenmann.danny.ui.components.LocalConversationPort
+import de.heckenmann.danny.ui.conversation.ConversationUiState
 
 /** Installs presentation-scoped conversation/media dependencies and execution actions. */
 @Composable

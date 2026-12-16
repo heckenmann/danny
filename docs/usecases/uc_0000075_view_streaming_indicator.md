@@ -32,9 +32,9 @@ Users always know that a response is in progress, and the streaming state does n
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.conversation.ConversationPanel`
-- `de.heckenmann.visualagent.ui.conversation.ComposeConversationMessageList`
-- `de.heckenmann.visualagent.protocol.ConversationPort`
+- `de.heckenmann.danny.ui.conversation.ConversationPanel`
+- `de.heckenmann.danny.ui.conversation.ComposeConversationMessageList`
+- `de.heckenmann.danny.protocol.ConversationPort`
 
 ## Acceptance Criteria
 

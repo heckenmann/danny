@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasChangeRecord
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasChangeRecord
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE

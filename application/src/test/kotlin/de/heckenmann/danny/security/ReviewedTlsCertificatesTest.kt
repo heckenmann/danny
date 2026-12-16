@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.tools.HostResolver
-import de.heckenmann.visualagent.agent.tools.ServerTlsStore
-import de.heckenmann.visualagent.protocol.PresentedCertificateKind
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.server.SpringCertificateTrustPort
+import de.heckenmann.danny.agent.tools.HostResolver
+import de.heckenmann.danny.agent.tools.ServerTlsStore
+import de.heckenmann.danny.protocol.PresentedCertificateKind
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.server.SpringCertificateTrustPort
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

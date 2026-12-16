@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
 import reactor.core.publisher.Mono
 
 /** Returns background results before review, with a bounded number of continuations. */

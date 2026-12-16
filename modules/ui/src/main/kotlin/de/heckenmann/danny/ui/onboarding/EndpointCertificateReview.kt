@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,17 +24,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.protocol.PresentedCertificate
-import de.heckenmann.visualagent.protocol.PresentedCertificateChain
-import de.heckenmann.visualagent.protocol.PresentedCertificateKind
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalPrimaryButton
-import de.heckenmann.visualagent.ui.modal.modalSecondaryButton
-import de.heckenmann.visualagent.ui.settings.certificates.certificateRequest
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.protocol.PresentedCertificate
+import de.heckenmann.danny.protocol.PresentedCertificateChain
+import de.heckenmann.danny.protocol.PresentedCertificateKind
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalPrimaryButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
+import de.heckenmann.danny.ui.settings.certificates.certificateRequest
 import kotlinx.coroutines.launch
 
 internal fun endpointCertificateReviewModal(

@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
+import de.heckenmann.danny.branding.APP_NAME
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
 import java.nio.file.Files
@@ -12,7 +13,7 @@ internal class NoticeFixture(
     val root: Path = Files.createTempDirectory(parent, "notice-")
     val packaged: Path = Files.createDirectory(root.resolve("package"))
     val archive: Path = packaged.resolve("library.jar")
-    val runtime: Path = packaged.resolve("Visual Agent.app/Contents/app/resources/legal/java-runtime")
+    val runtime: Path = packaged.resolve("$APP_NAME.app/Contents/app/resources/legal/java-runtime")
     val request: NoticeCollectionRequest
 
     init {

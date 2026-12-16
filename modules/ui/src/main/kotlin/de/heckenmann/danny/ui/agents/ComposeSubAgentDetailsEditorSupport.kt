@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.agents
+package de.heckenmann.danny.ui.agents
 
 internal fun Map<String, String>.toOptionsText(): String =
     entries

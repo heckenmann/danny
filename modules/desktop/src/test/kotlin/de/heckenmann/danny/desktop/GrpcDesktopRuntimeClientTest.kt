@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ApplicationInformation
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.LifecycleState
-import de.heckenmann.visualagent.server.GrpcDesktopRuntimeService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.ApplicationInformation
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.LifecycleState
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopRuntimeService
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
 import io.mockk.every
@@ -30,8 +30,8 @@ class GrpcDesktopRuntimeClientTest {
             every { serverPort.lifecycle } returns state
             every { serverPort.applicationInformation.current() } returns info
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

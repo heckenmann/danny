@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -9,10 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
 
 /** Features that a user can explicitly declare for any discovered or manually added model. */
 internal val EDITABLE_MODEL_CAPABILITIES =

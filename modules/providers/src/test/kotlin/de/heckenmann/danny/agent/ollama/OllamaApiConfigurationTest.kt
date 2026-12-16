@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.ollama
+package de.heckenmann.danny.agent.ollama
 
 import com.sun.net.httpserver.HttpServer
-import de.heckenmann.visualagent.agent.TestProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.TestProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
 import io.netty.buffer.Unpooled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest

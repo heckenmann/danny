@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ProviderRuntimeConfig
 import org.springframework.ai.chat.messages.SystemMessage
 import org.springframework.ai.chat.messages.UserMessage
 import org.springframework.ai.chat.model.ChatModel

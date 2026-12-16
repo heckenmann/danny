@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentStatusCallbackAdapter
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.AgentActivity
-import de.heckenmann.visualagent.protocol.AgentActivityPhase
-import de.heckenmann.visualagent.protocol.DownloadActivity
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.ToolActivityPhase
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadEventBus
+import de.heckenmann.danny.agent.AgentStatusCallbackAdapter
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentActivity
+import de.heckenmann.danny.protocol.AgentActivityPhase
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.ToolActivityPhase
+import de.heckenmann.danny.workspace.WorkspaceDownloadEventBus
 import org.springframework.stereotype.Component
 
 /** Translates application event buses into protocol-owned activity events. */
@@ -33,7 +33,7 @@ class SpringActivityPort(
             listener(toolActivity(event))
         }
 
-    private fun toolActivity(event: de.heckenmann.visualagent.agent.tools.ToolCallEvent): ToolActivity =
+    private fun toolActivity(event: de.heckenmann.danny.agent.tools.ToolCallEvent): ToolActivity =
         ToolActivity(
             toolId = event.toolId,
             requestId = event.requestId ?: event.context["requestId"]?.toString(),

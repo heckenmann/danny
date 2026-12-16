@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
 
 internal class FakeWorkspaceFileStore : WorkspaceFileStore {
     private val records = linkedMapOf<String, WorkspaceFileRecord>()

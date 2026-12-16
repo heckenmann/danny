@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -21,13 +22,13 @@ import java.net.UnknownHostException
 @AgentTool
 class NetworkDnsTool(
     private val resolver: HostResolver,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Resolve one hostname from the Visual Agent server. " +
+                "Resolve one hostname from the $APP_NAME server. " +
                     "family may be ipv4, ipv6, or all (default). Optionally select a DNS server IP and port. " +
                     "Input: {\"host\":\"example.org\",\"family\":\"all\",\"dnsServer\":\"192.0.2.53\"}.",
             input = networkDnsToolInput,
@@ -59,7 +60,7 @@ class NetworkDnsTool(
             } catch (_: UnknownHostException) {
                 return failure(TOOL_ID.value, "The server could not resolve the requested host.")
             } catch (_: Exception) {
-                return failure(TOOL_ID.value, "DNS resolution failed on the Visual Agent server.")
+                return failure(TOOL_ID.value, "DNS resolution failed on the $APP_NAME server.")
             }
         val ipv4 =
             if (family ==

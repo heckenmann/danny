@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.protocol.ModelStatus
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.capabilityKey
-import de.heckenmann.visualagent.ui.components.PanelInfoBox
-import de.heckenmann.visualagent.ui.components.PanelSection
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.ModelStatus
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.capabilityKey
+import de.heckenmann.danny.ui.components.PanelInfoBox
+import de.heckenmann.danny.ui.components.PanelSection
 
 /** Renders a revision-aware draft for the main agent's durable reference document. */
 @Composable

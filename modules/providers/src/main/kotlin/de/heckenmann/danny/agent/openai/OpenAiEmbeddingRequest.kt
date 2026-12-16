@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.openai
+package de.heckenmann.danny.agent.openai
 
 import com.openai.client.OpenAIClient
 import com.openai.models.embeddings.EmbeddingCreateParams

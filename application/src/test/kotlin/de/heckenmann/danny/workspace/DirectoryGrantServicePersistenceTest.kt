@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.DirectoryGrantRecord
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.server.LocalClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.knowledge.DirectoryGrantRecord
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.server.LocalClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -22,7 +22,7 @@ class DirectoryGrantServicePersistenceTest {
         val databasePath = temporary.resolve("profile/database").toString()
         val root = Files.createDirectory(temporary.resolve("shared"))
         Files.writeString(root.resolve("note.txt"), "shared content")
-        val policy = VisualAgentProtectedDirectoryPolicy(databasePath)
+        val policy = DannyProtectedDirectoryPolicy(databasePath)
         val original =
             DirectoryGrantRecord(
                 id = "grant-client",

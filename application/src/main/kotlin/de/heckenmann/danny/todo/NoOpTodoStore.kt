@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
-import de.heckenmann.visualagent.knowledge.TodoCreation
-import de.heckenmann.visualagent.knowledge.TodoStore
+import de.heckenmann.danny.knowledge.TodoCreation
+import de.heckenmann.danny.knowledge.TodoStore
 
 /** Isolated transient persistence used exclusively by the test-only TodoManager constructor. */
 internal class NoOpTodoStore : TodoStore {

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.TodoStatus
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import reactor.core.scheduler.Schedulers

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
 /**
  * Result of composing a post-reset welcome message.

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -13,16 +13,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.components.labelWithCapabilities
-import de.heckenmann.visualagent.ui.conversation.models.ConversationModelPicker
-import de.heckenmann.visualagent.ui.conversation.models.conversationModelOptions
-import de.heckenmann.visualagent.ui.conversation.models.rememberConversationModelState
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.components.labelWithCapabilities
+import de.heckenmann.danny.ui.conversation.models.ConversationModelPicker
+import de.heckenmann.danny.ui.conversation.models.conversationModelOptions
+import de.heckenmann.danny.ui.conversation.models.rememberConversationModelState
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

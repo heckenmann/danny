@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import org.apache.sshd.client.SshClient
 import org.apache.sshd.client.keyverifier.DefaultKnownHostsServerKeyVerifier

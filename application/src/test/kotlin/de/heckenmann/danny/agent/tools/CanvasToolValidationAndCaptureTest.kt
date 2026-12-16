@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

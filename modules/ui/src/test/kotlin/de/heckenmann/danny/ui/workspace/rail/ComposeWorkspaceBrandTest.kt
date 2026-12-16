@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.rail
+package de.heckenmann.danny.ui.workspace.rail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -14,12 +14,12 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.Density
-import de.heckenmann.visualagent.AppIdentity
-import de.heckenmann.visualagent.ui.theme.*
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.AppIdentity
+import de.heckenmann.danny.ui.theme.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs

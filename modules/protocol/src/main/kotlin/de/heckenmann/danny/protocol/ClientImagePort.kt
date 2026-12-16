@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /**
  * Resolves image files that belong to the client presentation environment.

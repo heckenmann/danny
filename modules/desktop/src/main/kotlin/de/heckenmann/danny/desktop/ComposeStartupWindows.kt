@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -21,24 +21,24 @@ import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.rememberWindowState
-import de.heckenmann.visualagent.desktop.generated.resources.Res
-import de.heckenmann.visualagent.desktop.generated.resources.visual_agent
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.OnboardingState
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutSnapshot
-import de.heckenmann.visualagent.ui.application.ComposeApplicationDependencies
-import de.heckenmann.visualagent.ui.application.StartupPhase
-import de.heckenmann.visualagent.ui.application.StartupStatus
-import de.heckenmann.visualagent.ui.application.VisualAgentComposeApp
-import de.heckenmann.visualagent.ui.application.WorkspaceLayoutPersistenceCoordinator
-import de.heckenmann.visualagent.ui.components.LocalManipulationPointerIcons
-import de.heckenmann.visualagent.ui.onboarding.ComposeOnboardingWizard
-import de.heckenmann.visualagent.ui.theme.VisualAgentTheme
+import de.heckenmann.danny.desktop.generated.resources.Res
+import de.heckenmann.danny.desktop.generated.resources.danny
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.OnboardingState
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.protocol.WorkspaceLayoutSnapshot
+import de.heckenmann.danny.ui.application.ComposeApplicationDependencies
+import de.heckenmann.danny.ui.application.DannyComposeApp
+import de.heckenmann.danny.ui.application.StartupPhase
+import de.heckenmann.danny.ui.application.StartupStatus
+import de.heckenmann.danny.ui.application.WorkspaceLayoutPersistenceCoordinator
+import de.heckenmann.danny.ui.components.LocalManipulationPointerIcons
+import de.heckenmann.danny.ui.onboarding.ComposeOnboardingWizard
+import de.heckenmann.danny.ui.theme.DannyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.slf4j.LoggerFactory
@@ -86,7 +86,7 @@ internal fun ComposeStartupSplashWindow(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     retryLabel: String = "Retry",
 ) {
-    val applicationIcon = painterResource(Res.drawable.visual_agent)
+    val applicationIcon = painterResource(Res.drawable.danny)
     val windowState =
         rememberWindowState(
             width = DEFAULT_SPLASH_WIDTH,
@@ -126,7 +126,7 @@ internal fun ComposeOnboardingWindow(
     var skipRequested by remember { mutableStateOf(false) }
     windowHost(automatic, { if (automatic) skipRequested = true else onCloseRequest() }) {
         val darkTheme = startupDarkTheme(themeMode)
-        VisualAgentTheme(darkTheme, DEFAULT_STARTUP_FONT_SIZE) {
+        DannyTheme(darkTheme, DEFAULT_STARTUP_FONT_SIZE) {
             ComposeOnboardingBackground(darkTheme) {
                 ComposeOnboardingWizard(
                     onboarding = applicationPort.onboarding,
@@ -155,7 +155,7 @@ private fun NativeOnboardingWindow(
         observeStartup = automatic,
         onCloseRequest = onCloseRequest,
         title = "$STARTUP_WINDOW_TITLE – Setup",
-        icon = painterResource(Res.drawable.visual_agent),
+        icon = painterResource(Res.drawable.danny),
         resizable = false,
         state =
             rememberWindowState(
@@ -177,7 +177,7 @@ internal fun ComposeMainWindow(
     onRunOnboarding: () -> Unit,
     observeStartup: Boolean,
 ) {
-    val applicationIcon = painterResource(Res.drawable.visual_agent)
+    val applicationIcon = painterResource(Res.drawable.danny)
     val scope = rememberCoroutineScope()
     val layoutPersistence =
         remember(dependencies.applicationPort.layout) {
@@ -213,12 +213,12 @@ internal fun ComposeMainWindow(
                 DesktopStartupSmokeSupport.autoStartRequested(System.getProperty(DesktopStartupSmokeSupport.AUTO_START_PROPERTY))
             ) {
                 LoggerFactory
-                    .getLogger("de.heckenmann.visualagent.desktop.ComposeStartupHost")
+                    .getLogger("de.heckenmann.danny.desktop.ComposeStartupHost")
                     .info(DesktopStartupSmokeSupport.READY_LOG_MARKER)
             }
         }
         CompositionLocalProvider(LocalManipulationPointerIcons provides desktopManipulationPointerIcons) {
-            VisualAgentComposeApp(
+            DannyComposeApp(
                 deps = dependencies,
                 onCloseApplication = requestClose,
                 persistedWindows = persistedWindows,
@@ -275,7 +275,7 @@ internal fun ComposeStartupSplash(
     retryLabel: String = "Retry",
 ) {
     val darkTheme = startupDarkTheme(themeMode)
-    VisualAgentTheme(darkTheme, DEFAULT_STARTUP_FONT_SIZE) {
+    DannyTheme(darkTheme, DEFAULT_STARTUP_FONT_SIZE) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             ComposeStartupSplashPresentation(
                 status = status,

@@ -1,16 +1,18 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
-import de.heckenmann.visualagent.protocol.ConversationImageSources
-import de.heckenmann.visualagent.protocol.FileReference
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_BYTES
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_DIMENSION
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_PIXELS
-import de.heckenmann.visualagent.workspace.ImageHeaderReader
-import de.heckenmann.visualagent.workspace.SpringHttpClientFactory
-import de.heckenmann.visualagent.workspace.UnifiedFileService
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.ConversationImageSources
+import de.heckenmann.danny.protocol.FileReference
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_BYTES
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_DIMENSION
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_PIXELS
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.workspace.ImageHeaderReader
+import de.heckenmann.danny.workspace.SpringHttpClientFactory
+import de.heckenmann.danny.workspace.UnifiedFileService
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import org.apache.tika.Tika
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
@@ -90,7 +92,7 @@ class SpringConversationImageFetcher(
 
     private companion object {
         const val IMAGE_ACCEPT_HEADER = "image/png,image/jpeg,image/gif"
-        const val IMAGE_USER_AGENT = "VisualAgent/0.1 (https://github.com/heckenmann/visual-agent)"
+        const val IMAGE_USER_AGENT = "$APP_NAME/0.1 (${ProjectMetadata.REPOSITORY_URL})"
         const val HTTP_CONNECT_TIMEOUT_MILLIS = 5_000
         const val HTTP_READ_TIMEOUT_MILLIS = 15_000
         const val HTTP_CALL_TIMEOUT_MILLIS = 15_000L
@@ -120,6 +122,7 @@ class ConversationMediaResolver(
                 resolveWorkspaceId(normalized.substring(ConversationImageSources.WORKSPACE_ID_PREFIX.length))
             normalized.startsWith(ConversationImageSources.SERVER_FILE_PREFIX, ignoreCase = true) ->
                 resolveWorkspace(normalized.substring(ConversationImageSources.SERVER_FILE_PREFIX.length))
+            normalized.startsWith("visual-agent-file:", ignoreCase = true) -> resolveGrantedFile(normalized.substringAfter(':'))
             normalized.startsWith(ConversationImageSources.GRANTED_FILE_PREFIX, ignoreCase = true) ->
                 resolveGrantedFile(normalized.substring(ConversationImageSources.GRANTED_FILE_PREFIX.length))
             normalized.startsWith(ConversationImageSources.WORKSPACE_PREFIX, ignoreCase = true) ->

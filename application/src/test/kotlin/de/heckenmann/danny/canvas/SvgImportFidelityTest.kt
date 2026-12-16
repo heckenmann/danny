@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.canvas.svg.SvgImportService
+import de.heckenmann.danny.canvas.svg.SvgImportService
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

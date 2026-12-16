@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.protocol.WorkspaceDownload
-import de.heckenmann.visualagent.protocol.WorkspaceFile
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.ui.components.PanelEmptyState
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.components.PanelEmptyState
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 
 /** Renders the filtered folder contents and delegates each row action to the browser panel. */
 @Composable

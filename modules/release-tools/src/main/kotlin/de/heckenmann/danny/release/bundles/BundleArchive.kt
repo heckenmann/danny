@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.noticeSha256
-import de.heckenmann.visualagent.release.safeEvidencePath
+import de.heckenmann.danny.release.noticeSha256
+import de.heckenmann.danny.release.safeEvidencePath
 import org.apache.commons.compress.archivers.zip.Zip64Mode
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream

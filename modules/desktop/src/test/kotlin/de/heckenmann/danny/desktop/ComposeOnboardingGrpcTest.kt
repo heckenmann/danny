@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
@@ -9,13 +9,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.server.GrpcDesktopOnboardingService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
-import de.heckenmann.visualagent.ui.onboarding.ComposeOnboardingWizard
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderProfile
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopOnboardingService
+import de.heckenmann.danny.ui.onboarding.ComposeOnboardingWizard
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -49,8 +49,8 @@ class ComposeOnboardingGrpcTest {
             )
         val finished = AtomicBoolean()
 
-        VisualAgentGrpcServer(
-            sessionService = VisualAgentGrpcSessionService(mockk()),
+        DannyGrpcServer(
+            sessionService = DannyGrpcSessionService(mockk()),
             inProcessName = UUID.randomUUID().toString(),
             desktopServices =
                 listOf(

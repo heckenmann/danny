@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -60,10 +60,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CanvasSelectionOperation
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.CanvasStackingAction
-import de.heckenmann.visualagent.ui.components.ActionIconButton
+import de.heckenmann.danny.protocol.CanvasSelectionOperation
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasStackingAction
+import de.heckenmann.danny.ui.components.ActionIconButton
 import io.ak1.drawbox.domain.model.Mode
 import io.ak1.drawbox.domain.model.Viewport
 import kotlinx.coroutines.launch

@@ -1,28 +1,29 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
-/** Looks up PTR records for one numeric IPv4 or IPv6 address from the Visual Agent server. */
+/** Looks up PTR records for one numeric IPv4 or IPv6 address from the Danny server. */
 @AgentTool
 class NetworkReverseDnsTool(
     private val resolver: HostResolver,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Perform a reverse DNS PTR lookup for one numeric IPv4 or IPv6 address from the Visual Agent server. " +
+                "Perform a reverse DNS PTR lookup for one numeric IPv4 or IPv6 address from the $APP_NAME server. " +
                     "Optionally select a DNS server IP and port. Input: {\"address\":\"192.0.2.53\",\"dnsServer\":\"192.0.2.1\"}.",
             input = networkReverseDnsToolInput,
         )
@@ -52,7 +53,7 @@ class NetworkReverseDnsTool(
                     .distinct()
                     .sorted()
             } catch (_: Exception) {
-                return failure(TOOL_ID.value, "Reverse DNS lookup failed on the Visual Agent server.")
+                return failure(TOOL_ID.value, "Reverse DNS lookup failed on the $APP_NAME server.")
             }
         val truncated = names.size > MAX_NAMES
         val data =

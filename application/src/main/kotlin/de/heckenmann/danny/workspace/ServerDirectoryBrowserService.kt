@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.protocol.ServerDirectoryPickerEntry
-import de.heckenmann.visualagent.protocol.ServerDirectoryPickerPage
+import de.heckenmann.danny.protocol.ServerDirectoryPickerEntry
+import de.heckenmann.danny.protocol.ServerDirectoryPickerPage
 import org.springframework.stereotype.Service
 import java.nio.file.FileSystems
 import java.nio.file.Files

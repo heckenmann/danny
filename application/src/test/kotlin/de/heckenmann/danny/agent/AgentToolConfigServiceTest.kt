@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.config.SubAgentToolConfig
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.knowledge.SubAgentConfigStore
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.config.SubAgentToolConfig
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.SubAgentConfigStore
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasBatchEdit
+import de.heckenmann.danny.protocol.CanvasBatchEdit
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 

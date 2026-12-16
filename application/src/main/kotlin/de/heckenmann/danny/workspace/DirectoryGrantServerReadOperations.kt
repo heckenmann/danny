@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystems

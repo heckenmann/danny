@@ -1,37 +1,38 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelSelection
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthorization
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.mergeWithExisting
-import de.heckenmann.visualagent.agent.provider.supportsCapability
-import de.heckenmann.visualagent.protocol.ModelDetails
-import de.heckenmann.visualagent.protocol.ModelStatus
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderConfiguration
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.ProviderSignInResult
-import de.heckenmann.visualagent.protocol.ProviderSignInSession
-import de.heckenmann.visualagent.protocol.TaskModelAssignment
-import de.heckenmann.visualagent.protocol.UserFacingError
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelSelection
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.provider.DirectProviderAuthorization
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.mergeWithExisting
+import de.heckenmann.danny.agent.provider.supportsCapability
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.protocol.ModelDetails
+import de.heckenmann.danny.protocol.ModelStatus
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderConfiguration
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.ProviderSignInResult
+import de.heckenmann.danny.protocol.ProviderSignInSession
+import de.heckenmann.danny.protocol.TaskModelAssignment
+import de.heckenmann.danny.protocol.UserFacingError
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.springframework.stereotype.Component
 import java.time.Duration
 import java.util.Base64
-import de.heckenmann.visualagent.agent.provider.ModelStatus as ApplicationModelStatus
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter as ApplicationProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile as ApplicationProviderProfile
+import de.heckenmann.danny.agent.provider.ModelStatus as ApplicationModelStatus
+import de.heckenmann.danny.agent.provider.ProviderAdapter as ApplicationProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile as ApplicationProviderProfile
 
 /** Maps provider catalog and model discovery to the neutral [ProviderPort]. */
 @Component
@@ -151,7 +152,7 @@ class SpringProviderPort(
                             ).map { it.message.content.isNotBlank() }
                     ModelCapability.EMBEDDING ->
                         llmProvider
-                            .embeddingsReactive("Visual Agent model probe", ModelSelection(provider = providerId, model = modelId))
+                            .embeddingsReactive("$APP_NAME model probe", ModelSelection(provider = providerId, model = modelId))
                             .map { it.isNotEmpty() && it.all(Double::isFinite) }
                     else ->
                         throw ProtocolOperationException(
@@ -217,7 +218,7 @@ private fun ApplicationProviderProfile.toProtocol(): ProviderProfile =
         modelWhitelist = modelWhitelist,
         modelBlacklist = modelBlacklist,
         directAuthMode =
-            de.heckenmann.visualagent.protocol.DirectProviderAuthMode
+            de.heckenmann.danny.protocol.DirectProviderAuthMode
                 .valueOf(directAuthMode.name),
         credentialReference = credentialReference,
     )
@@ -236,7 +237,7 @@ private fun ProviderProfile.toApplication(): ApplicationProviderProfile =
         modelWhitelist = modelWhitelist,
         modelBlacklist = modelBlacklist,
         directAuthMode =
-            de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
+            de.heckenmann.danny.agent.provider.DirectProviderAuthMode
                 .valueOf(directAuthMode.name),
         credentialReference = credentialReference,
     )

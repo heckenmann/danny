@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.navigation
+package de.heckenmann.danny.ui.settings.navigation
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

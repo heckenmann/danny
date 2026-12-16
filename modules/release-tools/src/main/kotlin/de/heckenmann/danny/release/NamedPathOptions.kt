@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
-import de.heckenmann.visualagent.release.bundles.BundleRequest
+import de.heckenmann.danny.release.bundles.BundleRequest
 import java.nio.file.Path
 
 /** Shares the existing named-path option handling across notice and bundle commands. */

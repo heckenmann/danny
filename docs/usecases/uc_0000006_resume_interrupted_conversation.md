@@ -38,8 +38,8 @@ Interrupted conversation context is retained and the user controls when work res
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.AgentManager`
-- `de.heckenmann.visualagent.agent.conversation.AgentConversationHistoryOps`
+- `de.heckenmann.danny.agent.AgentManager`
+- `de.heckenmann.danny.agent.conversation.AgentConversationHistoryOps`
 
 ## Acceptance Criteria
 

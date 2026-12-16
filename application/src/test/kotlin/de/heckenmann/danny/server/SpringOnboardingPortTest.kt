@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.provider.ModelStatus
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.OnboardingValidationCode
-import de.heckenmann.visualagent.protocol.ProviderModel
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.provider.ModelStatus
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.OnboardingValidationCode
+import de.heckenmann.danny.protocol.ProviderModel
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -23,7 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.protocol.ProviderAdapter as ProtocolProviderAdapter
+import de.heckenmann.danny.protocol.ProviderAdapter as ProtocolProviderAdapter
 
 /** Verifies the safe, server-owned parts of the onboarding protocol adapter. */
 class SpringOnboardingPortTest {

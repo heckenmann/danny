@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import de.heckenmann.visualagent.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationPort
 
 /** Remembers the client-aware conversation boundary for the supplied desktop dependencies. */
 @Composable

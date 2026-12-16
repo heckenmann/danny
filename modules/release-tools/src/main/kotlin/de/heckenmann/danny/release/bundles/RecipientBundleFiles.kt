@@ -1,8 +1,9 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.EvidenceJson
-import de.heckenmann.visualagent.release.safeEvidencePath
-import de.heckenmann.visualagent.release.text
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.release.EvidenceJson
+import de.heckenmann.danny.release.safeEvidencePath
+import de.heckenmann.danny.release.text
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -102,7 +103,7 @@ internal fun recipientLegalFiles(
                 "README-LICENSES.txt",
                 bytes =
                     (
-                        "This archive contains the Visual Agent license and third-party license/notice materials.\n" +
+                        "This archive contains the $APP_NAME license and third-party license/notice materials.\n" +
                             "Platform-specific package and runtime materials are grouped under platforms/.\n" +
                             "Each included component remains subject to its accompanying license.\n" +
                             "MANIFEST.sha256 lists the SHA-256 hashes of the included files.\n"
@@ -148,8 +149,8 @@ internal fun recipientSourceFiles(files: List<BundleEntry>): List<BundleEntry> {
     require(archives.isNotEmpty()) { "Recipient source archive has no source inputs" }
     val lines =
         listOf(
-            "Source materials for the matching Visual Agent release are listed below.",
-            "The paired visual-agent-legal.zip contains applicable license and source-availability notices.",
+            "Source materials for the matching $APP_NAME release are listed below.",
+            "The paired danny-legal.zip contains applicable license and source-availability notices.",
             "Obtain both archives from the same versioned release; MANIFEST.sha256 records file hashes.",
             "",
             "Included source inputs:",

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
+import de.heckenmann.danny.protocol.v1.ServerFrame
 import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeout

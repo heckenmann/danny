@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.ProviderReplayState
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.ProviderReplayState
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
 import java.time.Instant

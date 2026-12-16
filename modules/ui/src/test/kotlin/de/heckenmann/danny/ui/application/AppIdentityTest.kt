@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent
+package de.heckenmann.danny
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 class AppIdentityTest {
     @Test
-    fun `process properties use visual agent display name`() {
+    fun `process properties use danny display name`() {
         val previousAboutName = System.getProperty("com.apple.mrj.application.apple.menu.about.name")
         try {
             AppIdentity.configureProcessProperties()

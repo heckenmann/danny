@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -178,7 +178,7 @@ class SubAgentJobSchedulerTest {
             scope.coroutineContext[Job]?.cancel()
         }
 
-    private class TestPreferenceStore : de.heckenmann.visualagent.knowledge.PreferenceStore {
+    private class TestPreferenceStore : de.heckenmann.danny.knowledge.PreferenceStore {
         private val values = mutableMapOf<String, String>()
 
         override fun getPreference(key: String): String? = values[key]

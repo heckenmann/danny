@@ -265,7 +265,7 @@ runtime/package mapping.
 The Windows MSI from the same historical smoke run was also downloaded and
 extracted (MSI SHA-256
 `f4fee660052080643573c0d356abbb74691865b101a2f6ec85f8968a9e5bfaaf`). Its
-`Visual Agent/app/skiko-windows-x64.dll` SHA-256 is
+Using `<former-name>` for the exact [former product name](../../README.md#danny), the `<former-name>/app/skiko-windows-x64.dll` SHA-256 is
 `e90e2e5ae3d48c7694b6cf5948953f6d007fe40478b1040353040acef118dd41`, matching
 the Windows native DLL extracted from Skiko 0.150.2 Maven runtime JAR
 `eebad490c2828198e86e641cbd44958617867ce70f893b21852f07d0be099c0a`. The
@@ -450,7 +450,7 @@ Missing source resolution fails rather than silently skipping a component. The
 directory includes original curated legal inputs and this scope statement. It is
 not the complete corresponding-sources ZIP and is not published automatically.
 The `Build and smoke release packages` workflow now creates deterministic
-`visual-agent-legal.zip` and `visual-agent-corresponding-sources.zip` review
+`danny-legal.zip` and `danny-corresponding-sources.zip` review
 archives from these inputs. Both contain an explicit `REVIEW-ONLY.txt` warning
 and a SHA-256 manifest; neither is represented as complete or cleared. The legal
 evidence archive also contains original notices extracted from runtime JARs in
@@ -495,8 +495,8 @@ metadata inventory; its reports are not a substitute for source delivery.
 2. Retain upstream license headers and include the applicable full license texts
    alongside each component. Inspect upstream build files and generated sources
    before deciding whether Maven source archives are sufficient.
-3. Assemble the required inputs into `visual-agent-corresponding-sources.zip`
-   beside the packages and `visual-agent-legal.zip`. Include a manifest identifying
+3. Assemble the required inputs into `danny-corresponding-sources.zip`
+   beside the packages and `danny-legal.zip`. Include a manifest identifying
    component version, upstream URL, source archive hash, and any modifications.
 4. Include a recipient-facing source-availability notice in the application legal
    materials and legal bundle. Point to the actual versioned release asset only
@@ -622,14 +622,14 @@ The four-platform License inventory run
 provides exact-build package evidence: each platform's `runtime-provenance.properties`
 records `source.java-runtime-version=27.0.1.0.3+1`, and each generated
 `package-files.txt` lists the retained source-offer file at the following package
-path:
+path (`<former-name>` denotes the [former product name](../../README.md#danny)):
 
 | Platform | Package path |
 | --- | --- |
-| Linux x64 | `Visual Agent/lib/app/resources/legal/java-runtime/README.txt` |
-| macOS ARM64 | `Visual Agent.app/Contents/app/resources/legal/java-runtime/README.txt` |
-| macOS x64 | `Visual Agent.app/Contents/app/resources/legal/java-runtime/README.txt` |
-| Windows x64 | `Visual Agent/app/resources/legal/java-runtime/README.txt` |
+| Linux x64 | `<former-name>/lib/app/resources/legal/java-runtime/README.txt` |
+| macOS ARM64 | `<former-name>.app/Contents/app/resources/legal/java-runtime/README.txt` |
+| macOS x64 | `<former-name>.app/Contents/app/resources/legal/java-runtime/README.txt` |
+| Windows x64 | `<former-name>/app/resources/legal/java-runtime/README.txt` |
 
 This verifies the exact source JDK version recorded by the build and the
 recipient-facing file's presence in the inventoried package layout; it does not

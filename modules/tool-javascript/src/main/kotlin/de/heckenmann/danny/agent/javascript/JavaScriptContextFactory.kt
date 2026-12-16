@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
 import org.graalvm.polyglot.Context
 import org.graalvm.polyglot.HostAccess

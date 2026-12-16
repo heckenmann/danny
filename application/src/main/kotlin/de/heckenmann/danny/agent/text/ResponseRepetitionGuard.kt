@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.text
+package de.heckenmann.danny.agent.text
 
 /**
  * Detects malformed assistant output dominated by repeated phrase loops.

@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolDownloadRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceFileToolPort
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolDownloadRequest
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
+import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import reactor.core.publisher.Mono
@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono
 @AgentTool
 class WorkspaceDownloadTool(
     private val workspaceFiles: WorkspaceFileToolPort,
-) : LiveVisualAgentTool {
+) : LiveDannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId(TOOL_ID),
@@ -50,7 +50,7 @@ class WorkspaceDownloadTool(
         val live = reporter?.let(::WorkspaceDownloadLiveReporter)
         return runCatching {
             val input = parseObject(inputJson)
-            live?.phase(de.heckenmann.visualagent.agent.tools.api.ToolDownloadPhase.STARTED)
+            live?.phase(de.heckenmann.danny.agent.tools.api.ToolDownloadPhase.STARTED)
             val request =
                 ToolDownloadRequest(
                     source = input.requiredString("source"),

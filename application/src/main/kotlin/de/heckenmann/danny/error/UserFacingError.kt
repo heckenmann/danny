@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.error
+package de.heckenmann.danny.error
 
 /**
  * User-facing error description for UI display.

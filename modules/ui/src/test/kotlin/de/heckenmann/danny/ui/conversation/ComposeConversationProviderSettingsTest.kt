@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.mockk
 import org.junit.Test
 import kotlin.test.assertTrue

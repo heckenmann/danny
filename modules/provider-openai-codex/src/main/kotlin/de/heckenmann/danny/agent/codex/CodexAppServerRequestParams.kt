@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ResponseSchema
-import de.heckenmann.visualagent.agent.VisionSupport
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ResponseSchema
+import de.heckenmann.danny.agent.VisionSupport
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -189,7 +189,7 @@ internal fun JsonObject.codexThreadId(): String =
         ?: error("Codex did not return a thread id")
 
 private const val TIME_MESSAGE_ID = "__provider_prompt_time__"
-private const val CODEX_TIME_INSTRUCTION = "visual-agent.model-prompt-time"
+private const val CODEX_TIME_INSTRUCTION = "danny.model-prompt-time"
 
 /** Mark trusted runtime context without matching or rewriting user-visible text. */
 internal fun codexTimeSystemMessage(text: String): SystemMessage =
@@ -200,8 +200,8 @@ internal fun codexTimeSystemMessage(text: String): SystemMessage =
         .build()
 
 /** Include the timestamp in budget accounting before sending it as developer context. */
-internal fun codexTimeBudgetMessage(text: String): de.heckenmann.visualagent.agent.Message =
-    de.heckenmann.visualagent.agent
+internal fun codexTimeBudgetMessage(text: String): de.heckenmann.danny.agent.Message =
+    de.heckenmann.danny.agent
         .Message("system", text, id = TIME_MESSAGE_ID)
 
 /** Preserve roles while keeping the trusted clock instruction separate from other system text. */

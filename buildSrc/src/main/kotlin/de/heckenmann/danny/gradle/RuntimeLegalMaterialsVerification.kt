@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.gradle
+package de.heckenmann.danny.gradle
 
 import java.io.File
 import java.nio.file.Files
@@ -66,7 +66,7 @@ fun verifyPackagedRuntimeLegalMaterials(
             check(copy.isFile && runtimeLegalSha256(copy) == expected) { "Retained JDK notice changed: $relative" }
         }
     }
-    check(resources.resolve("legal/visual-agent/LICENSE").readBytes().contentEquals(ownLicense.readBytes())) {
+    check(resources.resolve("legal/danny/LICENSE").readBytes().contentEquals(ownLicense.readBytes())) {
         "Native package is missing the separate first-party license"
     }
     listOf("lib/modules", "bin/keytool$suffix").forEach { relative ->

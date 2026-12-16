@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockList
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockRequired
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockList
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockRequired
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

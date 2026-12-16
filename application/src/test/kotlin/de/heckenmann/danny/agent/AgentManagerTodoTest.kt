@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.testsupport.seedDefaultTestAgents
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoStatus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.testsupport.seedDefaultTestAgents
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoStatus
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -19,7 +19,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerTodoTest {
     private suspend fun <R> useManager(block: suspend (TodoAgentManagerFixture) -> R): R {
         val fixture = createManager()
@@ -32,7 +32,7 @@ class AgentManagerTodoTest {
 
     private fun createManager(): TodoAgentManagerFixture {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         seedDefaultTestAgents(db)

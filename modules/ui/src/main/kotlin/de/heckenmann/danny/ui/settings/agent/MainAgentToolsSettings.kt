@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.agent
+package de.heckenmann.danny.ui.settings.agent
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,10 +21,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.MainAgentToolSetting
-import de.heckenmann.visualagent.ui.components.PanelSection
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.MainAgentToolSetting
+import de.heckenmann.danny.ui.components.PanelSection
+import de.heckenmann.danny.ui.components.toUiErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.skills
+package de.heckenmann.danny.ui.skills
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.SkillSearchResult
-import de.heckenmann.visualagent.ui.components.PanelContentCard
-import de.heckenmann.visualagent.ui.components.PanelEmptyState
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
+import de.heckenmann.danny.protocol.SkillSearchResult
+import de.heckenmann.danny.ui.components.PanelContentCard
+import de.heckenmann.danny.ui.components.PanelEmptyState
+import de.heckenmann.danny.ui.components.ScrollableColumn
 
 /** Renders the searchable catalog rows while preserving the panel scroll position. */
 @Composable

@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.openai.OpenAiClient
-import de.heckenmann.visualagent.agent.provider.ProfiledProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ResolvedModelConfig
+import de.heckenmann.danny.agent.openai.OpenAiClient
+import de.heckenmann.danny.agent.provider.ProfiledProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ResolvedModelConfig
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

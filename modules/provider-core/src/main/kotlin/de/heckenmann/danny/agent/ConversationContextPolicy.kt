@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import kotlinx.serialization.Serializable
 
@@ -28,5 +28,5 @@ enum class ConversationContextPolicy {
 /** Metadata key used to preserve context classification across Spring AI prompt rounds. */
 object ContextPolicyMetadata {
     /** Spring AI message metadata field carrying a [ConversationContextPolicy] enum name. */
-    const val KEY = "visualAgentContextPolicy"
+    const val KEY = "dannyContextPolicy"
 }

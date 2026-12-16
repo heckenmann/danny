@@ -80,7 +80,7 @@ behavior, OAuth counting limitations, and the distinction from local text estima
 
 ## Overview
 
-Visual Agent is a Compose Multiplatform desktop application with a transport boundary between presentation and Spring-managed services.
+Danny is a Compose Multiplatform desktop application with a transport boundary between presentation and Spring-managed services.
 Its long-term goal is to give the model as many tools as possible so it can visualize its
 own output. Today those surfaces include an editable canvas, managed workspace files, a
 todo/sub-agent system, and a conversation panel; future work will add more rendering and
@@ -112,9 +112,9 @@ The UI receives only protocol ports; it never receives Spring beans.
    `llm.provider.catalog.v1`) and dispatches to `OllamaClient` or
    `OpenAiClient`. Provider adapters: `OLLAMA`, `OPENAI_COMPATIBLE`.
 5. Tools: every tool is a `@Component` implementing
-   `agent/tools/VisualAgentTool`. `ToolRegistry` adapts them to Spring AI
+   `agent/tools/DannyTool`. `ToolRegistry` adapts them to Spring AI
    `ToolCallback`s with STARTED/FINISHED events on
-   `agent/tools/ToolEventBus`. `VisualAgentTool.managesExecution = true`
+   `agent/tools/ToolEventBus`. `DannyTool.managesExecution = true`
    opts out of the generic async/timeout wrapper (used by the
    sub-agent execution tools).
 6. Orchestration: `orchestration/AutonomousCoordinator` runs the
@@ -404,7 +404,7 @@ those IDs cannot be used as function names or grant access.
 
 ### Tool definition and input schema
 
-- Implement a focused, registered `VisualAgentTool` with a stable Tool ID and one
+- Implement a focused, registered `DannyTool` with a stable Tool ID and one
   provider-neutral `ToolDefinition`. Derive the function name from the ID and do not
   maintain a separate name or action list in the UI.
 - Keep the model-facing description to the purpose and the constraints needed before
@@ -521,7 +521,7 @@ The desktop bootstrap owns the Spring context and the in-process gRPC server and
 lifecycles. Presentation receives a gRPC-backed client implementing the protocol ports,
 never a Spring context, a Spring-backed port, or another application implementation object.
 Readiness, ordinary requests, streaming, cancellation, and request-scoped desktop data
-must use the in-process protocol. This does not open a Visual Agent TCP listener.
+must use the in-process protocol. This does not open a Danny TCP listener.
 
 The local transport registers desktop business services separately from the legacy network
 session. The server validates locally selected grants with the existing protected-directory
@@ -550,12 +550,12 @@ Reactor-free. Server services may expose `Mono` and `Flux` internally; Spring ad
 them to protocol callbacks and gRPC frames before the desktop/UI boundary.
 
 Model-callable tools follow the same boundary: `ToolRegistry.executeReactive` is the server
-execution contract, `VisualAgentTool.executeReactive` permits native non-blocking implementations,
+execution contract, `DannyTool.executeReactive` permits native non-blocking implementations,
 and `ToolEventBus.events` exposes lifecycle notifications as a hot `Flux`. The synchronous Spring
 AI callback uses the deliberately named `executeBlocking` adapter because Spring AI's callback SPI
 returns `String`.
 
-Tools may implement `LiveVisualAgentTool` to publish semantic execution snapshots. The runtime
+Tools may implement `LiveDannyTool` to publish semantic execution snapshots. The runtime
 replaces status, deadline and measured progress in place; it never derives log entries from
 those refreshes. Log-producing tools provide their ordered retained log entries separately
 in each complete snapshot, so countdown and transfer updates cannot flood the log.
@@ -575,7 +575,7 @@ requests, persistence, workspace filesystem access, tool execution, and remote s
 owned by `:application` and exposed through protocol ports. The UI does not open those
 connections itself.
 
-The desktop never dials a legacy Visual Agent remote endpoint or opens a Visual Agent TCP listener.
+The desktop never dials a legacy Danny remote endpoint or opens a Danny TCP listener.
 An explicit obsolete endpoint blocks startup; a previously selected remote bookmark requires an
 explicit choice to open the separate local workspace. Outbound provider and connector TLS is separate.
 
@@ -599,7 +599,7 @@ interactive `System.console()` even when its output is attached to a terminal.
 
 ## UI Architecture Notes
 
-- Main shell: `VisualAgentComposeApp` with a left rail, a
+- Main shell: `DannyComposeApp` with a left rail, a
   header that shows Provider, Model, Beans, and the in-flight
   activity indicator, and a single horizontal row of workspace
   panels whose visibility, user-defined order, and individual
@@ -607,7 +607,7 @@ interactive `System.console()` even when its output is attached to a terminal.
 - The six panels are Conversation, Todos, Files, Subagents, Settings,
   and Canvas. Each is rendered as a Compose `PanelSection` /
   `PanelContentCard` from the shared widgets in
-  `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/workspace/ComposePanelControls.kt`.
+  `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/workspace/ComposePanelControls.kt`.
 - `ComposeSplitWorkspace` lays out visible panels in one horizontally
   scrollable `ReorderableRow`. Each panel keeps its own
   `preferredWidth`; dragging a panel header reorders the row;

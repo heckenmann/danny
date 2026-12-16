@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.release.registry
+package de.heckenmann.danny.release.registry
 
-import de.heckenmann.visualagent.release.noticeSha256
-import de.heckenmann.visualagent.release.text
+import de.heckenmann.danny.release.noticeSha256
+import de.heckenmann.danny.release.text
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -191,7 +191,7 @@ class NativeRegistryTest {
         for (path in listOf(
             "README.md",
             "modules/desktop/build.gradle.kts",
-            "modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/canvas/DrawBoxFigures.kt",
+            "modules/ui/src/main/kotlin/de/heckenmann/danny/ui/canvas/DrawBoxFigures.kt",
         )) {
             assertTrue(Files.readString(fixture.root.resolve(path)).contains(notice.trim()))
         }

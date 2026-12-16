@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 /** Safe runtime metrics returned by the desktop client in response to an explicit server request. */
 data class ClientRuntimeReport(

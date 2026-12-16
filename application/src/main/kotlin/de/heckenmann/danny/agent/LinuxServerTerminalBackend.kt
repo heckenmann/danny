@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxExecution
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxRequest
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.workspace.ServerTerminalDirectory
-import de.heckenmann.visualagent.workspace.VisualAgentProtectedDirectoryPolicy
+import de.heckenmann.danny.agent.tools.TerminalSandboxExecution
+import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
+import de.heckenmann.danny.workspace.ServerTerminalDirectory
 import org.springframework.stereotype.Component
 import java.io.IOException
 import java.nio.file.Files
@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 /** Runs a server terminal command in a Bubblewrap filesystem, process and network namespace. */
 @Component
 internal class LinuxServerTerminalBackend(
-    private val protectedDirectories: VisualAgentProtectedDirectoryPolicy,
+    private val protectedDirectories: DannyProtectedDirectoryPolicy,
 ) : ServerTerminalBackend {
     override fun start(
         request: TerminalSandboxRequest,
@@ -33,7 +33,7 @@ internal class LinuxServerTerminalBackend(
                 "/usr/bin/bash",
                 "-c",
                 PIN_DIRECTORY,
-                "visual-agent-terminal",
+                "danny-terminal",
                 directory.root.toString(),
                 directory.identity,
                 BUBBLEWRAP,
@@ -97,7 +97,7 @@ internal class LinuxServerTerminalBackend(
     fun supportsPlatform(): Boolean =
         runCatching {
             val root = Path.of("/usr/bin").toRealPath()
-            val request = TerminalSandboxRequest(de.heckenmann.visualagent.agent.tools.TerminalHost.SERVER, "ls -d .", null, null)
+            val request = TerminalSandboxRequest(de.heckenmann.danny.agent.tools.TerminalHost.SERVER, "ls -d .", null, null)
             val execution =
                 start(request, ServerTerminalDirectory(root, root, DirectoryAccessMode.READ_ONLY), emptyMap())
                     as? BubblewrapExecution ?: return false

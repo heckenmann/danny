@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
-import de.heckenmann.visualagent.protocol.CANVAS_MIME_TYPE
-import de.heckenmann.visualagent.protocol.WorkspaceDownload
-import de.heckenmann.visualagent.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceFile
 
 /** Snapshot used to refresh the browser from the server-owned workspace. */
 internal data class WorkspaceBrowserSnapshot(

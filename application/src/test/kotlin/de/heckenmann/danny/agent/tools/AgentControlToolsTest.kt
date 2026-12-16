@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentConfig
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentJobQueueSnapshot
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.api.AgentToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolAgentExecutionStatus
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.knowledge.Memory
+import de.heckenmann.danny.agent.AgentConfig
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentJobQueueSnapshot
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.api.AgentToolPort
+import de.heckenmann.danny.agent.tools.api.ToolAgentExecutionStatus
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.knowledge.Memory
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -26,7 +26,7 @@ import kotlin.test.assertTrue
 
 class AgentControlToolsTest {
     private val manager = mockk<AgentManager>(relaxed = true)
-    private val agentToolConfigService = mockk<de.heckenmann.visualagent.agent.config.AgentToolConfigService>()
+    private val agentToolConfigService = mockk<de.heckenmann.danny.agent.config.AgentToolConfigService>()
 
     @Test
     fun `agent list reports queue and workload`() {
@@ -115,14 +115,14 @@ class AgentControlToolsTest {
         every { registry.toolDefinitions() } returns
             listOf(
                 ToolDefinition(
-                    de.heckenmann.visualagent.agent.tools.api
+                    de.heckenmann.danny.agent.tools.api
                         .ToolId("file:read"),
                     "file_read",
                     "Read files",
                     "{}",
                 ),
                 ToolDefinition(
-                    de.heckenmann.visualagent.agent.tools.api
+                    de.heckenmann.danny.agent.tools.api
                         .ToolId("terminal"),
                     "terminal",
                     "Terminal",

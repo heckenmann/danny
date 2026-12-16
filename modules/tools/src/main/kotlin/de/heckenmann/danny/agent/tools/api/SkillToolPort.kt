@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.api
+package de.heckenmann.danny.agent.tools.api
 
 import kotlinx.serialization.Serializable
 

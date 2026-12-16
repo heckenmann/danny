@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 import io.grpc.Metadata
 import io.grpc.Status
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-private val safeErrorKey = Metadata.Key.of("visual-agent-error-bin", Metadata.BINARY_BYTE_MARSHALLER)
+private val safeErrorKey = Metadata.Key.of("danny-error-bin", Metadata.BINARY_BYTE_MARSHALLER)
 
 @Serializable
 private data class DesktopRpcError(

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

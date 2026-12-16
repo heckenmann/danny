@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
-import de.heckenmann.visualagent.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManager
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
 import jakarta.annotation.PreDestroy
 import kotlinx.coroutines.CoroutineScope

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.agent.codexdirect.DirectCredentialDirectory
+import de.heckenmann.danny.agent.codexdirect.DirectCredentialDirectory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.env.Environment

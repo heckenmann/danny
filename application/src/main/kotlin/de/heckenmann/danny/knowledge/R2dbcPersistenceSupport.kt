@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
 import io.r2dbc.spi.Row
 import org.springframework.r2dbc.core.DatabaseClient

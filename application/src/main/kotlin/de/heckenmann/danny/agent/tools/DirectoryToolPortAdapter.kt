@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.DirectoryToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryEntry
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryGrant
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMatch
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMimeType
-import de.heckenmann.visualagent.protocol.FileReference
-import de.heckenmann.visualagent.workspace.DirectoryGrantService
-import de.heckenmann.visualagent.workspace.UnifiedFileService
-import de.heckenmann.visualagent.workspace.WorkspaceMimeTypeDetector
+import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.protocol.FileReference
+import de.heckenmann.danny.workspace.DirectoryGrantService
+import de.heckenmann.danny.workspace.UnifiedFileService
+import de.heckenmann.danny.workspace.WorkspaceMimeTypeDetector
 import org.springframework.stereotype.Component
 
 /** Server-owned adapter between the model tool and directory authorization service. */

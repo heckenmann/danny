@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
 /** Small SemVer 2.0-compatible comparator used for release selection. */
 internal data class SemanticVersion(

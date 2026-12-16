@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.tools.ServerTlsStore
+import de.heckenmann.danny.agent.tools.ServerTlsStore
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 

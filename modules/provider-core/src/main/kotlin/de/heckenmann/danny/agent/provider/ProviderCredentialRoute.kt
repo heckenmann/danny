@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 /** Enforces the same documented endpoint contract for authorization, catalog discovery, and inference. */
 fun ProviderProfile.requireDirectCodexEndpoint() {

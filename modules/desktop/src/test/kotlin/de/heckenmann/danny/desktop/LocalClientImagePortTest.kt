@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.ConversationImageResolution
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.util.Base64

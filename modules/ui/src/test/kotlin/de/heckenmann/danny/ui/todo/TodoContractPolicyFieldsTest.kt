@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -9,7 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
-import de.heckenmann.visualagent.task.TaskContract
+import de.heckenmann.danny.task.TaskContract
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

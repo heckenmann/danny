@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.error.WorkspaceFileException
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.protocol.DownloadActivity
-import de.heckenmann.visualagent.protocol.DownloadActivityStatus
-import de.heckenmann.visualagent.protocol.WorkspaceDownload
-import de.heckenmann.visualagent.protocol.WorkspaceDownloadState
+import de.heckenmann.danny.error.WorkspaceFileException
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.DownloadActivityStatus
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import mu.KotlinLogging
 import org.apache.tika.Tika
 import org.springframework.stereotype.Service
@@ -79,7 +79,7 @@ class WorkspaceDownloadService(
         publishStatus(job, DownloadActivityStatus.STARTED)
         notifyListeners()
         try {
-            val temp = Files.createTempFile(target.directory, ".visual-agent-download-", ".part")
+            val temp = Files.createTempFile(target.directory, ".danny-download-", ".part")
             temporary = temp
             transfer.download(target.source, temp, control)
             val size = temp.fileSize()

@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.VisualAgentTool
-import de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.failure
-import de.heckenmann.visualagent.agent.tools.success
+import de.heckenmann.danny.agent.tools.DannyTool
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolBatchSafety
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.failure
+import de.heckenmann.danny.agent.tools.success
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -76,7 +76,7 @@ class JavaScriptBatchTest {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
         val slow =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("slow"), "slow", "Test", "{}", ToolBatchSafety.READ_ONLY_PARALLEL)
 
                 override fun execute(
@@ -124,7 +124,7 @@ class JavaScriptBatchTest {
         val cancelled = CountDownLatch(1)
         val tools =
             listOf("slow", "invalid").map { id ->
-                object : VisualAgentTool {
+                object : DannyTool {
                     override val definition = ToolDefinition(ToolId(id), id, "Test", "{}", ToolBatchSafety.READ_ONLY_PARALLEL)
 
                     override fun execute(
@@ -170,7 +170,7 @@ class JavaScriptBatchTest {
     fun `provider batch wrapper cannot bypass JavaScript child call accounting`() {
         val starts = AtomicInteger()
         val child =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Test", "{}")
 
                 override fun execute(
@@ -183,8 +183,8 @@ class JavaScriptBatchTest {
             }
         val children = ToolRegistry(listOf(child), ToolEventBus())
         val batch =
-            de.heckenmann.visualagent.agent.tools.ToolBatchTool {
-                de.heckenmann.visualagent.agent.tools
+            de.heckenmann.danny.agent.tools.ToolBatchTool {
+                de.heckenmann.danny.agent.tools
                     .ToolBatchExecutor(children)
             }
         val registry = ToolRegistry(listOf(child, batch), ToolEventBus())
@@ -213,7 +213,7 @@ class JavaScriptBatchTest {
         val starts = AtomicInteger()
         val tools =
             listOf("read", "fail").map { id ->
-                object : VisualAgentTool {
+                object : DannyTool {
                     override val definition = ToolDefinition(ToolId(id), id, "Test", "{}", ToolBatchSafety.READ_ONLY_PARALLEL)
 
                     override fun execute(

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Test
 import reactor.core.publisher.Mono
 import java.nio.file.Files
@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 class R2dbcPreferenceStoreTest {
     @Test
     fun `preference values survive restart and updates are transactional`() {
-        val databasePath = Files.createTempDirectory("visual-agent-r2dbc-preferences").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-r2dbc-preferences").resolve("database")
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
 
         db.preferenceStore.setPreferenceReactive("ui.theme", "dark").block()

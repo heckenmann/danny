@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ConversationHistoryEntry
-import de.heckenmann.visualagent.agent.tools.api.ConversationHistoryPort
-import de.heckenmann.visualagent.knowledge.ConversationStore
+import de.heckenmann.danny.agent.tools.api.ConversationHistoryEntry
+import de.heckenmann.danny.agent.tools.api.ConversationHistoryPort
+import de.heckenmann.danny.knowledge.ConversationStore
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class HistoryToolTest {
     @Test
     fun `history tool loads and searches session history`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         db.saveConversationMessage("main", "user", "alpha one")
         db.saveConversationMessage("main", "assistant", "beta two")
@@ -33,7 +33,7 @@ class HistoryToolTest {
     @Test
     fun `history tool rejects unsupported action`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val tool = historyTool(db)
         val result = tool.execute("""{"action":"unknown"}""", mapOf("sessionId" to "main"))

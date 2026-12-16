@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
 import org.h2.jdbcx.JdbcDataSource
@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 class ReactiveKnowledgePersistenceConfigTest {
     @Test
     fun `Flyway initializes the reactive database and preserves data across restart`() {
-        val databasePath = Files.createTempDirectory("visual-agent-r2dbc").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-r2dbc").resolve("database")
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
 
         db.databaseClient
@@ -57,7 +57,7 @@ class ReactiveKnowledgePersistenceConfigTest {
 
     @Test
     fun `legacy schema is migrated and timeline sequence continues after existing values`() {
-        val databasePath = Files.createTempDirectory("visual-agent-r2dbc-legacy").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-r2dbc-legacy").resolve("database")
         createCurrentV1SchemaWithTimelineValue(databasePath)
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
 
@@ -73,7 +73,7 @@ class ReactiveKnowledgePersistenceConfigTest {
 
     @Test
     fun `V3 migration preserves legacy conversation rows as ungrouped history`() {
-        val databasePath = Files.createTempDirectory("visual-agent-v2-upgrade").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-v2-upgrade").resolve("database")
         val legacyIds = createV2DatabaseWithConversationHistory(databasePath)
 
         KnowledgeDbTestFactory.create(databasePath.toString()).use { db ->
@@ -106,7 +106,7 @@ class ReactiveKnowledgePersistenceConfigTest {
 
     @Test
     fun `legacy file database created with an empty user remains accessible`() {
-        val databasePath = Files.createTempDirectory("visual-agent-r2dbc-empty-user").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-r2dbc-empty-user").resolve("database")
         createCurrentV1SchemaWithTimelineValue(databasePath, user = "")
 
         KnowledgeDbTestFactory.create(databasePath.toString()).use { db ->
@@ -118,7 +118,7 @@ class ReactiveKnowledgePersistenceConfigTest {
 
     @Test
     fun `old preference-only schema is upgraded before reactive stores start`() {
-        val databasePath = Files.createTempDirectory("visual-agent-r2dbc-preferences-only").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-r2dbc-preferences-only").resolve("database")
         createPreferenceOnlyLegacySchema(databasePath)
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
 

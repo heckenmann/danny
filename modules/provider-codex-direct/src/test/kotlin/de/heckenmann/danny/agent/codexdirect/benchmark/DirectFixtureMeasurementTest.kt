@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.codexdirect.benchmark
+package de.heckenmann.danny.agent.codexdirect.benchmark
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ReactiveResponsesToolLoop
-import de.heckenmann.visualagent.agent.codexdirect.DirectSseFixture
-import de.heckenmann.visualagent.agent.codexdirect.DirectSseFrames
-import de.heckenmann.visualagent.agent.codexdirect.directResponsesOptions
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ReactiveResponsesToolLoop
+import de.heckenmann.danny.agent.codexdirect.DirectSseFixture
+import de.heckenmann.danny.agent.codexdirect.DirectSseFrames
+import de.heckenmann.danny.agent.codexdirect.directResponsesOptions
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.springframework.ai.chat.messages.UserMessage

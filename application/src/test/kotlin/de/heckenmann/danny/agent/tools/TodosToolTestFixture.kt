@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.testsupport.TestPersistence
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.testsupport.TestPersistence
 
 /** Isolates persisted todo CRUD tests from the autonomous execution coordinator. */
 internal fun todosToolWithoutScheduling(

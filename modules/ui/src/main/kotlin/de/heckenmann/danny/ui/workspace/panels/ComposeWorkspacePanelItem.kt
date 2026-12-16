@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.panels
+package de.heckenmann.danny.ui.workspace.panels
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -21,12 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.application.ComposePanelServices
-import de.heckenmann.visualagent.ui.canvas.CanvasWorkspace
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.ui.application.ComposePanelServices
+import de.heckenmann.danny.ui.canvas.CanvasWorkspace
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import kotlin.math.roundToInt

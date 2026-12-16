@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -24,7 +24,7 @@ class DesktopLegacyProfileGateTest {
         val legacy = directory.resolve("legacy/startup-servers.json")
         val bookmark = DesktopServerBookmark(UUID.randomUUID().toString(), "Previous", "grpcs://server.example:7443")
         val remote =
-            DesktopServerBookmarkState(visualAgentServerBookmarks = listOf(bookmark), lastSelectedVisualAgentServerId = bookmark.id)
+            DesktopServerBookmarkState(dannyServerBookmarks = listOf(bookmark), lastSelectedDannyServerId = bookmark.id)
         val oldStore = DesktopServerBookmarkStore(legacy)
         oldStore.save(remote)
         val store = DesktopServerBookmarkStore(primary, legacy)
@@ -37,9 +37,9 @@ class DesktopLegacyProfileGateTest {
         gate.selectLocal(decision)
 
         assertEquals(LegacyProfileDecision.Local, gate.inspect(null))
-        assertEquals(DesktopServerBookmarkLoadResult.Loaded(remote.copy(lastSelectedVisualAgentServerId = LOCAL_SERVER_ID)), store.load())
+        assertEquals(DesktopServerBookmarkLoadResult.Loaded(remote.copy(lastSelectedDannyServerId = LOCAL_SERVER_ID)), store.load())
         assertEquals(DesktopServerBookmarkLoadResult.Loaded(remote), oldStore.load())
-        store.save(remote.copy(visualAgentServerBookmarks = listOf(bookmark.copy(name = "Externally updated"))))
+        store.save(remote.copy(dannyServerBookmarks = listOf(bookmark.copy(name = "Externally updated"))))
         assertFailsWith<IllegalStateException> { gate.selectLocal(decision) }
     }
 

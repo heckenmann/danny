@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred

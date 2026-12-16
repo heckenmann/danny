@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.ui.settings.providers
+package de.heckenmann.danny.ui.settings.providers
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.ui.components.settingsDraftActionRow
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.status.PanelStatus
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.ui.components.settingsDraftActionRow
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.status.PanelStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

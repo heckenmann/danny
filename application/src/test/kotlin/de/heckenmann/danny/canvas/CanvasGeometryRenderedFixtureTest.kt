@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.serialization.encodeToString

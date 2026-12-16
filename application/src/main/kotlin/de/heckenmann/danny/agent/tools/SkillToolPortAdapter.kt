@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.SkillToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolSkillCreateResult
-import de.heckenmann.visualagent.agent.tools.api.ToolSkillDeleteResult
-import de.heckenmann.visualagent.agent.tools.api.ToolSkillDocument
-import de.heckenmann.visualagent.agent.tools.api.ToolSkillSearchResult
-import de.heckenmann.visualagent.agent.tools.api.ToolSkillSummary
-import de.heckenmann.visualagent.agent.tools.api.ToolSkillUpdateResult
-import de.heckenmann.visualagent.knowledge.SkillCreateResult
-import de.heckenmann.visualagent.knowledge.SkillDeleteResult
-import de.heckenmann.visualagent.knowledge.SkillRecord
-import de.heckenmann.visualagent.knowledge.SkillSearchRecord
-import de.heckenmann.visualagent.knowledge.SkillStore
-import de.heckenmann.visualagent.knowledge.SkillUpdateResult
+import de.heckenmann.danny.agent.tools.api.SkillToolPort
+import de.heckenmann.danny.agent.tools.api.ToolSkillCreateResult
+import de.heckenmann.danny.agent.tools.api.ToolSkillDeleteResult
+import de.heckenmann.danny.agent.tools.api.ToolSkillDocument
+import de.heckenmann.danny.agent.tools.api.ToolSkillSearchResult
+import de.heckenmann.danny.agent.tools.api.ToolSkillSummary
+import de.heckenmann.danny.agent.tools.api.ToolSkillUpdateResult
+import de.heckenmann.danny.knowledge.SkillCreateResult
+import de.heckenmann.danny.knowledge.SkillDeleteResult
+import de.heckenmann.danny.knowledge.SkillRecord
+import de.heckenmann.danny.knowledge.SkillSearchRecord
+import de.heckenmann.danny.knowledge.SkillStore
+import de.heckenmann.danny.knowledge.SkillUpdateResult
 import org.springframework.stereotype.Component
 
 /** Adapts application-owned skill persistence to the provider-neutral tool contract. */

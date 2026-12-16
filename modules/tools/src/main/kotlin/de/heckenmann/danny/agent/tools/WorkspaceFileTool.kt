@@ -1,11 +1,12 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.DirectoryToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceFileToolPort
+import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
+import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -21,7 +22,7 @@ import reactor.core.publisher.Mono
 class WorkspaceFileTool(
     private val workspaceFiles: WorkspaceFileToolPort,
     directories: DirectoryToolPort = UnsupportedDirectoryToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val supportedActions = workspaceFileActions
 
     private val grantedDirectories = WorkspaceGrantedDirectoryActions(directories)
@@ -34,7 +35,7 @@ class WorkspaceFileTool(
             id = ToolId(TOOL_ID),
             name = ToolId(TOOL_ID).toFunctionName(),
             description =
-                "Manage workspace and granted files through Visual Agent. Discover roots with listRoots; do not invent paths. " +
+                "Manage workspace and granted files through $APP_NAME. Discover roots with listRoots; do not invent paths. " +
                     "This tool checks access; do not use terminal permission checks. Use skills for skill documents. " +
                     "analyzeFile sends content to the selected model.",
             help = workspaceFileToolHelp(),
@@ -44,7 +45,7 @@ class WorkspaceFileTool(
     override fun executeReactive(
         inputJson: String,
         context: Map<String, Any>,
-    ): Mono<ToolResult> = reactiveActions.execute(inputJson, context) ?: super<VisualAgentTool>.executeReactive(inputJson, context)
+    ): Mono<ToolResult> = reactiveActions.execute(inputJson, context) ?: super<DannyTool>.executeReactive(inputJson, context)
 
     override fun execute(
         inputJson: String,

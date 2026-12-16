@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.VisualAgentApplication
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.agent.tools.TerminalHost
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxLauncher
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxRequest
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.server.SpringApplicationPort
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.DannyApplication
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.tools.TerminalHost
+import de.heckenmann.danny.agent.tools.TerminalSandboxLauncher
+import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.server.SpringApplicationPort
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -32,18 +32,18 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@EnabledIfEnvironmentVariable(named = "VISUAL_AGENT_TEST_BUBBLEWRAP", matches = "true")
+@EnabledIfEnvironmentVariable(named = "DANNY_TEST_BUBBLEWRAP", matches = "true")
 class TerminalConsentIntegrationTest {
     @TempDir
     lateinit var temporaryDirectory: Path
 
     @Test
     fun `server consent exposes shell scripts and revocation stops and blocks execution`() {
-        SpringApplicationBuilder(VisualAgentApplication::class.java)
+        SpringApplicationBuilder(DannyApplication::class.java)
             .web(WebApplicationType.NONE)
             .properties(
-                "visual-agent.ui.enabled=false",
-                "visual-agent.db.path=$temporaryDirectory/terminal",
+                "danny.ui.enabled=false",
+                "danny.db.path=$temporaryDirectory/terminal",
                 "spring.main.lazy-initialization=true",
             ).run()
             .use { context ->

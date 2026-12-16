@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.StreamSectionBoundary
+import de.heckenmann.danny.agent.StreamSectionBoundary
 
 /** One assistant delta associated with its native Codex item identity. */
 internal data class CodexAssistantTextDelta(

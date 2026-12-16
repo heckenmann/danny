@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.model.ToolLiveArtifact
-import de.heckenmann.visualagent.protocol.ConversationImageSources
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.LocalConversationPort
-import de.heckenmann.visualagent.ui.components.rememberImageTransformer
+import de.heckenmann.danny.model.ToolLiveArtifact
+import de.heckenmann.danny.protocol.ConversationImageSources
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.LocalConversationPort
+import de.heckenmann.danny.ui.components.rememberImageTransformer
 
 /** Resolves only explicitly opened registered image artifacts through the existing server boundary. */
 @Composable

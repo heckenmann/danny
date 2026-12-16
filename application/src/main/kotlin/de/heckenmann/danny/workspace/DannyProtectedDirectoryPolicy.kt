@@ -1,6 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.config.ServerDataPathResolver
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.config.ServerDataPathResolver
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
@@ -9,12 +10,12 @@ import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 
 /**
- * Rejects directory grants that would expose Visual Agent's own configuration or data.
+ * Rejects directory grants that would expose Danny's own configuration or data.
  *
  * Neither the current profile nor the retained legacy profile may overlap a granted root.
  */
 @Service
-class VisualAgentProtectedDirectoryPolicy
+class DannyProtectedDirectoryPolicy
     internal constructor(
         private val serverDataRoot: Path,
         private val defaultProfileRoots: Set<Path>,
@@ -32,7 +33,7 @@ class VisualAgentProtectedDirectoryPolicy
         fun requireGrantable(directory: Path) {
             val root = directory.toRealPath()
             require(protectedRoots().none { protected -> root.startsWith(protected) || protected.startsWith(root) }) {
-                "ACCESS_DENIED: Visual Agent configuration and data directories cannot be granted"
+                "ACCESS_DENIED: $APP_NAME configuration and data directories cannot be granted"
             }
         }
 

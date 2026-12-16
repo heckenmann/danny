@@ -1,20 +1,21 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.tools.DEFAULT_TOOL_TIMEOUT_SECONDS
-import de.heckenmann.visualagent.agent.tools.LiveVisualAgentTool
-import de.heckenmann.visualagent.agent.tools.ToolCancellationToken
-import de.heckenmann.visualagent.agent.tools.ToolLiveReporter
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolInputRequiredGroup
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.trackedToolWork
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.tools.DEFAULT_TOOL_TIMEOUT_SECONDS
+import de.heckenmann.danny.agent.tools.LiveDannyTool
+import de.heckenmann.danny.agent.tools.ToolCancellationToken
+import de.heckenmann.danny.agent.tools.ToolLiveReporter
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolInputRequiredGroup
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.trackedToolWork
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.model.ToolLiveState
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -29,7 +30,7 @@ import reactor.core.publisher.Mono
 @Component
 class JavaScriptExecuteTool(
     private val executionService: GraalJavaScriptExecutionService,
-) : LiveVisualAgentTool {
+) : LiveDannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId(TOOL_ID),
@@ -40,7 +41,7 @@ class JavaScriptExecuteTool(
                     "await tools.callMany([{id,name,arguments}]); results retain declaration order. " +
                     "Use sequential tools.call invocations when a call depends on an earlier result. " +
                     "Batches are non-atomic; the server selects safe concurrency. " +
-                    "Use tools.call(name, arguments) for enabled Visual Agent " +
+                    "Use tools.call(name, arguments) for enabled $APP_NAME " +
                     "tools, or workspace.write({path, content}), workspace.read({path}), and workspace.delete({path}) " +
                     "to persist, read, or remove " +
                     "UTF-8 text below the managed workspace. Set either source or path to execute a script; path " +
@@ -85,7 +86,7 @@ class JavaScriptExecuteTool(
             source
                 ?: path?.let {
                     try {
-                        (context["taskToolAccess"] as? de.heckenmann.visualagent.agent.tools.TaskToolAccess)?.requireAllowed(
+                        (context["taskToolAccess"] as? de.heckenmann.danny.agent.tools.TaskToolAccess)?.requireAllowed(
                             "workspace:file",
                             kotlinx.serialization.json.JsonObject(
                                 mapOf(

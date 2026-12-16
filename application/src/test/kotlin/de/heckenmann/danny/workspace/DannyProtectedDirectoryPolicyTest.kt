@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
@@ -8,16 +9,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /** Verifies that a migrated profile and its retained source stay outside grants and terminal mounts. */
-class VisualAgentProtectedDirectoryPolicyTest {
+class DannyProtectedDirectoryPolicyTest {
     @TempDir
     lateinit var temp: Path
 
     @Test
     fun `denies legacy and current profiles but allows an unrelated project`() {
         val profiles = Files.createDirectory(temp.resolve("profiles")).toRealPath()
-        val legacy = profiles.resolve("Visual Agent")
-        val current = profiles.resolve("Danny")
-        val policy = VisualAgentProtectedDirectoryPolicy(current.resolve("server"), setOf(legacy, current))
+        val legacy = profiles.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}")
+        val current = profiles.resolve(ProjectMetadata.PROFILE_NAME)
+        val policy = DannyProtectedDirectoryPolicy(current.resolve("server"), setOf(legacy, current))
         val legacyServer = Files.createDirectories(legacy.resolve("server"))
         val legacyCredentials = Files.createDirectory(legacyServer.resolve("credentials"))
         val currentServer = Files.createDirectories(current.resolve("server"))

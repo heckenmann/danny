@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoUpdateCommand
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoUpdateCommand
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import reactor.core.publisher.Mono

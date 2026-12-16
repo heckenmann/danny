@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.Agent
-import de.heckenmann.visualagent.protocol.AgentExecutionSnapshot
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.AgentStatus
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoProgress
-import de.heckenmann.visualagent.server.GrpcDesktopAgentService
-import de.heckenmann.visualagent.server.GrpcDesktopTodoService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.Agent
+import de.heckenmann.danny.protocol.AgentExecutionSnapshot
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.AgentStatus
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoProgress
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopAgentService
+import de.heckenmann.danny.server.GrpcDesktopTodoService
 import io.grpc.StatusRuntimeException
 import io.mockk.coEvery
 import io.mockk.every
@@ -47,8 +47,8 @@ class GrpcDesktopAgentTodoClientTest {
                 AutoCloseable { unsubscribed.complete(Unit) }
             }
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

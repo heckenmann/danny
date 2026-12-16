@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -10,16 +10,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.IdlingResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.TodoChange
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoState
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.TodoChange
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoState
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

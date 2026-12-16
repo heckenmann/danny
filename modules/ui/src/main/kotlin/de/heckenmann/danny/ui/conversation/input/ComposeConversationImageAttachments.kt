@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.input
+package de.heckenmann.danny.ui.conversation.input
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,8 +19,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_BYTES
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_BYTES
+import de.heckenmann.danny.ui.conversation.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Base64

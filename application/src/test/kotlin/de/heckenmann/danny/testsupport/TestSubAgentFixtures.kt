@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.testsupport
+package de.heckenmann.danny.testsupport
 
-import de.heckenmann.visualagent.agent.AgentConfig
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.knowledge.PersistedSubAgent
-import de.heckenmann.visualagent.knowledge.SubAgentStore
+import de.heckenmann.danny.agent.AgentConfig
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.knowledge.PersistedSubAgent
+import de.heckenmann.danny.knowledge.SubAgentStore
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.Instant

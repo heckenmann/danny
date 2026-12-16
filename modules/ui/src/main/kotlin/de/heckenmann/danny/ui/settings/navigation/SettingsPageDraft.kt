@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.ui.settings.navigation
+package de.heckenmann.danny.ui.settings.navigation
 
 import androidx.compose.runtime.mutableStateOf
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.SettingsSnapshot
 
 /** Keeps unsaved fields alive when users switch Settings destinations. */
 internal class SettingsPageDraft {

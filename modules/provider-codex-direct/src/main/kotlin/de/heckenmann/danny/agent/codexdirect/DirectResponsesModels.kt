@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.openai.client.OpenAIClient
 import com.openai.client.OpenAIClientAsync
 import com.openai.models.responses.inputtokens.InputTokenCountParams
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.agent.provider.ServerTrustSnapshot
-import de.heckenmann.visualagent.agent.provider.resolveTrustManager
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.ServerTrustSnapshot
+import de.heckenmann.danny.agent.provider.resolveTrustManager
 import io.micrometer.observation.ObservationRegistry
 import org.springframework.ai.chat.messages.UserMessage
 import org.springframework.ai.chat.model.ChatModel

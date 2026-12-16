@@ -54,12 +54,12 @@ and reports failures in its status area.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.WorkspaceDownloadTool`
-- `de.heckenmann.visualagent.workspace.WorkspaceDownloadService`
-- `de.heckenmann.visualagent.workspace.WorkspaceDownloadEventBus`
-- `de.heckenmann.visualagent.workspace.WorkspaceDownloadNotificationService`
-- `de.heckenmann.visualagent.workspace.WorkspaceDownloadTransport`
-- `de.heckenmann.visualagent.workspace.WorkspaceFileService.registerDownloadedFile`
+- `de.heckenmann.danny.agent.tools.WorkspaceDownloadTool`
+- `de.heckenmann.danny.workspace.WorkspaceDownloadService`
+- `de.heckenmann.danny.workspace.WorkspaceDownloadEventBus`
+- `de.heckenmann.danny.workspace.WorkspaceDownloadNotificationService`
+- `de.heckenmann.danny.workspace.WorkspaceDownloadTransport`
+- `de.heckenmann.danny.workspace.WorkspaceFileService.registerDownloadedFile`
 
 ## Acceptance Criteria
 

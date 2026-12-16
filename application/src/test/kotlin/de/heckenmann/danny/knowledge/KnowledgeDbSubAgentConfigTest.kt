@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.config.SubAgentToolConfig
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.config.SubAgentToolConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class KnowledgeDbSubAgentConfigTest {
     @Test
     fun `sub agent config crud persists tool ids`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val service = AgentToolConfigService(db)
         val config =

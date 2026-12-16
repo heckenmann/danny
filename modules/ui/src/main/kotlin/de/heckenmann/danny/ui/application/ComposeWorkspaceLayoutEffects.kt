@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
 import kotlinx.coroutines.flow.filterNotNull
 
 /** Publishes geometry and persists panel changes sequentially without blocking composition. */

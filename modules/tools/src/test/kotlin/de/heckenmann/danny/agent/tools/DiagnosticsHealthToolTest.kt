@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerHealthDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerHealthDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerHealthDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerHealthDiagnosticsPort
 import reactor.core.publisher.Mono
 import kotlin.test.Test
 import kotlin.test.assertEquals

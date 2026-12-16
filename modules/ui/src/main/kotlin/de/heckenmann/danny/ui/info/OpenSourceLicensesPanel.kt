@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.info
+package de.heckenmann.danny.ui.info
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +31,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
-import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.protocol.OpenSourceLicenseDocument
+import de.heckenmann.danny.protocol.OpenSourceLicensePort
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

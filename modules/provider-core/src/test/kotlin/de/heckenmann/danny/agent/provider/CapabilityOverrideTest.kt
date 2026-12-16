@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.supportsToolCalling
-import de.heckenmann.visualagent.model.CapabilitySupport
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.supportsToolCalling
+import de.heckenmann.danny.model.CapabilitySupport
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals

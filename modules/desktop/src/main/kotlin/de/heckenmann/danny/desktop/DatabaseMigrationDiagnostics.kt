@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.knowledge.DatabaseMigrationFailure
+import de.heckenmann.danny.knowledge.DatabaseMigrationFailure
 
 /** Finds a migration failure wrapped by Spring startup exceptions. */
 internal fun Throwable.databaseMigrationFailure(): DatabaseMigrationFailure? =

@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.agent.codexdirect.benchmark
+package de.heckenmann.danny.agent.codexdirect.benchmark
 
 import com.openai.client.OpenAIClient
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ReactiveResponsesToolLoop
-import de.heckenmann.visualagent.agent.codexdirect.DirectPreparedAttachment
-import de.heckenmann.visualagent.agent.codexdirect.DirectResponsesModelLease
-import de.heckenmann.visualagent.agent.codexdirect.DirectResponsesTransport
-import de.heckenmann.visualagent.agent.codexdirect.DirectSseFixture
-import de.heckenmann.visualagent.agent.codexdirect.DirectSseFrames
-import de.heckenmann.visualagent.agent.codexdirect.DirectTransportPool
-import de.heckenmann.visualagent.agent.codexdirect.directResponsesOptions
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ReactiveResponsesToolLoop
+import de.heckenmann.danny.agent.codexdirect.DirectPreparedAttachment
+import de.heckenmann.danny.agent.codexdirect.DirectResponsesModelLease
+import de.heckenmann.danny.agent.codexdirect.DirectResponsesTransport
+import de.heckenmann.danny.agent.codexdirect.DirectSseFixture
+import de.heckenmann.danny.agent.codexdirect.DirectSseFrames
+import de.heckenmann.danny.agent.codexdirect.DirectTransportPool
+import de.heckenmann.danny.agent.codexdirect.directResponsesOptions
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
 import io.micrometer.observation.ObservationRegistry
 import io.mockk.every
 import io.mockk.mockk
@@ -113,7 +113,7 @@ internal class DirectNetworkBenchmark : AutoCloseable {
         tools: Boolean = false,
         cancel: Boolean = false,
         bearer: String = "synthetic",
-    ): Mono<List<de.heckenmann.visualagent.agent.ChatResponse>> =
+    ): Mono<List<de.heckenmann.danny.agent.ChatResponse>> =
         Mono.using(
             { lease(owner, bearer) },
             { lease ->

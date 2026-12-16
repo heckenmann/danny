@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
 import org.junit.jupiter.api.AfterEach
 import java.nio.file.NoSuchFileException
 import kotlin.test.Test
@@ -127,7 +127,7 @@ class JavaScriptWorkspaceBridgeTest {
                 override fun read(
                     relativePath: String,
                     maxBytes: Long,
-                ): JavaScriptWorkspaceReadResult = throw NoSuchFileException("/srv/visual-agent/data/workspace/$relativePath")
+                ): JavaScriptWorkspaceReadResult = throw NoSuchFileException("/srv/danny/data/workspace/$relativePath")
             }
         val failingService = GraalJavaScriptExecutionService({ registry }, failingWriter)
         try {
@@ -137,7 +137,7 @@ class JavaScriptWorkspaceBridgeTest {
                 }
 
             assertTrue(error.message.contains("Workspace read failed"))
-            assertTrue("/srv/visual-agent" !in error.message)
+            assertTrue("/srv/danny" !in error.message)
         } finally {
             failingService.close()
         }
@@ -165,7 +165,7 @@ class JavaScriptWorkspaceBridgeTest {
                 override fun read(
                     relativePath: String,
                     maxBytes: Long,
-                ): JavaScriptWorkspaceReadResult = throw NoSuchFileException("/srv/visual-agent/data/workspace/$relativePath")
+                ): JavaScriptWorkspaceReadResult = throw NoSuchFileException("/srv/danny/data/workspace/$relativePath")
             }
         val failingService = GraalJavaScriptExecutionService({ registry }, failingWriter)
         try {
@@ -173,7 +173,7 @@ class JavaScriptWorkspaceBridgeTest {
 
             assertTrue(!result.success)
             assertEquals("TOOL_FAILURE: Workspace script could not be read", result.error)
-            assertTrue("/srv/visual-agent" !in result.error.orEmpty())
+            assertTrue("/srv/danny" !in result.error.orEmpty())
         } finally {
             failingService.close()
         }

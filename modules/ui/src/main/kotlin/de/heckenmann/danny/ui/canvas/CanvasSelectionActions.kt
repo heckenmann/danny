@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tune
@@ -12,9 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import de.heckenmann.visualagent.protocol.CanvasSelectionAction
-import de.heckenmann.visualagent.protocol.CanvasSelectionOperation
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasSelectionAction
+import de.heckenmann.danny.protocol.CanvasSelectionOperation
+import de.heckenmann.danny.protocol.CanvasSnapshot
 
 @Composable
 internal fun CanvasSelectionActions(

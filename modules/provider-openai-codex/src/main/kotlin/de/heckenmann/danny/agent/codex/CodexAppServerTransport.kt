@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +73,7 @@ internal class CodexAppServerTransport(
                 put(
                     "clientInfo",
                     kotlinx.serialization.json.buildJsonObject {
-                        put("name", JsonPrimitive("visual-agent"))
+                        put("name", JsonPrimitive("danny"))
                         put("version", JsonPrimitive("0.1.0"))
                     },
                 )

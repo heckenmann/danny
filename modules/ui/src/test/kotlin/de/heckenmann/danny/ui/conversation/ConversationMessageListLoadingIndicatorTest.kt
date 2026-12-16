@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 /** Verifies in-flight requests no longer add a separate conversation status row. */
 class ConversationMessageListLoadingIndicatorTest {

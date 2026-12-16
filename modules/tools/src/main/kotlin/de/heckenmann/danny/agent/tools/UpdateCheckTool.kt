@@ -1,31 +1,32 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.UpdateAssetInfo
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckPort
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckRequest
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.UpdateAssetInfo
+import de.heckenmann.danny.agent.tools.api.UpdateCheckPort
+import de.heckenmann.danny.agent.tools.api.UpdateCheckRequest
+import de.heckenmann.danny.agent.tools.api.UpdateCheckResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Checks the current Visual Agent version against the public GitHub release channel. */
+/** Checks the current Danny version against the public GitHub release channel. */
 @AgentTool
 class UpdateCheckTool(
     private val updates: UpdateCheckPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId(TOOL_ID),
             name = ToolId(TOOL_ID).toFunctionName(),
             description =
-                "Check the current Visual Agent version and whether a GitHub release update is available. " +
+                "Check the current $APP_NAME version and whether a GitHub release update is available. " +
                     "The default channel is stable; set includePrerelease=true only when preview releases are wanted. " +
                     "This tool detects updates only and never downloads or installs them. " +
                     "Input: {\"includePrerelease\":false,\"packageType\":\"optional-package-id\"}.",

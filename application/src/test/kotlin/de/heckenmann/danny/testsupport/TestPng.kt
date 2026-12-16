@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.testsupport
+package de.heckenmann.danny.testsupport
 
 import java.nio.file.Files
 import java.nio.file.Path

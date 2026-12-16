@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.ProviderReplayState
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockNullable
-import de.heckenmann.visualagent.knowledge.R2dbcPersistenceSupport.blockRequired
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.ProviderReplayState
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockNullable
+import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockRequired
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.springframework.context.annotation.DependsOn

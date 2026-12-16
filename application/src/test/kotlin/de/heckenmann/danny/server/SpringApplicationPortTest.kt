@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManager
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -11,7 +11,7 @@ class SpringApplicationPortTest {
     @Test
     fun `cancel active work delegates to agent manager`() {
         val manager = mockk<AgentManager>(relaxed = true)
-        val lifecycle = mockk<de.heckenmann.visualagent.protocol.LifecyclePort>()
+        val lifecycle = mockk<de.heckenmann.danny.protocol.LifecyclePort>()
         every { lifecycle.closing } returns false
         val port =
             SpringApplicationPort(
@@ -45,7 +45,7 @@ class SpringApplicationPortTest {
     @Test
     fun `cancel active work cancels the manager scope during shutdown`() {
         val manager = mockk<AgentManager>(relaxed = true)
-        val lifecycle = mockk<de.heckenmann.visualagent.protocol.LifecyclePort>()
+        val lifecycle = mockk<de.heckenmann.danny.protocol.LifecyclePort>()
         every { lifecycle.closing } returns true
         val port =
             SpringApplicationPort(

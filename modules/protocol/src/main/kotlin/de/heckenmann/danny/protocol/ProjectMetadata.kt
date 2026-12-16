@@ -1,19 +1,23 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.branding.PRODUCT_DISPLAY_NAME
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.branding.LEGACY_APP_NAME
 
 /** Canonical public identity and links for the project. */
 object ProjectMetadata {
     /** Application name used by the UI and bundled legal notices. */
-    const val DISPLAY_NAME: String = PRODUCT_DISPLAY_NAME
+    const val DISPLAY_NAME: String = APP_NAME
 
     /** Stable directory identifiers, independent of future display name changes. */
-    const val PROFILE_NAME = "Danny"
-    const val LEGACY_PROFILE_NAME = "Visual Agent"
+    const val PROFILE_NAME = APP_NAME
+    const val LEGACY_PROFILE_NAME = LEGACY_APP_NAME
     const val PROFILE_VENDOR = "de.heckenmann"
 
     /** Repository owner name shown in project information. */
     const val PROJECT_OWNER: String = "heckenmann"
+
+    /** Stable GitHub repository slug retained after the display-name change. */
+    const val REPOSITORY_NAME: String = "visual-agent"
 
     /** Public profile for the repository owner. */
     const val OWNER_URL: String = "https://github.com/$PROJECT_OWNER"
@@ -23,7 +27,7 @@ object ProjectMetadata {
         "A workspace for you and your AI specialists."
 
     /** Canonical GitHub repository URL. */
-    const val REPOSITORY_URL: String = "https://github.com/heckenmann/visual-agent"
+    const val REPOSITORY_URL: String = "https://github.com/$PROJECT_OWNER/$REPOSITORY_NAME"
 
     /** GitHub issue tracker URL. */
     const val ISSUES_URL: String = "$REPOSITORY_URL/issues"

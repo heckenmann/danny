@@ -1,10 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerHealthDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerHealthDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ServerHealthDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerHealthDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -15,13 +16,13 @@ import reactor.core.publisher.Mono
 @AgentTool
 class DiagnosticsHealthTool(
     private val diagnostics: ServerHealthDiagnosticsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Summarize Visual Agent server health for its database, active provider, and effective configuration. " +
+                "Summarize $APP_NAME server health for its database, active provider, and effective configuration. " +
                     "Returns statuses and stable non-sensitive reason codes, never credentials, paths, or application data. Input: {}.",
             input = emptyClosedToolInput,
         )
@@ -51,7 +52,7 @@ class DiagnosticsHealthTool(
     private fun result(snapshot: ServerHealthDiagnostic): ToolResult {
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 put("status", snapshot.status)
                 put("database", snapshot.database)
                 putJsonArray("databaseReasons") { snapshot.databaseReasons.forEach { add(JsonPrimitive(it)) } }

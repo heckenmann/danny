@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +16,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs

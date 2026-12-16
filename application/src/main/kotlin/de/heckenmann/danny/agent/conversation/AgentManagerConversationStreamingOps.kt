@@ -1,27 +1,27 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.AssistantTurnIdentity
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ProviderTurnResponse
-import de.heckenmann.visualagent.agent.text.ResponseRepetitionGuard
-import de.heckenmann.visualagent.agent.tools.ClientProcessInventoryReport
-import de.heckenmann.visualagent.agent.tools.ClientRuntimeReport
-import de.heckenmann.visualagent.agent.tools.HostProcessEntry
-import de.heckenmann.visualagent.protocol.ClientDataRequestPort
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.AssistantTurnIdentity
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ProviderTurnResponse
+import de.heckenmann.danny.agent.text.ResponseRepetitionGuard
+import de.heckenmann.danny.agent.tools.ClientProcessInventoryReport
+import de.heckenmann.danny.agent.tools.ClientRuntimeReport
+import de.heckenmann.danny.agent.tools.HostProcessEntry
+import de.heckenmann.danny.protocol.ClientDataRequestPort
+import de.heckenmann.danny.protocol.ClientProcessInventoryRequest
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
 import kotlinx.coroutines.reactor.awaitSingleOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
 import java.util.concurrent.atomic.AtomicBoolean
-import de.heckenmann.visualagent.agent.tools.ClientDataRequester as ToolClientDataRequester
-import de.heckenmann.visualagent.agent.tools.ProcessInventoryRequest as ToolProcessInventoryRequest
+import de.heckenmann.danny.agent.tools.ClientDataRequester as ToolClientDataRequester
+import de.heckenmann.danny.agent.tools.ProcessInventoryRequest as ToolProcessInventoryRequest
 
 /** Owns streamed assistant-turn persistence and transport retry replay. */
 internal class AgentManagerConversationStreamingOps(
@@ -216,7 +216,7 @@ internal class AgentManagerConversationStreamingOps(
                 )?.toClientProcessInventoryReport()
         }
 
-    private fun de.heckenmann.visualagent.protocol.ClientRuntimeSnapshot.toClientRuntimeReport() =
+    private fun de.heckenmann.danny.protocol.ClientRuntimeSnapshot.toClientRuntimeReport() =
         ClientRuntimeReport(
             processId = processId,
             osName = osName,
@@ -235,7 +235,7 @@ internal class AgentManagerConversationStreamingOps(
             processCpuLoad = processCpuLoad,
         )
 
-    private fun de.heckenmann.visualagent.protocol.ClientProcessInventorySnapshot.toClientProcessInventoryReport() =
+    private fun de.heckenmann.danny.protocol.ClientProcessInventorySnapshot.toClientProcessInventoryReport() =
         ClientProcessInventoryReport(
             offset = offset,
             totalProcesses = totalProcesses,

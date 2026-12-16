@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray

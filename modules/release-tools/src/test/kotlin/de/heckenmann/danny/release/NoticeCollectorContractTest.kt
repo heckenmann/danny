@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -26,7 +27,7 @@ class NoticeCollectorContractTest {
         val report = fixture.collect()
         val runtime = report.getValue("runtimeLegal").jsonObject
         assertEquals("unreviewed", runtime.text("reviewStatus"))
-        assertEquals("Visual Agent.app/Contents/app/resources/legal/java-runtime", runtime.text("packagePath"))
+        assertEquals("$APP_NAME.app/Contents/app/resources/legal/java-runtime", runtime.text("packagePath"))
         assertContentEquals(
             "Zulu source offer information".toByteArray(),
             Files.readAllBytes(fixture.request.output.resolve("runtime-legal/vendor/readme.txt")),
@@ -45,7 +46,7 @@ class NoticeCollectorContractTest {
 
     @Test
     fun `runtime legal directories are found in all native layouts`() {
-        for (layout in listOf("Visual Agent.app/Contents/app", "Visual Agent/app", "Visual Agent/lib/app")) {
+        for (layout in listOf("$APP_NAME.app/Contents/app", "$APP_NAME/app", "$APP_NAME/lib/app")) {
             val packaged = Files.createTempDirectory(root, "layout-")
             val legal = packaged.resolve("$layout/resources/legal/java-runtime/vendor/readme.txt")
             Files.createDirectories(legal.parent)

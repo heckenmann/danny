@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -24,7 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.theme.VisualAgentTheme
+import de.heckenmann.danny.ui.theme.DannyTheme
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertTrue
@@ -70,7 +70,7 @@ class ScrollableViewportTest {
     fun `idle scrollbar contrasts with the light and dark surfaces`() {
         val dark = mutableStateOf(false)
         compose.setContent {
-            VisualAgentTheme(dark.value, fontSize = 14) {
+            DannyTheme(dark.value, fontSize = 14) {
                 ScrollableColumn(
                     scrollbarLabel = "Example scrollbar",
                     modifier = Modifier.size(240.dp, 120.dp).background(MaterialTheme.colorScheme.surface),

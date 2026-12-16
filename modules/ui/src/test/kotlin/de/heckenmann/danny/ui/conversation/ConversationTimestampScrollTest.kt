@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName")
 
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -14,7 +14,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationMessage
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test

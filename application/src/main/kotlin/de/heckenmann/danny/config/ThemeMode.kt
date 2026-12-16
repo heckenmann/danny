@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
 /**
  * Supported UI theme modes for the Compose desktop application.

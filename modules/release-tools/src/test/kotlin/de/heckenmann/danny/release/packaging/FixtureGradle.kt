@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.gradle.testkit.runner.GradleRunner
 import java.nio.file.Path

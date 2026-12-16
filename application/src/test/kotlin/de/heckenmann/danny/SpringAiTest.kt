@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.SpringAiToolCallbacksAdapter
-import de.heckenmann.visualagent.agent.tools.ToolHelpTool
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.config.AppConfigPersistenceBinder
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.tools.SpringAiToolCallbacksAdapter
+import de.heckenmann.danny.agent.tools.ToolHelpTool
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.config.AppConfigPersistenceBinder
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -23,7 +23,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@SpringBootTest(properties = ["visual-agent.ui.enabled=false", "visual-agent.db.path=jdbc:h2:mem:test"])
+@SpringBootTest(properties = ["danny.ui.enabled=false", "danny.db.path=jdbc:h2:mem:test"])
 class SpringAiTest {
     @Autowired
     private lateinit var chatModel: ChatModel

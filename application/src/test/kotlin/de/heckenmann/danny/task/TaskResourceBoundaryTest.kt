@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
-import de.heckenmann.visualagent.testsupport.DatabaseTest
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.testsupport.DatabaseTest
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.file.Files

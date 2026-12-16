@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.tools.ToolBatchExecutor
-import de.heckenmann.visualagent.agent.tools.ToolBatchItem
-import de.heckenmann.visualagent.agent.tools.ToolBatchLimits
-import de.heckenmann.visualagent.agent.tools.ToolBatchOutcome
-import de.heckenmann.visualagent.agent.tools.ToolBatchRequest
-import de.heckenmann.visualagent.agent.tools.ToolBatchValidationException
-import de.heckenmann.visualagent.agent.tools.ToolCancellationRegistrar
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.tools.ToolBatchExecutor
+import de.heckenmann.danny.agent.tools.ToolBatchItem
+import de.heckenmann.danny.agent.tools.ToolBatchLimits
+import de.heckenmann.danny.agent.tools.ToolBatchOutcome
+import de.heckenmann.danny.agent.tools.ToolBatchRequest
+import de.heckenmann.danny.agent.tools.ToolBatchValidationException
+import de.heckenmann.danny.agent.tools.ToolCancellationRegistrar
+import de.heckenmann.danny.agent.tools.ToolRegistry
 import org.graalvm.polyglot.Context
 import org.graalvm.polyglot.Value
 import org.graalvm.polyglot.proxy.ProxyArray
@@ -55,7 +55,7 @@ internal class JavaScriptBatchBridge(
                     .resolve(
                         enabled
                             .map {
-                                de.heckenmann.visualagent.agent.tools.api
+                                de.heckenmann.danny.agent.tools.api
                                     .ToolId(it)
                             }.toSet(),
                     ).associateBy { it.definition.name }
@@ -134,7 +134,7 @@ internal class JavaScriptBatchBridge(
                                     val invalid =
                                         results.firstOrNull {
                                             it.errorCode ==
-                                                de.heckenmann.visualagent.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT
+                                                de.heckenmann.danny.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT
                                         }
                                     if (invalid != null) {
                                         val failure =

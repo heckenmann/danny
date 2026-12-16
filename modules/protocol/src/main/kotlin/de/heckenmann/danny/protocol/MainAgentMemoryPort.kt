@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Server-owned editable durable reference document for the main agent. */
 interface MainAgentMemoryPort {

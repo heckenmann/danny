@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import kotlin.system.exitProcess
 
@@ -13,6 +13,6 @@ object DesktopMain {
             println("Desktop startup rendering: visualIntegrity=${result.status}")
             exitProcess(result.exitCode)
         }
-        runVisualAgentComposeApplication()
+        runDannyComposeApplication()
     }
 }

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
 /** Captures an immutable canvas revision without changing view, selection, history, or persistence. */
 internal object CanvasPreviewCapture {

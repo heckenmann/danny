@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow an authorized agent to inspect the active Visual Agent server provider/model selection and selected runtime limits without revealing credentials, user instructions, or local filesystem paths.
+Allow an authorized agent to inspect the active Danny server provider/model selection and selected runtime limits without revealing credentials, user instructions, or local filesystem paths.
 
 ## Preconditions
 
@@ -31,6 +31,6 @@ Capability diagnostics distinguish baseline metadata (`modelCapabilities`, `mode
 
 ## Code Entry Points
 
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/DiagnosticsConfigTool.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ServerConfigurationDiagnosticsPortAdapter.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/api/ServerConfigurationDiagnosticsPort.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/DiagnosticsConfigTool.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/agent/tools/ServerConfigurationDiagnosticsPortAdapter.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/ServerConfigurationDiagnosticsPort.kt`

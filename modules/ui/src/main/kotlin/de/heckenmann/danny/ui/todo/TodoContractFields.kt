@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -10,13 +10,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.task.TaskCheckMethod
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskCriterion
-import de.heckenmann.visualagent.task.TaskDeliverable
-import de.heckenmann.visualagent.task.TaskInput
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
+import de.heckenmann.danny.task.TaskCheckMethod
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskCriterion
+import de.heckenmann.danny.task.TaskDeliverable
+import de.heckenmann.danny.task.TaskInput
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
 
 /** Human-readable contract editing without exposing JSON or changing existing policies implicitly. */
 @Composable

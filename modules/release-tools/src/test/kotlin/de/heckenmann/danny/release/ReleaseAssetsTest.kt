@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -32,7 +32,7 @@ class ReleaseAssetsTest {
     @Test
     fun `missing additional and empty files fail`() {
         fixture()
-        val target = root.resolve("visual-agent-windows.msi")
+        val target = root.resolve("danny-windows.msi")
         Files.delete(target)
         assertFails { ReleaseAssets.verify(root) }
         Files.writeString(target, "")
@@ -47,9 +47,9 @@ class ReleaseAssetsTest {
     @DisabledOnOs(OS.WINDOWS, disabledReason = "Creating symbolic links requires developer privileges")
     fun `linked files fail`() {
         fixture()
-        val target = root.resolve("visual-agent-windows.msi")
+        val target = root.resolve("danny-windows.msi")
         Files.delete(target)
-        Files.createSymbolicLink(target, root.resolve("visual-agent-linux-deb.deb"))
+        Files.createSymbolicLink(target, root.resolve("danny-linux-deb.deb"))
         assertFails { ReleaseAssets.verify(root) }
     }
 

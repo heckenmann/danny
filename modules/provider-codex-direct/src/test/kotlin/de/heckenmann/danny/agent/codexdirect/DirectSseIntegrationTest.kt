@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ReactiveResponsesToolLoop
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ReactiveResponsesToolLoop
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.springframework.ai.chat.messages.UserMessage
@@ -90,7 +90,7 @@ class DirectSseIntegrationTest {
         }
     }
 
-    private fun stream(fixture: DirectSseFixture): Flux<de.heckenmann.visualagent.agent.ChatResponse> {
+    private fun stream(fixture: DirectSseFixture): Flux<de.heckenmann.danny.agent.ChatResponse> {
         val request = ChatRequestContext(emptyList(), model = "selected")
         val options = directResponsesOptions(request, DirectProviderAuthMode.CHATGPT_OAUTH, emptyList())
         return ReactiveResponsesToolLoop(mockk())

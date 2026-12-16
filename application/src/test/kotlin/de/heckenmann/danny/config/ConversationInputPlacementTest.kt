@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.PreferenceStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,7 +22,7 @@ class ConversationInputPlacementTest {
         AppConfigPersistenceBinder(
             store,
             restored,
-            "./data/visual-agent.db",
+            "./data/danny.db",
         ).bind()
 
         assertEquals("CONVERSATION_MESSAGE", store.getPreference(AppConfigBean.KEY_UI_CONVERSATION_INPUT_PLACEMENT))
@@ -38,7 +38,7 @@ class ConversationInputPlacementTest {
         config.save()
 
         val restored = AppConfigBean(store)
-        AppConfigPersistenceBinder(store, restored, "./data/visual-agent.db").bind()
+        AppConfigPersistenceBinder(store, restored, "./data/danny.db").bind()
 
         assertEquals("false", store.getPreference(AppConfigBean.KEY_UI_SHOW_PANEL_LABELS))
         assertEquals(false, restored.showPanelLabels)
@@ -48,14 +48,14 @@ class ConversationInputPlacementTest {
     fun `workspace reveal defaults to enabled and restores an explicit opt out`() {
         val store = InMemoryPreferenceStore()
         val config = AppConfigBean(store)
-        AppConfigPersistenceBinder(store, config, "./data/visual-agent.db").bind()
+        AppConfigPersistenceBinder(store, config, "./data/danny.db").bind()
         assertEquals(true, config.autoRevealWorkspacePanels)
 
         config.autoRevealWorkspacePanels = false
         config.save()
 
         val restored = AppConfigBean(store)
-        AppConfigPersistenceBinder(store, restored, "./data/visual-agent.db").bind()
+        AppConfigPersistenceBinder(store, restored, "./data/danny.db").bind()
         assertEquals(false, restored.autoRevealWorkspacePanels)
     }
 
@@ -63,14 +63,14 @@ class ConversationInputPlacementTest {
     fun `workspace edge scrolling defaults to enabled and restores an explicit opt out`() {
         val store = InMemoryPreferenceStore()
         val config = AppConfigBean(store)
-        AppConfigPersistenceBinder(store, config, "./data/visual-agent.db").bind()
+        AppConfigPersistenceBinder(store, config, "./data/danny.db").bind()
         assertEquals(true, config.workspaceEdgeScrollingEnabled)
 
         config.workspaceEdgeScrollingEnabled = false
         config.save()
 
         val restored = AppConfigBean(store)
-        AppConfigPersistenceBinder(store, restored, "./data/visual-agent.db").bind()
+        AppConfigPersistenceBinder(store, restored, "./data/danny.db").bind()
         assertEquals(false, restored.workspaceEdgeScrollingEnabled)
         assertEquals(true, restored.autoRevealWorkspacePanels)
     }
@@ -95,7 +95,7 @@ class ConversationInputPlacementTest {
         config.save()
 
         val restored = AppConfigBean(store)
-        AppConfigPersistenceBinder(store, restored, "./data/visual-agent.db").bind()
+        AppConfigPersistenceBinder(store, restored, "./data/danny.db").bind()
 
         assertEquals("ALL", restored.queueFlushMode)
     }

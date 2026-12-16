@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -79,7 +79,7 @@ class DirectoryGrantMigrationTest {
 
     @Test
     fun `schema initializer creates the mapped directory grant owner column`() {
-        val databasePath = Files.createTempDirectory("visual-agent-directory-grants").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-directory-grants").resolve("database")
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
 
         val names =

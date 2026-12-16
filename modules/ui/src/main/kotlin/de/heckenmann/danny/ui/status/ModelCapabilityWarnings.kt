@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.status
+package de.heckenmann.danny.ui.status
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -20,11 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.capabilitySupport
-import de.heckenmann.visualagent.ui.components.ActionTooltip
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.capabilitySupport
+import de.heckenmann.danny.ui.components.ActionTooltip
 
 /** Warnings derived from the active provider model's declared capabilities and limits. */
 internal data class ModelCapabilityWarnings(

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
@@ -9,15 +9,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import de.heckenmann.visualagent.protocol.AgentSummary
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
-import de.heckenmann.visualagent.ui.components.labelizeEnumName
-import de.heckenmann.visualagent.ui.modal.ModalDialogLayout
-import de.heckenmann.visualagent.ui.modal.modalSaveButton
-import de.heckenmann.visualagent.ui.modal.modalSecondaryButton
+import de.heckenmann.danny.protocol.AgentSummary
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
+import de.heckenmann.danny.ui.components.labelizeEnumName
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalSaveButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 
 @Composable
 internal fun TodoEditor(
@@ -25,7 +25,7 @@ internal fun TodoEditor(
     agents: List<AgentSummary>,
     onCancel: () -> Unit,
     onSave: (String, TodoState, String?) -> Unit = { _, _, _ -> },
-    onSaveContract: ((String, TodoState, String?, de.heckenmann.visualagent.task.TaskContract?) -> Unit)? = null,
+    onSaveContract: ((String, TodoState, String?, de.heckenmann.danny.task.TaskContract?) -> Unit)? = null,
 ) {
     var contract by remember(todo.id) { mutableStateOf(todo.contract) }
     var description by remember(todo.id) { mutableStateOf(todo.description) }
@@ -66,7 +66,7 @@ internal fun TodoEditor(
                         (
                             contract == null ||
                                 runCatching {
-                                    de.heckenmann.visualagent.task.TaskContractCodec.validate(
+                                    de.heckenmann.danny.task.TaskContractCodec.validate(
                                         contract!!,
                                     )
                                 }.isSuccess

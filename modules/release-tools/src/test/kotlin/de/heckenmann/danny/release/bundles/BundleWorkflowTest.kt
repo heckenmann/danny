@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.runEvidenceCommand
+import de.heckenmann.danny.release.runEvidenceCommand
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs
 import org.junit.jupiter.api.condition.OS
@@ -59,10 +59,10 @@ class BundleWorkflowTest {
             "pattern: license-notices-*",
             "if: matrix.collect_notice_evidence",
             "scripts/release-tools.sh build-bundles",
-            "name: visual-agent-legal-review",
-            "name: visual-agent-corresponding-sources-review",
-            "name: visual-agent-legal\n",
-            "name: visual-agent-corresponding-sources\n",
+            "name: danny-legal-review",
+            "name: danny-corresponding-sources-review",
+            "name: danny-legal\n",
+            "name: danny-corresponding-sources\n",
         )) {
             assertTrue(workflow.contains(required), required)
         }

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 import kotlinx.serialization.Serializable
 
@@ -17,7 +17,7 @@ fun isSinglePublicCertificatePem(input: String): Boolean {
         '-' !in pem.removePrefix(CERTIFICATE_BEGIN).removeSuffix(CERTIFICATE_END)
 }
 
-/** Public identity of a certificate stored on the connected Visual Agent server. */
+/** Public identity of a certificate stored on the connected Danny server. */
 @Serializable
 data class TrustedCertificate(
     val alias: String,

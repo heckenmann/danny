@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.config.SubAgentToolConfig
+import de.heckenmann.danny.agent.config.SubAgentToolConfig
 import io.r2dbc.spi.Row
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -25,7 +25,11 @@ internal fun Row.toWorkspaceFileRecord(): WorkspaceFileRecord =
         id = R2dbcPersistenceSupport.requiredText(this, "id"),
         relativePath = R2dbcPersistenceSupport.requiredText(this, "relative_path"),
         originalName = R2dbcPersistenceSupport.requiredText(this, "original_name"),
-        mimeType = R2dbcPersistenceSupport.requiredText(this, "mime_type"),
+        mimeType =
+            when (val mime = R2dbcPersistenceSupport.requiredText(this, "mime_type")) {
+                "application/vnd.visual-agent.canvas+xml" -> de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
+                else -> mime
+            },
         sizeBytes = R2dbcPersistenceSupport.long(this, "size_bytes") ?: 0L,
         sha256 = R2dbcPersistenceSupport.requiredText(this, "sha256"),
         extractedText = R2dbcPersistenceSupport.text(this, "extracted_text"),

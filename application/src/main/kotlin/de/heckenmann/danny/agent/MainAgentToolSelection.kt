@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.PreferenceStore
 
 /** Persists Main Agent overrides separately from globally restricted and sub-agent tools. */
 internal class MainAgentToolSelection(

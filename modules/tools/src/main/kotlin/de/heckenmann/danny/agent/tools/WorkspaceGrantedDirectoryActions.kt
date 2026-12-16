@@ -1,10 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.DirectoryToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryEntry
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryGrant
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMatch
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -21,7 +22,7 @@ internal class WorkspaceGrantedDirectoryActions(
                     add(
                         buildJsonObject {
                             put("id", WORKSPACE_ROOT_ID)
-                            put("displayName", "Visual Agent workspace")
+                            put("displayName", "$APP_NAME workspace")
                             put("origin", "SERVER")
                             put("mode", "READ_WRITE")
                             put("available", true)

@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.agent.tools.canvas
+package de.heckenmann.danny.agent.tools.canvas
 
-import de.heckenmann.visualagent.agent.tools.AgentTool
-import de.heckenmann.visualagent.agent.tools.VisualAgentTool
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.failure
-import de.heckenmann.visualagent.agent.tools.parseObject
-import de.heckenmann.visualagent.agent.tools.string
-import de.heckenmann.visualagent.agent.tools.success
-import de.heckenmann.visualagent.agent.tools.toFunctionName
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
+import de.heckenmann.danny.agent.tools.AgentTool
+import de.heckenmann.danny.agent.tools.DannyTool
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.failure
+import de.heckenmann.danny.agent.tools.parseObject
+import de.heckenmann.danny.agent.tools.string
+import de.heckenmann.danny.agent.tools.success
+import de.heckenmann.danny.agent.tools.toFunctionName
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMapNodeInput
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -29,7 +29,7 @@ import kotlinx.serialization.json.jsonPrimitive
 @AgentTool
 class CanvasTool(
     private val canvas: CanvasToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId(CanvasToolConstants.TOOL_ID),

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.input
+package de.heckenmann.danny.ui.conversation.input
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -8,9 +8,9 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.conversation.suggestions.ConversationSuggestionController
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.suggestions.ConversationSuggestionController
 
 internal val LocalComposerEscapeKey = androidx.compose.runtime.staticCompositionLocalOf<ComposerEscapeKey?> { null }
 

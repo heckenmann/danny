@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.metrics
+package de.heckenmann.danny.agent.metrics
 
 import io.micrometer.core.instrument.MockClock
 import io.micrometer.core.instrument.simple.SimpleConfig
@@ -33,11 +33,11 @@ class ResponsesExecutionMetricsTest {
             report(100, -1)
             report(100, 101)
             report(-1, 0)
-            assertEquals(null, registry.find("visualagent.responses.input.tokens").counter())
+            assertEquals(null, registry.find("danny.responses.input.tokens").counter())
             report(100, 40)
             report(50, 0)
-            assertEquals(150.0, registry.get("visualagent.responses.input.tokens").counter().count())
-            assertEquals(40.0, registry.get("visualagent.responses.cached.input.tokens").counter().count())
+            assertEquals(150.0, registry.get("danny.responses.input.tokens").counter().count())
+            assertEquals(40.0, registry.get("danny.responses.cached.input.tokens").counter().count())
         } finally {
             registry.close()
         }
@@ -65,11 +65,11 @@ class ResponsesExecutionMetricsTest {
                     ),
                 ).expectNext("tool result")
                 .verifyComplete()
-            assertEquals(40.0, registry.get("visualagent.responses.model.first.text").timer().totalTime(TimeUnit.MILLISECONDS))
-            val rounds = registry.get("visualagent.responses.model.round").tag("termination", "ON_COMPLETE").timer()
+            assertEquals(40.0, registry.get("danny.responses.model.first.text").timer().totalTime(TimeUnit.MILLISECONDS))
+            val rounds = registry.get("danny.responses.model.round").tag("termination", "ON_COMPLETE").timer()
             assertEquals(2L, rounds.count())
             assertEquals(60.0, rounds.totalTime(TimeUnit.MILLISECONDS))
-            assertEquals(50.0, registry.get("visualagent.responses.tools.round").timer().totalTime(TimeUnit.MILLISECONDS))
+            assertEquals(50.0, registry.get("danny.responses.tools.round").timer().totalTime(TimeUnit.MILLISECONDS))
         } finally {
             registry.close()
         }
@@ -89,12 +89,12 @@ class ResponsesExecutionMetricsTest {
             assertEquals(
                 1L,
                 registry
-                    .get("visualagent.responses.model.round")
+                    .get("danny.responses.model.round")
                     .tag("termination", "CANCEL")
                     .timer()
                     .count(),
             )
-            assertEquals(null, registry.find("visualagent.responses.model.first.text").timer())
+            assertEquals(null, registry.find("danny.responses.model.first.text").timer())
         } finally {
             registry.close()
         }

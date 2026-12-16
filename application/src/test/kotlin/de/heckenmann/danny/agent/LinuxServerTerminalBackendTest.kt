@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.TerminalHost
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxRequest
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.workspace.ServerTerminalDirectory
-import de.heckenmann.visualagent.workspace.VisualAgentProtectedDirectoryPolicy
+import de.heckenmann.danny.agent.tools.TerminalHost
+import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
+import de.heckenmann.danny.workspace.ServerTerminalDirectory
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.junit.jupiter.api.io.TempDir
 import java.net.InetAddress
@@ -19,7 +19,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@EnabledIfEnvironmentVariable(named = "VISUAL_AGENT_TEST_BUBBLEWRAP", matches = "true")
+@EnabledIfEnvironmentVariable(named = "DANNY_TEST_BUBBLEWRAP", matches = "true")
 class LinuxServerTerminalBackendTest {
     @TempDir
     lateinit var temporaryDirectory: Path
@@ -109,7 +109,7 @@ class LinuxServerTerminalBackendTest {
                 """
                 set -e
                 test "${'$'}HOME" = /tmp
-                test -z "${'$'}{VISUAL_AGENT_TEST_BUBBLEWRAP+x}"
+                test -z "${'$'}{DANNY_TEST_BUBBLEWRAP+x}"
                 test "$(stat -f -c %T "${'$'}HOME")" = tmpfs
                 scratch_file=$(mktemp "${'$'}HOME/terminal-test.XXXXXXXX")
                 trap 'rm -- "${'$'}scratch_file"' EXIT
@@ -159,5 +159,5 @@ class LinuxServerTerminalBackendTest {
     }
 
     private fun backend(): LinuxServerTerminalBackend =
-        LinuxServerTerminalBackend(VisualAgentProtectedDirectoryPolicy(Files.createDirectories(temporaryDirectory.resolve("server-data"))))
+        LinuxServerTerminalBackend(DannyProtectedDirectoryPolicy(Files.createDirectories(temporaryDirectory.resolve("server-data"))))
 }

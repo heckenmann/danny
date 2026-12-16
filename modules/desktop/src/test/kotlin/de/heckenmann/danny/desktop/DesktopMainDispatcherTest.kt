@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import org.junit.Rule
 import org.junit.Test
@@ -18,7 +18,7 @@ class DesktopMainDispatcherTest {
 
     @Test
     fun `Gradle supplies only a classpath file reference to the test worker`() {
-        assertNull(System.getProperty("visualagent.desktop.dispatcherProbeClasspath"))
+        assertNull(System.getProperty("danny.desktop.dispatcherProbeClasspath"))
         assertTrue(Files.isRegularFile(classpathFile()))
     }
 
@@ -50,5 +50,5 @@ class DesktopMainDispatcherTest {
         }
     }
 
-    private fun classpathFile(): Path = Path.of(assertNotNull(System.getProperty("visualagent.desktop.dispatcherProbeClasspathFile")))
+    private fun classpathFile(): Path = Path.of(assertNotNull(System.getProperty("danny.desktop.dispatcherProbeClasspathFile")))
 }

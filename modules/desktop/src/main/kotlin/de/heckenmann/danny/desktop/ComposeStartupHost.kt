@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -11,16 +11,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.application
-import de.heckenmann.visualagent.AppIdentity
-import de.heckenmann.visualagent.config.DannyProfileMigrationFailure
-import de.heckenmann.visualagent.protocol.LayoutPosition
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.OnboardingState
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutSnapshot
-import de.heckenmann.visualagent.ui.application.ComposeApplicationDependencies
-import de.heckenmann.visualagent.ui.application.StartupStatus
+import de.heckenmann.danny.AppIdentity
+import de.heckenmann.danny.config.DannyProfileMigrationFailure
+import de.heckenmann.danny.protocol.LayoutPosition
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.OnboardingState
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.protocol.WorkspaceLayoutSnapshot
+import de.heckenmann.danny.ui.application.ComposeApplicationDependencies
+import de.heckenmann.danny.ui.application.StartupStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -29,10 +29,10 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import org.slf4j.LoggerFactory
 
-private val logger = LoggerFactory.getLogger("de.heckenmann.visualagent.desktop.ComposeStartupHost")
+private val logger = LoggerFactory.getLogger("de.heckenmann.danny.desktop.ComposeStartupHost")
 
 /** Starts Compose before the local Spring server and keeps the splash responsive during startup. */
-fun runVisualAgentComposeApplication() {
+fun runDannyComposeApplication() {
     AppIdentity.configureProcessProperties()
     val shutdownCoordinator = DesktopShutdownCoordinator()
     val renderLog = StartupRenderLog()
@@ -82,7 +82,10 @@ private fun ComposeStartupHost(
             val legacyDecision =
                 withContext(Dispatchers.IO) {
                     ClientConfigPathResolver.migrateDefaultConfig()
-                    legacyProfile.inspect(System.getProperty(DesktopServerEndpointSelector.REMOTE_ENDPOINT_PROPERTY))
+                    legacyProfile.inspect(
+                        System.getProperty(DesktopServerEndpointSelector.REMOTE_ENDPOINT_PROPERTY)
+                            ?: System.getProperty("visualagent.server.remote-endpoint"),
+                    )
                 }
             when (legacyDecision) {
                 LegacyProfileDecision.Local -> Unit
@@ -94,7 +97,7 @@ private fun ComposeStartupHost(
                     legacyConfirmation = legacyDecision
                     startupStatus =
                         StartupStatus.failed(
-                            "Your previous Visual Agent workspace was remote. Its data stays on that server. " +
+                            "Your previous workspace was remote. Its data stays on that server. " +
                                 "Continue only if you want to open this computer's separate local workspace.",
                         )
                     return@LaunchedEffect
@@ -288,7 +291,7 @@ internal suspend fun closeApplication(
     windowState: androidx.compose.ui.window.WindowState,
     exitApplication: () -> Unit,
     shutdownCoordinator: DesktopShutdownCoordinator = DesktopShutdownCoordinator(),
-    layoutPersistence: de.heckenmann.visualagent.ui.application.WorkspaceLayoutPersistenceCoordinator? = null,
+    layoutPersistence: de.heckenmann.danny.ui.application.WorkspaceLayoutPersistenceCoordinator? = null,
 ) {
     if (!shutdownCoordinator.requestExit()) return
     try {

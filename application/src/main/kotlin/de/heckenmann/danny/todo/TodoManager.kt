@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
-import de.heckenmann.visualagent.knowledge.TodoStore
+import de.heckenmann.danny.knowledge.TodoStore
 import java.util.UUID
 
 /**
@@ -87,10 +87,10 @@ class TodoManager(
     fun addIfAbsent(
         description: String,
         assignedAgentId: String?,
-        contract: de.heckenmann.visualagent.task.TaskContract? = null,
-    ): de.heckenmann.visualagent.knowledge.TodoCreation {
+        contract: de.heckenmann.danny.task.TaskContract? = null,
+    ): de.heckenmann.danny.knowledge.TodoCreation {
         require(description.isNotBlank()) { "Todo description must not be blank" }
-        contract?.let(de.heckenmann.visualagent.task.TaskContractCodec::validate)
+        contract?.let(de.heckenmann.danny.task.TaskContractCodec::validate)
         val creation =
             todoStore.createTodoIfAbsent(
                 Todo(
@@ -124,7 +124,7 @@ class TodoManager(
         val effectiveContract = if (command.replaceContract) command.contract else original.contract
         val requiresVerification = original.contract != null || effectiveContract != null
         if (command.status == TodoStatus.COMPLETED && requiresVerification && original.status != TodoStatus.COMPLETED) return false
-        if (command.replaceContract) command.contract?.let(de.heckenmann.visualagent.task.TaskContractCodec::validate)
+        if (command.replaceContract) command.contract?.let(de.heckenmann.danny.task.TaskContractCodec::validate)
         val invalidatesAcceptance =
             command.replaceContract ||
                 (command.description != null && command.description != original.description)

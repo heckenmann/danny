@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas.svg
+package de.heckenmann.danny.canvas.svg
 
-import de.heckenmann.visualagent.canvas.CanvasPoint
+import de.heckenmann.danny.canvas.CanvasPoint
 
 /** Enforces one point limit across every subpath generated from an SVG path. */
 internal class SvgPathPointBudget {

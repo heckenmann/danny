@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
+import de.heckenmann.danny.protocol.ProjectMetadata
 import net.harawata.appdirs.impl.UnixAppDirs
 import org.h2.jdbcx.JdbcDataSource
 import org.junit.jupiter.api.io.TempDir
@@ -22,43 +23,43 @@ class ServerDataPathResolverTest {
     fun `explicit database path has precedence over server data root`() {
         val environment =
             MockEnvironment()
-                .withProperty("visual-agent.db.path", "/tmp/explicit/agent.db")
-                .withProperty("visual-agent.server.data-root", "/tmp/server-root")
+                .withProperty("danny.db.path", "/tmp/explicit/agent.db")
+                .withProperty("danny.server.data-root", "/tmp/server-root")
 
         assertEquals("/tmp/explicit/agent.db", ServerDataPathResolver.databasePath(environment))
     }
 
     @Test
     fun `explicit database path resolves its parent as the server data root`() {
-        val environment = MockEnvironment().withProperty("visual-agent.db.path", "/tmp/explicit/agent.db")
+        val environment = MockEnvironment().withProperty("danny.db.path", "/tmp/explicit/agent.db")
 
         assertEquals(Path.of("/tmp/explicit"), ServerDataPathResolver.serverDataRoot(environment))
     }
 
     @Test
     fun `configured server data root is exposed independently from database naming`() {
-        val serverRoot = Files.createTempDirectory("visual-agent-server-root")
-        val environment = MockEnvironment().withProperty("visual-agent.server.data-root", serverRoot.toString())
+        val serverRoot = Files.createTempDirectory("danny-server-root")
+        val environment = MockEnvironment().withProperty("danny.server.data-root", serverRoot.toString())
 
         assertEquals(serverRoot, ServerDataPathResolver.serverDataRoot(environment))
     }
 
     @Test
     fun `server data root determines database file when no database override exists`() {
-        val serverRoot = Files.createTempDirectory("visual-agent-server-root")
-        val environment = MockEnvironment().withProperty("visual-agent.server.data-root", serverRoot.toString())
+        val serverRoot = Files.createTempDirectory("danny-server-root")
+        val environment = MockEnvironment().withProperty("danny.server.data-root", serverRoot.toString())
 
-        assertEquals(serverRoot.resolve("visual-agent.db").toString(), ServerDataPathResolver.databasePath(environment))
+        assertEquals(serverRoot.resolve("danny.db").toString(), ServerDataPathResolver.databasePath(environment))
     }
 
     @Test
     fun `relative explicit paths are rejected instead of becoming CWD dependent`() {
         assertFailsWith<IllegalArgumentException> {
-            ServerDataPathResolver.databasePath(MockEnvironment().withProperty("visual-agent.db.path", "data/agent.db"))
+            ServerDataPathResolver.databasePath(MockEnvironment().withProperty("danny.db.path", "data/agent.db"))
         }
         assertFailsWith<IllegalArgumentException> {
             ServerDataPathResolver.databasePath(
-                MockEnvironment().withProperty("visual-agent.server.data-root", "data/server"),
+                MockEnvironment().withProperty("danny.server.data-root", "data/server"),
             )
         }
     }
@@ -68,7 +69,7 @@ class ServerDataPathResolverTest {
         assertEquals(
             "jdbc:h2:mem:test",
             ServerDataPathResolver.databasePath(
-                MockEnvironment().withProperty("visual-agent.db.path", "jdbc:h2:mem:test"),
+                MockEnvironment().withProperty("danny.db.path", "jdbc:h2:mem:test"),
             ),
         )
     }
@@ -83,11 +84,11 @@ class ServerDataPathResolverTest {
 
     @Test
     fun `linux appdirs honors XDG data home`() {
-        val xdgDataHome = Files.createTempDirectory("visual-agent-xdg-data")
+        val xdgDataHome = Files.createTempDirectory("danny-xdg-data")
         val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to xdgDataHome.toString(), "HOME" to "/unused"))
 
         assertEquals(
-            xdgDataHome.resolve("Danny/server").toAbsolutePath().normalize(),
+            xdgDataHome.resolve("${ProjectMetadata.PROFILE_NAME}/server").toAbsolutePath().normalize(),
             ServerDataPathResolver.defaultServerDataRoot(appDirs),
         )
     }
@@ -98,7 +99,7 @@ class ServerDataPathResolverTest {
         val home = Path.of(System.getProperty("user.home"))
 
         assertEquals(
-            home.resolve(".local/share/Danny/server").toAbsolutePath().normalize(),
+            home.resolve(".local/share/${ProjectMetadata.PROFILE_NAME}/server").toAbsolutePath().normalize(),
             ServerDataPathResolver.defaultServerDataRoot(appDirs),
         )
     }
@@ -106,7 +107,7 @@ class ServerDataPathResolverTest {
     @Test
     fun `resolving first startup migrates a real H2 profile without recopying on restart`() {
         val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to isolatedData.toString()))
-        val oldRoot = Files.createDirectories(isolatedData.resolve("Visual Agent/server"))
+        val oldRoot = Files.createDirectories(isolatedData.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}/server"))
         val oldDb = oldRoot.resolve("visual-agent.db")
         sampleDatabase(oldDb).connection.use { connection ->
             connection.createStatement().use { statement ->
@@ -117,25 +118,25 @@ class ServerDataPathResolverTest {
 
         val env = MockEnvironment()
         val current = Path.of(ServerDataPathResolver.databasePath(env, appDirs))
-        assertEquals(isolatedData.resolve("Danny/server/visual-agent.db"), current)
+        assertEquals(isolatedData.resolve("${ProjectMetadata.PROFILE_NAME}/server/danny.db"), current)
         assertEquals("legacy", readValue(current))
         sampleDatabase(current).connection.use { connection ->
             connection.createStatement().use { it.executeUpdate("UPDATE sample SET value_text = 'Danny'") }
         }
         assertEquals(current.toString(), ServerDataPathResolver.databasePath(env, appDirs))
-        assertEquals("Danny", readValue(current))
+        assertEquals(ProjectMetadata.PROFILE_NAME, readValue(current))
         assertEquals("legacy", readValue(oldDb))
     }
 
     @Test
     fun `explicit server root does not migrate a legacy default profile`() {
         val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to isolatedData.toString()))
-        Files.createDirectories(isolatedData.resolve("Visual Agent/server"))
+        Files.createDirectories(isolatedData.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}/server"))
         val override = isolatedData.resolve("custom")
-        val env = MockEnvironment().withProperty("visual-agent.server.data-root", override.toString())
+        val env = MockEnvironment().withProperty("danny.server.data-root", override.toString())
 
-        assertEquals(override.resolve("visual-agent.db").toString(), ServerDataPathResolver.databasePath(env, appDirs))
-        assertFalse(Files.exists(isolatedData.resolve("Danny")))
+        assertEquals(override.resolve("danny.db").toString(), ServerDataPathResolver.databasePath(env, appDirs))
+        assertFalse(Files.exists(isolatedData.resolve(ProjectMetadata.PROFILE_NAME)))
     }
 
     private fun sampleDatabase(path: Path): JdbcDataSource {
@@ -161,7 +162,12 @@ class ServerDataPathResolverTest {
         val appDirs = UnixAppDirs(mapOf("XDG_DATA_HOME" to data.toString(), "XDG_CONFIG_HOME" to config.toString()))
 
         assertEquals(
-            setOf(data.resolve("Danny"), data.resolve("Visual Agent"), config.resolve("Danny"), config.resolve("Visual Agent")),
+            setOf(
+                data.resolve(ProjectMetadata.PROFILE_NAME),
+                data.resolve(ProjectMetadata.LEGACY_PROFILE_NAME),
+                config.resolve(ProjectMetadata.PROFILE_NAME),
+                config.resolve(ProjectMetadata.LEGACY_PROFILE_NAME),
+            ),
             ServerDataPathResolver.protectedDefaultProfileRoots(appDirs),
         )
     }
@@ -169,16 +175,16 @@ class ServerDataPathResolverTest {
     @Test
     fun `windows appdirs root gets a dedicated server namespace`() {
         assertEquals(
-            Path.of("/windows/local/Visual Agent/server").toAbsolutePath().normalize(),
-            ServerDataPathResolver.serverDataRoot("/windows/local/Visual Agent"),
+            Path.of("/windows/local/${ProjectMetadata.LEGACY_PROFILE_NAME}/server").toAbsolutePath().normalize(),
+            ServerDataPathResolver.serverDataRoot("/windows/local/${ProjectMetadata.LEGACY_PROFILE_NAME}"),
         )
     }
 
     @Test
     fun `macos appdirs root gets a dedicated server namespace`() {
         assertEquals(
-            Path.of("/Users/alice/Library/Application Support/Visual Agent/server").toAbsolutePath().normalize(),
-            ServerDataPathResolver.serverDataRoot("/Users/alice/Library/Application Support/Visual Agent"),
+            Path.of("/Users/alice/Library/Application Support/${ProjectMetadata.LEGACY_PROFILE_NAME}/server").toAbsolutePath().normalize(),
+            ServerDataPathResolver.serverDataRoot("/Users/alice/Library/Application Support/${ProjectMetadata.LEGACY_PROFILE_NAME}"),
         )
     }
 
@@ -187,7 +193,7 @@ class ServerDataPathResolverTest {
         val legacyPath =
             Path
                 .of(System.getProperty("user.dir"))
-                .resolve("data/visual-agent.db")
+                .resolve("data/danny.db")
                 .toAbsolutePath()
                 .normalize()
 

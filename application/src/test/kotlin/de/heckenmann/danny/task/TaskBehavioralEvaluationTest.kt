@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
-import de.heckenmann.visualagent.agent.AgentConfig
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.VisualAgentTool
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.success
-import de.heckenmann.visualagent.orchestration.CoordinatorFixture
-import de.heckenmann.visualagent.orchestration.buildFixture
-import de.heckenmann.visualagent.testsupport.DatabaseTest
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.AgentConfig
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.tools.DannyTool
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.success
+import de.heckenmann.danny.orchestration.CoordinatorFixture
+import de.heckenmann.danny.orchestration.buildFixture
+import de.heckenmann.danny.testsupport.DatabaseTest
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
@@ -88,10 +88,10 @@ class TaskBehavioralEvaluationTest {
                     )
                 val handoff = WorkerHandoff("Produced answer", case.outcome, listOf(TaskArtifact("answer", "results/answer.txt")))
                 val tool =
-                    object : VisualAgentTool {
+                    object : DannyTool {
                         override val definition =
-                            de.heckenmann.visualagent.agent.tools.api.ToolDefinition(
-                                de.heckenmann.visualagent.agent.tools.api
+                            de.heckenmann.danny.agent.tools.api.ToolDefinition(
+                                de.heckenmann.danny.agent.tools.api
                                     .ToolId("workspace:file"),
                                 "workspace_file",
                                 "Corpus writer",
@@ -172,7 +172,7 @@ class TaskBehavioralEvaluationTest {
                             put("scenario", kotlinx.serialization.json.JsonPrimitive(case.id))
                             put(
                                 "label",
-                                kotlinx.serialization.json.JsonPrimitive(System.getProperty("visualagent.taskEval.label", "candidate")),
+                                kotlinx.serialization.json.JsonPrimitive(System.getProperty("danny.taskEval.label", "candidate")),
                             )
                             put("promptVersion", kotlinx.serialization.json.JsonPrimitive(TaskPrompts.WORKER_VERSION))
                             put("model", kotlinx.serialization.json.JsonPrimitive("scripted-test-provider"))

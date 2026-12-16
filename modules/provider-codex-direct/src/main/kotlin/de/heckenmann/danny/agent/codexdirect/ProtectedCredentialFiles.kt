@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS

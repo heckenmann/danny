@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -7,19 +7,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 internal fun LazyListScope.conversationTimeline(
     items: List<ConversationTimelineItem>,
@@ -30,7 +30,7 @@ internal fun LazyListScope.conversationTimeline(
     onEditMessage: (String?) -> Unit,
     sendContent: (String) -> Unit,
     inlineComposer: @Composable () -> Unit = {},
-    onOpenTodoResponse: (TodoItem, de.heckenmann.visualagent.ui.todo.TodoResponseState) -> Unit = { _, _ -> },
+    onOpenTodoResponse: (TodoItem, de.heckenmann.danny.ui.todo.TodoResponseState) -> Unit = { _, _ -> },
     shouldAnimateEntry: (String?) -> Boolean = { false },
     onMessageEntryRendered: (String?) -> Unit = {},
 ) {
@@ -138,8 +138,8 @@ internal fun LazyListScope.conversationMessageList(
     requestActive: Boolean = inFlight.state.value.totalActive > 0,
     todos: List<TodoItem> = emptyList(),
     deletedTodoSnapshots: Map<String, TodoItem> = emptyMap(),
-    todoResponses: Map<String, de.heckenmann.visualagent.ui.todo.TodoResponseState> = emptyMap(),
-    onOpenTodoResponse: (TodoItem, de.heckenmann.visualagent.ui.todo.TodoResponseState) -> Unit = { _, _ -> },
+    todoResponses: Map<String, de.heckenmann.danny.ui.todo.TodoResponseState> = emptyMap(),
+    onOpenTodoResponse: (TodoItem, de.heckenmann.danny.ui.todo.TodoResponseState) -> Unit = { _, _ -> },
     pendingUserEntryId: String? = null,
     streamingEntryId: String? = null,
 ) {

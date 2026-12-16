@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.noticeSha256
-import de.heckenmann.visualagent.release.text
+import de.heckenmann.danny.release.noticeSha256
+import de.heckenmann.danny.release.text
 import kotlinx.serialization.json.jsonObject
 import org.apache.commons.compress.archivers.zip.ZipFile
 import org.junit.jupiter.api.Test

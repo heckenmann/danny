@@ -1,28 +1,28 @@
-package de.heckenmann.visualagent.testsupport
+package de.heckenmann.danny.testsupport
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.config.SubAgentToolConfig
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.knowledge.DirectoryGrantStore
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.knowledge.Memory
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.PersistedSubAgent
-import de.heckenmann.visualagent.knowledge.PersistenceStores
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.knowledge.SkillStore
-import de.heckenmann.visualagent.knowledge.SubAgentConfigStore
-import de.heckenmann.visualagent.knowledge.SubAgentStore
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.config.SubAgentToolConfig
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.knowledge.DirectoryGrantStore
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.knowledge.Memory
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.PersistedSubAgent
+import de.heckenmann.danny.knowledge.PersistenceStores
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.SkillStore
+import de.heckenmann.danny.knowledge.SubAgentConfigStore
+import de.heckenmann.danny.knowledge.SubAgentStore
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoEventBus
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.builder.SpringApplicationBuilder
@@ -46,7 +46,7 @@ object KnowledgeDbTestFactory {
         val context =
             SpringApplicationBuilder(PersistenceTestApplication::class.java)
                 .properties(
-                    "visual-agent.db.path=${isolatedDatabasePath(dbPath)}",
+                    "danny.db.path=${isolatedDatabasePath(dbPath)}",
                     "spring.main.web-application-type=none",
                     "spring.main.banner-mode=off",
                 ).run()
@@ -121,7 +121,7 @@ class TestPersistence internal constructor(
         turnOrder: Int?,
         assistantToolTurn: Boolean,
         conversationRequestId: String?,
-        providerReplay: de.heckenmann.visualagent.agent.ProviderReplayState?,
+        providerReplay: de.heckenmann.danny.agent.ProviderReplayState?,
     ): String =
         conversationStore.saveConversationMessage(
             id,
@@ -289,5 +289,5 @@ class TestPersistence internal constructor(
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@ComponentScan("de.heckenmann.visualagent.knowledge")
+@ComponentScan("de.heckenmann.danny.knowledge")
 internal class PersistenceTestApplication

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace
+package de.heckenmann.danny.ui.workspace
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -10,9 +10,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.AgentExecutionSnapshot
-import de.heckenmann.visualagent.protocol.LifecycleState
-import de.heckenmann.visualagent.ui.application.ComposePanelServices
+import de.heckenmann.danny.protocol.AgentExecutionSnapshot
+import de.heckenmann.danny.protocol.LifecycleState
+import de.heckenmann.danny.ui.application.ComposePanelServices
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Rule

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -21,8 +21,8 @@ import kotlin.test.assertTrue
  * This test is opt-in because it requires a running Ollama daemon and the
  * `gemma4:e2b` model to be present locally.
  */
-@SpringBootTest(properties = ["visual-agent.ui.enabled=false", "visual-agent.db.path=jdbc:h2:mem:test"])
-@EnabledIfSystemProperty(named = "visualagent.ollama.smoke", matches = "true")
+@SpringBootTest(properties = ["danny.ui.enabled=false", "danny.db.path=jdbc:h2:mem:test"])
+@EnabledIfSystemProperty(named = "danny.ollama.smoke", matches = "true")
 class OllamaGemmaToolSmokeTest {
     @Autowired
     private lateinit var llmProvider: LLMProvider

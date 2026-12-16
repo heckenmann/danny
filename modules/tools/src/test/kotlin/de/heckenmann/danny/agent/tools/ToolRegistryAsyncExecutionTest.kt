@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -61,7 +61,7 @@ class ToolRegistryAsyncExecutionTest {
     private class SlowTool(
         id: String,
         private val release: CountDownLatch,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val definition =
             ToolDefinition(
                 id = ToolId(id),
@@ -81,7 +81,7 @@ class ToolRegistryAsyncExecutionTest {
 
     private class ManagedTool(
         id: String,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val managesExecution: Boolean = true
         override val definition =
             ToolDefinition(

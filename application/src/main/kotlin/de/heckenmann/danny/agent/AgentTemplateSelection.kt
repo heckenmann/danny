@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
-import de.heckenmann.visualagent.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgent
 
 /** Preserves stored template selection and the existing explicit-tool fallback. */
 internal fun AgentToolConfigService.resolveTemplateName(agent: SubAgent): String {

@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.todo.TodoManager
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.reactor.awaitSingle
@@ -81,7 +81,7 @@ class AutonomousTaskPlannerTest {
                     name = "Analyst",
                     role = "Analysis",
                     config =
-                        de.heckenmann.visualagent.agent
+                        de.heckenmann.danny.agent
                             .AgentConfig(templateName = "analyst"),
                 )
             val provider = mockk<LLMProvider>()

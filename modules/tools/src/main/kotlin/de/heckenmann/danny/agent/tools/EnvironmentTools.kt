@@ -1,27 +1,28 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsUpdate
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolSettingsPort
+import de.heckenmann.danny.agent.tools.api.ToolSettingsUpdate
+import de.heckenmann.danny.branding.APP_NAME
 import java.net.URI
 
 /** Tool that exposes safe application/session settings to the model. */
 @AgentTool
 class SettingsTool(
     private val settings: ToolSettingsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("ui"),
             name = ToolId("ui").toFunctionName(),
             description =
-                "Read or update Visual Agent UI settings. Actions: get, set. " +
+                "Read or update $APP_NAME UI settings. Actions: get, set. " +
                     "Input: {\"action\":\"get|set\",\"fontSize\":14,\"uiScalePercent\":125,\"provider\":\"ollama\"," +
                     "\"model\":\"llama3\"}. " +
                     "Font size range: 10-24. API keys are reported as configured/not configured only.",
@@ -73,7 +74,7 @@ class SettingsTool(
 class ContextTool(
     private val settings: ToolSettingsPort,
     private val runtimeDiagnostics: RuntimeDiagnosticsProvider,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("context"),

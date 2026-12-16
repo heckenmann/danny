@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -38,8 +38,8 @@ internal class RuntimeLegalFixture(
         write(
             "build.gradle.kts",
             """
-            import de.heckenmann.visualagent.gradle.PrepareRuntimeLegalMaterials
-            import de.heckenmann.visualagent.gradle.verifyPackagedRuntimeLegalMaterials
+            import de.heckenmann.danny.gradle.PrepareRuntimeLegalMaterials
+            import de.heckenmann.danny.gradle.verifyPackagedRuntimeLegalMaterials
             buildscript { dependencies { classpath(files("$logic")) } }
             tasks.register<PrepareRuntimeLegalMaterials>("prepareRuntimeLegalMaterials") {
                 jdkHome.set(layout.projectDirectory.dir("fixture-jdk"))

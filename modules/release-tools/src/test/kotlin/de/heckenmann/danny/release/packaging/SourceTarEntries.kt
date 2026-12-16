@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.CompressorStreamFactory

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service

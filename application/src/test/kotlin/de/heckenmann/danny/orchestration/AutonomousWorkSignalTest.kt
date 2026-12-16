@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
 import reactor.test.StepVerifier
 import kotlin.test.Test

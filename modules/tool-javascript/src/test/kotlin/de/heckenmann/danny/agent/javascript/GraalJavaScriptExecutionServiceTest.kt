@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.VisualAgentTool
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.tools.DannyTool
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.AfterEach
 import java.util.concurrent.CountDownLatch
@@ -376,7 +376,7 @@ class GraalJavaScriptExecutionServiceTest {
             ),
         )
 
-    private class EchoTool : VisualAgentTool {
+    private class EchoTool : DannyTool {
         override val definition =
             ToolDefinition(
                 ToolId("test:echo"),
@@ -397,7 +397,7 @@ class GraalJavaScriptExecutionServiceTest {
             )
     }
 
-    private class NumbersTool : VisualAgentTool {
+    private class NumbersTool : DannyTool {
         override val definition =
             ToolDefinition(
                 ToolId("test:numbers"),
@@ -418,7 +418,7 @@ class GraalJavaScriptExecutionServiceTest {
             )
     }
 
-    private class SlowTool : VisualAgentTool {
+    private class SlowTool : DannyTool {
         override val definition =
             ToolDefinition(
                 ToolId("test:slow"),

@@ -1,20 +1,20 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ClientDataRequester
-import de.heckenmann.visualagent.agent.tools.ProcessInventoryRequest
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.protocol.ClientDataRequestPort
-import de.heckenmann.visualagent.protocol.ClientProcessEntry
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryRequest
-import de.heckenmann.visualagent.protocol.ClientProcessInventorySnapshot
-import de.heckenmann.visualagent.protocol.ClientRuntimeSnapshot
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ClientDataRequester
+import de.heckenmann.danny.agent.tools.ProcessInventoryRequest
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.ClientDataRequestPort
+import de.heckenmann.danny.protocol.ClientProcessEntry
+import de.heckenmann.danny.protocol.ClientProcessInventoryRequest
+import de.heckenmann.danny.protocol.ClientProcessInventorySnapshot
+import de.heckenmann.danny.protocol.ClientRuntimeSnapshot
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class ClientDiagnosticsRequestTest {
     @Test
     fun `client diagnostics are collected only after a server tool requests them`() =

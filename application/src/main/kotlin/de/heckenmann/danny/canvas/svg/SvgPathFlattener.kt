@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas.svg
+package de.heckenmann.danny.canvas.svg
 
-import de.heckenmann.visualagent.canvas.CanvasPoint
+import de.heckenmann.danny.canvas.CanvasPoint
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil

@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxExecution
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.agent.tools.TerminalSandboxExecution
+import de.heckenmann.danny.knowledge.PreferenceStore
 import org.springframework.stereotype.Service
 
 /**

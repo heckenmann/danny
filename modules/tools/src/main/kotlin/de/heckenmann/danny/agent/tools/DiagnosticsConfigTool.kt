@@ -1,9 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerConfigurationDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ServerConfigurationDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -14,13 +15,13 @@ import kotlinx.serialization.json.putJsonObject
 @AgentTool
 class DiagnosticsConfigTool(
     private val configuration: ServerConfigurationDiagnosticsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Show sanitized effective Visual Agent server configuration and validate the active provider/model selection. " +
+                "Show sanitized effective $APP_NAME server configuration and validate the active provider/model selection. " +
                     "Capability output separates the baseline declaration, manual overrides and effective per-feature states. " +
                     "Secrets, local filesystem paths, endpoint paths, and user instructions are never returned. Input: {}.",
             input = emptyOpenToolInput,
@@ -37,7 +38,7 @@ class DiagnosticsConfigTool(
         val warnings = snapshot.warnings.distinct().sorted()
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 put("valid", warnings.isEmpty())
                 put("providerId", provider.providerId)
                 provider.adapter?.let { put("providerAdapter", it) }

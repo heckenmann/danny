@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.openai
+package de.heckenmann.danny.agent.openai
 
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
 import java.lang.reflect.Method
 
 /** Preserves provider response details while isolating error parsing from the chat client. */

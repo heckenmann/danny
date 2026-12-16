@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryDiagnosticsPort
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryRequest
-import de.heckenmann.visualagent.protocol.ClientRuntimeDiagnosticsPort
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamResult
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.ClientProcessInventoryDiagnosticsPort
+import de.heckenmann.danny.protocol.ClientProcessInventoryRequest
+import de.heckenmann.danny.protocol.ClientRuntimeDiagnosticsPort
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamResult
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
 
 /** Exposes request-scoped client data sources without collecting data during ordinary chats. */
 internal class ClientRuntimeConversationPort(
@@ -22,7 +22,7 @@ internal class ClientRuntimeConversationPort(
     ): ConversationStreamResult {
         val requester =
             /** Provides client data only when a server-side tool explicitly requests it. */
-            object : de.heckenmann.visualagent.protocol.ClientDataRequestPort {
+            object : de.heckenmann.danny.protocol.ClientDataRequestPort {
                 /** Requests the client runtime only when a server-side tool needs it. */
                 override fun requestRuntimeSnapshot() = runCatching { diagnostics.snapshot() }.getOrNull()
 

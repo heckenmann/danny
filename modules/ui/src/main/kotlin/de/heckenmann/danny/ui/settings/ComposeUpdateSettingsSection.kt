@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -19,18 +19,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.StagedUpdate
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.UpdateStatus
-import de.heckenmann.visualagent.ui.application.UpdatePresentationState
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.PanelCheckbox
-import de.heckenmann.visualagent.ui.components.PanelInfoBox
-import de.heckenmann.visualagent.ui.components.PanelSection
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.StagedUpdate
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.UpdateStatus
+import de.heckenmann.danny.ui.application.UpdatePresentationState
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.PanelCheckbox
+import de.heckenmann.danny.ui.components.PanelInfoBox
+import de.heckenmann.danny.ui.components.PanelSection
+import de.heckenmann.danny.ui.components.toUiErrorMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

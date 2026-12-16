@@ -1,21 +1,21 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelDetails
-import de.heckenmann.visualagent.agent.ProviderReplayCodec
-import de.heckenmann.visualagent.agent.ReactiveResponsesToolLoop
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.VisionSupport
-import de.heckenmann.visualagent.agent.openai.OpenAiPromptFactory
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProfiledProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.requireDirectCodexEndpoint
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelDetails
+import de.heckenmann.danny.agent.ProviderReplayCodec
+import de.heckenmann.danny.agent.ReactiveResponsesToolLoop
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.VisionSupport
+import de.heckenmann.danny.agent.openai.OpenAiPromptFactory
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProfiledProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.requireDirectCodexEndpoint
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.messages.UserMessage
 import org.springframework.ai.chat.prompt.Prompt
@@ -147,7 +147,7 @@ internal class CodexDirectProvider(
         val imageMessageIndex = prompt.instructions.indexOfLast { it is UserMessage }
         val messages =
             prompt.instructions.mapIndexed { index, message ->
-                val state = originals[message.metadata["visualAgent.sourceMessageId"]]?.providerReplay
+                val state = originals[message.metadata["danny.sourceMessageId"]]?.providerReplay
                 when {
                     message is AssistantMessage && state != null -> replays.restore(state, profile.id, model, message) ?: message
                     message is UserMessage && media != null && index == imageMessageIndex -> message.mutate().media(media).build()

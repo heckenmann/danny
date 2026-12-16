@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace.layout
+package de.heckenmann.danny.workspace.layout
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.PreferenceStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString

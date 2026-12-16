@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingError
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderUserFacingError
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerStreamingToolRoundTest {
     @Test
     fun `streaming keeps assistant tool rounds as separate stable messages`() =

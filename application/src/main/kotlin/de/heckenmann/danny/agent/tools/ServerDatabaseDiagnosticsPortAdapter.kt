@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnosticsPort
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Mono

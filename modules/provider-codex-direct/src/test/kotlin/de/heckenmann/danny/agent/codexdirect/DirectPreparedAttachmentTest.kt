@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.openai.core.jsonMapper
 import io.mockk.spyk

@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.testsupport.DatabaseTest
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.DatabaseTest
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -52,7 +52,7 @@ class SkillsToolTest {
     @Test
     fun `tool returns actionable failures and does not expose markdown in lifecycle input`() {
         val port =
-            object : de.heckenmann.visualagent.agent.tools.api.SkillToolPort {
+            object : de.heckenmann.danny.agent.tools.api.SkillToolPort {
                 override fun create(
                     title: String,
                     content: String,
@@ -61,7 +61,7 @@ class SkillsToolTest {
                 override fun search(
                     query: String,
                     limit: Int,
-                ) = emptyList<de.heckenmann.visualagent.agent.tools.api.ToolSkillSearchResult>()
+                ) = emptyList<de.heckenmann.danny.agent.tools.api.ToolSkillSearchResult>()
 
                 override fun read(
                     id: String,

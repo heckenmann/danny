@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.UpdateDownloadResult
-import de.heckenmann.visualagent.protocol.UpdateInstallResult
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.UpdateStatus
-import de.heckenmann.visualagent.protocol.v1.DesktopInstallRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopUpdateRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopUpdateServiceGrpc
+import de.heckenmann.danny.protocol.UpdateDownloadResult
+import de.heckenmann.danny.protocol.UpdateInstallResult
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.UpdateStatus
+import de.heckenmann.danny.protocol.v1.DesktopInstallRequest
+import de.heckenmann.danny.protocol.v1.DesktopUpdateRequest
+import de.heckenmann.danny.protocol.v1.DesktopUpdateServiceGrpc
 import io.grpc.Channel
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit

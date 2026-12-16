@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.smoke
+package de.heckenmann.danny.release.smoke
 
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
@@ -50,9 +50,9 @@ class SmokeWorkflowContractTest {
             }
         }
         val build = read("build.gradle.kts")
-        val conventions = read("build-logic/src/main/kotlin/visual-agent.test-conventions.gradle.kts")
+        val conventions = read("build-logic/src/main/kotlin/danny.test-conventions.gradle.kts")
         assertTrue(read("settings.gradle.kts").contains("includeBuild(\"build-logic\")"))
-        assertTrue(build.contains("pluginManager.apply(\"visual-agent.test-conventions\")"))
+        assertTrue(build.contains("pluginManager.apply(\"danny.test-conventions\")"))
         listOf(
             "tasks.withType<Test>().configureEach",
             "jvmArgs(\"-Djava.awt.headless=true\")",

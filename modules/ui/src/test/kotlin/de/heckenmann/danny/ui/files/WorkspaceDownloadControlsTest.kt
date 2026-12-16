@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -6,12 +6,12 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.WorkspaceDownload
-import de.heckenmann.visualagent.protocol.WorkspaceDownloadState
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.ui.CompletionIdlingResource
-import de.heckenmann.visualagent.ui.awaitCompletion
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.CompletionIdlingResource
+import de.heckenmann.danny.ui.awaitCompletion
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.model.DEFAULT_MAX_AGENT_TURNS
+import de.heckenmann.danny.model.DEFAULT_MAX_AGENT_TURNS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable

@@ -1,8 +1,8 @@
-# UC-0000133: Manage the Visual Agent Server Key Store
+# UC-0000133: Manage the Danny Server Key Store
 
 ## Goal
 
-Let an explicitly authorized main agent inspect public metadata in Visual Agent's application-owned key store and generate server or CA key pairs and certificates that Visual Agent can use without exposing private key material.
+Let an explicitly authorized main agent inspect public metadata in Danny's application-owned key store and generate server or CA key pairs and certificates that Danny can use without exposing private key material.
 
 ## Actors
 
@@ -11,7 +11,7 @@ Let an explicitly authorized main agent inspect public metadata in Visual Agent'
 
 ## Preconditions
 
-- The Visual Agent server is running and has a writable server data root.
+- The Danny server is running and has a writable server data root.
 - The `security:keystore` tool has been explicitly enabled by the user. It is disabled by default and is never offered to sub-agents.
 - Key and certificate algorithms, SAN values, validity intervals, and aliases satisfy the server's constrained policy.
 
@@ -22,7 +22,7 @@ Let an explicitly authorized main agent inspect public metadata in Visual Agent'
 3. To generate a server credential, it supplies a CA signing alias, subject, DNS/IP SANs, and bounded validity period through `generateCertificate` with `certificateAuthority=false`.
 4. The server generates the key pair and signed certificate with the JDK `keytool` utility and stores them in the managed PKCS#12 key store.
 5. The private key remains encrypted at rest and is available to the server TLS configuration without being returned through tools.
-6. Configure `visualagent.server.tls.key-store-alias` to select the generated alias for the optional loopback-network gRPC endpoint. If PEM certificate properties are configured, they continue to take precedence for compatibility.
+6. Configure `danny.server.tls.key-store-alias` to select the generated alias for the optional loopback-network gRPC endpoint. If PEM certificate properties are configured, they continue to take precedence for compatibility.
 7. Restart the server so the loopback-network gRPC listener loads the selected key and certificate.
 8. The server audit log records each mutation's operation, store, validated alias, certificate fingerprint when available, and outcome.
 
@@ -42,10 +42,10 @@ This use case covers server identity material and its use by the optional gRPC l
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.ServerKeyStoreTool`
-- `de.heckenmann.visualagent.agent.tools.ServerTlsMaterialPort`
-- `de.heckenmann.visualagent.security.ManagedTlsMaterialService`
-- `de.heckenmann.visualagent.server.VisualAgentGrpcServer`
+- `de.heckenmann.danny.agent.tools.ServerKeyStoreTool`
+- `de.heckenmann.danny.agent.tools.ServerTlsMaterialPort`
+- `de.heckenmann.danny.security.ManagedTlsMaterialService`
+- `de.heckenmann.danny.server.DannyGrpcServer`
 
 ## Acceptance Criteria
 

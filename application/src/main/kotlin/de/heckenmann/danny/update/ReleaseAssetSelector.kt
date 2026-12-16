@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
 /** Asset selection result for one operating-system and package preference. */
 internal data class ReleaseAssetSelection(
@@ -14,17 +14,16 @@ internal object ReleaseAssetSelector {
         packageType: String?,
         assets: List<GitHubReleaseAsset>,
     ): ReleaseAssetSelection {
-        val expectedNames = expectedNames(osName, architecture, packageType)
+        val expectedSuffixes = expectedSuffixes(osName, architecture, packageType)
         val assetsByName = assets.associateBy(GitHubReleaseAsset::name)
         val matching =
-            expectedNames.mapNotNull { legacyName ->
-                val dannyName = legacyName.replaceFirst("visual-agent-", "danny-")
-                assetsByName[dannyName] ?: assetsByName[legacyName]
+            expectedSuffixes.mapNotNull { suffix ->
+                assetsByName["danny-$suffix"] ?: assetsByName["visual-agent-$suffix"]
             }
         return ReleaseAssetSelection(matching.singleOrNull(), matching)
     }
 
-    private fun expectedNames(
+    private fun expectedSuffixes(
         osName: String,
         architecture: String,
         packageType: String?,
@@ -42,9 +41,9 @@ internal object ReleaseAssetSelector {
 
     private fun windowsNames(packageType: String?): List<String> =
         when (packageType) {
-            null -> listOf("visual-agent-windows.msi", "visual-agent-windows-x64-jar.jar")
-            "windows-msi" -> listOf("visual-agent-windows.msi")
-            "windows-jar", "platform-jar" -> listOf("visual-agent-windows-x64-jar.jar")
+            null -> listOf("windows.msi", "windows-x64-jar.jar")
+            "windows-msi" -> listOf("windows.msi")
+            "windows-jar", "platform-jar" -> listOf("windows-x64-jar.jar")
             else -> throw IllegalArgumentException("Unsupported Windows package type: $packageType")
         }
 
@@ -54,19 +53,19 @@ internal object ReleaseAssetSelector {
     ): List<String> {
         val suffix = if (architecture == "arm64") "arm64" else "x64"
         return when (packageType) {
-            null, "macos-dmg" -> listOf("visual-agent-macos-$suffix.dmg")
-            "macos-jar", "platform-jar" -> listOf("visual-agent-macos-$suffix-jar.jar")
+            null, "macos-dmg" -> listOf("macos-$suffix.dmg")
+            "macos-jar", "platform-jar" -> listOf("macos-$suffix-jar.jar")
             else -> throw IllegalArgumentException("Unsupported macOS package type: $packageType")
         }
     }
 
     private fun linuxNames(packageType: String?): List<String> =
         when (packageType) {
-            null -> listOf("visual-agent-linux-deb.deb", "visual-agent-linux-rpm.rpm", "visual-agent-linux-appimage.AppImage")
-            "linux-deb" -> listOf("visual-agent-linux-deb.deb")
-            "linux-rpm" -> listOf("visual-agent-linux-rpm.rpm")
-            "linux-appimage" -> listOf("visual-agent-linux-appimage.AppImage")
-            "linux-jar", "platform-jar" -> listOf("visual-agent-linux-x64-jar.jar")
+            null -> listOf("linux-deb.deb", "linux-rpm.rpm", "linux-appimage.AppImage")
+            "linux-deb" -> listOf("linux-deb.deb")
+            "linux-rpm" -> listOf("linux-rpm.rpm")
+            "linux-appimage" -> listOf("linux-appimage.AppImage")
+            "linux-jar", "platform-jar" -> listOf("linux-x64-jar.jar")
             else -> throw IllegalArgumentException("Unsupported Linux package type: $packageType")
         }
 

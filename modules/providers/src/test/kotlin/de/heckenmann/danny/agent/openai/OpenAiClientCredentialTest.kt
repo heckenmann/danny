@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.openai
+package de.heckenmann.danny.agent.openai
 
-import de.heckenmann.visualagent.agent.TestProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.TestToolRegistry
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.TestProviderRuntimeConfig
+import de.heckenmann.danny.agent.TestToolRegistry
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import io.mockk.mockk
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.test.runTest

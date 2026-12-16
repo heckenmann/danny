@@ -109,7 +109,7 @@ OpenAI model details are intentionally minimal because OpenAI-compatible model-l
 
 ## Tool Calling
 
-Tools are defined through app-level `ToolDefinition` and executed through `VisualAgentTool`.
+Tools are defined through app-level `ToolDefinition` and executed through `DannyTool`.
 
 `ToolRegistry`:
 - filters by allowed `ToolId`s per request
@@ -119,7 +119,7 @@ Tools are defined through app-level `ToolDefinition` and executed through `Visua
 - enforces default per-call timeout from `AppConfig.timeoutSeconds`
 - supports per-call timeout override via tool input: `{"timeoutSeconds": N}`
 - supports async execution via tool input: `{"async": true}` (returns immediate scheduled result; `FINISHED` event follows later)
-- lets `VisualAgentTool.managesExecution = true` opt out of the generic async/timeout wrapper; the sub-agent execution tools (`AgentStartTool`, `AgentMessageTool`) use this to call `AgentManager.runAgentJob` / `enqueueAgentJob` directly
+- lets `DannyTool.managesExecution = true` opt out of the generic async/timeout wrapper; the sub-agent execution tools (`AgentStartTool`, `AgentMessageTool`) use this to call `AgentManager.runAgentJob` / `enqueueAgentJob` directly
 
 For main-agent calls, the tool-calling loop persists each provider assistant
 turn before its calls execute. Tool lifecycle events update stable child rows
@@ -154,7 +154,7 @@ permission policy.
 | `diagnostics:health` | `get` | Aggregates database, provider, and effective-configuration status with stable non-sensitive reason codes; main-agent only. |
 | `diagnostics:connectors` | `get` | Reports connector diagnostic availability; currently returns `not_available` until issue #52 implements the connector framework; main-agent only. |
 | `diagnostics:logs` | `search` | Searches a bounded in-memory window of recent server Logback events with common secret redaction; main-agent only and disabled by default. It cannot read arbitrary files. |
-| `network:routes` | `get` | Reads bounded IPv4/IPv6 route tables from the Visual Agent server using fixed Linux, macOS, or Windows commands and returns normalized destinations, gateways, interfaces, default-route flags, and available metrics. |
+| `network:routes` | `get` | Reads bounded IPv4/IPv6 route tables from the Danny server using fixed Linux, macOS, or Windows commands and returns normalized destinations, gateways, interfaces, default-route flags, and available metrics. |
 
 ### Sub-agent role-based tool sets
 
@@ -189,9 +189,9 @@ role-based sets above and the global blocklist:
   `cancel`, `clear`, `assignToAgent`, `get-result`. `add` requires a
   valid `assignedAgentId`.
 - `context`: active provider/model and request metadata plus bounded OS/JVM, memory, and optional
-  physical-memory/CPU diagnostics for the Visual Agent server process. A separate desktop client's
+  physical-memory/CPU diagnostics for the Danny server process. A separate desktop client's
   JVM is not included; in embedded desktop mode the server may share the desktop process.
-- `system:time`: current Visual Agent server time in UTC and server-local time, with optional
+- `system:time`: current Danny server time in UTC and server-local time, with optional
   timezone conversion.
 - `network:dns`: resolve A/AAAA addresses from the server; defaults to the
   system resolver and optionally accepts a DNS server IP and port.
@@ -225,7 +225,7 @@ role-based sets above and the global blocklist:
 - `system:gc`: inspect bounded garbage-collection counts/times and memory-pool usage for the server
   JVM. Unsupported metrics are omitted; no heap dump is created.
 - `system:process`: report PID, start time, CPU time/load, JVM uptime, and JVM heap metrics for the
-  current Visual Agent server process only. It does not inspect other processes, command lines, or
+  current Danny server process only. It does not inspect other processes, command lines, or
   environment values.
 - `system:processes`: opt-in inventory of process IDs and operating-system-reported full command
   lines visible to the server account. Use `list` with `offset`/`pageSize` (maximum 100) to page
@@ -239,7 +239,7 @@ role-based sets above and the global blocklist:
   request-scoped channel is not persisted, but the completed tool result follows normal tool-call
   history persistence and can retain credentials from command arguments. This main-agent-only tool
   is globally disabled by default and returns all command values unfiltered and unredacted.
-- `system:env`: explicitly inspect values from the Visual Agent server process environment using
+- `system:env`: explicitly inspect values from the Danny server process environment using
   `list`, name-substring `search`, or exact-name `get`. Results include actual values without
   redaction, including secrets, and are returned only after the user enables this globally disabled
   tool and the agent calls it. List/search are paginated; `valueLimit` bounds each returned value,
@@ -356,7 +356,7 @@ Supported actions:
 - `analyzeImage`: requires `id` or `path` plus `prompt`; sends the image to the active provider vision path.
 
 Imported files are not injected into model context automatically. The model must request content explicitly through this tool.
-Saved canvas documents are regular managed workspace files with MIME type `application/vnd.visual-agent.canvas+xml`, so they can be listed, searched, hashed, renamed, deleted, read, and reopened like other workspace files.
+Saved canvas documents are regular managed workspace files with MIME type `application/vnd.danny.canvas+xml`, so they can be listed, searched, hashed, renamed, deleted, read, and reopened like other workspace files.
 
 ### Workspace Transfer Tools
 
@@ -379,7 +379,7 @@ Supported actions:
 - `show`: requires `id` or `file`; returns one use-case document.
 - `search`: requires `query`; searches IDs, titles, and document content.
 
-Use this tool when the user asks whether Visual Agent supports a function, where a button is documented, or how an implemented workflow is expected to behave.
+Use this tool when the user asks whether Danny supports a function, where a button is documented, or how an implemented workflow is expected to behave.
 
 ## Event Surfaces
 

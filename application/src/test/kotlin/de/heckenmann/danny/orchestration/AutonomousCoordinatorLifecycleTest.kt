@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.todo.TodoStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test

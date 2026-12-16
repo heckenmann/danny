@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.smoke
+package de.heckenmann.danny.release.smoke
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs

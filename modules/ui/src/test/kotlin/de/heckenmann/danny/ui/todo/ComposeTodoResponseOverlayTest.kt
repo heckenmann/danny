@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -9,8 +9,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.ui.components.ImmediateMarkdownComposeRule
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.ui.components.ImmediateMarkdownComposeRule
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertTrue

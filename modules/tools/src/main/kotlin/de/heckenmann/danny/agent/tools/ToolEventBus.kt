@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.model.ToolLiveState
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux
@@ -14,7 +14,7 @@ import java.time.Instant
  * @property toolId Tool identifier such as `workspace:file`
  * @property functionName Provider-safe function callback name
  * @property providerToolCallId Provider request-scoped call identity
- * @property requestId Visual Agent request identity
+ * @property requestId Danny request identity
  * @property round Zero-based tool-loop round
  * @property sequence Provider call position within its round
  * @property parentAssistantTurnId Stable assistant-turn identity that declared the call

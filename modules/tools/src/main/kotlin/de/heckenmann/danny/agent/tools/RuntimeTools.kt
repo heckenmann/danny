@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 @AgentTool
 class TerminalTool(
     private val launcher: TerminalSandboxLauncher? = null,
-) : LiveVisualAgentTool {
+) : LiveDannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("terminal"),
@@ -69,7 +69,7 @@ class TerminalTool(
         val exitCode =
             try {
                 reporter?.report(
-                    de.heckenmann.visualagent.model
+                    de.heckenmann.danny.model
                         .ToolLiveState("", 0, "Running command on $target"),
                 )
                 process.output.reader(StandardCharsets.UTF_8).use { reader ->
@@ -79,7 +79,7 @@ class TerminalTool(
                         if (output.length < 8000) output.append(chunk, 0, count.coerceAtMost(8000 - output.length))
                         recent.append(chunk, count)
                         reporter?.report(
-                            de.heckenmann.visualagent.model
+                            de.heckenmann.danny.model
                                 .ToolLiveState("", 0, "Running command", logs = recent.snapshot()),
                         )
                         count = reader.read(chunk)
@@ -104,7 +104,7 @@ class TerminalTool(
 
 /** Host role selected for a terminal invocation. */
 enum class TerminalHost {
-    /** The host running the Visual Agent server. */
+    /** The host running the Danny server. */
     SERVER,
 
     /** The desktop associated with the current request. */
@@ -152,7 +152,7 @@ interface TerminalSandboxExecution {
  * Use cases: UC-0000044.
  */
 @AgentTool
-class BrowserTool : VisualAgentTool {
+class BrowserTool : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("browser"),
@@ -174,7 +174,7 @@ class BrowserTool : VisualAgentTool {
  * Use cases: UC-0000044.
  */
 @AgentTool
-class SearchTool : VisualAgentTool {
+class SearchTool : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("search"),
@@ -196,7 +196,7 @@ class SearchTool : VisualAgentTool {
  * Use cases: UC-0000043.
  */
 @AgentTool
-class SleepTool : LiveVisualAgentTool {
+class SleepTool : LiveDannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("sleep"),
@@ -227,7 +227,7 @@ class SleepTool : LiveVisualAgentTool {
         reactor.core.publisher.Mono.defer {
             val seconds = (parseObject(inputJson).int("seconds") ?: sleepToolInput.default("seconds").toInt()).coerceIn(0, 300)
             reporter.report(
-                de.heckenmann.visualagent.model.ToolLiveState(
+                de.heckenmann.danny.model.ToolLiveState(
                     executionId = "",
                     revision = 0,
                     status = "Waiting",

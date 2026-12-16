@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoChangeType
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoChangeType
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoStatus
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import mu.KotlinLogging
@@ -112,7 +112,7 @@ internal fun startTodoChangeWatcher(
     token: CancellationToken,
     todoEventBus: TodoEventBus,
     executionTimelineSequence: Long = 0,
-    executionContract: de.heckenmann.visualagent.task.TaskContract? = null,
+    executionContract: de.heckenmann.danny.task.TaskContract? = null,
 ): AutoCloseable {
     return todoEventBus.addListener { change ->
         if (change.type == TodoChangeType.CLEARED) {

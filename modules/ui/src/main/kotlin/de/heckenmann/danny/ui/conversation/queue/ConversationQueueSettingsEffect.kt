@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.ui.conversation.queue
+package de.heckenmann.danny.ui.conversation.queue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.ui.conversation.*
 import kotlinx.coroutines.launch
 
 /** Applies live queue preferences without recreating the composer or discarding queued messages. */

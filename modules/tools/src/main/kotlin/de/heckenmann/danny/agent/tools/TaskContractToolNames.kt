@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskContractCodec
-import de.heckenmann.visualagent.task.mapToolNames
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskContractCodec
+import de.heckenmann.danny.task.mapToolNames
 import kotlinx.serialization.json.Json
 
 /** Registry-backed boundary between model function names and persisted task tool identities. */

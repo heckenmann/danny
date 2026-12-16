@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -7,7 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertTrue

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.error.WorkspaceFileException
+import de.heckenmann.danny.error.WorkspaceFileException
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
 import java.io.EOFException

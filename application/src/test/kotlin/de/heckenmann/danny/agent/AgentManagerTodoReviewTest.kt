@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.todo.Todo
+import de.heckenmann.danny.todo.Todo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

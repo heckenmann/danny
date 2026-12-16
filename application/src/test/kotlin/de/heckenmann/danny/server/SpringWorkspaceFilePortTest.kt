@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadService
-import de.heckenmann.visualagent.workspace.WorkspaceFileActivity
-import de.heckenmann.visualagent.workspace.WorkspaceFileActivityEventBus
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.workspace.WorkspaceDownloadService
+import de.heckenmann.danny.workspace.WorkspaceFileActivity
+import de.heckenmann.danny.workspace.WorkspaceFileActivityEventBus
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

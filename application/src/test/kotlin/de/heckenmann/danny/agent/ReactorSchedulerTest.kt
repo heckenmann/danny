@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import reactor.core.publisher.Mono
 import reactor.test.StepVerifier
@@ -12,7 +12,7 @@ class ReactorSchedulerTest {
     fun `native execution gate waits for both persisted pause flags`() {
         val values = mutableMapOf<String, String>()
         val store =
-            object : de.heckenmann.visualagent.knowledge.PreferenceStore {
+            object : de.heckenmann.danny.knowledge.PreferenceStore {
                 override fun getPreference(key: String): String? = values[key]
 
                 override fun setPreference(

@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasImage
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
-import de.heckenmann.visualagent.canvas.withCanvasService
-import de.heckenmann.visualagent.server.SpringCanvasPort
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.api.ToolCanvasImage
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.canvas.withCanvasService
+import de.heckenmann.danny.server.SpringCanvasPort
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.serialization.json.Json

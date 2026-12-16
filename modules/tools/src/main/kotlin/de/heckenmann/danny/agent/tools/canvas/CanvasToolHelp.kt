@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.canvas
+package de.heckenmann.danny.agent.tools.canvas
 
 /** Detailed, on-demand reference for the model-facing Canvas tool. */
 internal object CanvasToolHelp {

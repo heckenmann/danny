@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.workspace.ClientDirectoryCapabilityRegistry
-import de.heckenmann.visualagent.workspace.VisualAgentProtectedDirectoryPolicy
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
+import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
 import java.nio.file.Files
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -15,14 +15,14 @@ import kotlin.test.assertTrue
 class LocalClientDirectoryGrantAdministrationPortTest {
     @Test
     fun `client capability contains reads writes and revocation within its selected directory`() {
-        val temp = createTempDirectory("visual-agent-client-directory-test")
+        val temp = createTempDirectory("danny-client-directory-test")
         val root = Files.createDirectory(temp.resolve("documents"))
         Files.writeString(root.resolve("notes.txt"), "before")
         val registry = ClientDirectoryCapabilityRegistry()
         val port =
             LocalClientDirectoryGrantAdministrationPort(
                 registry,
-                VisualAgentProtectedDirectoryPolicy(temp.resolve("protected/database").toString()),
+                DannyProtectedDirectoryPolicy(temp.resolve("protected/database").toString()),
                 clientId = "desktop-a",
             )
 
@@ -42,13 +42,13 @@ class LocalClientDirectoryGrantAdministrationPortTest {
 
     @Test
     fun `client cannot grant data directory or an ancestor of it`() {
-        val temp = createTempDirectory("visual-agent-client-directory-test")
+        val temp = createTempDirectory("danny-client-directory-test")
         val data = Files.createDirectory(temp.resolve("data"))
         val documents = Files.createDirectory(temp.resolve("documents"))
         val port =
             LocalClientDirectoryGrantAdministrationPort(
                 ClientDirectoryCapabilityRegistry(),
-                VisualAgentProtectedDirectoryPolicy(data.resolve("visual-agent.db").toString()),
+                DannyProtectedDirectoryPolicy(data.resolve("danny.db").toString()),
                 clientId = "desktop-a",
             )
 

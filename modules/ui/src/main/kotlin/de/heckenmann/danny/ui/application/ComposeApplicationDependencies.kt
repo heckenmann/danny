@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.ClientImagePort
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryDiagnosticsPort
-import de.heckenmann.visualagent.protocol.ClientRuntimeDiagnosticsPort
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.ClientImagePort
+import de.heckenmann.danny.protocol.ClientProcessInventoryDiagnosticsPort
+import de.heckenmann.danny.protocol.ClientRuntimeDiagnosticsPort
+import de.heckenmann.danny.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.DirectoryAccessMode
 
 /** Protocol-only dependencies supplied by the desktop host to the Compose shell. */
 data class ComposeApplicationDependencies(

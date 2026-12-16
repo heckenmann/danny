@@ -1,15 +1,16 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticEntry
-import de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ServerLogQuery
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticEntry
+import de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerLogQuery
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -21,13 +22,13 @@ import reactor.core.publisher.Mono
 @AgentTool
 class DiagnosticsLogsTool(
     private val logs: ServerLogDiagnosticsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Search a bounded in-memory window of recent Visual Agent server logs. Results are filtered and secret-redacted; " +
+                "Search a bounded in-memory window of recent $APP_NAME server logs. Results are filtered and secret-redacted; " +
                     "this tool cannot read arbitrary log files. Optional filters: level, loggerContains, query, correlationId, limit (1-100).",
             input = diagnosticsLogsToolInput,
         )
@@ -84,7 +85,7 @@ class DiagnosticsLogsTool(
     private fun result(entries: List<ServerLogDiagnosticEntry>): ToolResult {
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 put("returned", entries.size)
                 putJsonArray("entries") {
                     entries.forEach { entry ->

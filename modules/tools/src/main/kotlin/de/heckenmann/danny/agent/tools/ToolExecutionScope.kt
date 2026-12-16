@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import org.springframework.context.annotation.Scope
 import org.springframework.stereotype.Component
 import reactor.core.Disposable
@@ -59,13 +59,13 @@ class ToolExecutionScope : AutoCloseable {
         }
 
     /** Safe terminal observations for durable handoffs without raw output. */
-    fun observations(): List<de.heckenmann.visualagent.task.TaskToolObservation> =
+    fun observations(): List<de.heckenmann.danny.task.TaskToolObservation> =
         synchronized(lock) {
             calls
                 .takeLast(
                     32,
                 ).map {
-                    de.heckenmann.visualagent.task
+                    de.heckenmann.danny.task
                         .TaskToolObservation(it.toolId, it.result?.success == true, it.asynchronous)
                 }
         }

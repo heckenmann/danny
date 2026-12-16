@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull

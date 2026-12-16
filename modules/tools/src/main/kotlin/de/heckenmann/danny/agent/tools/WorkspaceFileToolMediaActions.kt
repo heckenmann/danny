@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.DirectoryToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryGrant
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceFileToolPort
+import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
+import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

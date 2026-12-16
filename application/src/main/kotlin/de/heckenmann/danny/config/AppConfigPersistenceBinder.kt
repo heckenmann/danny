@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.PreferenceStore
 import jakarta.annotation.PostConstruct
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component

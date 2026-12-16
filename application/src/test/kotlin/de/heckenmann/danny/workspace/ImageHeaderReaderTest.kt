@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.error.WorkspaceFileException
-import de.heckenmann.visualagent.testsupport.TestPng
+import de.heckenmann.danny.error.WorkspaceFileException
+import de.heckenmann.danny.testsupport.TestPng
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path

@@ -3,5 +3,5 @@
 set -eu
 
 app_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Dvisual-agent.package.type=linux-appimage"
-exec "$app_dir/usr/lib/visual-agent/bin/@NATIVE_NAME@" "$@"
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Ddanny.package.type=linux-appimage"
+exec "$app_dir/usr/lib/danny/bin/@NATIVE_NAME@" "$@"

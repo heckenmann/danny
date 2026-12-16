@@ -1,15 +1,20 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProjectMetadata
 import net.harawata.appdirs.AppDirs
 import net.harawata.appdirs.AppDirsFactory
 import org.springframework.core.env.Environment
+import java.nio.file.Files
 import java.nio.file.Path
 
 /** Resolves the server-owned data root before the Spring persistence context starts. */
 internal object ServerDataPathResolver {
     private const val SERVER_DIRECTORY = "server"
-    internal const val DATABASE_FILE = "visual-agent.db"
+    internal const val LEGACY_DATABASE_FILE = "visual-agent.db"
+    internal const val DATABASE_FILE = "danny.db"
+
+    private fun Environment.databaseOverride(): String? =
+        (getProperty("danny.db.path") ?: getProperty("visual-agent.db.path"))?.trim()?.takeIf(String::isNotEmpty)
 
     /** Returns the server database path selected by explicit overrides or the platform default. */
     fun databasePath(
@@ -17,11 +22,13 @@ internal object ServerDataPathResolver {
         appDirs: AppDirs = AppDirsFactory.getInstance(),
     ): String {
         environment
-            .getProperty("visual-agent.db.path")
-            ?.trim()
-            ?.takeIf(String::isNotEmpty)
+            .databaseOverride()
             ?.let { return validateExplicitDatabasePath(it) }
-        return serverDataRoot(environment, appDirs).resolve(DATABASE_FILE).normalize().toString()
+        val root = serverDataRoot(environment, appDirs)
+        val legacy = root.resolve("$LEGACY_DATABASE_FILE.mv.db")
+        val current = root.resolve("$DATABASE_FILE.mv.db")
+        val file = if (Files.exists(legacy) && Files.notExists(current)) LEGACY_DATABASE_FILE else DATABASE_FILE
+        return root.resolve(file).normalize().toString()
     }
 
     /**
@@ -36,18 +43,15 @@ internal object ServerDataPathResolver {
         appDirs: AppDirs = AppDirsFactory.getInstance(),
     ): Path {
         environment
-            .getProperty("visual-agent.db.path")
-            ?.trim()
-            ?.takeIf(String::isNotEmpty)
+            .databaseOverride()
             ?.let { return dataRootForDatabasePath(it) }
-        return environment
-            .getProperty("visual-agent.server.data-root")
+        return (environment.getProperty("danny.server.data-root") ?: environment.getProperty("visual-agent.server.data-root"))
             ?.trim()
             ?.takeIf(String::isNotEmpty)
             ?.let { configuredRoot ->
                 Path.of(configuredRoot).also {
                     require(it.isAbsolute) {
-                        "visual-agent.server.data-root must be an absolute path"
+                        "danny.server.data-root must be an absolute path"
                     }
                 }
             }
@@ -92,7 +96,7 @@ internal object ServerDataPathResolver {
         if (databasePath.startsWith("jdbc:h2:mem:")) {
             return Path
                 .of(System.getProperty("java.io.tmpdir"))
-                .resolve("visual-agent-memory-${ProcessHandle.current().pid()}")
+                .resolve("danny-memory-${ProcessHandle.current().pid()}")
                 .toAbsolutePath()
                 .normalize()
         }
@@ -108,11 +112,11 @@ internal object ServerDataPathResolver {
             val h2Path = path.removePrefix("jdbc:h2:file:").substringBefore(';')
             require(
                 Path.of(h2Path).isAbsolute,
-            ) { "visual-agent.db.path must use an absolute H2 file path" }
+            ) { "danny.db.path must use an absolute H2 file path" }
             return path
         }
-        require(!path.startsWith("jdbc:")) { "visual-agent.db.path must use an absolute path or an H2 JDBC URL" }
-        require(Path.of(path).isAbsolute) { "visual-agent.db.path must be an absolute path" }
+        require(!path.startsWith("jdbc:")) { "danny.db.path must use an absolute path or an H2 JDBC URL" }
+        require(Path.of(path).isAbsolute) { "danny.db.path must be an absolute path" }
         return path
     }
 }

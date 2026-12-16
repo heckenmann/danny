@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -25,23 +25,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.LifecyclePort
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoProgress
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.protocol.LifecyclePort
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoProgress
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -70,7 +70,7 @@ internal fun TodoPanel(
     val attemptRefresh = remember(todoPort) { TodoAttemptRefresh() }
     val scope = rememberCoroutineScope()
     val actions = rememberTodoActions(modalRequester)
-    var agents by remember(todoPort) { mutableStateOf<List<de.heckenmann.visualagent.protocol.AgentSummary>>(emptyList()) }
+    var agents by remember(todoPort) { mutableStateOf<List<de.heckenmann.danny.protocol.AgentSummary>>(emptyList()) }
     LaunchedEffect(todoPort, todos) {
         if (!lifecycle.closing) agents = withContext(Dispatchers.IO) { todoPort.agents() }
     }
@@ -200,7 +200,7 @@ internal fun TodoPanel(
                                         if (!(firstCreation && newContract != null && newStatus == TodoState.PENDING)) {
                                             check(
                                                 todoPort.update(
-                                                    de.heckenmann.visualagent.protocol.TodoUpdate(
+                                                    de.heckenmann.danny.protocol.TodoUpdate(
                                                         todoId = id,
                                                         description = newDescription,
                                                         status = newStatus,

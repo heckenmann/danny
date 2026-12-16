@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.api
+package de.heckenmann.danny.agent.tools.api
 
 /** Canvas operations needed by the canvas tool. JSON results preserve the public canvas schema. */
 interface CanvasToolPort {

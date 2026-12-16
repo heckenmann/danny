@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTextEdit
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMapNodeInput
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTextEdit
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -22,7 +22,7 @@ class CanvasTextEditingTest {
                         documentId = drawn.documentId,
                         transforms =
                             listOf(
-                                de.heckenmann.visualagent.protocol.CanvasFigureTransform(
+                                de.heckenmann.danny.protocol.CanvasFigureTransform(
                                     index = 0,
                                     x = 12.0,
                                     y = 18.0,

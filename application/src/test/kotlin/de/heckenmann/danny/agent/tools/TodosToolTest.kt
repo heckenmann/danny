@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.testsupport.TestPersistence
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.TestPersistence
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class TodosToolTest {
     private fun createTool(db: TestPersistence): TodosTool {
         val manager = mockk<AgentManager>()
@@ -29,7 +29,7 @@ class TodosToolTest {
     @Test
     fun `count action returns total and status distribution`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-test")
+            createTempDirectory("danny-todos-tool-test")
                 .resolve("todos-tool.db")
                 .toString()
         val db =
@@ -85,7 +85,7 @@ class TodosToolTest {
     @Test
     fun `todo actions cover the complete persisted lifecycle`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-lifecycle")
+            createTempDirectory("danny-todos-tool-lifecycle")
                 .resolve("todos-tool.db")
                 .toString()
         val db =
@@ -135,7 +135,7 @@ class TodosToolTest {
     @Test
     fun `add requires assignedAgentId referencing an existing agent`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-add-validation")
+            createTempDirectory("danny-todos-tool-add-validation")
                 .resolve("todos-tool.db")
                 .toString()
         val db =
@@ -173,7 +173,7 @@ class TodosToolTest {
     @Test
     fun `add reuses an existing todo instead of creating a duplicate`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-dedup")
+            createTempDirectory("danny-todos-tool-dedup")
                 .resolve("todos-tool.db")
                 .toString()
         val db = KnowledgeDbTestFactory.create(tempDb)
@@ -208,7 +208,7 @@ class TodosToolTest {
     @Test
     fun `get-result returns memory summary for todo`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-get-result")
+            createTempDirectory("danny-todos-tool-get-result")
                 .resolve("todos-tool.db")
                 .toString()
         val db =
@@ -235,7 +235,7 @@ class TodosToolTest {
     @Test
     fun `get-result fails when no memory exists`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-get-result-missing")
+            createTempDirectory("danny-todos-tool-get-result-missing")
                 .resolve("todos-tool.db")
                 .toString()
         val db =
@@ -254,7 +254,7 @@ class TodosToolTest {
     @Test
     fun `reorder action changes position`() {
         val tempDb =
-            createTempDirectory("visual-agent-todos-tool-reorder")
+            createTempDirectory("danny-todos-tool-reorder")
                 .resolve("todos-tool.db")
                 .toString()
         val db =

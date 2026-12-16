@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.model
+package de.heckenmann.danny.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

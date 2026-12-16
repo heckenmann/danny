@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.image.RgbaPngEncoder
-import de.heckenmann.visualagent.workspace.ImageHeaderReader
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.image.RgbaPngEncoder
+import de.heckenmann.danny.workspace.ImageHeaderReader
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Codec
 import org.jetbrains.skia.Data

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
 /**
  * Persisted tool configuration for one agent template.

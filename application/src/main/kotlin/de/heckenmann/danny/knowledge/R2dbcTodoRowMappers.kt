@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskContractCodec
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskContractCodec
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoStatus
 import io.r2dbc.spi.Row
 import kotlinx.serialization.json.Json
 import java.time.Instant

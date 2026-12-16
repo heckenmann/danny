@@ -1,10 +1,11 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.protocol.StagedUpdate
-import de.heckenmann.visualagent.protocol.UpdateAsset
-import de.heckenmann.visualagent.protocol.UpdateDownloadResult
-import de.heckenmann.visualagent.protocol.UpdateInstallResult
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.StagedUpdate
+import de.heckenmann.danny.protocol.UpdateAsset
+import de.heckenmann.danny.protocol.UpdateDownloadResult
+import de.heckenmann.danny.protocol.UpdateInstallResult
 import org.springframework.core.io.buffer.DataBufferUtils
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Mono
@@ -131,7 +132,7 @@ internal class UpdateArtifactService(
             stagedFiles.remove(stagedId)
             UpdateInstallResult(
                 true,
-                "The verified update installer was started. Complete the installation and restart Visual Agent when prompted.",
+                "The verified update installer was started. Complete the installation and restart $APP_NAME when prompted.",
             )
         }.getOrElse { error -> UpdateInstallResult(false, error.message ?: "Could not start the update installer") }
     }

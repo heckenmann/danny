@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.protocol.TaskModelAssignment
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.protocol.TaskModelAssignment
 
 /** Converts persisted task model defaults to their protocol representation. */
 internal fun ProviderCatalogService.taskModelAssignmentsToProtocol(): List<TaskModelAssignment> =

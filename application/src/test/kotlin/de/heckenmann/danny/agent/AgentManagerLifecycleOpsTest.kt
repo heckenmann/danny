@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -11,12 +11,12 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerLifecycleOpsTest {
     @Test
     fun `empty persisted inventory remains empty on startup`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val manager = createManager(db)
 
@@ -27,7 +27,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `startup loads only partial persisted inventory`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val first = createManager(db)
         val one = first.createAgent("Existing researcher", "Research")
@@ -43,7 +43,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `deleted agents are not recreated after restart`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val first = createManager(db)
         val deleted = first.createAgent("Researcher", "Research")
@@ -59,7 +59,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `getTodosFromDb returns stored todos`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -74,15 +74,15 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `getTodoSummaryFromDb returns correct counters`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
         manager.todoManager.add("one")
         manager.todoManager.add("two")
         val todos = manager.todoManager.getAll()
-        manager.todoManager.updateStatus(todos[0].id, de.heckenmann.visualagent.todo.TodoStatus.IN_PROGRESS)
-        manager.todoManager.updateStatus(todos[1].id, de.heckenmann.visualagent.todo.TodoStatus.COMPLETED)
+        manager.todoManager.updateStatus(todos[0].id, de.heckenmann.danny.todo.TodoStatus.IN_PROGRESS)
+        manager.todoManager.updateStatus(todos[1].id, de.heckenmann.danny.todo.TodoStatus.COMPLETED)
 
         val summary = manager.getTodoSummaryFromDb()
 
@@ -95,7 +95,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `update agent modifies name role and config`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -115,7 +115,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `update unknown agent returns false`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -126,7 +126,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `delete agent removes from memory and persistence`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -142,7 +142,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `delete unknown agent returns false`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -153,7 +153,7 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `getSubAgentsFromDb loads persisted agents`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -167,13 +167,13 @@ class AgentManagerLifecycleOpsTest {
     @Test
     fun `lifecycle ops maps corrupted config to default`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
         val agent = manager.createAgent("Worker", "Worker role")
         db.saveAgent(
-            de.heckenmann.visualagent.knowledge.PersistedSubAgent(
+            de.heckenmann.danny.knowledge.PersistedSubAgent(
                 id = agent.id,
                 name = agent.name,
                 role = agent.role,
@@ -192,7 +192,7 @@ class AgentManagerLifecycleOpsTest {
         assertEquals(AgentConfig(), fromDb.config)
     }
 
-    private fun createManager(db: de.heckenmann.visualagent.knowledge.PersistenceStores): AgentManager {
+    private fun createManager(db: de.heckenmann.danny.knowledge.PersistenceStores): AgentManager {
         val provider = mockk<LLMProvider>(relaxed = true)
         return AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
     }

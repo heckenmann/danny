@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.gradle
+package de.heckenmann.danny.gradle
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
@@ -90,7 +90,7 @@ abstract class PrepareRuntimeLegalMaterials
             )
             val ownLicense = projectLicense.get().asFile
             check(ownLicense.length() > 0) { "Project license is empty" }
-            copy(ownLicense, destination.resolve("common/legal/visual-agent/LICENSE"))
+            copy(ownLicense, destination.resolve("common/legal/danny/LICENSE"))
         }
 
         private fun copy(

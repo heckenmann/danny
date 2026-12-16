@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,13 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureNameEdit
-import de.heckenmann.visualagent.protocol.CanvasLayerMove
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.ui.components.ActionIconButton
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureNameEdit
+import de.heckenmann.danny.protocol.CanvasLayerMove
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.components.ActionIconButton
 
 @Composable
 internal fun CanvasLayerHost(

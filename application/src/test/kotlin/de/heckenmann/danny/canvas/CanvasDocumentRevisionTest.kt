@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.workspace.WorkspaceFilePaths
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.workspace.WorkspaceFilePaths
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import org.junit.jupiter.api.Test
 import kotlin.io.path.createTempDirectory
 import kotlin.test.assertEquals
@@ -99,9 +99,9 @@ class CanvasDocumentRevisionTest {
 }
 
 internal fun withCanvasService(block: (InMemoryCanvasService, WorkspaceFileService) -> Unit) {
-    val directory = createTempDirectory("visual-agent-canvas-test")
+    val directory = createTempDirectory("danny-canvas-test")
     try {
-        val dbPath = directory.resolve("data/visual-agent.db").toString()
+        val dbPath = directory.resolve("data/danny.db").toString()
         val workspace = WorkspaceFileService(FakeCanvasWorkspaceFileStore(), dbPath)
         block(InMemoryCanvasService(workspace), workspace)
     } finally {

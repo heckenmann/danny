@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.testsupport.TestPersistence
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.TestPersistence
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Tests todo assignment validation and clearing behavior. */
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class TodosToolAssignmentTest {
     @Test
     fun `update distinguishes omitted assignment from an explicit clear`() {
@@ -52,7 +52,7 @@ class TodosToolAssignmentTest {
     }
 
     private fun database(name: String): TestPersistence {
-        val path = Files.createTempDirectory("visual-agent-todos-tool-$name").resolve("todos-tool.db")
+        val path = Files.createTempDirectory("danny-todos-tool-$name").resolve("todos-tool.db")
         return KnowledgeDbTestFactory.create(path.toString())
     }
 

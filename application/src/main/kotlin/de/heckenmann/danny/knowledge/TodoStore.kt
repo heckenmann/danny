@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.todo.Todo
+import de.heckenmann.danny.todo.Todo
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
 
@@ -25,8 +25,8 @@ interface TodoStore {
     ): Boolean =
         synchronized(this) {
             val current = listTodos().firstOrNull { it.id == expected.id } ?: return@synchronized false
-            if (current != expected || current.status != de.heckenmann.visualagent.todo.TodoStatus.PENDING) return@synchronized false
-            saveTodo(current.copy(status = de.heckenmann.visualagent.todo.TodoStatus.CANCELLED))
+            if (current != expected || current.status != de.heckenmann.danny.todo.TodoStatus.PENDING) return@synchronized false
+            saveTodo(current.copy(status = de.heckenmann.danny.todo.TodoStatus.CANCELLED))
             children.forEach(::saveTodo)
             true
         }

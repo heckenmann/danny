@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.ui.status.InFlightStateHolder
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.ui.status.InFlightStateHolder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow

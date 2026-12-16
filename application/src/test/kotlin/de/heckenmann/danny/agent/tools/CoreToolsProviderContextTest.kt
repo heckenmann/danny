@@ -1,7 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.ProjectMetadata
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -41,7 +42,11 @@ class CoreToolsProviderContextTest {
             assertTrue(result.content.contains("Provider: openai"))
             assertTrue(result.content.contains("Model: gpt-context"))
             assertTrue(result.content.contains("OpenAI API key configured: true"))
-            assertTrue(result.content.contains("Visual Agent server JVM runtime (a separate desktop client's JVM is not included):"))
+            assertTrue(
+                result.content.contains(
+                    "${ProjectMetadata.DISPLAY_NAME} server JVM runtime (a separate desktop client's JVM is not included):",
+                ),
+            )
             assertTrue(result.content.contains("Heap used/committed/max:"))
             assertTrue(result.content.contains("https://openai-compatible.example/path"))
             assertTrue(result.content.contains("sessionId: safe-session"))

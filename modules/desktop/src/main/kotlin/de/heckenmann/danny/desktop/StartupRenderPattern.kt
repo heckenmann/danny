@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box

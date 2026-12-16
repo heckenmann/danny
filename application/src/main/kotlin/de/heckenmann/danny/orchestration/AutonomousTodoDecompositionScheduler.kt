@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentExecutionControl
-import de.heckenmann.visualagent.agent.SubAgentJobScheduler
-import de.heckenmann.visualagent.agent.SubAgentOpsProvider
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoChangeType
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentExecutionControl
+import de.heckenmann.danny.agent.SubAgentJobScheduler
+import de.heckenmann.danny.agent.SubAgentOpsProvider
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoChangeType
+import de.heckenmann.danny.todo.TodoStatus
 import mu.KotlinLogging
 import reactor.core.Disposable
 import reactor.core.Disposables

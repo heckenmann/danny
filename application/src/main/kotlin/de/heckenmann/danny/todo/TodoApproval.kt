@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
 /**
  * Trusted main-model feedback from a successfully reviewed worker request.

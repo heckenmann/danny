@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
+import de.heckenmann.danny.protocol.ProjectMetadata
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -15,8 +16,8 @@ class ComposeStartupStateTest {
     @Test
     fun `server and runtime phases expose safe messages`() {
         assertEquals("Starting the local runtime", StartupStatus.startingServer().message())
-        assertEquals("Loading Danny", StartupStatus.loadingRuntime().message())
-        assertEquals("Connecting to Danny", StartupStatus.handshaking().message())
+        assertEquals("Loading ${ProjectMetadata.DISPLAY_NAME}", StartupStatus.loadingRuntime().message())
+        assertEquals("Connecting to ${ProjectMetadata.DISPLAY_NAME}", StartupStatus.handshaking().message())
         assertEquals("Ready", StartupStatus.ready().message())
     }
 
@@ -25,7 +26,7 @@ class ComposeStartupStateTest {
         val status = StartupStatus.failed()
 
         assertEquals(StartupPhase.FAILED, status.phase)
-        assertEquals("Danny could not be started", status.message())
+        assertEquals("${ProjectMetadata.DISPLAY_NAME} could not be started", status.message())
     }
 
     @Test

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.input
+package de.heckenmann.danny.ui.conversation.input
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldState
@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.IntSize
-import de.heckenmann.visualagent.protocol.ConversationInputPlacement
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.protocol.ConversationInputPlacement
+import de.heckenmann.danny.ui.conversation.*
 
 /** Places the translucent composer over the scrollable message history. */
 @Composable

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.Message
+import de.heckenmann.danny.agent.Message
 
 /**
  * Central, versioned orchestration prompts.

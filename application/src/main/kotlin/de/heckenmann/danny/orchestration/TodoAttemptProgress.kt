@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoProgressUpdate
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoProgressUpdate
 import java.util.UUID
 
 /** Owns stream presentation identities independently of task lifecycle mutation. */
@@ -28,9 +28,9 @@ internal class TodoAttemptProgress(
     }
 
     fun persist(
-        agent: de.heckenmann.visualagent.agent.SubAgent,
+        agent: de.heckenmann.danny.agent.SubAgent,
         content: String,
-        conversationOps: de.heckenmann.visualagent.agent.ConversationOpsProvider,
+        conversationOps: de.heckenmann.danny.agent.ConversationOpsProvider,
         requestId: String,
         attempt: Int,
     ) {

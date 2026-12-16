@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -9,7 +10,7 @@ import kotlin.test.assertTrue
  */
 class UseCaseToolTest {
     /**
-     * Ensures the model can discover documented Visual Agent workflows.
+     * Ensures the model can discover documented Danny workflows.
      */
     @Test
     fun `list returns packaged use case index`() {
@@ -19,7 +20,7 @@ class UseCaseToolTest {
 
         assertTrue(result.success)
         assertEquals("usecases", result.toolId)
-        assertTrue(result.content.contains("Visual Agent Use Cases"))
+        assertTrue(result.content.contains("${ProjectMetadata.DISPLAY_NAME} Use Cases"))
         assertTrue(result.content.contains("UC-0000001"))
     }
 
@@ -34,7 +35,7 @@ class UseCaseToolTest {
 
         assertTrue(result.success)
         assertTrue(result.content.contains("Query Use Case Catalog"))
-        assertTrue(result.content.contains("de.heckenmann.visualagent.agent.tools.UseCaseTool"))
+        assertTrue(result.content.contains("de.heckenmann.danny.agent.tools.UseCaseTool"))
     }
 
     /**

@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.protocol.OnboardingAgent
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationResult
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.protocol.OnboardingAgent
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.protocol.OnboardingAgentCreationResult
 import org.springframework.stereotype.Component
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean

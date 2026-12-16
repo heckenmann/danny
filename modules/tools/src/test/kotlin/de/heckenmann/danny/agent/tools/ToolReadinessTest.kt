@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolId
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

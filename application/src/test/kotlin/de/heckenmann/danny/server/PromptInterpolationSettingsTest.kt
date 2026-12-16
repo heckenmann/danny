@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemory
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemory
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.protocol.SettingsSnapshot
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

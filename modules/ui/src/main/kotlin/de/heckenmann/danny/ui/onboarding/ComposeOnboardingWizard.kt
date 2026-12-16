@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,22 +22,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CertificateTrustPort
-import de.heckenmann.visualagent.protocol.CredentialUpdate
-import de.heckenmann.visualagent.protocol.OnboardingAgent
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.TerminalConsentPort
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalHost
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.settings.agent.TerminalAccessPage
+import de.heckenmann.danny.protocol.CertificateTrustPort
+import de.heckenmann.danny.protocol.CredentialUpdate
+import de.heckenmann.danny.protocol.OnboardingAgent
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingProviderProfile
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.TerminalConsentPort
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalHost
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.settings.agent.TerminalAccessPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,7 +50,7 @@ fun ComposeOnboardingWizard(
     onFinished: () -> Unit,
     skipRequested: Boolean = false,
     onSkipRequestHandled: () -> Unit = {},
-    providers: de.heckenmann.visualagent.protocol.ProviderPort? = null,
+    providers: de.heckenmann.danny.protocol.ProviderPort? = null,
     terminalConsent: TerminalConsentPort? = null,
     certificates: CertificateTrustPort? = null,
 ) {

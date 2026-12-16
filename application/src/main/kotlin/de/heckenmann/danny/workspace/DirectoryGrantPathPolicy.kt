@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -9,7 +9,7 @@ internal class DirectoryGrantPathPolicy {
     /** Validates and canonicalizes an existing readable server directory. */
     fun inspectServerDirectory(
         absolutePath: String,
-        protectedDirectories: VisualAgentProtectedDirectoryPolicy,
+        protectedDirectories: DannyProtectedDirectoryPolicy,
     ): Path {
         requireSafePathText(absolutePath)
         val requested = Path.of(absolutePath)

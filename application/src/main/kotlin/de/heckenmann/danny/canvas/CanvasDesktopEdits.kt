@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.protocol.CanvasStackingAction
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.protocol.CanvasStackingAction
 
 internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
     val transforms = edit.transforms.associateBy(CanvasFigureTransform::index)
@@ -73,7 +73,7 @@ internal fun CanvasSnapshot.applyDesktopEdit(edit: CanvasEdit): CanvasSnapshot {
     )
 }
 
-private fun CanvasFigureSnapshot.styled(edit: de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit): CanvasFigureSnapshot {
+private fun CanvasFigureSnapshot.styled(edit: de.heckenmann.danny.protocol.CanvasFigureStyleEdit): CanvasFigureSnapshot {
     val color = edit.color
     val strokeColor = edit.strokeColor
     if (type == "image" && color != null) {

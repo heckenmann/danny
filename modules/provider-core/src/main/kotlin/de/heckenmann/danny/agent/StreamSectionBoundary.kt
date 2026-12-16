@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /** Adds a Markdown block boundary only between separate, visible assistant sections. */
 object StreamSectionBoundary {

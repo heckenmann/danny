@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.application
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.ui.workspace.ComposeWorkspaceWindow
-import de.heckenmann.visualagent.ui.workspace.rail.*
-import de.heckenmann.visualagent.ui.workspace.rail.ComposeCommand
+package de.heckenmann.danny.ui.application
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.ui.workspace.ComposeWorkspaceWindow
+import de.heckenmann.danny.ui.workspace.rail.*
+import de.heckenmann.danny.ui.workspace.rail.ComposeCommand
 
 /** Creates command-palette actions for opening workspace panels and closing the application. */
 internal fun workspaceCommands(

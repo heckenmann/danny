@@ -2,7 +2,7 @@
 
 ## Goal
 
-Let an enabled agent inspect a bounded route trace from the Visual Agent server to one host.
+Let an enabled agent inspect a bounded route trace from the Danny server to one host.
 
 ## Primary Actor
 
@@ -11,7 +11,7 @@ An enabled researcher or analyst sub-agent.
 ## Preconditions
 
 - The `network:traceroute` tool is enabled for the requesting agent.
-- The Visual Agent server runs Linux, macOS, or Windows.
+- The Danny server runs Linux, macOS, or Windows.
 - A platform traceroute utility is installed and available on `PATH`.
 
 ## Main Flow
@@ -41,11 +41,11 @@ and [Microsoft tracert documentation](https://learn.microsoft.com/en-us/windows-
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.NetworkTracerouteTool`
-- `de.heckenmann.visualagent.agent.tools.JvmTracerouteProbe`
-- `de.heckenmann.visualagent.agent.tools.TracerouteCommandBuilder`
-- `de.heckenmann.visualagent.agent.tools.TracerouteOutputParser`
-- `de.heckenmann.visualagent.agent.tools.JvmDiagnosticProcessRunner`
+- `de.heckenmann.danny.agent.tools.NetworkTracerouteTool`
+- `de.heckenmann.danny.agent.tools.JvmTracerouteProbe`
+- `de.heckenmann.danny.agent.tools.TracerouteCommandBuilder`
+- `de.heckenmann.danny.agent.tools.TracerouteOutputParser`
+- `de.heckenmann.danny.agent.tools.JvmDiagnosticProcessRunner`
 
 ## Acceptance Criteria
 

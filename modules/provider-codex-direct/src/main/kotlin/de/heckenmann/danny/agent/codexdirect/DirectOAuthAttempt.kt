@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
+import de.heckenmann.danny.branding.APP_NAME
 import org.springframework.security.crypto.keygen.Base64StringKeyGenerator
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest
@@ -68,7 +69,7 @@ internal class DirectOAuthAttempt(
             val nonce = keys.generateKey()
             val parameters = mutableMapOf<String, Any>("resource" to RESOURCE, "ext_agent_host_id" to hostId, "nonce" to nonce)
             if (previous == null) {
-                parameters["agent_name_hint"] = "Visual Agent"
+                parameters["agent_name_hint"] = APP_NAME
             } else if (previous.idToken.isNotBlank()) {
                 parameters["id_token_hint"] = previous.idToken
             }

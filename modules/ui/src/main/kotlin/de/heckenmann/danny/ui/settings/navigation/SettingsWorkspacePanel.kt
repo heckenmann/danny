@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.navigation
+package de.heckenmann.danny.ui.settings.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,20 +11,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.ui.application.ComposePanelServices
-import de.heckenmann.visualagent.ui.components.HorizontalScrollViewport
-import de.heckenmann.visualagent.ui.components.NavigationTab
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.settings.TaskModelSettingsPanel
-import de.heckenmann.visualagent.ui.settings.TaskModelSettingsState
-import de.heckenmann.visualagent.ui.settings.agent.AgentSettingsPage
-import de.heckenmann.visualagent.ui.settings.agent.MainAgentMemoryDraft
-import de.heckenmann.visualagent.ui.settings.agent.TerminalAccessPage
-import de.heckenmann.visualagent.ui.settings.certificates.CertificatesPanel
-import de.heckenmann.visualagent.ui.settings.providers.ProviderManagementPanel
-import de.heckenmann.visualagent.ui.settings.providers.ProviderManagementState
-import de.heckenmann.visualagent.ui.settings.settingsPanel
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.ui.application.ComposePanelServices
+import de.heckenmann.danny.ui.components.HorizontalScrollViewport
+import de.heckenmann.danny.ui.components.NavigationTab
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.settings.TaskModelSettingsPanel
+import de.heckenmann.danny.ui.settings.TaskModelSettingsState
+import de.heckenmann.danny.ui.settings.agent.AgentSettingsPage
+import de.heckenmann.danny.ui.settings.agent.MainAgentMemoryDraft
+import de.heckenmann.danny.ui.settings.agent.TerminalAccessPage
+import de.heckenmann.danny.ui.settings.certificates.CertificatesPanel
+import de.heckenmann.danny.ui.settings.providers.ProviderManagementPanel
+import de.heckenmann.danny.ui.settings.providers.ProviderManagementState
+import de.heckenmann.danny.ui.settings.settingsPanel
 
 /** Gives global configuration stable, discoverable destinations without another workspace panel. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasChangeRecord
-import de.heckenmann.visualagent.workspace.WorkspaceFilePaths
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasChangeRecord
+import de.heckenmann.danny.workspace.WorkspaceFilePaths
 import kotlin.io.path.readText
 
 internal fun InMemoryCanvasService.commitLoadedDocument(

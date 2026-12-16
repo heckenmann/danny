@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.ProviderResponseMetadata
-import de.heckenmann.visualagent.agent.ProviderTurnResponse
+import de.heckenmann.danny.agent.ProviderResponseMetadata
+import de.heckenmann.danny.agent.ProviderTurnResponse
 
 /** Accumulates structured provider data emitted across streaming chunks. */
 internal object ProviderTurnAccumulator {

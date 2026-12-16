@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import org.apache.tika.Tika
 import org.springframework.stereotype.Component

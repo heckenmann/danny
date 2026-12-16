@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ClientImagePort
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
-import de.heckenmann.visualagent.protocol.ConversationImageSources
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_BYTES
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_DIMENSION
-import de.heckenmann.visualagent.protocol.MAX_MARKDOWN_IMAGE_PIXELS
-import de.heckenmann.visualagent.workspace.ImageDimensions
-import de.heckenmann.visualagent.workspace.ImageHeaderReader
+import de.heckenmann.danny.protocol.ClientImagePort
+import de.heckenmann.danny.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.ConversationImageSources
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_BYTES
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_DIMENSION
+import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_PIXELS
+import de.heckenmann.danny.workspace.ImageDimensions
+import de.heckenmann.danny.workspace.ImageHeaderReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.tika.Tika

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,7 +9,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ActionIconButton
 
 /** Displays provider profile editing actions for a staged settings draft. */
 @Composable

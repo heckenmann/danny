@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,10 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.OnboardingAgent
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
-import de.heckenmann.visualagent.ui.components.TextFieldScrollbar
-import de.heckenmann.visualagent.ui.components.VerticalScrollViewport
+import de.heckenmann.danny.protocol.OnboardingAgent
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.ui.components.TextFieldScrollbar
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
 
 internal const val DEFAULT_RESEARCHER_REQUEST =
     "Create a Researcher sub-agent that can investigate topics, find reliable sources, " +

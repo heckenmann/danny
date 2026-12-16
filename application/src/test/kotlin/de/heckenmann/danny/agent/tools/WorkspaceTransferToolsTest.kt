@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDownloadRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.visualagent.agent.tools.api.WorkspaceFileToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDownloadRequest
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
+import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
 import io.mockk.every
 import io.mockk.mockk
 import java.time.Instant

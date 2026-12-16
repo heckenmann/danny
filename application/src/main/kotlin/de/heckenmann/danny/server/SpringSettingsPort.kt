@@ -1,21 +1,21 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderConfiguration
-import de.heckenmann.visualagent.agent.provider.supportsCapability
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.server.settings.applySettingsSection
-import de.heckenmann.visualagent.server.validation.validateInterpolationSelection
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderConfiguration
+import de.heckenmann.danny.agent.provider.supportsCapability
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.server.settings.applySettingsSection
+import de.heckenmann.danny.server.validation.validateInterpolationSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.reactor.awaitSingle
 import org.springframework.stereotype.Component
-import de.heckenmann.visualagent.config.ThemeMode as ApplicationThemeMode
+import de.heckenmann.danny.config.ThemeMode as ApplicationThemeMode
 
 /** Maps the persisted application settings to the neutral [SettingsPort]. */
 @Component
@@ -41,7 +41,7 @@ class SpringSettingsPort(
         val model =
             providerCatalog.selectableModels(providerId).firstOrNull { it.id == modelId }
                 ?: error("Model is unavailable or filtered")
-        require(model.supportsCapability(de.heckenmann.visualagent.agent.provider.ModelCapability.CHAT)) {
+        require(model.supportsCapability(de.heckenmann.danny.agent.provider.ModelCapability.CHAT)) {
             "The selected model declares chat unsupported"
         }
         val contextLimit =
@@ -72,7 +72,7 @@ class SpringSettingsPort(
 
     override fun save(
         settings: SettingsSnapshot,
-        providerConfiguration: de.heckenmann.visualagent.protocol.ProviderConfiguration?,
+        providerConfiguration: de.heckenmann.danny.protocol.ProviderConfiguration?,
     ) {
         require(settings.promptInterpolationProviderId.isBlank() == settings.promptInterpolationModelId.isBlank()) {
             "Choose both an interpolation provider and model, or use the active model"
@@ -174,12 +174,12 @@ private fun ApplicationThemeMode.toProtocol(): ThemeMode = ThemeMode.valueOf(nam
 
 private fun ThemeMode.toApplication(): ApplicationThemeMode = ApplicationThemeMode.valueOf(name)
 
-private fun de.heckenmann.visualagent.protocol.ProviderProfile.toApplication(): de.heckenmann.visualagent.agent.provider.ProviderProfile =
-    de.heckenmann.visualagent.agent.provider.ProviderProfile(
+private fun de.heckenmann.danny.protocol.ProviderProfile.toApplication(): de.heckenmann.danny.agent.provider.ProviderProfile =
+    de.heckenmann.danny.agent.provider.ProviderProfile(
         id = id,
         name = name,
         adapter =
-            de.heckenmann.visualagent.agent.provider.ProviderAdapter
+            de.heckenmann.danny.agent.provider.ProviderAdapter
                 .valueOf(adapter.name),
         baseUrl = baseUrl,
         apiKey = apiKey,
@@ -188,11 +188,11 @@ private fun de.heckenmann.visualagent.protocol.ProviderProfile.toApplication(): 
         options = options,
         models =
             models.map { model ->
-                de.heckenmann.visualagent.agent.provider.ProviderModelConfig(
+                de.heckenmann.danny.agent.provider.ProviderModelConfig(
                     id = model.id,
                     name = model.name,
                     status =
-                        de.heckenmann.visualagent.agent.provider.ModelStatus
+                        de.heckenmann.danny.agent.provider.ModelStatus
                             .valueOf(model.status.name),
                     options = model.options,
                     variants = model.variants,
@@ -207,7 +207,7 @@ private fun de.heckenmann.visualagent.protocol.ProviderProfile.toApplication(): 
         modelWhitelist = modelWhitelist,
         modelBlacklist = modelBlacklist,
         directAuthMode =
-            de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
+            de.heckenmann.danny.agent.provider.DirectProviderAuthMode
                 .valueOf(directAuthMode.name),
         credentialReference = credentialReference,
     )

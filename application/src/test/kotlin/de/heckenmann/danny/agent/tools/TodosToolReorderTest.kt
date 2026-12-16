@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.testsupport.TestPersistence
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.TestPersistence
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Covers todo reordering edge cases. */
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class TodosToolReorderTest {
     @Test
     fun `reorder before action changes position`() {
@@ -55,7 +55,7 @@ class TodosToolReorderTest {
 
     private fun createDatabase(name: String): TestPersistence =
         KnowledgeDbTestFactory
-            .create(createTempDirectory("visual-agent-todos-tool-$name").resolve("todos-tool.db").toString())
+            .create(createTempDirectory("danny-todos-tool-$name").resolve("todos-tool.db").toString())
 
     private fun createTool(db: TestPersistence): TodosTool {
         val manager = mockk<AgentManager>()

@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.tools.api.DirectoryToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryEntry
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryGrant
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMatch
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMimeType
-import de.heckenmann.visualagent.testsupport.TestPng
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.testsupport.TestPng
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.mockk.mockk
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -37,7 +37,7 @@ import kotlin.test.assertTrue
 class WorkspaceFileToolTest {
     @Test
     fun `workspace file tool lists reads hashes and analyzes images`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
         val textFile = tempDir().resolve("notes.txt")
         Files.writeString(textFile, "Alpha")
@@ -73,7 +73,7 @@ class WorkspaceFileToolTest {
 
     @Test
     fun `workspace file tool extracts pdf renders page preview and handles invalid actions`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
         val pdfFile = tempDir().resolve("sample.pdf")
         writePdf(pdfFile, "Tool PDF")
@@ -94,7 +94,7 @@ class WorkspaceFileToolTest {
 
     @Test
     fun `workspace file tool searches and syncs workspace files`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
         val imported = service.createManagedFile("imports", "notes.txt", "Needle content".toByteArray(), "text/plain")
         val unmanaged = service.workspaceRoot().resolve("imports/manual.txt")
@@ -121,7 +121,7 @@ class WorkspaceFileToolTest {
 
     @Test
     fun `workspace MIME search limits results after filtering`() {
-        val service = WorkspaceFileService(FakeWorkspaceFileStore(), tempDir().resolve("data/visual-agent.db").toString())
+        val service = WorkspaceFileService(FakeWorkspaceFileStore(), tempDir().resolve("data/danny.db").toString())
         repeat(50) { index ->
             service.createManagedFile("imports", "match-$index.bin", byteArrayOf(1), "application/octet-stream")
         }
@@ -135,7 +135,7 @@ class WorkspaceFileToolTest {
 
     @Test
     fun `workspace writes reject skill documents so skills remain database owned`() {
-        val service = WorkspaceFileService(FakeWorkspaceFileStore(), tempDir().resolve("data/visual-agent.db").toString())
+        val service = WorkspaceFileService(FakeWorkspaceFileStore(), tempDir().resolve("data/danny.db").toString())
 
         val error = assertFailsWith<IllegalArgumentException> { service.writeText("skills/SKILL.md", "# Wrong storage") }
 
@@ -145,7 +145,7 @@ class WorkspaceFileToolTest {
 
     @Test
     fun `workspace file delete uses the server tool and removes metadata`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
         val source = tempDir().resolve("remove-me.txt")
         Files.writeString(source, "remove")
@@ -161,7 +161,7 @@ class WorkspaceFileToolTest {
 
     @Test
     fun `workspace file tool deletes directories only when recursion is explicit`() {
-        val dbPath = tempDir().resolve("data/visual-agent.db").toString()
+        val dbPath = tempDir().resolve("data/danny.db").toString()
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
         val imported = service.importFile("remove-me/nested", "file.txt", "remove".toByteArray())
         val tool = workspaceFileTool(service, SingleObjectProvider(FakeVisionProvider()))
@@ -214,7 +214,7 @@ class WorkspaceFileToolTest {
         assertEquals(Transfer("grant-source", "draft.md", "grant-target", "published/draft.md"), directories.moveRequest)
     }
 
-    private fun tempDir(): Path = Files.createTempDirectory("visual-agent-workspace-tool-test")
+    private fun tempDir(): Path = Files.createTempDirectory("danny-workspace-tool-test")
 
     private fun writePdf(
         path: Path,

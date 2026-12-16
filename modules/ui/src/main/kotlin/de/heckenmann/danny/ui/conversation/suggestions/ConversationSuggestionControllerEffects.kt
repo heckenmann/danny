@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.ui.conversation.suggestions
+package de.heckenmann.danny.ui.conversation.suggestions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.ui.conversation.*
 import kotlinx.coroutines.launch
 
 /** Remembers and wires a suggestion controller to the server port and persisted settings. */

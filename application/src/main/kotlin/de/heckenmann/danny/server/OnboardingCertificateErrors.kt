@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.UserFacingError
-import de.heckenmann.visualagent.security.isMissingTrustAnchor
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.UserFacingError
+import de.heckenmann.danny.security.isMissingTrustAnchor
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
 

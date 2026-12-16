@@ -1,23 +1,23 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ConversationOpsProvider
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.ParallelismProvider
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentExecutionControl
-import de.heckenmann.visualagent.agent.SubAgentJobScheduler
-import de.heckenmann.visualagent.agent.SubAgentOpsProvider
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoUpdateCommand
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ConversationOpsProvider
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.ParallelismProvider
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentExecutionControl
+import de.heckenmann.danny.agent.SubAgentJobScheduler
+import de.heckenmann.danny.agent.SubAgentOpsProvider
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoUpdateCommand
 import mu.KotlinLogging
 import reactor.core.Disposable
 import reactor.core.Disposables
@@ -48,7 +48,7 @@ class AutonomousCoordinator
         private val subAgentOps: SubAgentOpsProvider,
         private val executionControl: SubAgentExecutionControl? = null,
         private val retryDelay: (Long) -> Mono<Void> = { Mono.delay(Duration.ofMillis(it)).then() },
-        private val taskExecutionService: de.heckenmann.visualagent.task.TaskExecutionService? = null,
+        private val taskExecutionService: de.heckenmann.danny.task.TaskExecutionService? = null,
         private val toolScopes: () -> ToolExecutionScope = ::ToolExecutionScope,
     ) : AutoCloseable {
         private val logger = KotlinLogging.logger {}
@@ -97,7 +97,7 @@ class AutonomousCoordinator
                 executionControl = executionControl,
             )
 
-        internal fun executionGap(todo: de.heckenmann.visualagent.todo.Todo): String? = taskPlanner.executionGap(todo)
+        internal fun executionGap(todo: de.heckenmann.danny.todo.Todo): String? = taskPlanner.executionGap(todo)
 
         init {
             logger.info { "AutonomousCoordinator initialized" }
@@ -119,7 +119,7 @@ class AutonomousCoordinator
                 todoEventBus.addListener { change ->
                     val snapshot = change.todo
                     if (snapshot != null &&
-                        change.type != de.heckenmann.visualagent.todo.TodoChangeType.REMOVED &&
+                        change.type != de.heckenmann.danny.todo.TodoChangeType.REMOVED &&
                         todoManager.getById(snapshot.id)?.timelineSequence != snapshot.timelineSequence
                     ) {
                         return@addListener

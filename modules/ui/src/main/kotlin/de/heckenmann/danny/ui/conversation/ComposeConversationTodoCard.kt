@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -29,14 +29,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.components.PanelContentCard
-import de.heckenmann.visualagent.ui.components.labelizeEnumName
-import de.heckenmann.visualagent.ui.todo.TODO_RESPONSE_PREVIEW_MAX_LINES
-import de.heckenmann.visualagent.ui.todo.TodoResponseState
-import de.heckenmann.visualagent.ui.todo.TodoWorkingIndicator
-import de.heckenmann.visualagent.ui.todo.todoResponseTail
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.components.PanelContentCard
+import de.heckenmann.danny.ui.components.labelizeEnumName
+import de.heckenmann.danny.ui.todo.TODO_RESPONSE_PREVIEW_MAX_LINES
+import de.heckenmann.danny.ui.todo.TodoResponseState
+import de.heckenmann.danny.ui.todo.TodoWorkingIndicator
+import de.heckenmann.danny.ui.todo.todoResponseTail
 
 /** Renders a compact todo card anchored in the conversation timeline. */
 @Composable

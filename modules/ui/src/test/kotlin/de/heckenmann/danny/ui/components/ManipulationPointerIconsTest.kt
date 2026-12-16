@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,8 +15,8 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.todo.TodoDragHandle
-import de.heckenmann.visualagent.ui.workspace.panels.panelResizer
+import de.heckenmann.danny.ui.todo.TodoDragHandle
+import de.heckenmann.danny.ui.workspace.panels.panelResizer
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertFalse

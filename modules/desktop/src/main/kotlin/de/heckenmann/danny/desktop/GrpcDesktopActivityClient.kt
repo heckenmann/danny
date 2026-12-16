@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.AgentActivity
-import de.heckenmann.visualagent.protocol.DownloadActivity
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.v1.ActivityCancelRequest
-import de.heckenmann.visualagent.protocol.v1.ActivityEvent
-import de.heckenmann.visualagent.protocol.v1.ActivityRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopActivityServiceGrpc
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentActivity
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.v1.ActivityCancelRequest
+import de.heckenmann.danny.protocol.v1.ActivityEvent
+import de.heckenmann.danny.protocol.v1.ActivityRequest
+import de.heckenmann.danny.protocol.v1.DesktopActivityServiceGrpc
 import io.grpc.Channel
 import io.grpc.Context
 import io.grpc.Status

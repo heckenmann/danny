@@ -1,21 +1,22 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.ConfiguredLLMProvider
-import de.heckenmann.visualagent.agent.ContextWindow
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.OllamaClient
-import de.heckenmann.visualagent.agent.RequestContextBudgeter
-import de.heckenmann.visualagent.agent.ToolDefinition
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.createClient
-import de.heckenmann.visualagent.agent.openai.OpenAiClient
-import de.heckenmann.visualagent.agent.provider.ProfiledProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.agent.springResponse
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.ConfiguredLLMProvider
+import de.heckenmann.danny.agent.ContextWindow
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.OllamaClient
+import de.heckenmann.danny.agent.RequestContextBudgeter
+import de.heckenmann.danny.agent.ToolDefinition
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.createClient
+import de.heckenmann.danny.agent.openai.OpenAiClient
+import de.heckenmann.danny.agent.provider.ProfiledProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.springResponse
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.ProjectMetadata
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-@SpringBootTest(properties = ["visual-agent.ui.enabled=false", "visual-agent.db.path=jdbc:h2:mem:test"])
+@SpringBootTest(properties = ["danny.ui.enabled=false", "danny.db.path=jdbc:h2:mem:test"])
 internal class CodexSpringWiringTest {
     @Autowired
     private lateinit var provider: ConfiguredLLMProvider
@@ -110,7 +111,7 @@ internal class CodexSpringWiringTest {
             callbacks.map { callback ->
                 ToolDefinition(
                     id =
-                        de.heckenmann.visualagent.agent
+                        de.heckenmann.danny.agent
                             .ToolId(callback.toolDefinition.name()),
                     name = callback.toolDefinition.name(),
                     description = callback.toolDefinition.description(),
@@ -187,7 +188,7 @@ internal class CodexSpringWiringTest {
             catalogRows(prompt).associate { it.removePrefix("- ").substringBefore(" [") to it.substringAfter("]: ", "") }
 
         assertEquals(toolRegistry.allToolIds().map { it.value }.toSet(), summaries.keys)
-        assertTrue(summaries.getValue("system:time").startsWith("Return the current Visual Agent server time"))
+        assertTrue(summaries.getValue("system:time").startsWith("Return the current ${ProjectMetadata.DISPLAY_NAME} server time"))
         assertTrue(summaries.values.all { it.isNotBlank() && it.length <= 72 })
         assertFalse("zoneId" in summaries.getValue("system:time"))
         assertFalse("describe action" in prompt)

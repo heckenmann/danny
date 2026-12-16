@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -17,8 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.status.PanelStatus
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.status.PanelStatus
 
 internal const val SVG_WARNING_PREFIX = "Imported SVG with warnings\n"
 

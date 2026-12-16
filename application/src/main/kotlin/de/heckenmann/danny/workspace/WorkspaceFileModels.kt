@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 
 /** Search result for workspace files. */
 data class WorkspaceSearchResult(

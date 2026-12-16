@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -15,19 +16,19 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import org.springframework.stereotype.Component
 
-/** Inspects and generates credentials in the Visual Agent managed server key store. */
+/** Inspects and generates credentials in the Danny managed server key store. */
 @AgentTool
 @Component
 class ServerKeyStoreTool(
     private val tlsMaterial: ServerTlsMaterialPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
                 "Inspect public metadata, generate a self-signed CA or TLS server key pair/certificate, remove an exact alias, " +
-                    "or export a public certificate from the Visual Agent server's managed PKCS#12 key store. " +
+                    "or export a public certificate from the $APP_NAME server's managed PKCS#12 key store. " +
                     "Private keys and passwords are never returned. Changes to the remote gRPC certificate require a server restart. " +
                     "Server certificates require DNS/IP SANs and a managed CA signing alias. Input: {\"action\":\"list|inspect|generateCertificate|removeEntry|exportCertificate\",\"alias\":\"server\",\"subject\":\"CN=agent.example\",\"dnsNames\":[\"agent.example\"],\"ipAddresses\":[],\"certificateAuthority\":false,\"validityDays\":365,\"signingCaAlias\":\"root-ca\"}.",
             input = serverKeyStoreToolInput,
@@ -92,7 +93,7 @@ class ServerKeyStoreTool(
     private fun entriesResult(entries: List<ServerTlsEntry>): ToolResult {
         val data =
             buildJsonObject {
-                put("store", "visual-agent-managed-key")
+                put("store", "danny-managed-key")
                 putJsonArray("entries") { entries.forEach { add(it.toJson()) } }
             }
         return ToolResult(TOOL_ID.value, true, data.toString(), data = data)

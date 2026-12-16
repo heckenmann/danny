@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.openai.OpenAiClient
-import de.heckenmann.visualagent.agent.provider.ProfiledProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.openai.OpenAiClient
+import de.heckenmann.danny.agent.provider.ProfiledProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -80,7 +80,7 @@ class ConfiguredLLMProviderTest {
         catalog.setActiveSelection("openai", "gpt-router")
         every { openAi.chatReactive(capture(requestSlot)) } returns
             Mono.just(ChatResponse("gpt-router", Message("assistant", "ok"), true))
-        val runtimeConfig = mockk<de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig>()
+        val runtimeConfig = mockk<de.heckenmann.danny.agent.provider.ProviderRuntimeConfig>()
         every { runtimeConfig.contextLength } returns 4096
         every { runtimeConfig.maxAgentTurns } returns 37
         val router = ConfiguredLLMProvider(ollama, openAi, catalog, runtimeConfig = runtimeConfig)

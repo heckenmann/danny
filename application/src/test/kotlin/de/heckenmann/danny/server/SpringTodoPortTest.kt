@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.protocol.TodoUpdate
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoChangeType
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoProgressUpdate
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoUpdateCommand
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.protocol.TodoUpdate
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoChangeType
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoProgressUpdate
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoUpdateCommand
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -30,7 +30,7 @@ class SpringTodoPortTest {
 
     @Test
     fun `review phase is forwarded without restarting the worker stream`() {
-        val progress = mutableListOf<de.heckenmann.visualagent.protocol.TodoProgress>()
+        val progress = mutableListOf<de.heckenmann.danny.protocol.TodoProgress>()
         val handle = port.addProgressListener(progress::add)
         try {
             eventBus.publishProgress(TodoProgressUpdate("todo", completed = true, executionId = "execution", reviewing = true))
@@ -77,7 +77,7 @@ class SpringTodoPortTest {
                     id = "todo-1",
                     description = "Updated",
                     assignment =
-                        de.heckenmann.visualagent.todo.TodoAssignmentChange
+                        de.heckenmann.danny.todo.TodoAssignmentChange
                             .Set("agent-1"),
                     status = TodoStatus.IN_PROGRESS,
                 ),
@@ -112,7 +112,7 @@ class SpringTodoPortTest {
 
     @Test
     fun `reorder events retain their type even when a moved todo is present`() {
-        val changes = mutableListOf<de.heckenmann.visualagent.protocol.TodoChange>()
+        val changes = mutableListOf<de.heckenmann.danny.protocol.TodoChange>()
         val handle = port.addListener(changes::add)
 
         eventBus.publish(TodoChange(TodoChangeType.REORDERED, todo = Todo("todo-2", "Second", position = 0)))

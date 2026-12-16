@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -14,12 +14,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerConversationOpsTest {
     @Test
     fun `clear history removes all messages from memory and store`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -34,7 +34,7 @@ class AgentManagerConversationOpsTest {
     @Test
     fun `delete message by id removes it from memory and store`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -51,7 +51,7 @@ class AgentManagerConversationOpsTest {
     @Test
     fun `update message content by id updates memory and store`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -67,7 +67,7 @@ class AgentManagerConversationOpsTest {
     @Test
     fun `tool call event is recorded as concise history entry`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -79,7 +79,7 @@ class AgentManagerConversationOpsTest {
                 inputJson = "{}",
                 context = mapOf("requestId" to "r1"),
                 result =
-                    de.heckenmann.visualagent.agent.tools.api.ToolResult(
+                    de.heckenmann.danny.agent.tools.api.ToolResult(
                         toolId = "file:read",
                         success = true,
                         content = "first line of file content",
@@ -108,7 +108,7 @@ class AgentManagerConversationOpsTest {
     fun `send message to existing agent returns assistant content`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -132,7 +132,7 @@ class AgentManagerConversationOpsTest {
     fun `send message to unknown agent returns error string`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -145,7 +145,7 @@ class AgentManagerConversationOpsTest {
     @Test
     fun `append system message persists in history`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create("jdbc:h2:mem:test")
         val provider = mockk<LLMProvider>(relaxed = true)
         val manager = AgentManager(db, provider, AgentToolConfigService(db), ToolEventBus(), TodoEventBus(), AppConfigBean(db))
@@ -160,7 +160,7 @@ class AgentManagerConversationOpsTest {
     fun `start agent job creates agent and executes task`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             every { provider.chatReactive(any<ChatRequestContext>()) } returns
@@ -178,7 +178,7 @@ class AgentManagerConversationOpsTest {
     fun `run agent job executes task on existing agent`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             every { provider.chatReactive(any<ChatRequestContext>()) } returns
@@ -196,7 +196,7 @@ class AgentManagerConversationOpsTest {
     fun `enqueue agent job returns job id and triggers completion callback`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             every { provider.chatReactive(any<ChatRequestContext>()) } returns

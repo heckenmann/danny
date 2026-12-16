@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools.api
+package de.heckenmann.danny.agent.tools.api
 
 import reactor.core.publisher.Mono
 
-/** Bounded health summary for core Visual Agent server subsystems. */
+/** Bounded health summary for core Danny server subsystems. */
 data class ServerHealthDiagnostic(
     /** Overall status: healthy, degraded, or unavailable. */
     val status: String,

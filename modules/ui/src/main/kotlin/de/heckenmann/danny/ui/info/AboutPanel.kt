@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.info
+package de.heckenmann.danny.ui.info
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,17 +29,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ApplicationInformation
-import de.heckenmann.visualagent.protocol.ApplicationInformationPort
-import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.ProjectResourceLink
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.HorizontalScrollViewport
-import de.heckenmann.visualagent.ui.components.NavigationTab
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.workspace.rail.*
-import de.heckenmann.visualagent.ui.workspace.rail.ComposeWorkspaceBrand
+import de.heckenmann.danny.protocol.ApplicationInformation
+import de.heckenmann.danny.protocol.ApplicationInformationPort
+import de.heckenmann.danny.protocol.OpenSourceLicensePort
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProjectResourceLink
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.HorizontalScrollViewport
+import de.heckenmann.danny.ui.components.NavigationTab
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.workspace.rail.*
+import de.heckenmann.danny.ui.workspace.rail.ComposeWorkspaceBrand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

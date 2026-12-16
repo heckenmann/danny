@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.workspace.ClientDirectoryCapabilityRegistry
-import de.heckenmann.visualagent.workspace.LocalClientDirectoryFileAccess
-import de.heckenmann.visualagent.workspace.VisualAgentProtectedDirectoryPolicy
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
+import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
+import de.heckenmann.danny.workspace.LocalClientDirectoryFileAccess
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -17,7 +17,7 @@ import java.util.UUID
  */
 internal class LocalClientDirectoryGrantAdministrationPort(
     private val capabilities: ClientDirectoryCapabilityRegistry,
-    private val protectedDirectories: VisualAgentProtectedDirectoryPolicy,
+    private val protectedDirectories: DannyProtectedDirectoryPolicy,
     private val clientId: String = capabilities.desktopClientId,
 ) : ClientDirectoryGrantAdministrationPort {
     override fun prepareDirectoryGrant(

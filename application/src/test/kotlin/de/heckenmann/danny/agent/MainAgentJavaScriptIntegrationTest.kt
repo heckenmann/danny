@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.VisualAgentApplication
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.server.SpringAgentPort
+import de.heckenmann.danny.DannyApplication
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.server.SpringAgentPort
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
@@ -25,11 +25,11 @@ class MainAgentJavaScriptIntegrationTest {
     @Test
     fun `user opt-in runs JavaScript and still enforces the request tool allowlist`() {
         assertEquals(27, Runtime.version().feature())
-        SpringApplicationBuilder(VisualAgentApplication::class.java)
+        SpringApplicationBuilder(DannyApplication::class.java)
             .web(WebApplicationType.NONE)
             .properties(
-                "visual-agent.ui.enabled=false",
-                "visual-agent.db.path=$directory/database",
+                "danny.ui.enabled=false",
+                "danny.db.path=$directory/database",
                 "spring.main.lazy-initialization=true",
             ).run()
             .use { context ->

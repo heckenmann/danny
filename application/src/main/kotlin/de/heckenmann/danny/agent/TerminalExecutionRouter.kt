@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.TerminalHost
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxExecution
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxLauncher
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxRequest
-import de.heckenmann.visualagent.workspace.ServerTerminalDirectories
-import de.heckenmann.visualagent.workspace.ServerTerminalDirectory
+import de.heckenmann.danny.agent.tools.TerminalHost
+import de.heckenmann.danny.agent.tools.TerminalSandboxExecution
+import de.heckenmann.danny.agent.tools.TerminalSandboxLauncher
+import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
+import de.heckenmann.danny.workspace.ServerTerminalDirectories
+import de.heckenmann.danny.workspace.ServerTerminalDirectory
 import org.springframework.stereotype.Component
 
 /** Executes authorized terminal requests on the application server. */

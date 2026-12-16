@@ -1,6 +1,7 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
-import de.heckenmann.visualagent.agent.tools.api.UpdateCheckRequest
+import de.heckenmann.danny.agent.tools.api.UpdateCheckRequest
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.junit.jupiter.api.Test
 import reactor.core.publisher.Mono
 import kotlin.test.assertEquals
@@ -23,7 +24,7 @@ class GitHubReleaseUpdateServiceTest {
             assertTrue(result.updateAvailable)
             assertEquals("1.2.0", result.latestVersion)
             assertEquals("v1.2.0", result.releaseTag)
-            assertEquals("visual-agent-linux-appimage.AppImage", result.selectedAsset?.name)
+            assertEquals("danny-linux-appimage.AppImage", result.selectedAsset?.name)
             assertEquals("digest", result.selectedAsset?.digest)
         }
 
@@ -40,9 +41,9 @@ class GitHubReleaseUpdateServiceTest {
                     client,
                     ApplicationVersionSource { "1.0.0" },
                 ).download(
-                    de.heckenmann.visualagent.protocol.UpdateRequest(
+                    de.heckenmann.danny.protocol.UpdateRequest(
                         releaseTag = "v1.0.0",
-                        assetName = "visual-agent-linux-appimage.AppImage",
+                        assetName = "danny-linux-appimage.AppImage",
                         packageType = "linux-appimage",
                     ),
                 )
@@ -104,14 +105,14 @@ class GitHubReleaseUpdateServiceTest {
     ): GitHubRelease =
         GitHubRelease(
             tagName = tag,
-            name = "Visual Agent $tag",
+            name = "${ProjectMetadata.DISPLAY_NAME} $tag",
             body = "Release notes",
-            htmlUrl = "https://github.com/heckenmann/visual-agent/releases/$tag",
+            htmlUrl = "${ProjectMetadata.RELEASES_URL}/$tag",
             publishedAt = "2026-09-19T00:00:00Z",
             createdAt = "2026-09-19T00:00:00Z",
             draft = draft,
             prerelease = prerelease,
-            assets = listOf(GitHubReleaseAsset("visual-agent-linux-appimage.AppImage", 12, "sha256:digest")),
+            assets = listOf(GitHubReleaseAsset("danny-linux-appimage.AppImage", 12, "sha256:digest")),
         )
 
     private fun <T> withPlatform(

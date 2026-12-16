@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthorization
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.protocol.CredentialUpdate
-import de.heckenmann.visualagent.protocol.DirectProviderAuthMode
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.provider.DirectProviderAuthorization
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.protocol.CredentialUpdate
+import de.heckenmann.danny.protocol.DirectProviderAuthMode
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -83,7 +83,7 @@ class DirectOnboardingProfileTest {
             verify {
                 provider.getModelConfigsReactive(
                     match { profile ->
-                        profile.directAuthMode == de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH &&
+                        profile.directAuthMode == de.heckenmann.danny.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH &&
                             profile.credentialReference == "registration" &&
                             profile.apiKey.isEmpty()
                     },
@@ -100,9 +100,9 @@ class DirectOnboardingProfileTest {
                 ProviderProfile(
                     "direct",
                     "Direct",
-                    de.heckenmann.visualagent.agent.provider.ProviderAdapter.CODEX_DIRECT,
+                    de.heckenmann.danny.agent.provider.ProviderAdapter.CODEX_DIRECT,
                     "https://api.openai.com",
-                    directAuthMode = de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH,
+                    directAuthMode = de.heckenmann.danny.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH,
                     credentialReference = "registration",
                 ),
             )

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.ui.todo.TodoResponseState
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.ui.todo.TodoResponseState
 import org.junit.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

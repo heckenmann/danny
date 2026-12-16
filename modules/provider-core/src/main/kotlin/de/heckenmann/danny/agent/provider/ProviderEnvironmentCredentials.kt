@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 /**
  * Resolves provider credentials from environment variables without persisting or exposing them.

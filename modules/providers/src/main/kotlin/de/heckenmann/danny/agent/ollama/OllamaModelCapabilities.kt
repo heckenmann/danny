@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.ollama
+package de.heckenmann.danny.agent.ollama
 
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import mu.KotlinLogging
 import org.springframework.ai.ollama.api.OllamaApi
 import reactor.core.publisher.Flux

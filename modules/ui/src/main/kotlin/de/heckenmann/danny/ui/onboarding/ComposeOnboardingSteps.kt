@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,14 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CredentialUpdate
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
+import de.heckenmann.danny.protocol.CredentialUpdate
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingProviderProfile
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
 import java.util.UUID
 
 /** Renders the welcome copy for the server-owned onboarding flow. */
@@ -114,7 +114,7 @@ private fun OnboardingProviderEditor(
         Text("Codex CLI is checked on the connected ${ProjectMetadata.DISPLAY_NAME} server and does not use an HTTP endpoint.")
     } else {
         if (draft.adapter == ProviderAdapter.CODEX_DIRECT) {
-            de.heckenmann.visualagent.ui.settings.DirectProviderAuthenticationFields(draft.directAuthMode) { mode ->
+            de.heckenmann.danny.ui.settings.DirectProviderAuthenticationFields(draft.directAuthMode) { mode ->
                 onChange(draft.copy(directAuthMode = mode))
             }
         }
@@ -138,7 +138,7 @@ private fun OnboardingHttpProviderFields(
         modifier = Modifier.fillMaxWidth(),
     )
     if (draft.adapter == ProviderAdapter.CODEX_DIRECT &&
-        draft.directAuthMode == de.heckenmann.visualagent.protocol.DirectProviderAuthMode.CHATGPT_OAUTH
+        draft.directAuthMode == de.heckenmann.danny.protocol.DirectProviderAuthMode.CHATGPT_OAUTH
     ) {
         return
     }
@@ -242,7 +242,7 @@ internal fun OnboardingProviderDraft.withAdapter(adapter: ProviderAdapter): Onbo
     copy(
         adapter = adapter,
         baseUrl = adapter.defaultEndpoint(),
-        directAuthMode = de.heckenmann.visualagent.protocol.DirectProviderAuthMode.API_KEY,
+        directAuthMode = de.heckenmann.danny.protocol.DirectProviderAuthMode.API_KEY,
         credentialReference = null,
     )
 

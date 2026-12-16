@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AgentToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolAgent
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AgentToolPort
+import de.heckenmann.danny.agent.tools.api.ToolAgent
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 
 /**
  * Lists sub-agents and their current workload.
@@ -17,7 +17,7 @@ import de.heckenmann.visualagent.agent.tools.api.ToolResult
 @AgentTool
 class AgentListTool(
     private val agents: AgentToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("agent:list"),

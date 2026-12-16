@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoManager
 import reactor.core.publisher.Mono
 
 /** Per-execution authority and evidence, separate from the coordinator's lifecycle state. */
@@ -16,10 +16,10 @@ internal class TaskAttemptSession(
     private val agentToolConfigService: AgentToolConfigService,
     private val taskPlanner: AutonomousTaskPlanner,
     private val token: CancellationToken,
-    private val taskExecutionService: de.heckenmann.visualagent.task.TaskExecutionService?,
+    private val taskExecutionService: de.heckenmann.danny.task.TaskExecutionService?,
     private val taskDescription: String,
 ) {
-    var result: de.heckenmann.visualagent.task.TaskAttemptResult? = null
+    var result: de.heckenmann.danny.task.TaskAttemptResult? = null
         private set
 
     private val inputVersions by lazy {
@@ -34,7 +34,7 @@ internal class TaskAttemptSession(
                         result
                             ?.observations
                             ?.filter { observation ->
-                                observation.state != de.heckenmann.visualagent.task.TaskCheckState.PASSED
+                                observation.state != de.heckenmann.danny.task.TaskCheckState.PASSED
                             }?.joinToString("\n") { observation ->
                                 "${observation.criterionId}: ${observation.state}: ${observation.detail}"
                             }.orEmpty()
@@ -42,7 +42,7 @@ internal class TaskAttemptSession(
                         "Inspect prior work; correct the missing parts without repeating successful side effects."
                 }.orEmpty()
 
-    fun enabledTools(): Set<de.heckenmann.visualagent.agent.ToolId> =
+    fun enabledTools(): Set<de.heckenmann.danny.agent.ToolId> =
         agentToolConfigService
             .toolsFor(agent)
             .filter { tool ->
@@ -51,7 +51,7 @@ internal class TaskAttemptSession(
                     ?.tools
                     ?.let { tool.value in it } ?: true
             }.filter { tool ->
-                de.heckenmann.visualagent.agent.tools.TaskToolAccess.supportsResourceScope(
+                de.heckenmann.danny.agent.tools.TaskToolAccess.supportsResourceScope(
                     tool.value,
                     claimedTodo.contract?.policy?.resources,
                 )
@@ -67,9 +67,9 @@ internal class TaskAttemptSession(
                 .map { it.id }
                 .toSet()
         return claimedTodo.contract?.let { taskExecutionService?.inputsCurrent(it, captured.inputVersions) == false } == true ||
-            captured.reported.outcome == de.heckenmann.visualagent.task.TaskOutcome.BLOCKED ||
+            captured.reported.outcome == de.heckenmann.danny.task.TaskOutcome.BLOCKED ||
             captured.observations.any {
-                it.criterionId in required && it.state == de.heckenmann.visualagent.task.TaskCheckState.NOT_CHECKED
+                it.criterionId in required && it.state == de.heckenmann.danny.task.TaskCheckState.NOT_CHECKED
             }
     }
 
@@ -79,7 +79,7 @@ internal class TaskAttemptSession(
         val contract = claimedTodo.contract ?: return emptyMap()
         inputVersions
         val access =
-            de.heckenmann.visualagent.agent.tools.TaskToolAccess(
+            de.heckenmann.danny.agent.tools.TaskToolAccess(
                 contract.policy,
                 { agentToolConfigService.toolsFor(agent).map { it.value }.toSet() },
                 { !token.isCancelled && todoManager.getById(claimedTodo.id)?.copy(position = claimedTodo.position) == claimedTodo },
@@ -89,9 +89,9 @@ internal class TaskAttemptSession(
             "taskToolAccess" to access,
             "excludeAgentHistory" to !contract.policy.includeAgentHistory,
             "taskResponseSchema" to
-                de.heckenmann.visualagent.agent
+                de.heckenmann.danny.agent
                     .ResponseSchema(
-                        de.heckenmann.visualagent.task.WorkerHandoff
+                        de.heckenmann.danny.task.WorkerHandoff
                             .schema(),
                     ),
         )
@@ -110,7 +110,7 @@ internal class TaskAttemptSession(
             val captured = result?.takeIf { it.executionId == executionId }
             if (captured != null) {
                 taskExecutionService?.reviewed(
-                    captured.copy(reviewVerdict = de.heckenmann.visualagent.task.TaskReviewState.FAILED),
+                    captured.copy(reviewVerdict = de.heckenmann.danny.task.TaskReviewState.FAILED),
                     "Independent review failed; original worker evidence retained",
                 ) ?: Mono.empty()
             } else {
@@ -137,7 +137,7 @@ internal class TaskAttemptSession(
                     observed.copy(
                         reviewFeedback = review.feedback.take(8_192),
                         reviewVerdict =
-                            de.heckenmann.visualagent.task.TaskReviewState
+                            de.heckenmann.danny.task.TaskReviewState
                                 .valueOf(review.verdict.name),
                     )
                 result = reviewed

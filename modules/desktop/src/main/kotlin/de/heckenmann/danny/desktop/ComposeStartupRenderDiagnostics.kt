@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,7 +44,7 @@ internal fun StartupWindow(
             decoration = decoration,
             resizable = resizable,
         ) {
-            val showPattern = remember { System.getenv("VISUAL_AGENT_STARTUP_RENDER_PATTERN") == "1" }
+            val showPattern = remember { System.getenv("DANNY_STARTUP_RENDER_PATTERN") == "1" }
             if (observeStartup && showPattern) {
                 StartupRenderPattern { content() }
             } else {

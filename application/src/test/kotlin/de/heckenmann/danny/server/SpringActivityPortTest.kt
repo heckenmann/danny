@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentStatusCallbackAdapter
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.protocol.DownloadActivity
-import de.heckenmann.visualagent.protocol.DownloadActivityStatus
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadEventBus
+import de.heckenmann.danny.agent.AgentStatusCallbackAdapter
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.DownloadActivityStatus
+import de.heckenmann.danny.workspace.WorkspaceDownloadEventBus
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,7 +19,7 @@ class SpringActivityPortTest {
     fun `tool lifecycle events preserve request metadata and outcome`() {
         val toolBus = ToolEventBus()
         val port = SpringActivityPort(toolBus, AgentStatusCallbackAdapter(), toolRegistry = ToolRegistry(emptyList(), toolBus))
-        val activities = mutableListOf<de.heckenmann.visualagent.protocol.ToolActivity>()
+        val activities = mutableListOf<de.heckenmann.danny.protocol.ToolActivity>()
         val registration = port.addToolListener(activities::add)
         val now = Instant.now()
 
@@ -56,10 +56,10 @@ class SpringActivityPortTest {
         assertEquals("batch-1", activities[0].batchId)
         assertEquals(2, activities[0].batchSequence)
         assertEquals(null, activities[1].batchId)
-        assertEquals(de.heckenmann.visualagent.protocol.ToolActivityPhase.STARTED, activities[0].phase)
+        assertEquals(de.heckenmann.danny.protocol.ToolActivityPhase.STARTED, activities[0].phase)
         assertEquals(true, activities[0].success)
         assertEquals(null, activities[1].requestId)
-        assertEquals(de.heckenmann.visualagent.protocol.ToolActivityPhase.FINISHED, activities[1].phase)
+        assertEquals(de.heckenmann.danny.protocol.ToolActivityPhase.FINISHED, activities[1].phase)
         assertEquals(false, activities[1].success)
     }
 
@@ -68,7 +68,7 @@ class SpringActivityPortTest {
         val callback = AgentStatusCallbackAdapter()
         val toolBus = ToolEventBus()
         val port = SpringActivityPort(toolBus, callback, toolRegistry = ToolRegistry(emptyList(), toolBus))
-        val activities = mutableListOf<de.heckenmann.visualagent.protocol.AgentActivity>()
+        val activities = mutableListOf<de.heckenmann.danny.protocol.AgentActivity>()
         val registration = port.addAgentListener(activities::add)
 
         callback.notify("agent-1", "STATUS:BUSY processing")
@@ -78,13 +78,13 @@ class SpringActivityPortTest {
 
         assertEquals(
             listOf(
-                de.heckenmann.visualagent.protocol.AgentActivity(
+                de.heckenmann.danny.protocol.AgentActivity(
                     "agent-1",
-                    de.heckenmann.visualagent.protocol.AgentActivityPhase.STARTED,
+                    de.heckenmann.danny.protocol.AgentActivityPhase.STARTED,
                 ),
-                de.heckenmann.visualagent.protocol.AgentActivity(
+                de.heckenmann.danny.protocol.AgentActivity(
                     "agent-1",
-                    de.heckenmann.visualagent.protocol.AgentActivityPhase.FINISHED,
+                    de.heckenmann.danny.protocol.AgentActivityPhase.FINISHED,
                 ),
             ),
             activities,

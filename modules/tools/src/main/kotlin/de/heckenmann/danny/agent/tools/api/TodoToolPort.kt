@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.api
+package de.heckenmann.danny.agent.tools.api
 
 /** Todo and result operations needed by the todos tool. */
 interface TodoToolPort {
@@ -24,7 +24,7 @@ interface TodoToolPort {
     fun addIfAbsent(
         description: String,
         assignedAgentId: String,
-        contract: de.heckenmann.visualagent.task.TaskContract?,
+        contract: de.heckenmann.danny.task.TaskContract?,
     ): ToolTodoCreation {
         require(contract == null) { "Task contracts are unsupported by this adapter" }
         return addIfAbsent(description, assignedAgentId)
@@ -35,7 +35,7 @@ interface TodoToolPort {
         id: String,
         offset: Int = 0,
         limit: Int = 10,
-    ): List<de.heckenmann.visualagent.task.TaskAttemptResult> = emptyList()
+    ): List<de.heckenmann.danny.task.TaskAttemptResult> = emptyList()
 
     /** Applies supplied todo fields as one mutation. */
     fun update(request: TodoUpdateRequest): Boolean
@@ -78,7 +78,7 @@ data class ToolTodo(
     val status: String,
     val position: Int,
     val assignedAgentId: String?,
-    val contract: de.heckenmann.visualagent.task.TaskContract? = null,
+    val contract: de.heckenmann.danny.task.TaskContract? = null,
     val executionGap: String? = null,
 )
 
@@ -102,6 +102,6 @@ data class TodoUpdateRequest(
     val assignmentMode: TodoAssignmentMode = TodoAssignmentMode.UNCHANGED,
     val assignedAgentId: String? = null,
     val status: String? = null,
-    val contract: de.heckenmann.visualagent.task.TaskContract? = null,
+    val contract: de.heckenmann.danny.task.TaskContract? = null,
     val replaceContract: Boolean = false,
 )

@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.StagedUpdate
-import de.heckenmann.visualagent.protocol.UpdateAsset
-import de.heckenmann.visualagent.protocol.UpdateDownloadResult
-import de.heckenmann.visualagent.protocol.UpdateInstallResult
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.UpdateStatus
-import de.heckenmann.visualagent.server.GrpcDesktopUpdateService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.StagedUpdate
+import de.heckenmann.danny.protocol.UpdateAsset
+import de.heckenmann.danny.protocol.UpdateDownloadResult
+import de.heckenmann.danny.protocol.UpdateInstallResult
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.UpdateStatus
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopUpdateService
 import io.grpc.StatusRuntimeException
 import io.mockk.every
 import io.mockk.mockk
@@ -47,8 +47,8 @@ class GrpcDesktopUpdateClientTest {
             every { updates.download(request) } returns staged
             every { updates.install("staged") } returns install
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

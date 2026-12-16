@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.VisualAgentTool
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.success
-import de.heckenmann.visualagent.knowledge.SubAgentConfigStore
-import de.heckenmann.visualagent.task.TaskOperation
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.DannyTool
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.success
+import de.heckenmann.danny.knowledge.SubAgentConfigStore
+import de.heckenmann.danny.task.TaskOperation
 import io.mockk.every
 import io.mockk.mockk
 import org.springframework.beans.factory.ObjectProvider
@@ -24,7 +24,7 @@ class TaskOperationSupportTest {
             id: String,
             schema: String,
             functionName: String = id,
-        ) = object : VisualAgentTool {
+        ) = object : DannyTool {
             override val definition = ToolDefinition(ToolId(id), functionName, "Test", schema)
 
             override fun execute(

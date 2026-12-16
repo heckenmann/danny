@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoResponseSnapshot
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskOutcome
-import de.heckenmann.visualagent.task.WorkerHandoff
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoResponseSnapshot
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskOutcome
+import de.heckenmann.danny.task.WorkerHandoff
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.async

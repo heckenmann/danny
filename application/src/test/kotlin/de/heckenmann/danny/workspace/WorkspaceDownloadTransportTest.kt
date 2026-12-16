@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
 import io.mockk.mockk
 import java.io.IOException
 import java.net.URI
@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 
 /** Verifies protocol and address validation before a remote connection is attempted. */
 class WorkspaceDownloadTransportTest {
-    private val destination = Files.createTempFile("visual-agent-transport-test", ".part")
+    private val destination = Files.createTempFile("danny-transport-test", ".part")
     private val control = WorkspaceDownloadControl({}, {})
     private val transport = WorkspaceDownloadTransport(mockk(relaxed = true))
 

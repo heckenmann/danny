@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json

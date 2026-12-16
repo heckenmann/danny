@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasConnectorEditAction
-import de.heckenmann.visualagent.protocol.CanvasConnectorEndpoint
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.protocol.CanvasPoint
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasConnectorEditAction
+import de.heckenmann.danny.protocol.CanvasConnectorEndpoint
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.protocol.CanvasPoint
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety
-import de.heckenmann.visualagent.agent.tools.api.ToolErrorCode
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.tools.api.ToolBatchSafety
+import de.heckenmann.danny.agent.tools.api.ToolErrorCode
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import reactor.core.publisher.Flux
@@ -105,7 +105,7 @@ class ToolBatchExecutor(
         }
 
     /** Validates authorization, runtime arguments, recursion and aggregate bounds as one operation. */
-    fun validate(request: ToolBatchRequest): List<VisualAgentTool> {
+    fun validate(request: ToolBatchRequest): List<DannyTool> {
         val limits = request.limits
         checkBatch(
             limits.maxItems in 1..32 &&
@@ -167,7 +167,7 @@ class ToolBatchExecutor(
 
     private fun executeChild(
         request: ToolBatchRequest,
-        tool: VisualAgentTool,
+        tool: DannyTool,
         index: Int,
         deadline: Long,
         admission: Semaphore,

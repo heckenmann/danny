@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.ui.status
+package de.heckenmann.danny.ui.status
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.protocol.ToolActivityPhase
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.protocol.ToolActivityPhase
 
 /**
  * Aggregated count of pending agent activities.

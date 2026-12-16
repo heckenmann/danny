@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.server.validation
+package de.heckenmann.danny.server.validation
 
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ModelStatus
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.supportsCapability
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ModelStatus
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.supportsCapability
 
 /** Rejects an explicitly configured interpolation model before any settings are persisted. */
 fun validateInterpolationSelection(

@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.provider.DefaultProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAuthorizationCatalog
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogNotifications
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogPersistence
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderPreferenceStore
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.DefaultProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAuthorizationCatalog
+import de.heckenmann.danny.agent.provider.ProviderCatalogNotifications
+import de.heckenmann.danny.agent.provider.ProviderCatalogPersistence
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderPreferenceStore
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import io.mockk.every
 import io.mockk.mockk
 import io.netty.handler.codec.http.QueryStringDecoder

@@ -1,21 +1,21 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.tools.api.ToolSettings
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsUpdate
-import de.heckenmann.visualagent.canvas.CanvasChangeActorContext
-import de.heckenmann.visualagent.canvas.CanvasOperations
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadService
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
-import de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.tools.api.ToolSettings
+import de.heckenmann.danny.agent.tools.api.ToolSettingsPort
+import de.heckenmann.danny.agent.tools.api.ToolSettingsUpdate
+import de.heckenmann.danny.canvas.CanvasChangeActorContext
+import de.heckenmann.danny.canvas.CanvasOperations
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.workspace.WorkspaceDownloadService
+import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
 import org.springframework.beans.factory.ObjectProvider
 
 /** Compatibility factory routing application canvas collaborators through the tool-owned port. */
@@ -24,7 +24,7 @@ fun canvasTool(
     conversations: ConversationStore,
     workspaceFiles: WorkspaceFileService,
     changeActorContext: CanvasChangeActorContext = CanvasChangeActorContext(),
-) = de.heckenmann.visualagent.agent.tools.canvas
+) = de.heckenmann.danny.agent.tools.canvas
     .CanvasTool(CanvasToolPortAdapter(canvas, conversations, workspaceFiles, changeActorContext))
 
 /** Compatibility factory routing application workspace collaborators through the tool-owned port. */
@@ -32,12 +32,12 @@ fun workspaceFileTool(
     files: WorkspaceFileService,
     provider: ObjectProvider<LLMProvider>,
     downloads: WorkspaceDownloadService? = null,
-) = de.heckenmann.visualagent.agent.tools
+) = de.heckenmann.danny.agent.tools
     .WorkspaceFileTool(WorkspaceFileToolPortAdapter(files, provider, downloads))
 
 /** Compatibility factory routing application layout collaborators through the tool-owned port. */
 fun workspaceLayoutTool(layout: WorkspaceLayoutService) =
-    de.heckenmann.visualagent.agent.tools
+    de.heckenmann.danny.agent.tools
         .WorkspaceLayoutTool(WorkspaceLayoutToolPortAdapter(layout))
 
 /** Compatibility factory routing application todo collaborators through the tool-owned port. */
@@ -45,7 +45,7 @@ fun todosTool(
     todoStore: TodoStore,
     memoryStore: MemoryStore,
     manager: AgentManager,
-) = de.heckenmann.visualagent.agent.tools
+) = de.heckenmann.danny.agent.tools
     .TodosTool(TodoToolPortAdapter(todoStore, memoryStore, { manager.todoManager }, { manager }))
 
 /** Compatibility factory routing application agent collaborators through the tool-owned port. */
@@ -80,10 +80,10 @@ fun contextTool(
 
 /** Compatibility factory supplying the mutable application timeout to the provider-neutral registry. */
 fun toolRegistry(
-    tools: List<VisualAgentTool>,
+    tools: List<DannyTool>,
     eventBus: ToolEventBus,
     appConfig: AppConfigBean,
-) = de.heckenmann.visualagent.agent.tools
+) = de.heckenmann.danny.agent.tools
     .ToolRegistry(tools, eventBus) { appConfig.timeoutSeconds }
 
 private class LegacySettingsPort(

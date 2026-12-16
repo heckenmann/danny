@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.knowledge.DatabaseMigrationFailure
-import de.heckenmann.visualagent.knowledge.DatabaseMigrationFailureKind
+import de.heckenmann.danny.knowledge.DatabaseMigrationFailure
+import de.heckenmann.danny.knowledge.DatabaseMigrationFailureKind
 import org.junit.Test
 import java.nio.file.Path
 import kotlin.test.assertEquals

@@ -1,6 +1,7 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.protocol.ProjectMetadata.DISPLAY_NAME
+import de.heckenmann.danny.protocol.ProjectMetadata.DISPLAY_NAME
+import de.heckenmann.danny.protocol.ProjectMetadata.LEGACY_PROFILE_NAME
 
 /** Identifies profile migration failures without exposing file names or stored settings. */
 class DannyProfileMigrationFailure(
@@ -12,7 +13,7 @@ class DannyProfileMigrationFailure(
         /** Another Danny instance holds the migration lock. */
         IN_PROGRESS,
 
-        /** Visual Agent still owns the legacy database lock. */
+        /** The previous application still owns the legacy database lock. */
         LEGACY_RUNNING,
 
         /** An existing Danny profile was left unchanged. */
@@ -29,7 +30,7 @@ class DannyProfileMigrationFailure(
     fun userMessage(): String =
         when (kind) {
             Kind.IN_PROGRESS -> "Another $DISPLAY_NAME window is migrating this profile. Wait for it to finish or close it before retrying."
-            Kind.LEGACY_RUNNING -> "Close Visual Agent completely, then retry. The original profile was not changed."
+            Kind.LEGACY_RUNNING -> "Close $LEGACY_PROFILE_NAME completely, then retry. The original profile was not changed."
             Kind.TARGET_EXISTS -> "$DISPLAY_NAME already has a profile. Back up both profiles and resolve the conflict before retrying."
             Kind.STAGING_CONFLICT -> "$DISPLAY_NAME found an unrecognized migration directory. Keep both profiles and check the logs."
             Kind.COPY_FAILED -> "$DISPLAY_NAME could not copy the profile. Check free disk space and profile permissions before retrying."

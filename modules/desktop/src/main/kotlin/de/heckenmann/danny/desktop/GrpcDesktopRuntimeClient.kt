@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ApplicationInformation
-import de.heckenmann.visualagent.protocol.ApplicationInformationPort
-import de.heckenmann.visualagent.protocol.LifecyclePort
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeServiceGrpc
+import de.heckenmann.danny.protocol.ApplicationInformation
+import de.heckenmann.danny.protocol.ApplicationInformationPort
+import de.heckenmann.danny.protocol.LifecyclePort
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeRequest
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeServiceGrpc
 import io.grpc.Channel
 import java.util.concurrent.TimeUnit
 

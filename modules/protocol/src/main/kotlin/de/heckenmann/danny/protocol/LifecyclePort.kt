@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Lifecycle state exposed to presentation code without coupling it to Spring. */
 interface LifecyclePort {

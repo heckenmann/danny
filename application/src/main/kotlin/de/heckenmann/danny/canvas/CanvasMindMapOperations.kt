@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.model.CanvasMindMapNode
-import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
-import de.heckenmann.visualagent.model.MAX_CANVAS_MIND_MAP_DEPTH
-import de.heckenmann.visualagent.model.MAX_CANVAS_MIND_MAP_NODES
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMapNode
+import de.heckenmann.danny.model.CanvasMindMapNodeInput
+import de.heckenmann.danny.model.MAX_CANVAS_MIND_MAP_DEPTH
+import de.heckenmann.danny.model.MAX_CANVAS_MIND_MAP_NODES
 import java.util.UUID
 
 private const val MAX_NODE_TEXT_LENGTH = 500

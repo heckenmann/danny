@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasBatchOperation
+import de.heckenmann.danny.protocol.CanvasBatchOperation
 
 internal fun CanvasBatchOperation.required(field: String): Double {
     val value =

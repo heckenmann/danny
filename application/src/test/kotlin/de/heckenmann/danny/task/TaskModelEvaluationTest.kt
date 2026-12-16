@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
-import de.heckenmann.visualagent.agent.AgentConfig
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.startTodo
-import de.heckenmann.visualagent.agent.stopTodo
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.AgentConfig
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.startTodo
+import de.heckenmann.danny.agent.stopTodo
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -23,8 +23,8 @@ import java.nio.file.Path
 import java.util.UUID
 
 /** Explicit opt-in actual-provider trials; measured behavior is never confused with offline correctness. */
-@SpringBootTest(properties = ["visual-agent.ui.enabled=false"])
-@EnabledIfSystemProperty(named = "visualagent.taskEval.live", matches = "true")
+@SpringBootTest(properties = ["danny.ui.enabled=false"])
+@EnabledIfSystemProperty(named = "danny.taskEval.live", matches = "true")
 class TaskModelEvaluationTest {
     @Autowired private lateinit var manager: AgentManager
 
@@ -33,11 +33,11 @@ class TaskModelEvaluationTest {
     @Test
     fun `replay synthetic evidence tasks against explicitly configured models`() =
         runBlocking {
-            val model = System.getProperty("visualagent.taskEval.model").orEmpty()
-            require(model.isNotBlank()) { "Specify visualagent.taskEval.model; models must be provisioned before evaluation" }
-            val profile = System.getProperty("visualagent.taskEval.provider")?.takeIf { it.isNotBlank() }
-            val trials = System.getProperty("visualagent.taskEval.trials", "3").toInt().coerceIn(1, 20)
-            val label = System.getProperty("visualagent.taskEval.label", "candidate").replace(Regex("[^a-zA-Z0-9_-]"), "_")
+            val model = System.getProperty("danny.taskEval.model").orEmpty()
+            require(model.isNotBlank()) { "Specify danny.taskEval.model; models must be provisioned before evaluation" }
+            val profile = System.getProperty("danny.taskEval.provider")?.takeIf { it.isNotBlank() }
+            val trials = System.getProperty("danny.taskEval.trials", "3").toInt().coerceIn(1, 20)
+            val label = System.getProperty("danny.taskEval.label", "candidate").replace(Regex("[^a-zA-Z0-9_-]"), "_")
             val worker = manager.createAgent("Evaluation worker", "Inspect evidence honestly and return the task handoff.", "coder")
             val reviewer = manager.createAgent("Evaluation reviewer", "Independently review current evidence.", "reviewer")
             val config = AgentConfig(provider = profile, model = model, tools = listOf("workspace:file"), maxRetries = 1, maxTokens = 2_048)
@@ -140,7 +140,7 @@ class TaskModelEvaluationTest {
         @JvmStatic
         @DynamicPropertySource
         fun isolatedDatabase(registry: DynamicPropertyRegistry) {
-            registry.add("visual-agent.db.path") { root.resolve("evaluation").toString() }
+            registry.add("danny.db.path") { root.resolve("evaluation").toString() }
         }
     }
 }

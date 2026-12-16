@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
-import de.heckenmann.visualagent.agent.recoverInterruptedTodos
+import de.heckenmann.danny.agent.recoverInterruptedTodos
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

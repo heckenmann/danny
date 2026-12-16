@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.ConversationClearResult
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.ConversationClearResult
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

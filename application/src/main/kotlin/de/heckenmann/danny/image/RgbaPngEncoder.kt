@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.image
+package de.heckenmann.danny.image
 
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream

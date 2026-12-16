@@ -3,10 +3,10 @@ AppImage runtime: libfuse source and relinking information
 The Linux AppImage runtime uses a statically linked libfuse 3.15.0 library,
 including the upstream AppImage mount.c patch. The library and its use are
 covered by LGPL-2.1; the accompanying LICENSE and LGPL2.txt explain its terms.
-Other components retain their own licenses. Visual Agent does not prohibit
+Other components retain their own licenses. Danny does not prohibit
 modification for your own use or reverse engineering to debug such changes.
 
-This source-and-relink route requires visual-agent-corresponding-sources.zip
+This source-and-relink route requires danny-corresponding-sources.zip
 to accompany the AppImage download. An incomplete development candidate without
 that matching archive has not completed this route. Extract the archive; its
 source-materials/archives/appimage-runtime directory includes:

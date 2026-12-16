@@ -1,22 +1,22 @@
-package de.heckenmann.visualagent.ui.workspace
+package de.heckenmann.danny.ui.workspace
 
 import androidx.compose.runtime.Composable
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.conversation.models.ConversationWorkspacePanel
-import de.heckenmann.visualagent.ui.directories.DirectoryAccessPanel
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.info.AboutPanel
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsWorkspacePanel
-import de.heckenmann.visualagent.ui.skills.SkillsPanel
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.models.ConversationWorkspacePanel
+import de.heckenmann.danny.ui.directories.DirectoryAccessPanel
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.info.AboutPanel
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.settings.navigation.SettingsWorkspacePanel
+import de.heckenmann.danny.ui.skills.SkillsPanel
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 
 /**
  * Selects and renders the body for a workspace panel.

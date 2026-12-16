@@ -30,9 +30,9 @@ The user can make informed model-selection decisions.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.settings.SettingsPanel`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.agent.LLMProvider.getModelDetails`
+- `de.heckenmann.danny.ui.settings.SettingsPanel`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.agent.LLMProvider.getModelDetails`
 
 ## Acceptance Criteria
 

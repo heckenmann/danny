@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.toProviderJson
-import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.toProviderJson
+import de.heckenmann.danny.model.ModelContinuationMediaCollector
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
 import java.time.Instant
@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
  * Use cases: UC-0000019, UC-0000020, UC-0000042, UC-0000043, UC-0000044.
  */
 class ToolRegistry(
-    tools: List<VisualAgentTool>,
+    tools: List<DannyTool>,
     private val toolEventBus: ToolEventBus,
     private val defaultTimeoutSeconds: () -> Int = { DEFAULT_TOOL_TIMEOUT_SECONDS },
 ) {
@@ -61,7 +61,7 @@ class ToolRegistry(
         }
 
     /** Returns the model-visible definition including readiness and common runtime parameters. */
-    fun definition(tool: VisualAgentTool): ToolDefinition = tool.forDiscovery()
+    fun definition(tool: DannyTool): ToolDefinition = tool.forDiscovery()
 
     /** Returns the current provider-neutral runtime guidance for model instructions. */
     fun runtimeGuidance(): String = toolTimeoutGuidance(defaultTimeoutSeconds())
@@ -82,7 +82,7 @@ class ToolRegistry(
      * @return Matching registered tools in deterministic order
      * @see docs/usecases/uc_0000020_execute_tool_call.md
      */
-    fun resolve(enabledTools: Set<ToolId>): List<VisualAgentTool> =
+    fun resolve(enabledTools: Set<ToolId>): List<DannyTool> =
         enabledTools
             .mapNotNull(toolsById::get)
             .filter { it.definition.unavailableReason == null }
@@ -98,13 +98,13 @@ class ToolRegistry(
      * @see docs/usecases/uc_0000020_execute_tool_call.md
      */
     fun executeReactive(
-        tool: VisualAgentTool,
+        tool: DannyTool,
         functionInput: String,
         context: Map<String, Any>,
     ): Mono<String> = executeReactiveResult(tool, functionInput, context).map(::serialize)
 
     private fun executeReactiveResult(
-        tool: VisualAgentTool,
+        tool: DannyTool,
         functionInput: String,
         context: Map<String, Any>,
     ): Mono<ToolResult> {
@@ -203,14 +203,14 @@ class ToolRegistry(
      * new server code must use [executeReactive] instead.
      */
     fun executeBlocking(
-        tool: VisualAgentTool,
+        tool: DannyTool,
         functionInput: String,
         context: Map<String, Any>,
     ): String = serialize(executeBlockingResult(tool, functionInput, context))
 
     /** Executes a tool through the synchronous provider boundary and returns its structured result. */
     fun executeBlockingResult(
-        tool: VisualAgentTool,
+        tool: DannyTool,
         functionInput: String,
         context: Map<String, Any>,
     ): ToolResult =

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
 internal fun InMemoryCanvasService.commitBatchSnapshot(snapshot: CanvasSnapshot): CanvasSnapshot =
     synchronized(lock) {

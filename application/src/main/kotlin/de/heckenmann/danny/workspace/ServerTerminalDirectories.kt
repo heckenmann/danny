@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.tools.TerminalSandboxRequest
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
+import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
+import de.heckenmann.danny.protocol.DirectoryAccessMode
 import org.springframework.stereotype.Service
 import java.nio.file.Files
 import java.nio.file.LinkOption

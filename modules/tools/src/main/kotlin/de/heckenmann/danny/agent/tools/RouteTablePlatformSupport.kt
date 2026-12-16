@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 /** Operating-system command families supported for route-table inspection. */
 enum class RouteTablePlatform {

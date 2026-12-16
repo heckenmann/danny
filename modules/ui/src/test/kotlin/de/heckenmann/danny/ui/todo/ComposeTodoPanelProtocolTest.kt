@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.getBoundsInRoot
@@ -7,15 +7,15 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.protocol.LifecycleState
-import de.heckenmann.visualagent.protocol.TodoChange
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoProgress
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.LifecycleState
+import de.heckenmann.danny.protocol.TodoChange
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoProgress
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

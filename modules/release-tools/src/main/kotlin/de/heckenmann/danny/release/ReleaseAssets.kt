@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -17,18 +17,18 @@ object ReleaseAssets {
     /** Exact local recipient asset names. Unrelated remote assets remain permitted. */
     val requiredNames: Set<String> =
         setOf(
-            "visual-agent-linux-deb.deb",
-            "visual-agent-linux-rpm.rpm",
-            "visual-agent-linux-appimage.AppImage",
-            "visual-agent-linux-x64-jar.jar",
-            "visual-agent-macos-arm64-jar.jar",
-            "visual-agent-macos-x64-jar.jar",
-            "visual-agent-windows-x64-jar.jar",
-            "visual-agent-macos-arm64.dmg",
-            "visual-agent-macos-x64.dmg",
-            "visual-agent-windows.msi",
-            "visual-agent-legal.zip",
-            "visual-agent-corresponding-sources.zip",
+            "danny-linux-deb.deb",
+            "danny-linux-rpm.rpm",
+            "danny-linux-appimage.AppImage",
+            "danny-linux-x64-jar.jar",
+            "danny-macos-arm64-jar.jar",
+            "danny-macos-x64-jar.jar",
+            "danny-windows-x64-jar.jar",
+            "danny-macos-arm64.dmg",
+            "danny-macos-x64.dmg",
+            "danny-windows.msi",
+            "danny-legal.zip",
+            "danny-corresponding-sources.zip",
         )
 
     /** Rejects missing, additional, empty, linked, corrupt, and review-only local assets. */

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
 import java.io.IOException
 import java.nio.channels.Channels
@@ -15,12 +15,24 @@ import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.READ
 import java.nio.file.StandardOpenOption.WRITE
+import java.nio.file.attribute.AclEntry
+import java.nio.file.attribute.AclEntryPermission
+import java.nio.file.attribute.AclEntryType
 import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileAttribute
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.DigestInputStream
 import java.security.MessageDigest
 
-private const val STORE_FILE = "${ServerDataPathResolver.DATABASE_FILE}.mv.db"
+private const val STORE_FILE = "${ServerDataPathResolver.LEGACY_DATABASE_FILE}.mv.db"
+
+private class OwnerOnlyAclAttribute(
+    private val acl: List<AclEntry>,
+) : FileAttribute<List<AclEntry>> {
+    override fun name(): String = "acl:acl"
+
+    override fun value(): List<AclEntry> = acl
+}
 
 /** Stages and verifies a legacy profile before installing it at a new default location. */
 class DannyProfileDirectoryMigration(
@@ -168,7 +180,7 @@ private fun copyAndVerifyProfile(
                 check(attrs.isRegularFile) { "A legacy profile entry is not a regular file." }
                 val destination = staging.resolve(source.relativize(file))
                 if (database != null && file == store) {
-                    copyLockedH2Store(database, destination)
+                    copyLockedH2Store(database, staging.resolve("${ServerDataPathResolver.DATABASE_FILE}.mv.db"))
                 } else {
                     Files.copy(file, destination, COPY_ATTRIBUTES, NOFOLLOW_LINKS)
                     check(Files.mismatch(file, destination) == -1L) { "A staged profile file could not be verified." }
@@ -208,10 +220,23 @@ private fun lockOrFail(
 }
 
 private fun createPrivateDirectory(path: Path) {
-    if (Files.getFileStore(requireNotNull(path.parent)).supportsFileAttributeView("posix")) {
+    val parent = requireNotNull(path.parent)
+    val store = Files.getFileStore(parent)
+    if (store.supportsFileAttributeView("posix")) {
         Files.createDirectory(path, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
     } else {
-        Files.createDirectory(path)
+        require(store.supportsFileAttributeView("acl")) { "Profile migration requires private directory permissions" }
+        val owner = Files.getOwner(parent, NOFOLLOW_LINKS)
+        val acl =
+            listOf(
+                AclEntry
+                    .newBuilder()
+                    .setType(AclEntryType.ALLOW)
+                    .setPrincipal(owner)
+                    .setPermissions(AclEntryPermission.entries.toSet())
+                    .build(),
+            )
+        Files.createDirectory(path, OwnerOnlyAclAttribute(acl))
     }
 }
 

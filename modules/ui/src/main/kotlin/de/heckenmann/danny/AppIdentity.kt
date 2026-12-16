@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent
+package de.heckenmann.danny
 
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProjectMetadata
 import java.net.URL
 
 /**
@@ -18,7 +18,7 @@ object AppIdentity {
     /**
      * Classpath resource path for the application icon.
      */
-    const val ICON_RESOURCE: String = "/icons/visual-agent.png"
+    const val ICON_RESOURCE: String = "/icons/danny.png"
 
     /**
      * Legacy JVM system property used by older macOS Java integrations for the About menu name.

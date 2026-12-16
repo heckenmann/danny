@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 /** User-requested remote workspace download. */
 data class WorkspaceDownloadRequest(
@@ -12,7 +12,7 @@ internal data class WorkspaceDownloadJob(
     val id: String,
     val relativePath: String,
     val control: WorkspaceDownloadControl,
-    val onStatus: (de.heckenmann.visualagent.protocol.DownloadActivityStatus) -> Unit = {},
+    val onStatus: (de.heckenmann.danny.protocol.DownloadActivityStatus) -> Unit = {},
     @Volatile var paused: Boolean = false,
     @Volatile var mimeType: String? = null,
     @Volatile var sizeBytes: Long? = null,

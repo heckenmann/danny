@@ -7,7 +7,7 @@ Allow the main agent to diagnose server database reachability and schema migrati
 ## Preconditions
 
 - The `diagnostics:database` tool is registered and enabled for the main agent.
-- The Visual Agent server database client is configured.
+- The Danny server database client is configured.
 
 ## Main Flow
 
@@ -29,9 +29,9 @@ Allow the main agent to diagnose server database reachability and schema migrati
 
 ## Code Entry Points
 
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/DiagnosticsDatabaseTool.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/api/ServerDatabaseDiagnosticsPort.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ServerDatabaseDiagnosticsPortAdapter.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/DiagnosticsDatabaseTool.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/ServerDatabaseDiagnosticsPort.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/agent/tools/ServerDatabaseDiagnosticsPortAdapter.kt`
 
 ## Acceptance Criteria
 

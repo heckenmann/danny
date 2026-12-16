@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

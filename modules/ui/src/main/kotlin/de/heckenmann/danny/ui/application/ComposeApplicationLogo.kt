@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -8,7 +8,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
-import de.heckenmann.visualagent.AppIdentity
+import de.heckenmann.danny.AppIdentity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,7 +22,7 @@ fun ComposeApplicationLogo(modifier: Modifier = Modifier) {
         value =
             try {
                 withContext(Dispatchers.IO) {
-                    AppIdentity::class.java.getResourceAsStream("/icons/visual-agent.svg")?.use {
+                    AppIdentity::class.java.getResourceAsStream("/icons/danny.svg")?.use {
                         it.readBytes().decodeToSvgPainter(density)
                     }
                 }

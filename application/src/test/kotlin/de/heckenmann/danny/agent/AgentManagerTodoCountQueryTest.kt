@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -12,13 +12,13 @@ import reactor.core.publisher.Mono
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerTodoCountQueryTest {
     @Test
     fun `sendMessage uses model path for todo count question`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             coEvery { provider.isConnected() } returns true
@@ -46,7 +46,7 @@ class AgentManagerTodoCountQueryTest {
     fun `sendMessage does not hijack explicit todo list request`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             coEvery { provider.isConnected() } returns true

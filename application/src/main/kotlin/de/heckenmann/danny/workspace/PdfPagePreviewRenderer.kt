@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.image.RgbaPngEncoder
+import de.heckenmann.danny.image.RgbaPngEncoder
 
 /**
  * Renders extracted PDF page text into a toolkit-neutral PNG preview.

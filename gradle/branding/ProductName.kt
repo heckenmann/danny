@@ -1,4 +1,7 @@
-package de.heckenmann.visualagent.branding
+package de.heckenmann.danny.branding
 
 /** Shared by Gradle packaging and the application. Storage and installer IDs are independent. */
-const val PRODUCT_DISPLAY_NAME = "Danny"
+const val APP_NAME = "Danny"
+
+/** Display name used by the profile created before the project rename. */
+const val LEGACY_APP_NAME = "Visual Agent"

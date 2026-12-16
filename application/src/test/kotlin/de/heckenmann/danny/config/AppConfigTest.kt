@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.config.ThemeMode
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.config.ThemeMode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AppConfigTest {
     @Test
     fun `export and import preserve conversation input placement`() {
@@ -33,13 +33,13 @@ class AppConfigTest {
     fun `save persists settings to user_preferences table`() {
         val config = AppConfig.instance
         val original = snapshot(config)
-        val tempDb = createTempDirectory("visual-agent-config-test").resolve("settings.db").toString()
+        val tempDb = createTempDirectory("danny-config-test").resolve("settings.db").toString()
         val propertiesFile = File("application/src/main/resources/config/app.properties")
         val propertiesBefore = propertiesFile.readText()
 
         try {
             val boundDb =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             config.bindPreferenceStore(boundDb)
             config.databasePath = tempDb
@@ -57,7 +57,7 @@ class AppConfigTest {
             config.save()
 
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             assertEquals(ThemeMode.DARK.name, db.getPreference("ui.theme.mode"))
             assertEquals("18", db.getPreference("ui.font.size"))
@@ -82,11 +82,11 @@ class AppConfigTest {
     fun `reload restores settings from database`() {
         val config = AppConfig.instance
         val original = snapshot(config)
-        val tempDb = createTempDirectory("visual-agent-config-reload-test").resolve("settings.db").toString()
+        val tempDb = createTempDirectory("danny-config-reload-test").resolve("settings.db").toString()
 
         try {
             val boundDb =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             config.bindPreferenceStore(boundDb)
             config.databasePath = tempDb
@@ -138,11 +138,11 @@ class AppConfigTest {
     fun `binding preference store immediately restores settings for application startup`() {
         val config = AppConfig.instance
         val original = snapshot(config)
-        val tempDb = createTempDirectory("visual-agent-config-bind-test").resolve("settings.db").toString()
+        val tempDb = createTempDirectory("danny-config-bind-test").resolve("settings.db").toString()
 
         try {
             val boundDb =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             boundDb.setPreference("openai.api.key", "sk-startup")
             boundDb.setPreference("ollama.api.key", "ollama-startup")
@@ -168,13 +168,13 @@ class AppConfigTest {
     fun `save notifies observers for changed model`() {
         val config = AppConfig.instance
         val original = snapshot(config)
-        val tempDb = createTempDirectory("visual-agent-config-observer-test").resolve("settings.db").toString()
+        val tempDb = createTempDirectory("danny-config-observer-test").resolve("settings.db").toString()
         val changes = mutableListOf<AppConfigChange>()
         val registration = config.addChangeListener { changes.add(it) }
 
         try {
             val boundDb =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             config.bindPreferenceStore(boundDb)
             config.databasePath = tempDb

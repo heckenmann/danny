@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasViewRequest
-import de.heckenmann.visualagent.protocol.CanvasViewState
+import de.heckenmann.danny.protocol.CanvasViewRequest
+import de.heckenmann.danny.protocol.CanvasViewState
 
 internal fun InMemoryCanvasService.acceptView(view: CanvasViewState): Boolean =
     synchronized(lock) {

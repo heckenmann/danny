@@ -1,18 +1,21 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.config.DannyProfileDirectoryMigration
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.config.DannyProfileDirectoryMigration
+import de.heckenmann.danny.protocol.ProjectMetadata
 import net.harawata.appdirs.AppDirs
 import net.harawata.appdirs.AppDirsFactory
 import java.nio.file.Path
 
-/** Resolves client-owned bootstrap configuration before a Visual Agent server is connected. */
+/** Resolves client-owned bootstrap configuration before a Danny server is connected. */
 internal object ClientConfigPathResolver {
     private const val BOOKMARK_FILE = "startup-servers.json"
-    private const val CLIENT_CONFIG_ROOT_PROPERTY = "visual-agent.client.config-root"
+    private const val CLIENT_CONFIG_ROOT_PROPERTY = "danny.client.config-root"
+
+    private fun configuredConfigRoot(): String? =
+        System.getProperty(CLIENT_CONFIG_ROOT_PROPERTY) ?: System.getProperty("visual-agent.client.config-root")
 
     /** Returns the current client-local server bookmark file. */
-    fun bookmarkFile(): Path = resolveBookmarkFile(System.getProperty(CLIENT_CONFIG_ROOT_PROPERTY))
+    fun bookmarkFile(): Path = resolveBookmarkFile(configuredConfigRoot())
 
     /** Resolves the bookmark file below an explicit client config root or the platform default. */
     fun resolveBookmarkFile(configuredRoot: String?): Path {
@@ -29,7 +32,7 @@ internal object ClientConfigPathResolver {
 
     /** Migrates a distinct default client config directory before reading any bookmarks. */
     fun migrateDefaultConfig(
-        configuredRoot: String? = System.getProperty(CLIENT_CONFIG_ROOT_PROPERTY),
+        configuredRoot: String? = configuredConfigRoot(),
         appDirs: AppDirs = AppDirsFactory.getInstance(),
     ) {
         if (!configuredRoot.isNullOrBlank()) return
@@ -58,7 +61,7 @@ internal object ClientConfigPathResolver {
 
     /** Returns the pre-#322 or shared-layout legacy bookmark location. */
     fun legacyBookmarkFile(): Path? {
-        if (!System.getProperty(CLIENT_CONFIG_ROOT_PROPERTY).isNullOrBlank()) return null
+        if (!configuredConfigRoot().isNullOrBlank()) return null
         return Path
             .of(AppDirsFactory.getInstance().getUserDataDir(ProjectMetadata.LEGACY_PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
             .resolve(BOOKMARK_FILE)

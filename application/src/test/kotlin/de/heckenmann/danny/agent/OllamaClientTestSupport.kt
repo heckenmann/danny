@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.ollama.OllamaPromptFactory
-import de.heckenmann.visualagent.agent.ollama.OllamaToolRecovery
-import de.heckenmann.visualagent.agent.tools.SpringAiToolCallbacksAdapter
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.VisualAgentTool
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.toFunctionName
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.agent.ollama.OllamaPromptFactory
+import de.heckenmann.danny.agent.ollama.OllamaToolRecovery
+import de.heckenmann.danny.agent.tools.DannyTool
+import de.heckenmann.danny.agent.tools.SpringAiToolCallbacksAdapter
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.toFunctionName
+import de.heckenmann.danny.config.AppConfigBean
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.metadata.ChatResponseMetadata
 import org.springframework.ai.chat.model.ChatModel
@@ -54,8 +54,8 @@ fun createClient(
     return OllamaClient(chatModel, ollamaApi, promptFactory, recovery, callbacks, appConfig)
 }
 
-private fun createMockPreferenceStore(): de.heckenmann.visualagent.knowledge.PreferenceStore =
-    object : de.heckenmann.visualagent.knowledge.PreferenceStore {
+private fun createMockPreferenceStore(): de.heckenmann.danny.knowledge.PreferenceStore =
+    object : de.heckenmann.danny.knowledge.PreferenceStore {
         private val map = mutableMapOf<String, String>()
 
         override fun getPreference(key: String): String? = map[key]
@@ -75,7 +75,7 @@ private fun createMockPreferenceStore(): de.heckenmann.visualagent.knowledge.Pre
  */
 class FakeTool(
     id: String,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId(id),

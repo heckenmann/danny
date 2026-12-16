@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream
@@ -22,13 +22,13 @@ internal class BundledLegalFixture(
             val target = root.resolve("native/legal/third-party/$name")
             Files.createDirectories(target.parent)
             Files.write(target, bytes)
-            entries.add("META-INF/visual-agent/legal/third-party/$name" to bytes)
+            entries.add("META-INF/danny/legal/third-party/$name" to bytes)
         }
         val original = Files.readAllBytes(root.resolve("LICENSE"))
-        val license = root.resolve("native/legal/visual-agent/LICENSE")
+        val license = root.resolve("native/legal/danny/LICENSE")
         Files.createDirectories(license.parent)
         Files.write(license, original)
-        entries.add("META-INF/visual-agent/legal/visual-agent/LICENSE" to original)
+        entries.add("META-INF/danny/legal/danny/LICENSE" to original)
         jar()
         write("settings.gradle.kts", "rootProject.name = \"bundled-legal-fixture\"\n")
         val repository = Path.of(System.getProperty("release.tools.repository"))
@@ -36,8 +36,8 @@ internal class BundledLegalFixture(
         write(
             "build.gradle.kts",
             """
-            import de.heckenmann.visualagent.gradle.verifyNativeProjectLegalMaterials
-            import de.heckenmann.visualagent.gradle.verifyJarProjectLegalMaterials
+            import de.heckenmann.danny.gradle.verifyNativeProjectLegalMaterials
+            import de.heckenmann.danny.gradle.verifyJarProjectLegalMaterials
             import java.util.jar.JarFile
             buildscript { dependencies { classpath(files("$logic")) } }
             tasks.register("verifyNative") { doLast { verifyNativeProjectLegalMaterials(file("native"), projectDir) } }

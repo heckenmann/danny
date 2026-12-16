@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID

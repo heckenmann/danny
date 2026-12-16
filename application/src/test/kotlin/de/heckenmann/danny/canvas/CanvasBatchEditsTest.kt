@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
-import de.heckenmann.visualagent.protocol.CanvasBatchEdit
-import de.heckenmann.visualagent.protocol.CanvasBatchOperation
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMapNodeInput
+import de.heckenmann.danny.protocol.CanvasBatchEdit
+import de.heckenmann.danny.protocol.CanvasBatchOperation
 import org.junit.jupiter.api.Test
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteExisting

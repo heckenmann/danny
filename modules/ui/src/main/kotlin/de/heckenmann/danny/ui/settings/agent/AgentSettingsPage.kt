@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.agent
+package de.heckenmann.danny.ui.settings.agent
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
@@ -7,15 +7,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.ui.components.PanelSection
-import de.heckenmann.visualagent.ui.settings.conversationNumberSetting
-import de.heckenmann.visualagent.ui.settings.conversationSettingField
-import de.heckenmann.visualagent.ui.settings.forms.ScopedSettingsForm
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsPageDraft
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.ui.components.PanelSection
+import de.heckenmann.danny.ui.settings.conversationNumberSetting
+import de.heckenmann.danny.ui.settings.conversationSettingField
+import de.heckenmann.danny.ui.settings.forms.ScopedSettingsForm
+import de.heckenmann.danny.ui.settings.navigation.SettingsPageDraft
 
 /** Groups server-owned instructions, durable memory and execution limits outside Conversation. */
 @Composable

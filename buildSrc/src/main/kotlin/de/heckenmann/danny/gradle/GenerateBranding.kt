@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.gradle
+package de.heckenmann.danny.gradle
 
 import org.apache.batik.transcoder.TranscoderInput
 import org.apache.batik.transcoder.TranscoderOutput
@@ -54,10 +54,10 @@ abstract class GenerateBranding : DefaultTask() {
             }
         }
         val png = images.getValue(1024)
-        destination.resolve("ui/icons/visual-agent.png").writeAsset(png)
-        destination.resolve("compose/drawable/visual_agent.png").writeAsset(png)
-        destination.resolve("packaging/visual-agent.ico").writeAsset(createIco(images))
-        destination.resolve("packaging/visual-agent.icns").writeAsset(createIcns(images))
+        destination.resolve("ui/icons/danny.png").writeAsset(png)
+        destination.resolve("compose/drawable/danny.png").writeAsset(png)
+        destination.resolve("packaging/danny.ico").writeAsset(createIco(images))
+        destination.resolve("packaging/danny.icns").writeAsset(createIcns(images))
     }
 
     private fun java.io.File.writeAsset(content: ByteArray) {

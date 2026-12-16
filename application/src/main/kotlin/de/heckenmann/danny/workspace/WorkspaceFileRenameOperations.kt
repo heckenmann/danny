@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.error.WorkspaceFileException
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.error.WorkspaceFileException
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant

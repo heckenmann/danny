@@ -15,7 +15,7 @@ message for each update or sending presentation refreshes back to the model.
   replacement is not sufficient for activity callbacks in a launched application.
 
 ## Flow
-1. The registry discovers `LiveVisualAgentTool` by interface, not by tool ID.
+1. The registry discovers `LiveDannyTool` by interface, not by tool ID.
 2. The runtime creates an invocation-local reporter with a generated execution UUID.
 3. The tool publishes semantic status, measured progress, a deadline, bounded log text,
    table values, or managed artifact references.
@@ -113,12 +113,12 @@ native text rather than introducing unbounded diff/layout work.
 
 ## Code Entry Points
 
-- `modules/model-core/src/main/kotlin/de/heckenmann/visualagent/model/ToolLiveState.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/LiveVisualAgentTool.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ToolLiveSession.kt`
-- `modules/tools/src/main/kotlin/de/heckenmann/visualagent/agent/tools/ReactiveToolExecution.kt`
-- `application/src/main/kotlin/de/heckenmann/visualagent/server/SpringActivityPort.kt`
-- `modules/ui/src/main/kotlin/de/heckenmann/visualagent/ui/conversation/live/ToolLivePanel.kt`
+- `modules/model-core/src/main/kotlin/de/heckenmann/danny/model/ToolLiveState.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/LiveDannyTool.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/ToolLiveSession.kt`
+- `modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/ReactiveToolExecution.kt`
+- `application/src/main/kotlin/de/heckenmann/danny/server/SpringActivityPort.kt`
+- `modules/ui/src/main/kotlin/de/heckenmann/danny/ui/conversation/live/ToolLivePanel.kt`
 
 ## Related Issues
 - #495; follow-up to #147.

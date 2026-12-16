@@ -1,33 +1,34 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelParameters
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthorization
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.protocol.CredentialUpdate
-import de.heckenmann.visualagent.protocol.OnboardingAgent
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationResult
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingProviderProfile
-import de.heckenmann.visualagent.protocol.OnboardingState
-import de.heckenmann.visualagent.protocol.OnboardingStatus
-import de.heckenmann.visualagent.protocol.OnboardingValidationCode
-import de.heckenmann.visualagent.protocol.OnboardingValidationResult
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelParameters
+import de.heckenmann.danny.agent.provider.DirectProviderAuthorization
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.protocol.CredentialUpdate
+import de.heckenmann.danny.protocol.OnboardingAgent
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.protocol.OnboardingAgentCreationResult
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingProviderProfile
+import de.heckenmann.danny.protocol.OnboardingState
+import de.heckenmann.danny.protocol.OnboardingStatus
+import de.heckenmann.danny.protocol.OnboardingValidationCode
+import de.heckenmann.danny.protocol.OnboardingValidationResult
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.springframework.stereotype.Component
 import java.security.MessageDigest
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter as ApplicationProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig as ApplicationProviderModel
-import de.heckenmann.visualagent.agent.provider.ProviderProfile as ApplicationProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderAdapter as ApplicationProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderModelConfig as ApplicationProviderModel
+import de.heckenmann.danny.agent.provider.ProviderProfile as ApplicationProviderProfile
 
 /** Implements secure, server-owned first-run provider/model onboarding. */
 @Component
@@ -68,7 +69,7 @@ class SpringOnboardingPort(
                 .awaitSingle()
                 .distinctBy { it.id }
                 .map { model -> model.toProtocol() }
-                .filter { model -> model.status != de.heckenmann.visualagent.protocol.ModelStatus.DISABLED }
+                .filter { model -> model.status != de.heckenmann.danny.protocol.ModelStatus.DISABLED }
         } catch (failure: Exception) {
             throw failure.mapOnboardingDiscoveryFailure()
         }
@@ -151,7 +152,7 @@ class SpringOnboardingPort(
 
     private fun ApplicationProviderProfile.usesStagedAuthorization(existing: ApplicationProviderProfile?): Boolean =
         adapter == ApplicationProviderAdapter.CODEX_DIRECT &&
-            directAuthMode == de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH &&
+            directAuthMode == de.heckenmann.danny.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH &&
             credentialReference != null &&
             credentialReference != existing?.credentialReference
 
@@ -179,7 +180,7 @@ class SpringOnboardingPort(
             baseUrl = baseUrl.trim(),
             apiKey =
                 if (adapter == ProviderAdapter.CODEX_DIRECT &&
-                    directAuthMode == de.heckenmann.visualagent.protocol.DirectProviderAuthMode.CHATGPT_OAUTH
+                    directAuthMode == de.heckenmann.danny.protocol.DirectProviderAuthMode.CHATGPT_OAUTH
                 ) {
                     ""
                 } else {
@@ -192,7 +193,7 @@ class SpringOnboardingPort(
             modelWhitelist = existing?.modelWhitelist.orEmpty(),
             modelBlacklist = existing?.modelBlacklist.orEmpty(),
             directAuthMode =
-                de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
+                de.heckenmann.danny.agent.provider.DirectProviderAuthMode
                     .valueOf(directAuthMode.name),
             credentialReference = credentialReference,
         )
@@ -205,7 +206,7 @@ class SpringOnboardingPort(
             adapter = ProviderAdapter.valueOf(adapter.name),
             baseUrl = baseUrl,
             credentialConfigured =
-                if (directAuthMode == de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH) {
+                if (directAuthMode == de.heckenmann.danny.agent.provider.DirectProviderAuthMode.CHATGPT_OAUTH) {
                     credentialReference != null
                 } else {
                     apiKey.isNotBlank()
@@ -214,7 +215,7 @@ class SpringOnboardingPort(
             defaultModel = defaultModel,
             models = models.map { model -> model.toProtocol() },
             directAuthMode =
-                de.heckenmann.visualagent.protocol.DirectProviderAuthMode
+                de.heckenmann.danny.protocol.DirectProviderAuthMode
                     .valueOf(directAuthMode.name),
             credentialReference = credentialReference,
         )
@@ -223,7 +224,7 @@ class SpringOnboardingPort(
         ProviderModel(
             id,
             name,
-            de.heckenmann.visualagent.protocol.ModelStatus
+            de.heckenmann.danny.protocol.ModelStatus
                 .valueOf(status.name),
             options,
             variants,
@@ -239,7 +240,7 @@ class SpringOnboardingPort(
         ApplicationProviderModel(
             id,
             name,
-            de.heckenmann.visualagent.agent.provider.ModelStatus
+            de.heckenmann.danny.agent.provider.ModelStatus
                 .valueOf(status.name),
             options,
             variants,
@@ -302,8 +303,8 @@ class SpringOnboardingPort(
         when (toValidationCode()) {
             OnboardingValidationCode.INVALID_CONFIGURATION -> "The provider configuration is incomplete or invalid."
             OnboardingValidationCode.AUTHENTICATION_FAILED -> "Authentication was rejected by the provider."
-            OnboardingValidationCode.PREREQUISITE_UNAVAILABLE -> "The provider prerequisite is unavailable on the Visual Agent server."
-            else -> "The provider endpoint could not be reached from the Visual Agent server."
+            OnboardingValidationCode.PREREQUISITE_UNAVAILABLE -> "The provider prerequisite is unavailable on the $APP_NAME server."
+            else -> "The provider endpoint could not be reached from the $APP_NAME server."
         }
 
     private companion object {

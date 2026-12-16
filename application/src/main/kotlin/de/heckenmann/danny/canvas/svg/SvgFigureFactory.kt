@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.canvas.svg
+package de.heckenmann.danny.canvas.svg
 
-import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot
-import de.heckenmann.visualagent.canvas.CanvasPoint
-import de.heckenmann.visualagent.canvas.CanvasTextRasterizer
+import de.heckenmann.danny.canvas.CanvasFigureSnapshot
+import de.heckenmann.danny.canvas.CanvasPoint
+import de.heckenmann.danny.canvas.CanvasTextRasterizer
 import org.w3c.dom.Element
 import kotlin.math.max
 import kotlin.math.min

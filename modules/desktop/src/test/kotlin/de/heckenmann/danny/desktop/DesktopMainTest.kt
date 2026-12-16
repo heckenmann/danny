@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import kotlin.test.Test
 import kotlin.test.assertNotNull
@@ -12,6 +12,6 @@ class DesktopMainTest {
 
     @Test
     fun `desktop runtime contains queued message source`() {
-        assertNotNull(Class.forName("de.heckenmann.visualagent.ui.conversation.queue.QueuedMessageSource"))
+        assertNotNull(Class.forName("de.heckenmann.danny.ui.conversation.queue.QueuedMessageSource"))
     }
 }

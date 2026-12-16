@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgent
 import kotlinx.coroutines.CancellationException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFailsWith

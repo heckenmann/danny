@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.ui.conversation.input
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.validateInterpolationDraft
-import de.heckenmann.visualagent.ui.conversation.*
+package de.heckenmann.danny.ui.conversation.input
+import de.heckenmann.danny.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.validateInterpolationDraft
+import de.heckenmann.danny.ui.conversation.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

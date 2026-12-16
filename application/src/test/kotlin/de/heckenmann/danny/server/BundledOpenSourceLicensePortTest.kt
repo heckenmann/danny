@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProjectMetadata
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertTrue

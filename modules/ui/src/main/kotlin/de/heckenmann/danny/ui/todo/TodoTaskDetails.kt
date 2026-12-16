@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskContract
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskContract
 
 /** Displays accepted and failed attempts with explicit evidence, without server-side reads in Compose. */
 @Composable

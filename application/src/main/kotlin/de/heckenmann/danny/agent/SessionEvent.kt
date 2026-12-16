@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /**
  * Event emitted by AgentManager for session-level configuration changes.

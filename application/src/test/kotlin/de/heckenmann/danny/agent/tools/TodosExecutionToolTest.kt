@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.agent.tools.api.TodoUpdateRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolTodo
-import de.heckenmann.visualagent.agent.tools.api.ToolTodoCreation
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.agent.tools.api.TodoUpdateRequest
+import de.heckenmann.danny.agent.tools.api.ToolTodo
+import de.heckenmann.danny.agent.tools.api.ToolTodoCreation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -28,7 +28,7 @@ class TodosExecutionToolTest {
     fun `execution actions delegate through the todo port`() {
         val port = FakeTodoPort()
         val tool =
-            de.heckenmann.visualagent.agent.tools
+            de.heckenmann.danny.agent.tools
                 .TodosTool(port)
 
         assertTrue(tool.execute("""{"action":"start","id":"todo-1"}""").content.contains("Started todo todo-1"))

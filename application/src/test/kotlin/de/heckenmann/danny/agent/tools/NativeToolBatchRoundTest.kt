@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.FakeTool
-import de.heckenmann.visualagent.agent.ProviderToolCall
-import de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.FakeTool
+import de.heckenmann.danny.agent.ProviderToolCall
+import de.heckenmann.danny.agent.tools.api.ToolBatchSafety
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import org.junit.jupiter.api.Test
 import reactor.core.publisher.Mono
 import reactor.core.publisher.Sinks
@@ -36,7 +36,7 @@ class NativeToolBatchRoundTest {
                     .block(Duration.ofSeconds(5))!!
                     .single()
             return kotlinx.serialization.json.Json
-                .decodeFromString<de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope>(result)
+                .decodeFromString<de.heckenmann.danny.agent.tools.api.ToolResultEnvelope>(result)
                 .success
         }
 
@@ -49,7 +49,7 @@ class NativeToolBatchRoundTest {
     fun `malformed batch JSON returns canonical errors before any tool starts`() {
         var started = false
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Test", "{}")
 
                 override fun execute(
@@ -74,9 +74,9 @@ class NativeToolBatchRoundTest {
         results.forEach {
             val result =
                 kotlinx.serialization.json.Json.decodeFromString<
-                    de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope,
+                    de.heckenmann.danny.agent.tools.api.ToolResultEnvelope,
                 >(it)
-            assertEquals(de.heckenmann.visualagent.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT, result.error?.code)
+            assertEquals(de.heckenmann.danny.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT, result.error?.code)
         }
     }
 
@@ -86,7 +86,7 @@ class NativeToolBatchRoundTest {
         val release = Sinks.empty<Void>()
         val identities = java.util.concurrent.ConcurrentHashMap<String, Int>()
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Test", "{}", ToolBatchSafety.READ_ONLY_PARALLEL)
 
                 override fun execute(
@@ -121,7 +121,7 @@ class NativeToolBatchRoundTest {
     @Test
     fun `native batch preserves timeout codes and successful siblings`() {
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Test", "{}")
 
                 override fun execute(
@@ -142,17 +142,17 @@ class NativeToolBatchRoundTest {
                 ).block(Duration.ofSeconds(5))!!
                 .map {
                     kotlinx.serialization.json.Json.decodeFromString<
-                        de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope,
+                        de.heckenmann.danny.agent.tools.api.ToolResultEnvelope,
                     >(it)
                 }
         assertTrue(results[0].success)
-        assertEquals(de.heckenmann.visualagent.agent.tools.api.ToolErrorCode.TIMEOUT, results[1].error?.code)
+        assertEquals(de.heckenmann.danny.agent.tools.api.ToolErrorCode.TIMEOUT, results[1].error?.code)
     }
 
     @Test
     fun `single native call keeps the complete existing registry envelope`() {
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Test", "{}")
 
                 override fun execute(

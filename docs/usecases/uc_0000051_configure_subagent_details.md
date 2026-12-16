@@ -31,12 +31,12 @@ Each sub-agent can use an appropriate role and model configuration.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.SubAgentsPanel`
-- `de.heckenmann.visualagent.ui.modal.ComposeContentModal`
-- `de.heckenmann.visualagent.ui.modal.composeModalHost`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.agent.AgentManager.updateAgent`
-- `de.heckenmann.visualagent.agent.AgentConfig`
+- `de.heckenmann.danny.ui.application.SubAgentsPanel`
+- `de.heckenmann.danny.ui.modal.ComposeContentModal`
+- `de.heckenmann.danny.ui.modal.composeModalHost`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.agent.AgentManager.updateAgent`
+- `de.heckenmann.danny.agent.AgentConfig`
 
 ## Acceptance Criteria
 

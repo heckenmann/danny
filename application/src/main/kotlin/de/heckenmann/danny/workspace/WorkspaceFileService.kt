@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
@@ -210,7 +210,7 @@ class WorkspaceFileService
         ): WorkspaceFileRecord =
             id?.let(store::getWorkspaceFile)
                 ?: path?.let { store.getWorkspaceFileByPath(WorkspaceFilePaths.normalizeRelativePath(it)) }
-                ?: throw de.heckenmann.visualagent.error.WorkspaceFileException(
+                ?: throw de.heckenmann.danny.error.WorkspaceFileException(
                     summary = "File not found",
                     detail = "The requested workspace file was not found. Import the file or check the path.",
                     retryable = false,

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

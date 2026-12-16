@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /**
  * Handles autonomous task processing for [AgentManager].

@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AgentModelSelection
-import de.heckenmann.visualagent.agent.tools.api.ModelSelectionPort
-import de.heckenmann.visualagent.agent.tools.api.ModelSelectionResult
-import de.heckenmann.visualagent.agent.tools.api.ToolErrorCode
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.tools.api.AgentModelSelection
+import de.heckenmann.danny.agent.tools.api.ModelSelectionPort
+import de.heckenmann.danny.agent.tools.api.ModelSelectionResult
+import de.heckenmann.danny.agent.tools.api.ToolErrorCode
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import reactor.core.publisher.Mono

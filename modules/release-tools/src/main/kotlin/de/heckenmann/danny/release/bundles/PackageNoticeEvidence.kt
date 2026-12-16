@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.release.bundles
+package de.heckenmann.danny.release.bundles
 
-import de.heckenmann.visualagent.release.EvidenceJson
-import de.heckenmann.visualagent.release.text
+import de.heckenmann.danny.release.EvidenceJson
+import de.heckenmann.danny.release.text
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray

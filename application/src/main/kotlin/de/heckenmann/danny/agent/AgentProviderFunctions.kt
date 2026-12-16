@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.toReferenceName
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.toReferenceName
 import org.springframework.beans.factory.ObjectProvider
 
 /** Resolves registered function names, retaining the portable name contract for standalone adapters. */

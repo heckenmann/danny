@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasConnectorEditAction
-import de.heckenmann.visualagent.protocol.CanvasConnectorEndpoint
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasConnectorEditAction
+import de.heckenmann.danny.protocol.CanvasConnectorEndpoint
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.cos
@@ -11,7 +11,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
-import de.heckenmann.visualagent.protocol.CanvasPoint as ProtocolCanvasPoint
+import de.heckenmann.danny.protocol.CanvasPoint as ProtocolCanvasPoint
 
 /** Applies connector lifecycle requests and keeps their stable-ID bindings aligned with target geometry. */
 internal fun InMemoryCanvasService.applyCanvasConnectorEdit(edit: CanvasConnectorEdit): CanvasSnapshot =

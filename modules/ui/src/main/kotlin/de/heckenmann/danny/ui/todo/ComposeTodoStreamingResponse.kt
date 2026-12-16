@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.todo
+package de.heckenmann.danny.ui.todo
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -21,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 
 /**
  * Shows the latest response text while a todo is being processed.
@@ -37,8 +37,8 @@ internal fun TodoStreamingResponse(
     working: Boolean,
     responseState: TodoResponseState,
     modalRequester: ComposeModalRequester,
-    todo: de.heckenmann.visualagent.protocol.TodoItem,
-    currentTodo: () -> de.heckenmann.visualagent.protocol.TodoItem? = { todo },
+    todo: de.heckenmann.danny.protocol.TodoItem,
+    currentTodo: () -> de.heckenmann.danny.protocol.TodoItem? = { todo },
 ) {
     AnimatedVisibility(
         visible = visible,

@@ -1,5 +1,5 @@
-package de.heckenmann.visualagent.ui.conversation.input
-import de.heckenmann.visualagent.ui.conversation.*
+package de.heckenmann.danny.ui.conversation.input
+import de.heckenmann.danny.ui.conversation.*
 import org.junit.Test
 import kotlin.test.assertNotNull
 

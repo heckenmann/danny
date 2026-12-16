@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolResult
 
 /** Keeps the live terminal label consistent with the runtime's canonical outcome code. */
 internal fun liveTerminalStatus(result: ToolResult?): String =

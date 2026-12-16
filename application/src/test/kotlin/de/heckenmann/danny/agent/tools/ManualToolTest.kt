@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -55,7 +55,7 @@ class ManualToolTest {
         assertTrue(result.content.contains("```kotlin"))
         assertTrue(result.content.contains("Conversation Image Sources"))
         assertTrue(result.content.contains("![diagram](workspace:generated/diagram.png)"))
-        assertTrue(result.content.contains("visual-agent-file://<root-id>/generated/diagram.png"))
+        assertTrue(result.content.contains("danny-file://<root-id>/generated/diagram.png"))
     }
 
     /**

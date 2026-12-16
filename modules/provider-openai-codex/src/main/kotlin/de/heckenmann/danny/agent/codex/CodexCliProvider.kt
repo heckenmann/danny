@@ -1,28 +1,28 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelDetails
-import de.heckenmann.visualagent.agent.ModelPromptTime
-import de.heckenmann.visualagent.agent.ProviderFinishReason
-import de.heckenmann.visualagent.agent.ProviderResponseContentNormalizer
-import de.heckenmann.visualagent.agent.ProviderResponseMetadata
-import de.heckenmann.visualagent.agent.ProviderTurnResponse
-import de.heckenmann.visualagent.agent.RequestContextBudgeter
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.ToolDefinition
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.nativeResponseSchema
-import de.heckenmann.visualagent.agent.provider.ProfiledProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingError
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
-import de.heckenmann.visualagent.agent.provider.ProviderWorkingDirectory
-import de.heckenmann.visualagent.agent.supportsToolCalling
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelDetails
+import de.heckenmann.danny.agent.ModelPromptTime
+import de.heckenmann.danny.agent.ProviderFinishReason
+import de.heckenmann.danny.agent.ProviderResponseContentNormalizer
+import de.heckenmann.danny.agent.ProviderResponseMetadata
+import de.heckenmann.danny.agent.ProviderTurnResponse
+import de.heckenmann.danny.agent.RequestContextBudgeter
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.ToolDefinition
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.nativeResponseSchema
+import de.heckenmann.danny.agent.provider.ProfiledProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.provider.ProviderUserFacingError
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.provider.ProviderWorkingDirectory
+import de.heckenmann.danny.agent.supportsToolCalling
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.reactor.awaitSingle
 import kotlinx.coroutines.reactor.mono
@@ -221,7 +221,7 @@ class CodexCliProvider internal constructor(
         request: ChatRequestContext,
         callbacks: List<org.springframework.ai.tool.ToolCallback>,
         toolRuntimeGuidance: String,
-    ): de.heckenmann.visualagent.agent.ContextBudgetPlan {
+    ): de.heckenmann.danny.agent.ContextBudgetPlan {
         val budgetRequest = request.copy(responseSchema = request.nativeResponseSchema(protocolSupportsSchema = true))
         val promptMessages =
             listOf(codexTimeBudgetMessage(modelPromptTime.systemInstruction(request))) + request.messages
@@ -235,10 +235,10 @@ class CodexCliProvider internal constructor(
                     listOf(Message("system", "Tool timeout contract: $toolRuntimeGuidance")) + promptMessages
                 }
             val budgeted = contextBudgeter.fit(budgetRequest, messages, definitions)
-            return de.heckenmann.visualagent.agent.ContextBudgetPlan(
+            return de.heckenmann.danny.agent.ContextBudgetPlan(
                 budgeted,
                 definitions.mapTo(linkedSetOf()) { it.name },
-                de.heckenmann.visualagent.agent.ContextBudgetStatus(
+                de.heckenmann.danny.agent.ContextBudgetStatus(
                     historyReduced = budgeted.messages.size < messages.size,
                     toolSchemasReduced = false,
                 ),

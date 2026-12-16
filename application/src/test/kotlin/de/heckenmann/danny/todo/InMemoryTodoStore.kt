@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
-import de.heckenmann.visualagent.knowledge.TodoCreation
-import de.heckenmann.visualagent.knowledge.TodoStore
+import de.heckenmann.danny.knowledge.TodoCreation
+import de.heckenmann.danny.knowledge.TodoStore
 
 /** In-memory todo store used by manager unit tests. */
 internal class InMemoryTodoStore : TodoStore {

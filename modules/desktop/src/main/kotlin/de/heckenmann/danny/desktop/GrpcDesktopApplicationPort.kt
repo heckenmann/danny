@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.ApplicationPort
 import io.grpc.Channel
 
 /** The only presentation port bundle: every server-owned operation uses this channel. */

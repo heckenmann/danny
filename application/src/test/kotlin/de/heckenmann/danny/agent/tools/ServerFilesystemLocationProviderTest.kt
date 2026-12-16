@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -14,7 +14,7 @@ class ServerFilesystemLocationProviderTest {
 
     @Test
     fun `selects server-owned paths without creating missing directories`() {
-        val database = tempDirectory.resolve("visual-agent.db")
+        val database = tempDirectory.resolve("danny.db")
         val workspace = tempDirectory.resolve("workspace")
         val locations =
             ServerFilesystemLocationProvider(tempDirectory, database.toString())
@@ -31,7 +31,7 @@ class ServerFilesystemLocationProviderTest {
     @Test
     fun `does not report a filesystem directory for an in-memory database`() {
         val locations =
-            ServerFilesystemLocationProvider(tempDirectory, "jdbc:h2:mem:visual-agent")
+            ServerFilesystemLocationProvider(tempDirectory, "jdbc:h2:mem:danny")
                 .locations()
 
         assertFalse(locations.any { it.id == "database" })

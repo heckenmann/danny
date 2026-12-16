@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Read-only local metadata for the currently running application and runtime. */
 interface ApplicationInformationPort {

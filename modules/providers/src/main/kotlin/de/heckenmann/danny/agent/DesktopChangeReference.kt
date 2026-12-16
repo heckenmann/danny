@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /** Supplies bounded desktop activity metadata for agent requests. */
 fun interface DesktopChangeReference {

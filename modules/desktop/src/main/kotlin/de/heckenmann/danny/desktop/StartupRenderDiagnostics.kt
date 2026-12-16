@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay

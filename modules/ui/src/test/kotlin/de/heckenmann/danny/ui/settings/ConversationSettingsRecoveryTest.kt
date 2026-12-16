@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -19,17 +19,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ModelDetails
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.ProviderProfile
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.UserFacingError
-import de.heckenmann.visualagent.ui.settings.forms.ConversationSettingsPage
+import de.heckenmann.danny.protocol.ModelDetails
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.UserFacingError
+import de.heckenmann.danny.ui.settings.forms.ConversationSettingsPage
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

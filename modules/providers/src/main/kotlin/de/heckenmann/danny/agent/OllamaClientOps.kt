@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderRuntimeConfig
 import mu.KotlinLogging
 import org.springframework.ai.ollama.api.OllamaApi
 import reactor.core.publisher.Mono

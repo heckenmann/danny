@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.v1.ChatCompleted
-import de.heckenmann.visualagent.protocol.v1.ChatDelta
-import de.heckenmann.visualagent.protocol.v1.ClientDataRequest
-import de.heckenmann.visualagent.protocol.v1.HelloAck
-import de.heckenmann.visualagent.protocol.v1.OperationError
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
-import de.heckenmann.visualagent.protocol.v1.Snapshot
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.v1.ChatCompleted
+import de.heckenmann.danny.protocol.v1.ChatDelta
+import de.heckenmann.danny.protocol.v1.ClientDataRequest
+import de.heckenmann.danny.protocol.v1.HelloAck
+import de.heckenmann.danny.protocol.v1.OperationError
+import de.heckenmann.danny.protocol.v1.ServerFrame
+import de.heckenmann.danny.protocol.v1.Snapshot
 
 /** Creates bounded server-to-client frames for the bidirectional session protocol. */
 internal object GrpcServerFrameFactory {
@@ -25,7 +25,7 @@ internal object GrpcServerFrameFactory {
                 HelloAck
                     .newBuilder()
                     .setProtocolVersion(protocolVersion)
-                    .setServerName("visual-agent-server")
+                    .setServerName("danny-server")
                     .setServerVersion("unknown")
                     .build(),
             ).setSnapshot(

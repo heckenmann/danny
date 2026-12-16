@@ -1,9 +1,12 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
+import de.heckenmann.danny.branding.APP_NAME
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNames
 import java.nio.charset.StandardCharsets
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
@@ -14,23 +17,28 @@ import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.UUID
 
-/** One client-local bookmark for a remote Visual Agent application server. */
+/** One client-local bookmark for a remote Danny application server. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DesktopServerBookmark(
     val id: String,
     val name: String,
-    val visualAgentServerEndpoint: String,
+    @JsonNames("visualAgentServerEndpoint")
+    val dannyServerEndpoint: String,
 )
 
-/** Versioned bootstrap state stored before the desktop contacts a Visual Agent server. */
+/** Versioned bootstrap state stored before the desktop contacts a Danny server. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DesktopServerBookmarkState(
     val version: Int = CURRENT_BOOKMARK_VERSION,
-    val visualAgentServerBookmarks: List<DesktopServerBookmark> = emptyList(),
-    val lastSelectedVisualAgentServerId: String = LOCAL_SERVER_ID,
+    @JsonNames("visualAgentServerBookmarks")
+    val dannyServerBookmarks: List<DesktopServerBookmark> = emptyList(),
+    @JsonNames("lastSelectedVisualAgentServerId")
+    val lastSelectedDannyServerId: String = LOCAL_SERVER_ID,
 )
 
-/** Result of loading client-local Visual Agent server bookmarks. */
+/** Result of loading client-local Danny server bookmarks. */
 sealed interface DesktopServerBookmarkLoadResult {
     /** A valid bookmark state was loaded or the file did not exist yet. */
     data class Loaded(
@@ -46,7 +54,7 @@ sealed interface DesktopServerBookmarkLoadResult {
 /**
  * Persists the client-local server bookmarks required before any application server is available.
  *
- * The store deliberately contains only Visual Agent application-server locations. It never stores
+ * The store deliberately contains only Danny application-server locations. It never stores
  * provider settings, model selections, credentials, or application-server state.
  */
 class DesktopServerBookmarkStore(
@@ -113,18 +121,18 @@ class DesktopServerBookmarkStore(
 
     private fun validateState(state: DesktopServerBookmarkState): DesktopServerBookmarkState {
         require(state.version == CURRENT_BOOKMARK_VERSION) { "Unsupported server bookmark version" }
-        val bookmarks = state.visualAgentServerBookmarks.map(::validateBookmark)
+        val bookmarks = state.dannyServerBookmarks.map(::validateBookmark)
         require(bookmarks.map(DesktopServerBookmark::id).distinct().size == bookmarks.size) {
             "Server bookmark identifiers must be unique"
         }
-        require(bookmarks.map(DesktopServerBookmark::visualAgentServerEndpoint).distinct().size == bookmarks.size) {
-            "Visual Agent server endpoints must be unique"
+        require(bookmarks.map(DesktopServerBookmark::dannyServerEndpoint).distinct().size == bookmarks.size) {
+            "$APP_NAME server endpoints must be unique"
         }
         require(
-            state.lastSelectedVisualAgentServerId == LOCAL_SERVER_ID ||
-                bookmarks.any { it.id == state.lastSelectedVisualAgentServerId },
-        ) { "The selected Visual Agent server bookmark is missing" }
-        return state.copy(visualAgentServerBookmarks = bookmarks.sortedBy(DesktopServerBookmark::name))
+            state.lastSelectedDannyServerId == LOCAL_SERVER_ID ||
+                bookmarks.any { it.id == state.lastSelectedDannyServerId },
+        ) { "The selected $APP_NAME server bookmark is missing" }
+        return state.copy(dannyServerBookmarks = bookmarks.sortedBy(DesktopServerBookmark::name))
     }
 
     private fun readValidatedState(file: Path): DesktopServerBookmarkState =
@@ -133,10 +141,10 @@ class DesktopServerBookmarkStore(
     private fun validateBookmark(bookmark: DesktopServerBookmark): DesktopServerBookmark {
         require(runCatching { UUID.fromString(bookmark.id) }.isSuccess) { "Server bookmark identifier must be a UUID" }
         require(bookmark.name.trim().isNotEmpty()) { "Server bookmark name is required" }
-        val remote = DesktopServerEndpointSelector.parseRemoteEndpoint(bookmark.visualAgentServerEndpoint)
+        val remote = DesktopServerEndpointSelector.parseRemoteEndpoint(bookmark.dannyServerEndpoint)
         return bookmark.copy(
             name = bookmark.name.trim(),
-            visualAgentServerEndpoint = DesktopServerEndpointSelector.format(remote),
+            dannyServerEndpoint = DesktopServerEndpointSelector.format(remote),
         )
     }
 

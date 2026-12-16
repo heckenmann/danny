@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Loads the notices and license texts shipped with this application build. */
 interface OpenSourceLicensePort {

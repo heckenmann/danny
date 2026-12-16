@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.v1.ActivityCancelRequest
-import de.heckenmann.visualagent.protocol.v1.ActivityCancelResponse
-import de.heckenmann.visualagent.protocol.v1.ActivityEvent
-import de.heckenmann.visualagent.protocol.v1.ActivityRequest
-import de.heckenmann.visualagent.protocol.v1.ActivitySnapshot
-import de.heckenmann.visualagent.protocol.v1.DesktopActivityServiceGrpc
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.v1.ActivityCancelRequest
+import de.heckenmann.danny.protocol.v1.ActivityCancelResponse
+import de.heckenmann.danny.protocol.v1.ActivityEvent
+import de.heckenmann.danny.protocol.v1.ActivityRequest
+import de.heckenmann.danny.protocol.v1.ActivitySnapshot
+import de.heckenmann.danny.protocol.v1.DesktopActivityServiceGrpc
 import io.grpc.Status
 import io.grpc.stub.ServerCallStreamObserver
 import io.grpc.stub.StreamObserver

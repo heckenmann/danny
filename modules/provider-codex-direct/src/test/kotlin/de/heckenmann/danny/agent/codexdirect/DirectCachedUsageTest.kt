@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ReactiveResponsesToolLoop
-import de.heckenmann.visualagent.agent.metrics.ResponsesExecutionMetrics
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ReactiveResponsesToolLoop
+import de.heckenmann.danny.agent.metrics.ResponsesExecutionMetrics
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -33,8 +33,8 @@ class DirectCachedUsageTest {
                         ),
                     ).expectError()
                     .verify()
-                assertNull(meters.find("visualagent.responses.input.tokens").counter())
-                assertNull(meters.find("visualagent.responses.cached.input.tokens").counter())
+                assertNull(meters.find("danny.responses.input.tokens").counter())
+                assertNull(meters.find("danny.responses.cached.input.tokens").counter())
             }
         } finally {
             meters.close()

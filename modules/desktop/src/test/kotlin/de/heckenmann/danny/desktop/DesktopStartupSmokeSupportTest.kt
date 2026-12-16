@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import kotlin.test.Test
 import kotlin.test.assertFalse

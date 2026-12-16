@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.LifecyclePort
+import de.heckenmann.danny.protocol.LifecyclePort
 import org.springframework.stereotype.Component
 
 /** Spring-owned lifecycle state used by the desktop host during application shutdown. */

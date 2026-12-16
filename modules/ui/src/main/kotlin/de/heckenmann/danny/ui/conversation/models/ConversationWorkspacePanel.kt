@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.ui.conversation.models
+package de.heckenmann.danny.ui.conversation.models
 
 import androidx.compose.runtime.Composable
-import de.heckenmann.visualagent.ui.application.ComposePanelServices
-import de.heckenmann.visualagent.ui.conversation.ConversationPanel
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsDestination
+import de.heckenmann.danny.ui.application.ComposePanelServices
+import de.heckenmann.danny.ui.conversation.ConversationPanel
+import de.heckenmann.danny.ui.settings.navigation.SettingsDestination
 
 /** Owns model state above either lazy or pinned composer so scrolling cannot reload the catalog. */
 @Composable

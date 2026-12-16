@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import reactor.core.Disposables
 import java.util.concurrent.atomic.AtomicBoolean

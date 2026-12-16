@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasChangePage
-import de.heckenmann.visualagent.protocol.CanvasChangeRecord
+import de.heckenmann.danny.protocol.CanvasChangePage
+import de.heckenmann.danny.protocol.CanvasChangeRecord
 
 internal data class CanvasHistoryState(
     val snapshot: CanvasSnapshot,

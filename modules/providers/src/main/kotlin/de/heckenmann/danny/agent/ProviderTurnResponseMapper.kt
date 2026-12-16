@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata
 import org.springframework.ai.ollama.api.OllamaApi
@@ -16,7 +16,7 @@ internal object ProviderTurnResponseMapper {
      * Normalizes one Spring AI response.
      *
      * @param response Spring AI response to map
-     * @param requestId Optional Visual Agent request identifier
+     * @param requestId Optional Danny request identifier
      * @param round Zero-based tool-loop round
      * @param sequence Zero-based response sequence
      * @return Provider-neutral structured model turn
@@ -97,7 +97,7 @@ internal object ProviderTurnResponseMapper {
      * or native thinking field.
      *
      * @param response Native Ollama response
-     * @param requestId Optional Visual Agent request identifier
+     * @param requestId Optional Danny request identifier
      * @param sequence Zero-based stream sequence
      * @return Provider-neutral structured model turn
      */

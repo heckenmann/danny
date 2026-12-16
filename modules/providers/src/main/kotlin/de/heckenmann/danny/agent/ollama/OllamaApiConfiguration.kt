@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.ollama
+package de.heckenmann.danny.agent.ollama
 
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.agent.provider.resolveTrustManager
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.resolveTrustManager
 import io.netty.channel.ChannelOption
 import io.netty.handler.ssl.SslProvider
 import org.springframework.ai.ollama.OllamaChatModel
@@ -156,7 +156,7 @@ internal fun <T : Any> Flux<T>.cancellableOllamaStream(): Flux<T> =
             .contextWrite { it.put(OLLAMA_STREAM_CANCELLATION, cancelled.asMono()) }
     }
 
-private const val OLLAMA_STREAM_CANCELLATION = "visual-agent.ollama.stream-cancellation"
+private const val OLLAMA_STREAM_CANCELLATION = "danny.ollama.stream-cancellation"
 
 internal fun applyOllamaAuthentication(
     headers: HttpHeaders,

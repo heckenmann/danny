@@ -31,11 +31,11 @@ User preferences survive restart and affect the application consistently.
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
-- `de.heckenmann.visualagent.ui.settings.settingsPanel`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.config.AppConfig`
-- `de.heckenmann.visualagent.knowledge.PreferenceStore`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
+- `de.heckenmann.danny.ui.settings.settingsPanel`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.config.AppConfig`
+- `de.heckenmann.danny.knowledge.PreferenceStore`
 
 ## Acceptance Criteria
 

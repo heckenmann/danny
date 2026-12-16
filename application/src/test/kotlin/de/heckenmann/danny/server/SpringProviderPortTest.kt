@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelDetails
-import de.heckenmann.visualagent.agent.ModelSelection
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.protocol.ModelStatus
-import de.heckenmann.visualagent.protocol.ProviderAdapter
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderProfile
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelDetails
+import de.heckenmann.danny.agent.ModelSelection
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.protocol.ModelStatus
+import de.heckenmann.danny.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderProfile
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -22,9 +22,9 @@ import reactor.core.publisher.Mono
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import de.heckenmann.visualagent.agent.provider.ModelStatus as ApplicationModelStatus
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter as ApplicationProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile as ApplicationProviderProfile
+import de.heckenmann.danny.agent.provider.ModelStatus as ApplicationModelStatus
+import de.heckenmann.danny.agent.provider.ProviderAdapter as ApplicationProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile as ApplicationProviderProfile
 
 /** Verifies provider catalog and model discovery mapping at the server boundary. */
 class SpringProviderPortTest {
@@ -206,7 +206,7 @@ class SpringProviderPortTest {
                     baseUrl = "",
                     models =
                         listOf(
-                            de.heckenmann.visualagent.protocol
+                            de.heckenmann.danny.protocol
                                 .ProviderModel("model", capabilities = setOf("tools"), capabilityOverrides = mapOf("vision" to false)),
                         ),
                 )

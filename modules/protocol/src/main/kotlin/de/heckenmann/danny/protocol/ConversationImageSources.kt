@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Explicit source prefixes used to keep server and client file paths distinct. */
 object ConversationImageSources {
@@ -15,7 +15,7 @@ object ConversationImageSources {
     const val WORKSPACE_ID_PREFIX = "workspace-id:"
 
     /** Prefix for an opaque root ID and root-relative path resolved by the application server. */
-    const val GRANTED_FILE_PREFIX = "visual-agent-file:"
+    const val GRANTED_FILE_PREFIX = "danny-file:"
 
     /** Returns whether [source] explicitly targets the client filesystem. */
     fun isClientFile(source: String): Boolean = source.trim().startsWith(CLIENT_FILE_PREFIX, ignoreCase = true)

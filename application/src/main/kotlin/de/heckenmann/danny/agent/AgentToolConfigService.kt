@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
-import de.heckenmann.visualagent.agent.ServerTerminalConsent
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.knowledge.SubAgentConfigStore
+import de.heckenmann.danny.agent.ServerTerminalConsent
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.SubAgentConfigStore
 import org.springframework.stereotype.Service
-import de.heckenmann.visualagent.agent.tools.api.ToolId as RegistryToolId
+import de.heckenmann.danny.agent.tools.api.ToolId as RegistryToolId
 
 /**
  * Resolves the tool set exposed to the main agent and each sub-agent role.
@@ -17,8 +17,8 @@ import de.heckenmann.visualagent.agent.tools.api.ToolId as RegistryToolId
 class AgentToolConfigService(
     private val configStore: SubAgentConfigStore,
     private val preferenceStore: PreferenceStore? = configStore as? PreferenceStore,
-    private val registry: org.springframework.beans.factory.ObjectProvider<de.heckenmann.visualagent.agent.tools.ToolRegistry>? = null,
-    private val modelCapabilities: de.heckenmann.visualagent.task.TaskModelCapabilities? = null,
+    private val registry: org.springframework.beans.factory.ObjectProvider<de.heckenmann.danny.agent.tools.ToolRegistry>? = null,
+    private val modelCapabilities: de.heckenmann.danny.task.TaskModelCapabilities? = null,
     private val terminalConsent: ServerTerminalConsent? = null,
 ) {
     init {
@@ -132,7 +132,7 @@ class AgentToolConfigService(
     /** Matches declared actions against executable implementations, rather than prompt prose. */
     fun supportsOperation(
         agent: SubAgent,
-        operation: de.heckenmann.visualagent.task.TaskOperation,
+        operation: de.heckenmann.danny.task.TaskOperation,
     ): Boolean {
         if (operation.tool == MAIN_JAVASCRIPT_TOOL_ID || !isToolGloballyEnabled(operation.tool)) return false
         if (modelCapabilities?.supportsTools(agent) == false) return false

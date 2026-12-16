@@ -1,10 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerProviderDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerProviderDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ServerProviderDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerProviderDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -15,13 +16,13 @@ import reactor.core.publisher.Mono
 @AgentTool
 class DiagnosticsProviderTool(
     private val diagnostics: ServerProviderDiagnosticsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Check whether the configured Visual Agent provider responds to a model-catalog request. " +
+                "Check whether the configured $APP_NAME provider responds to a model-catalog request. " +
                     "This read-only check does not change the catalog or expose credentials or raw errors. Input: {}.",
             input = emptyClosedToolInput,
         )
@@ -53,7 +54,7 @@ class DiagnosticsProviderTool(
             snapshot.enabled && snapshot.failureKind == null && snapshot.selectedModelAvailable == true
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 put("providerId", snapshot.providerId)
                 put("adapter", snapshot.adapter)
                 put("enabled", snapshot.enabled)

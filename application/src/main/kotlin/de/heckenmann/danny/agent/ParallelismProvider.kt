@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.config.AppConfigBean
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux
 

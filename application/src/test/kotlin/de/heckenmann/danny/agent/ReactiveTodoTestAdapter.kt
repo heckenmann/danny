@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
-import de.heckenmann.visualagent.knowledge.MemoryStore
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.knowledge.MemoryStore
 import kotlinx.coroutines.reactor.awaitSingle
 
 /** Adapts Reactor results to the existing coroutine-based test harness. */

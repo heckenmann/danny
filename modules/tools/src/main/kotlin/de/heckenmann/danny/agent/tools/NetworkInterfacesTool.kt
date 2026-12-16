@@ -1,8 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -11,11 +12,11 @@ import org.springframework.stereotype.Component
 import java.net.NetworkInterface
 import java.net.SocketException
 
-/** Lists a bounded, read-only snapshot of network interfaces on the Visual Agent server. */
+/** Lists a bounded, read-only snapshot of network interfaces on the Danny server. */
 @AgentTool
 class NetworkInterfacesTool(
     private val provider: NetworkInterfaceSnapshotProvider,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
@@ -34,7 +35,7 @@ class NetworkInterfacesTool(
             try {
                 provider.snapshot()
             } catch (_: Exception) {
-                return failure(TOOL_ID.value, "Network interface information is unavailable on the Visual Agent server.")
+                return failure(TOOL_ID.value, "Network interface information is unavailable on the $APP_NAME server.")
             }
         val truncated = snapshots.size > MAX_INTERFACES || snapshots.sumOf { it.addresses.size } > MAX_ADDRESSES
         val data =

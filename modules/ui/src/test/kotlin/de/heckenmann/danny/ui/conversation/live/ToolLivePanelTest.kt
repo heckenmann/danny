@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -8,10 +8,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.model.ToolLiveProgress
-import de.heckenmann.visualagent.model.ToolLiveSeries
-import de.heckenmann.visualagent.model.ToolLiveState
-import de.heckenmann.visualagent.model.ToolLiveTable
+import de.heckenmann.danny.model.ToolLiveProgress
+import de.heckenmann.danny.model.ToolLiveSeries
+import de.heckenmann.danny.model.ToolLiveState
+import de.heckenmann.danny.model.ToolLiveTable
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

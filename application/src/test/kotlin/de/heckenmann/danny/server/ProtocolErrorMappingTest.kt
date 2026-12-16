@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.error.CanvasOperationException
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.fromDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.error.CanvasOperationException
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.fromDesktopRpcFailure
+import de.heckenmann.danny.protocol.toDesktopRpcFailure
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +30,7 @@ class ProtocolErrorMappingTest {
         val original =
             ProtocolOperationException(
                 error =
-                    de.heckenmann.visualagent.protocol.UserFacingError(
+                    de.heckenmann.danny.protocol.UserFacingError(
                         ProtocolErrorCategory.WORKSPACE,
                         "Import failed",
                         "Choose a smaller file.",

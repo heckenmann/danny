@@ -63,13 +63,13 @@ The user can keep multiple panels visible and ordered for the current task witho
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.application.VisualAgentComposeApp`
-- `de.heckenmann.visualagent.ui.workspace.ComposeSplitWorkspace`
-- `de.heckenmann.visualagent.ui.workspace.ComposeWorkspaceComponents`
-- `de.heckenmann.visualagent.ui.workspace.ComposeWorkspaceModels`
-- `de.heckenmann.visualagent.ui.workspace.rail.ComposeRail`
-- `de.heckenmann.visualagent.ui.components.ActionIconButton`
-- `de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService`
+- `de.heckenmann.danny.ui.application.DannyComposeApp`
+- `de.heckenmann.danny.ui.workspace.ComposeSplitWorkspace`
+- `de.heckenmann.danny.ui.workspace.ComposeWorkspaceComponents`
+- `de.heckenmann.danny.ui.workspace.ComposeWorkspaceModels`
+- `de.heckenmann.danny.ui.workspace.rail.ComposeRail`
+- `de.heckenmann.danny.ui.components.ActionIconButton`
+- `de.heckenmann.danny.workspace.layout.WorkspaceLayoutService`
 - `sh.calvin.reorderable.ReorderableRow`
 
 ## Acceptance Criteria

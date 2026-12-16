@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.error
+package de.heckenmann.danny.error
 
-import de.heckenmann.visualagent.agent.provider.ProviderUserFacingException
+import de.heckenmann.danny.agent.provider.ProviderUserFacingException
 
 /**
  * Maps provider, workspace, canvas, tool, and persistence exceptions into concise, actionable
@@ -18,7 +18,7 @@ internal object ErrorMessageMapper {
      */
     fun map(throwable: Throwable): UserFacingError =
         when (throwable) {
-            is VisualAgentException -> mapVisualAgentException(throwable)
+            is DannyException -> mapDannyException(throwable)
             is ProviderUserFacingException ->
                 UserFacingError(
                     category = ErrorCategory.PROVIDER,
@@ -29,7 +29,7 @@ internal object ErrorMessageMapper {
             else -> mapGenericThrowable(throwable)
         }
 
-    private fun mapVisualAgentException(error: VisualAgentException): UserFacingError {
+    private fun mapDannyException(error: DannyException): UserFacingError {
         val category = error.category
         return UserFacingError(
             category = category,

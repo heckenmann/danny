@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
-import de.heckenmann.visualagent.release.noticeSha256
+import de.heckenmann.danny.release.noticeSha256
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.net.URI

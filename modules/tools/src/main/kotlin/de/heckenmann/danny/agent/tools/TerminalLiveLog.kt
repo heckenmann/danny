@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 /** Invocation-owned logical lines, independent of arbitrary Reader chunk boundaries. */
 internal class TerminalLiveLog {

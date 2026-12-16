@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
+import de.heckenmann.danny.branding.APP_NAME
 import org.springframework.stereotype.Component
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
@@ -110,7 +111,7 @@ internal class DatabaseMigrationBackup(
                 setProperty("targetSchemaVersion", targetVersion)
                 setProperty("createdAt", Instant.now().toString())
             }
-        Files.newOutputStream(path).use { manifest.store(it, "Visual Agent pre-migration backup") }
+        Files.newOutputStream(path).use { manifest.store(it, "$APP_NAME pre-migration backup") }
         restrictPermissions(path, directory = false)
     }
 

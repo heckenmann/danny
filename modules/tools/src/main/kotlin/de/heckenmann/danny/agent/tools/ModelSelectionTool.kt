@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.MODEL_SELECTION_TOOL_ID
-import de.heckenmann.visualagent.agent.tools.api.ModelSelectionPort
-import de.heckenmann.visualagent.agent.tools.api.ModelSelectionRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.MODEL_SELECTION_TOOL_ID
+import de.heckenmann.danny.agent.tools.api.ModelSelectionPort
+import de.heckenmann.danny.agent.tools.api.ModelSelectionRequest
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono
 @AgentTool
 class ModelSelectionTool(
     private val selection: ModelSelectionPort,
-) : VisualAgentTool {
+) : DannyTool {
     private val responseJson = Json { encodeDefaults = true }
 
     override val definition =

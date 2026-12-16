@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings.agent
+package de.heckenmann.danny.ui.settings.agent
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -12,12 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
-import de.heckenmann.visualagent.protocol.MainAgentMemoryUpdate
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.settings.initialMainAgentMemorySnapshot
-import de.heckenmann.visualagent.ui.settings.mainAgentMemorySection
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.MainAgentMemoryUpdate
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.settings.initialMainAgentMemorySnapshot
+import de.heckenmann.danny.ui.settings.mainAgentMemorySection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

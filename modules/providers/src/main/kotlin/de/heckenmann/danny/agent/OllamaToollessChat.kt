@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.ollama.OllamaPromptFactory
+import de.heckenmann.danny.agent.ollama.OllamaPromptFactory
 import org.springframework.ai.ollama.api.OllamaApi
 import org.springframework.ai.ollama.api.OllamaChatOptions
 import reactor.core.publisher.Flux

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
 /** Read-only, deterministic canvas layout checks with a fixed amount of work and output. */
 internal object CanvasLayoutValidator {

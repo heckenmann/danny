@@ -1,6 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
 import org.h2.jdbcx.JdbcDataSource
@@ -16,7 +17,7 @@ import kotlin.test.assertTrue
 class DatabaseMigrationFailureTest {
     @Test
     fun `unwritable backup destination blocks migration before schema changes`() {
-        val root = Files.createTempDirectory("visual-agent-backup-failure")
+        val root = Files.createTempDirectory("danny-backup-failure")
         val database = root.resolve("database")
         val source = v2Database(database)
         seedUserValue(source)
@@ -30,7 +31,7 @@ class DatabaseMigrationFailureTest {
 
     @Test
     fun `validation failure retains pre-upgrade snapshot and hides sensitive stored values`() {
-        val root = Files.createTempDirectory("visual-agent-validation-failure")
+        val root = Files.createTempDirectory("danny-validation-failure")
         val database = root.resolve("database")
         val source = v2Database(database)
         seedUserValue(source)
@@ -50,7 +51,7 @@ class DatabaseMigrationFailureTest {
 
     @Test
     fun `database from a future schema is rejected before backup or migration`() {
-        val root = Files.createTempDirectory("visual-agent-future-schema")
+        val root = Files.createTempDirectory("danny-future-schema")
         val database = root.resolve("database")
         val source = v2Database(database)
         source.connection.use { connection ->
@@ -65,7 +66,7 @@ class DatabaseMigrationFailureTest {
         }
 
         val failure = assertMigrationFailure(database, DatabaseMigrationFailureKind.NEWER_SCHEMA)
-        assertTrue(failure.userMessage().contains("newer Visual Agent version"))
+        assertTrue(failure.userMessage().contains("newer ${ProjectMetadata.DISPLAY_NAME} version"))
         assertFalse(Files.exists(root.resolve("migration-backups")))
         assertEquals("999", currentVersion(source))
     }

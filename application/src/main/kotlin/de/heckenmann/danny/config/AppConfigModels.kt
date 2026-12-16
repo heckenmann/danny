@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
 /**
  * Immutable notification payload emitted when one AppConfig value changes.

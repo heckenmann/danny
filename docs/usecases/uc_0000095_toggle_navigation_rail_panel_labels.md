@@ -6,7 +6,7 @@ Users can choose whether the left navigation rail displays panel names beside pa
 
 ## Preconditions
 
-- The Visual Agent desktop application is running.
+- The Danny desktop application is running.
 - The left navigation rail is visible.
 
 ## Main Flow
@@ -28,10 +28,10 @@ Users can choose whether the left navigation rail displays panel names beside pa
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.workspace.rail.ComposeRail`
-- `de.heckenmann.visualagent.ui.workspace.rail.DraggableRailButton`
-- `de.heckenmann.visualagent.config.AppConfigBean.showPanelLabels`
-- `de.heckenmann.visualagent.config.AppConfigPersistenceBinder`
+- `de.heckenmann.danny.ui.workspace.rail.ComposeRail`
+- `de.heckenmann.danny.ui.workspace.rail.DraggableRailButton`
+- `de.heckenmann.danny.config.AppConfigBean.showPanelLabels`
+- `de.heckenmann.danny.config.AppConfigPersistenceBinder`
 
 ## Acceptance Criteria
 

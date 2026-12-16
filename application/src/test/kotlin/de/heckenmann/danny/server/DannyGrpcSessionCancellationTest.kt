@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamResult
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.ProtocolVersion
-import de.heckenmann.visualagent.protocol.v1.CancelRequest
-import de.heckenmann.visualagent.protocol.v1.ChatRequest
-import de.heckenmann.visualagent.protocol.v1.ClientFrame
-import de.heckenmann.visualagent.protocol.v1.Hello
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamResult
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.ProtocolVersion
+import de.heckenmann.danny.protocol.v1.CancelRequest
+import de.heckenmann.danny.protocol.v1.ChatRequest
+import de.heckenmann.danny.protocol.v1.ClientFrame
+import de.heckenmann.danny.protocol.v1.Hello
+import de.heckenmann.danny.protocol.v1.ServerFrame
 import io.grpc.stub.StreamObserver
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -25,7 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Verifies gRPC session cancellation and replacement of reactive conversation subscriptions. */
-class VisualAgentGrpcSessionCancellationTest {
+class DannyGrpcSessionCancellationTest {
     @Test
     fun `replacing a streaming request keeps cancellation state scoped to each request`() =
         runBlocking {
@@ -50,7 +50,7 @@ class VisualAgentGrpcSessionCancellationTest {
                 ConversationStreamResult(ConversationMessage("assistant", "", id = firstArg<ConversationStreamRequest>().assistantEntryId))
             }
             val observer = RecordingObserver<ServerFrame>()
-            val requestObserver = VisualAgentGrpcSessionService(conversationPort).openSession(observer)
+            val requestObserver = DannyGrpcSessionService(conversationPort).openSession(observer)
             requestObserver.onNext(helloFrame())
             requestObserver.onNext(chatFrame(REQUEST_ONE, USER_ONE, "first"))
             firstStarted.await()
@@ -84,7 +84,7 @@ class VisualAgentGrpcSessionCancellationTest {
                 }
             }
             val observer = RecordingObserver<ServerFrame>()
-            val requestObserver = VisualAgentGrpcSessionService(conversationPort).openSession(observer)
+            val requestObserver = DannyGrpcSessionService(conversationPort).openSession(observer)
             requestObserver.onNext(helloFrame())
             requestObserver.onNext(chatFrame(REQUEST_ONE, USER_ONE, "hello"))
             streamStarted.await()
@@ -112,7 +112,7 @@ class VisualAgentGrpcSessionCancellationTest {
                 }
             }
             val observer = RecordingObserver<ServerFrame>()
-            val requestObserver = VisualAgentGrpcSessionService(conversationPort).openSession(observer)
+            val requestObserver = DannyGrpcSessionService(conversationPort).openSession(observer)
             requestObserver.onNext(helloFrame())
             requestObserver.onNext(chatFrame(REQUEST_ONE, USER_ONE, "hello"))
             streamStarted.await()
@@ -135,7 +135,7 @@ class VisualAgentGrpcSessionCancellationTest {
             val conversationPort = mockk<ConversationPort>(relaxed = true)
             coEvery { conversationPort.stream(any(), any(), any()) } coAnswers { awaitCancellation() }
             val observer = RecordingObserver<ServerFrame>()
-            val requestObserver = VisualAgentGrpcSessionService(conversationPort).openSession(observer)
+            val requestObserver = DannyGrpcSessionService(conversationPort).openSession(observer)
             try {
                 requestObserver.onNext(helloFrame())
                 requestObserver.onNext(chatFrame(REQUEST_ONE, USER_ONE, "hello"))

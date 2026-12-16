@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
-import de.heckenmann.visualagent.agent.ChatResponse
+import de.heckenmann.danny.agent.ChatResponse
 import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Flux
@@ -22,7 +22,7 @@ internal class DirectRequestMetrics(
         return Mono.defer {
             val started = meters.config().clock().monotonicTime()
             source.doFinally { signal ->
-                meters.timer("visualagent.codex.direct.stage", "stage", stage.name, "termination", signal.name).record(
+                meters.timer("danny.codex.direct.stage", "stage", stage.name, "termination", signal.name).record(
                     meters.config().clock().monotonicTime() - started,
                     TimeUnit.NANOSECONDS,
                 )
@@ -39,13 +39,13 @@ internal class DirectRequestMetrics(
             source
                 .doOnNext { chunk ->
                     if (chunk.message.content.isNotEmpty() && firstText.compareAndSet(false, true)) {
-                        meters.timer("visualagent.codex.direct.first.text").record(
+                        meters.timer("danny.codex.direct.first.text").record(
                             meters.config().clock().monotonicTime() - started,
                             TimeUnit.NANOSECONDS,
                         )
                     }
                 }.doFinally { signal ->
-                    meters.timer("visualagent.codex.direct.request", "termination", signal.name).record(
+                    meters.timer("danny.codex.direct.request", "termination", signal.name).record(
                         meters.config().clock().monotonicTime() - started,
                         TimeUnit.NANOSECONDS,
                     )

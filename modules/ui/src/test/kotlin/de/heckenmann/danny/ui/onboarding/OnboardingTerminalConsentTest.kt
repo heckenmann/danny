@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -16,9 +16,9 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.TerminalConsentPort
-import de.heckenmann.visualagent.protocol.TerminalConsentSnapshot
-import de.heckenmann.visualagent.ui.awaitCompletion
+import de.heckenmann.danny.protocol.TerminalConsentPort
+import de.heckenmann.danny.protocol.TerminalConsentSnapshot
+import de.heckenmann.danny.ui.awaitCompletion
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

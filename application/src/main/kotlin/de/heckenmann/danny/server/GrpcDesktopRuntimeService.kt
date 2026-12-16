@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeAck
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeInformation
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeRequest
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopRuntimeState
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeAck
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeInformation
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeRequest
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopRuntimeState
 import io.grpc.Status
 import io.grpc.stub.StreamObserver
 import org.springframework.stereotype.Component

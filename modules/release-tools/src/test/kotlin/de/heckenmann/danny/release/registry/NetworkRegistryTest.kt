@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.release.registry
+package de.heckenmann.danny.release.registry
 
-import de.heckenmann.visualagent.release.noticeSha256
-import de.heckenmann.visualagent.release.text
+import de.heckenmann.danny.release.noticeSha256
+import de.heckenmann.danny.release.text
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test

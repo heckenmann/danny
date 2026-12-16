@@ -1,29 +1,30 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import org.springframework.stereotype.Component
 
-/** Inspects and changes only the Visual Agent managed additive server trust store. */
+/** Inspects and changes only the Danny managed additive server trust store. */
 @AgentTool
 @Component
 class ServerTrustStoreTool(
     private val tlsMaterial: ServerTlsMaterialPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect the Visual Agent server's managed trust store, import a CA certificate, or remove one exact alias. " +
+                "Inspect the $APP_NAME server's managed trust store, import a CA certificate, or remove one exact alias. " +
                     "Trust changes affect outbound server TLS and may require restart. Never modifies the JVM's built-in cacerts. " +
                     "Certificate input must be bounded ASCII PEM. Input: {\"action\":\"list|inspect|importCertificate|removeCertificate\",\"alias\":\"internal-ca\",\"certificate\":\"-----BEGIN CERTIFICATE-----...\",\"includePem\":false}.",
             input = serverTrustStoreToolInput,
@@ -66,7 +67,7 @@ class ServerTrustStoreTool(
     private fun result(entries: List<ServerTlsEntry>): ToolResult {
         val data =
             buildJsonObject {
-                put("store", "visual-agent-managed-trust")
+                put("store", "danny-managed-trust")
                 putJsonArray("entries") { entries.forEach { add(it.toJson()) } }
             }
         return ToolResult(TOOL_ID.value, true, data.toString(), data = data)
@@ -78,7 +79,7 @@ class ServerTrustStoreTool(
     ): ToolResult {
         val data =
             buildJsonObject {
-                put("store", "visual-agent-managed-trust")
+                put("store", "danny-managed-trust")
                 put("entry", entry.toJson())
                 fields.forEach { (key, value) -> put(key, value) }
             }

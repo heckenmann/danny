@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProjectMetadata
 
 /**
  * Coarse lifecycle phases shown while the desktop starts its local runtime.

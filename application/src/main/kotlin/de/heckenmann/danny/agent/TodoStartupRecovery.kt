@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoTerminalReason
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoTerminalReason
 
 /** Makes orphaned execution state restartable without replaying unknown external side effects. */
 internal fun recoverInterruptedTodos(manager: TodoManager) {

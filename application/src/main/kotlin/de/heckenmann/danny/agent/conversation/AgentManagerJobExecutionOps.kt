@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentJobResult
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.SubAgent
+import de.heckenmann.danny.agent.AgentJobResult
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.SubAgent
 import reactor.core.publisher.Mono
 import reactor.core.scheduler.Schedulers
 

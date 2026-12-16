@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
-import de.heckenmann.visualagent.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderModel
 import org.junit.Test
 import kotlin.test.assertEquals
 

@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ConversationOpsProvider
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.SubAgentOpsProvider
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.getByIdReactive
-import de.heckenmann.visualagent.todo.transitionReactive
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ConversationOpsProvider
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.SubAgentOpsProvider
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.getByIdReactive
+import de.heckenmann.danny.todo.transitionReactive
 import reactor.core.publisher.Mono
 import reactor.core.scheduler.Schedulers
 import java.util.Optional

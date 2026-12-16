@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskContract
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskContract
 import kotlinx.serialization.Serializable
 import java.time.Instant
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import kotlin.test.Test

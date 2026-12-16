@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemory
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryEdit
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
-import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.protocol.MainAgentMemoryUpdate
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemory
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryEdit
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.MainAgentMemoryUpdate
 import org.springframework.stereotype.Component
 
 /** Exposes the revision-safe main-agent memory document over the application protocol. */

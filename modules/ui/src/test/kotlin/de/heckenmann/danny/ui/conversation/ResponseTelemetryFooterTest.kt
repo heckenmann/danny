@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.ConversationResponseTelemetry
+import de.heckenmann.danny.protocol.ConversationResponseTelemetry
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.CancellationTokenImpl
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

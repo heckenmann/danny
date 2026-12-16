@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs

@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.provider.ModelStatus
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderPreferenceStore
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.agent.provider.ModelStatus
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderPreferenceStore
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.config.AppConfigBean
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

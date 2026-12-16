@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.error
+package de.heckenmann.danny.error
 
 /**
  * Broad category of a user-facing error. The UI can use the category to choose the right icon,

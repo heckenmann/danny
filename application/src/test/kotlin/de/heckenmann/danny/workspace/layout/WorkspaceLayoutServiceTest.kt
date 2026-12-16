@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.workspace.layout
+package de.heckenmann.danny.workspace.layout
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.PreferenceStore
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

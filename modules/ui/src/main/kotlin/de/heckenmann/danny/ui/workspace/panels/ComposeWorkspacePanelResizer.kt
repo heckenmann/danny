@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.panels
+package de.heckenmann.danny.ui.workspace.panels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -24,12 +24,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ManipulationCursor
-import de.heckenmann.visualagent.ui.components.manipulationCursor
-import de.heckenmann.visualagent.ui.workspace.*
-import de.heckenmann.visualagent.ui.workspace.interaction.*
-import de.heckenmann.visualagent.ui.workspace.panels.*
-import de.heckenmann.visualagent.ui.workspace.rail.*
+import de.heckenmann.danny.ui.components.ManipulationCursor
+import de.heckenmann.danny.ui.components.manipulationCursor
+import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.interaction.*
+import de.heckenmann.danny.ui.workspace.panels.*
+import de.heckenmann.danny.ui.workspace.rail.*
 import kotlin.math.roundToInt
 
 /** Renders a direct-manipulation workspace-panel width resizer. */

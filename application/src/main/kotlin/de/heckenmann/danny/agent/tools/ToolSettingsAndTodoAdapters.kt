@@ -1,26 +1,26 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.startAllTodos
-import de.heckenmann.visualagent.agent.startTodo
-import de.heckenmann.visualagent.agent.stopAllTodos
-import de.heckenmann.visualagent.agent.stopTodo
-import de.heckenmann.visualagent.agent.tools.api.TodoAssignmentMode
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.agent.tools.api.TodoUpdateRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolSettings
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsUpdate
-import de.heckenmann.visualagent.agent.tools.api.ToolTodo
-import de.heckenmann.visualagent.agent.tools.api.ToolTodoCreation
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.TodoAssignmentChange
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoUpdateCommand
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.startAllTodos
+import de.heckenmann.danny.agent.startTodo
+import de.heckenmann.danny.agent.stopAllTodos
+import de.heckenmann.danny.agent.stopTodo
+import de.heckenmann.danny.agent.tools.api.TodoAssignmentMode
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.agent.tools.api.TodoUpdateRequest
+import de.heckenmann.danny.agent.tools.api.ToolSettings
+import de.heckenmann.danny.agent.tools.api.ToolSettingsPort
+import de.heckenmann.danny.agent.tools.api.ToolSettingsUpdate
+import de.heckenmann.danny.agent.tools.api.ToolTodo
+import de.heckenmann.danny.agent.tools.api.ToolTodoCreation
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.TodoAssignmentChange
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoUpdateCommand
 import org.springframework.stereotype.Component
 
 /** Application adapter for safe settings consumed by tools. */
@@ -107,7 +107,7 @@ class TodoToolPortAdapter(
     override fun addIfAbsent(
         description: String,
         assignedAgentId: String,
-        contract: de.heckenmann.visualagent.task.TaskContract?,
+        contract: de.heckenmann.danny.task.TaskContract?,
     ): ToolTodoCreation =
         todoManager.addIfAbsent(description, assignedAgentId, contract).let { creation ->
             val todo = creation.todo
@@ -121,7 +121,7 @@ class TodoToolPortAdapter(
         id: String,
         offset: Int,
         limit: Int,
-    ): List<de.heckenmann.visualagent.task.TaskAttemptResult> =
+    ): List<de.heckenmann.danny.task.TaskAttemptResult> =
         agentManagerProvider().taskExecutionService?.attempts(id, offset, limit, todoManager.getById(id)?.acceptedResult).orEmpty()
 
     override fun update(request: TodoUpdateRequest): Boolean {

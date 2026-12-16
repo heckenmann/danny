@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -23,8 +23,8 @@ internal fun WorkspaceArtifactNavigation(
             path.value = selected
             activateWindow("files")
         },
-        de.heckenmann.visualagent.ui.theme.LocalSemanticActionColors provides
-            de.heckenmann.visualagent.ui.theme
+        de.heckenmann.danny.ui.theme.LocalSemanticActionColors provides
+            de.heckenmann.danny.ui.theme
                 .semanticActionColors(darkTheme),
         content = content,
     )

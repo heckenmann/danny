@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,11 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.ui.application.ComposeApplicationLogo
-import de.heckenmann.visualagent.ui.application.StartupPhase
-import de.heckenmann.visualagent.ui.application.StartupStatus
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.ui.application.ComposeApplicationLogo
+import de.heckenmann.danny.ui.application.StartupPhase
+import de.heckenmann.danny.ui.application.StartupStatus
+import de.heckenmann.danny.ui.components.ScrollableColumn
 
 private val SplashContentShape = RoundedCornerShape(28.dp)
 private val SplashStatusShape = RoundedCornerShape(18.dp)

@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.ollama
+package de.heckenmann.danny.agent.ollama
 
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

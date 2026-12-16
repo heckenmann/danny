@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class DesktopServerEndpointTest {
     @Test
     fun `local endpoint preserves the configured in process name`() {
-        assertEquals("visual-agent-local", DesktopServerEndpoint.LocalInProcess("visual-agent-local").name)
+        assertEquals("danny-local", DesktopServerEndpoint.LocalInProcess("danny-local").name)
     }
 
     @Test
@@ -21,14 +21,14 @@ class DesktopServerEndpointTest {
     @Test
     fun `missing remote endpoint selects local transport`() {
         assertEquals(
-            DesktopServerEndpoint.LocalInProcess("visual-agent-local"),
+            DesktopServerEndpoint.LocalInProcess("danny-local"),
             DesktopServerEndpointSelector.select(emptyMap()),
         )
     }
 
     @Test
     fun `desktop bootstrap resolves the default endpoint`() {
-        assertEquals(DesktopServerEndpoint.LocalInProcess("visual-agent-local"), selectEndpoint())
+        assertEquals(DesktopServerEndpoint.LocalInProcess("danny-local"), selectEndpoint())
     }
 
     @Test

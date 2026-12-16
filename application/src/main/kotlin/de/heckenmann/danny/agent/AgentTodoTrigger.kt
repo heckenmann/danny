@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.conversation.AgentManagerConversationOps
-import de.heckenmann.visualagent.agent.conversation.ConversationCompletionEventBus
-import de.heckenmann.visualagent.agent.text.AgentResponseCoordinator
-import de.heckenmann.visualagent.agent.tools.AUTOMATIC_TERMINAL_REVIEW_CONTEXT_KEY
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolCallPhase
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.LifecyclePort
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoApproval
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoTerminalReason
+import de.heckenmann.danny.agent.conversation.AgentManagerConversationOps
+import de.heckenmann.danny.agent.conversation.ConversationCompletionEventBus
+import de.heckenmann.danny.agent.text.AgentResponseCoordinator
+import de.heckenmann.danny.agent.tools.AUTOMATIC_TERMINAL_REVIEW_CONTEXT_KEY
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolCallPhase
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.LifecyclePort
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoApproval
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoTerminalReason
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import mu.KotlinLogging
-import de.heckenmann.visualagent.agent.tools.api.ToolResult as ToolsToolResult
+import de.heckenmann.danny.agent.tools.api.ToolResult as ToolsToolResult
 
 /**
  * Handles triggering the main agent when a todo changes status.

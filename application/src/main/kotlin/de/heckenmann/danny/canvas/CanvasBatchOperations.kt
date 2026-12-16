@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasBatchOperation
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureStyleEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTransform
-import de.heckenmann.visualagent.protocol.CanvasStackingAction
+import de.heckenmann.danny.protocol.CanvasBatchOperation
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureStyleEdit
+import de.heckenmann.danny.protocol.CanvasFigureTransform
+import de.heckenmann.danny.protocol.CanvasStackingAction
 import kotlin.math.max
 import kotlin.math.min
 
@@ -253,13 +253,13 @@ private fun CanvasFigureSnapshot.transform(
     height = height,
     points =
         points.map {
-            de.heckenmann.visualagent.protocol
+            de.heckenmann.danny.protocol
                 .CanvasPoint(it.x, it.y)
         },
     rotation = rotation,
     bend =
         bend?.let {
-            de.heckenmann.visualagent.protocol
+            de.heckenmann.danny.protocol
                 .CanvasPoint(it.x, it.y)
         },
     figureId = id,

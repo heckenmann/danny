@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticEntry
-import de.heckenmann.visualagent.agent.tools.api.ServerLogDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ServerLogQuery
+import de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticEntry
+import de.heckenmann.danny.agent.tools.api.ServerLogDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerLogQuery
 import reactor.core.publisher.Mono
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,7 +32,7 @@ class DiagnosticsLogsToolTest {
         assertTrue(result.success)
         assertEquals(ServerLogQuery("ERROR", "sample", "failed", "corr-4", 7), captured)
         assertTrue(result.content.contains("connection failed"))
-        assertTrue(result.content.contains("visual-agent-server"))
+        assertTrue(result.content.contains("danny-server"))
     }
 
     @Test

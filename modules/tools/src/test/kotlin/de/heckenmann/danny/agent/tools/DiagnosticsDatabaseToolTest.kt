@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnosticsPort
 import reactor.core.publisher.Mono
 import kotlin.test.Test
 import kotlin.test.assertFalse

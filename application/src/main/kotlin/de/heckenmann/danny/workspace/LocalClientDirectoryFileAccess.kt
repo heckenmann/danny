@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.protocol.ClientDirectoryEntry
-import de.heckenmann.visualagent.protocol.ClientDirectoryFileAccess
-import de.heckenmann.visualagent.protocol.ClientDirectoryMatch
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.ClientDirectoryEntry
+import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
+import de.heckenmann.danny.protocol.ClientDirectoryMatch
+import de.heckenmann.danny.protocol.DirectoryAccessMode
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystems
 import java.nio.file.Files

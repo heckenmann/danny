@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import io.micrometer.observation.ObservationRegistry
 import io.netty.buffer.Unpooled

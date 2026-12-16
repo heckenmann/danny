@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
-import de.heckenmann.visualagent.testsupport.DatabaseTest
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoUpdateCommand
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.testsupport.DatabaseTest
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoUpdateCommand
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import java.nio.file.Files
 import java.util.UUID
 import kotlin.test.Test
@@ -25,7 +25,7 @@ class TaskAcceptedHistoryTest {
                 val manager =
                     TodoManager(
                         db.todoStore,
-                        de.heckenmann.visualagent.todo
+                        de.heckenmann.danny.todo
                             .TodoEventBus(),
                     )
                 val contract = TaskContract(objective = "Initial objective")

@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.v1.ServerFrame
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
 import io.grpc.stub.StreamObserver
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -16,8 +16,8 @@ import kotlin.test.assertTrue
 /** Verifies the desktop-to-server in-process transport without a network socket. */
 class DesktopServerConnectionTest {
     private val server =
-        VisualAgentGrpcServer(
-            VisualAgentGrpcSessionService(mockk<ConversationPort>(relaxed = true)),
+        DannyGrpcServer(
+            DannyGrpcSessionService(mockk<ConversationPort>(relaxed = true)),
             "desktop-connection-test",
         )
 

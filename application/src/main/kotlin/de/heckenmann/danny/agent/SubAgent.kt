@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.conversation.appendStreamPart
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.tools.ToolExecutionScope
-import de.heckenmann.visualagent.knowledge.MemoryStore
+import de.heckenmann.danny.agent.conversation.appendStreamPart
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.tools.ToolExecutionScope
+import de.heckenmann.danny.knowledge.MemoryStore
 import mu.KotlinLogging
 import reactor.core.publisher.Mono
 

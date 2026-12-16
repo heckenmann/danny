@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

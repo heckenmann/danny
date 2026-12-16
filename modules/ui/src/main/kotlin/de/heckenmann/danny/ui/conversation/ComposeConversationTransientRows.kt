@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationMessage
 
 /** Renders the transient assistant row while a response is streamed. */
 @Composable

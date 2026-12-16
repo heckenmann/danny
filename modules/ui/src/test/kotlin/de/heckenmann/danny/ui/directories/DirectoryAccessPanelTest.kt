@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.directories
+package de.heckenmann.danny.ui.directories
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -8,16 +8,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import de.heckenmann.visualagent.protocol.ClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
-import de.heckenmann.visualagent.protocol.DirectoryGrantView
-import de.heckenmann.visualagent.protocol.ServerDirectoryPickerEntry
-import de.heckenmann.visualagent.protocol.ServerDirectoryPickerPage
-import de.heckenmann.visualagent.ui.CompletionIdlingResource
-import de.heckenmann.visualagent.ui.awaitCompletion
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.protocol.DirectoryGrantView
+import de.heckenmann.danny.protocol.ServerDirectoryPickerEntry
+import de.heckenmann.danny.protocol.ServerDirectoryPickerPage
+import de.heckenmann.danny.ui.CompletionIdlingResource
+import de.heckenmann.danny.ui.awaitCompletion
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

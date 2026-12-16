@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import org.springframework.stereotype.Component
 
-/** Reads the environment of the Visual Agent server process. */
+/** Reads the environment of the Danny server process. */
 fun interface EnvironmentVariablesProvider {
     /** Return a snapshot of process environment names and values. */
     fun snapshot(): Map<String, String>

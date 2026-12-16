@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas.svg
+package de.heckenmann.danny.canvas.svg
 
-import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot
+import de.heckenmann.danny.canvas.CanvasFigureSnapshot
 import org.springframework.stereotype.Service
 import org.w3c.dom.Element
 import org.w3c.dom.Node

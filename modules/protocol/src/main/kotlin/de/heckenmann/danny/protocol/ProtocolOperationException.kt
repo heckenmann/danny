@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /**
  * Exception carrying an operation error that is safe for a presentation client to render.

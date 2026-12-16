@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata
@@ -56,7 +56,7 @@ internal fun aggregateStreamingResponse(chunks: List<SpringChatResponse>): Sprin
 }
 
 /** Converts provider response identity without altering streamed content. */
-internal fun SpringChatResponse.toVisualAgentResponse(
+internal fun SpringChatResponse.toDannyResponse(
     requestId: String? = null,
     round: Int? = null,
     sequence: Int? = null,

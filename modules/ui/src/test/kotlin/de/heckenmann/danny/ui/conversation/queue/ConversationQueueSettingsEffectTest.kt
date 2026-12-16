@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.conversation.queue
+package de.heckenmann.danny.ui.conversation.queue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.ui.conversation.*
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

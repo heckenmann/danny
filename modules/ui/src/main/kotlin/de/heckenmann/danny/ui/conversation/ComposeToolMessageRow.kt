@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -30,26 +30,26 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.model.ToolLiveState
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.conversation.live.LocalToolLiveSnapshots
-import de.heckenmann.visualagent.ui.conversation.live.ToolLivePanel
-import de.heckenmann.visualagent.ui.conversation.live.toolLiveKey
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.model.ToolLiveState
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.live.LocalToolLiveSnapshots
+import de.heckenmann.danny.ui.conversation.live.ToolLivePanel
+import de.heckenmann.danny.ui.conversation.live.toolLiveKey
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import de.heckenmann.visualagent.protocol.ConversationMessage as Message
+import de.heckenmann.danny.protocol.ConversationMessage as Message
 
 /**
  * Tertiary conversation row for a tool call.
@@ -74,7 +74,7 @@ internal fun ToolMessageRow(
 ) {
     val metadata = remember(message.metadata) { parseToolMetadata(message.metadata) }
     val liveState = LocalToolLiveSnapshots.current[toolLiveKey(message.metadata)] ?: metadata.liveState
-    val cancelLiveTool = de.heckenmann.visualagent.ui.conversation.live.LocalToolCancellation.current
+    val cancelLiveTool = de.heckenmann.danny.ui.conversation.live.LocalToolCancellation.current
     var expanded by remember { mutableStateOf(false) }
     val hasDetails = !metadata.inputJson.isNullOrBlank() || !metadata.resultContent.isNullOrBlank() || !metadata.resultError.isNullOrBlank()
     val error = metadata.status in TOOL_FAILURE_STATUSES
@@ -158,7 +158,7 @@ internal fun ToolMessageRow(
                             {
                                 cancel(
                                     state.executionId,
-                                    de.heckenmann.visualagent.ui.conversation.live
+                                    de.heckenmann.danny.ui.conversation.live
                                         .toolLiveRequestId(message.metadata),
                                 )
                             }

@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.runtime.Composable
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.ui.components.NumericPanelField
-import de.heckenmann.visualagent.ui.components.PanelCheckbox
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSection
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.ui.components.NumericPanelField
+import de.heckenmann.danny.ui.components.PanelCheckbox
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSection
+import de.heckenmann.danny.ui.components.PanelSelectOption
 
 /** Renders persisted appearance settings and reports edits to the parent panel. */
 @Composable

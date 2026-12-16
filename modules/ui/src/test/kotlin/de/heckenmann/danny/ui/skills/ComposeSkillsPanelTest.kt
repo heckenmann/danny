@@ -1,6 +1,6 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports")
 
-package de.heckenmann.visualagent.ui.skills
+package de.heckenmann.danny.ui.skills
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -11,20 +11,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.AgentActivity
-import de.heckenmann.visualagent.protocol.SkillCreateResult
-import de.heckenmann.visualagent.protocol.SkillDeleteResult
-import de.heckenmann.visualagent.protocol.SkillDocument
-import de.heckenmann.visualagent.protocol.SkillPort
-import de.heckenmann.visualagent.protocol.SkillSearchResult
-import de.heckenmann.visualagent.protocol.SkillUpdateResult
-import de.heckenmann.visualagent.protocol.ToolActivity
-import de.heckenmann.visualagent.ui.CompletionIdlingResource
-import de.heckenmann.visualagent.ui.awaitCompletion
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentActivity
+import de.heckenmann.danny.protocol.SkillCreateResult
+import de.heckenmann.danny.protocol.SkillDeleteResult
+import de.heckenmann.danny.protocol.SkillDocument
+import de.heckenmann.danny.protocol.SkillPort
+import de.heckenmann.danny.protocol.SkillSearchResult
+import de.heckenmann.danny.protocol.SkillUpdateResult
+import de.heckenmann.danny.protocol.ToolActivity
+import de.heckenmann.danny.ui.CompletionIdlingResource
+import de.heckenmann.danny.ui.awaitCompletion
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

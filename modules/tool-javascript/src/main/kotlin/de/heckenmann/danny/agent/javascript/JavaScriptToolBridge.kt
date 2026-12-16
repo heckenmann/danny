@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,7 +24,7 @@ internal class JavaScriptToolBridge(
     private val cancellationToken: CancellationToken,
     private val limits: JavaScriptExecutionLimits,
     private val logs: MutableList<JavaScriptLogEntry>,
-    private val batchExecutor: de.heckenmann.visualagent.agent.tools.ToolBatchExecutor,
+    private val batchExecutor: de.heckenmann.danny.agent.tools.ToolBatchExecutor,
     private val onLogs: (List<JavaScriptLogEntry>) -> Unit = {},
 ) {
     /** Last bridge error, retained because Graal may erase host exception details in a Promise. */
@@ -165,7 +165,7 @@ internal class JavaScriptToolBridge(
         }
         consumeCall()
         val required =
-            if (tool.definition.batchSafety == de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety.READ_ONLY_PARALLEL) {
+            if (tool.definition.batchSafety == de.heckenmann.danny.agent.tools.api.ToolBatchSafety.READ_ONLY_PARALLEL) {
                 1
             } else {
                 limits.maxConcurrentToolCalls
@@ -177,7 +177,7 @@ internal class JavaScriptToolBridge(
             throw failure(JavaScriptErrorCategory.LIMIT_EXCEEDED, "Concurrent JavaScript tool-call limit exceeded")
         }
         val lease =
-            de.heckenmann.visualagent.agent.tools
+            de.heckenmann.danny.agent.tools
                 .ToolWorkLease { permits.release(required) }
         return try {
             cancellationToken.throwIfCancelled()
@@ -223,7 +223,7 @@ internal class JavaScriptToolBridge(
         action: String,
         path: String,
     ) {
-        (requestContext["taskToolAccess"] as? de.heckenmann.visualagent.agent.tools.TaskToolAccess)?.requireAllowed(
+        (requestContext["taskToolAccess"] as? de.heckenmann.danny.agent.tools.TaskToolAccess)?.requireAllowed(
             "workspace:file",
             JsonObject(mapOf("action" to JsonPrimitive(action), "path" to JsonPrimitive(path))),
         )

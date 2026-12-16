@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.info
+package de.heckenmann.danny.ui.info
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -20,8 +20,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.OpenSourceLicenseDocument
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

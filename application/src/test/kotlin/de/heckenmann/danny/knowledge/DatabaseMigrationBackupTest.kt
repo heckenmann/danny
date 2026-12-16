@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.canvas.CanvasDocumentCodec
-import de.heckenmann.visualagent.canvas.CanvasFigureSnapshot
-import de.heckenmann.visualagent.canvas.CanvasSnapshot
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.canvas.CanvasDocumentCodec
+import de.heckenmann.danny.canvas.CanvasFigureSnapshot
+import de.heckenmann.danny.canvas.CanvasSnapshot
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
 import org.h2.jdbcx.JdbcDataSource
@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 class DatabaseMigrationBackupTest {
     @Test
     fun `V2 upgrade preserves durable records and creates a restorable pre-migration snapshot`() {
-        val root = Files.createTempDirectory("visual-agent-migration-backup")
+        val root = Files.createTempDirectory("danny-migration-backup")
         val databasePath = root.resolve("database")
         val source = dataSource(databasePath)
         migrateToV2(source)
@@ -78,7 +78,7 @@ class DatabaseMigrationBackupTest {
                 .single()
                 .type,
         )
-        val restoreRoot = Files.createTempDirectory("visual-agent-migration-restore")
+        val restoreRoot = Files.createTempDirectory("danny-migration-restore")
         Restore.execute(snapshot.resolve("database.zip").toString(), restoreRoot.toString(), "database")
         val restoredCanvas = restoreRoot.resolve("workspace/canvas/current.canvas")
         Files.createDirectories(restoredCanvas.parent)
@@ -100,7 +100,7 @@ class DatabaseMigrationBackupTest {
 
     @Test
     fun `fresh database starts without a pre-migration snapshot`() {
-        val root = Files.createTempDirectory("visual-agent-fresh-migration")
+        val root = Files.createTempDirectory("danny-fresh-migration")
         KnowledgeDbTestFactory.create(root.resolve("database").toString()).close()
         assertFalse(Files.exists(root.resolve("migration-backups")))
     }

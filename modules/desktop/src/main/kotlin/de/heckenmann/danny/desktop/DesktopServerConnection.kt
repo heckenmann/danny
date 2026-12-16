@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.MAX_CONVERSATION_TEXT_BYTES
-import de.heckenmann.visualagent.protocol.v1.ClientFrame
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
-import de.heckenmann.visualagent.protocol.v1.VisualAgentSessionServiceGrpc
+import de.heckenmann.danny.protocol.MAX_CONVERSATION_TEXT_BYTES
+import de.heckenmann.danny.protocol.v1.ClientFrame
+import de.heckenmann.danny.protocol.v1.DannySessionServiceGrpc
+import de.heckenmann.danny.protocol.v1.ServerFrame
 import io.grpc.ManagedChannel
 import io.grpc.inprocess.InProcessChannelBuilder
 import io.grpc.stub.StreamObserver
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
-/** Endpoint selected before the desktop contacts a Visual Agent server. */
+/** Endpoint selected before the desktop contacts a Danny server. */
 sealed interface DesktopServerEndpoint {
     /** Local, same-JVM transport that does not expose a TCP listener. */
     data class LocalInProcess(
@@ -36,7 +36,7 @@ class DesktopServerConnection(
 
     /** Opens the bidirectional session stream. */
     fun openSession(responseObserver: StreamObserver<ServerFrame>): StreamObserver<ClientFrame> =
-        VisualAgentSessionServiceGrpc.newStub(channel).openSession(responseObserver)
+        DannySessionServiceGrpc.newStub(channel).openSession(responseObserver)
 
     /** Opens a protocol session and sends the mandatory version handshake. */
     fun openReadySession(observer: StreamObserver<ServerFrame>): DesktopServerSession {
@@ -50,7 +50,7 @@ class DesktopServerConnection(
     }
 }
 
-/** Client-side operations for one negotiated Visual Agent protocol session. */
+/** Client-side operations for one negotiated Danny protocol session. */
 class DesktopServerSession internal constructor(
     private val requestObserver: StreamObserver<ClientFrame>,
     private val sessionId: String = UUID.randomUUID().toString(),
@@ -65,10 +65,10 @@ class DesktopServerSession internal constructor(
                 .setSessionId(sessionId)
                 .setClientRevision(requestSequence.incrementAndGet())
                 .setHello(
-                    de.heckenmann.visualagent.protocol.v1.Hello
+                    de.heckenmann.danny.protocol.v1.Hello
                         .newBuilder()
-                        .setProtocolVersion(de.heckenmann.visualagent.protocol.ProtocolVersion.CURRENT)
-                        .setClientName("visual-agent-desktop")
+                        .setProtocolVersion(de.heckenmann.danny.protocol.ProtocolVersion.CURRENT)
+                        .setClientName("danny-desktop")
                         .build(),
                 ).build(),
         )
@@ -87,7 +87,7 @@ class DesktopServerSession internal constructor(
                 .setRequestId(requestId)
                 .setClientRevision(requestSequence.incrementAndGet())
                 .setChatRequest(
-                    de.heckenmann.visualagent.protocol.v1.ChatRequest
+                    de.heckenmann.danny.protocol.v1.ChatRequest
                         .newBuilder()
                         .setContent(content)
                         .setUserEntryId(userEntryId)
@@ -110,7 +110,7 @@ class DesktopServerSession internal constructor(
                 .setRequestId(requestId)
                 .setClientRevision(requestSequence.incrementAndGet())
                 .setCancelRequest(
-                    de.heckenmann.visualagent.protocol.v1.CancelRequest
+                    de.heckenmann.danny.protocol.v1.CancelRequest
                         .newBuilder()
                         .setReason(reason)
                         .build(),

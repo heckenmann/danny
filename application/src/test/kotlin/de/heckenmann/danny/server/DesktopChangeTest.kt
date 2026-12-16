@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.canvas.withCanvasService
-import de.heckenmann.visualagent.protocol.v1.DesktopCanvasServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopCanvasValue
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.canvas.withCanvasService
+import de.heckenmann.danny.protocol.v1.DesktopCanvasServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopCanvasValue
 import io.grpc.StatusRuntimeException
 import io.grpc.inprocess.InProcessChannelBuilder
 import io.grpc.inprocess.InProcessServerBuilder
@@ -21,8 +21,8 @@ class DesktopChangeTest {
         withCanvasService { service, _ ->
             val changes = DesktopChangeInterceptor()
             val name = InProcessServerBuilder.generateName()
-            VisualAgentGrpcServer(
-                VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                DannyGrpcSessionService(mockk()),
                 name,
                 listOf(GrpcDesktopCanvasService(SpringCanvasPort(service))),
                 changes,

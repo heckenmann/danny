@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.codexdirect.benchmark
+package de.heckenmann.danny.agent.codexdirect.benchmark
 
 import com.sun.management.ThreadMXBean
-import de.heckenmann.visualagent.agent.codexdirect.DirectSseFixture
+import de.heckenmann.danny.agent.codexdirect.DirectSseFixture
 import java.lang.management.ManagementFactory
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong

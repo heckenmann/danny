@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.agent.ollama
+package de.heckenmann.danny.agent.ollama
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ContextPolicyMetadata
-import de.heckenmann.visualagent.agent.ContextWindow
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelParameters
-import de.heckenmann.visualagent.agent.TestToolRegistry
-import de.heckenmann.visualagent.agent.TestVisualAgentTool
-import de.heckenmann.visualagent.agent.ToolDefinition
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.ToolResult
-import de.heckenmann.visualagent.agent.toTestFunctionName
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ContextPolicyMetadata
+import de.heckenmann.danny.agent.ContextWindow
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelParameters
+import de.heckenmann.danny.agent.TestDannyTool
+import de.heckenmann.danny.agent.TestToolRegistry
+import de.heckenmann.danny.agent.ToolDefinition
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.ToolResult
+import de.heckenmann.danny.agent.toTestFunctionName
 import org.junit.jupiter.api.Test
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.ollama.api.OllamaChatOptions
@@ -143,7 +143,7 @@ class OllamaPromptFactoryTest {
     private class FakeTool(
         id: String,
         schemaPadding: String = "",
-    ) : TestVisualAgentTool {
+    ) : TestDannyTool {
         override val definition =
             ToolDefinition(
                 id = ToolId(id),

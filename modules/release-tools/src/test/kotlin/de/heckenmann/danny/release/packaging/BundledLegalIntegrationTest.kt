@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -48,8 +48,8 @@ class BundledLegalIntegrationTest {
     fun `missing project license changed notice and duplicate JAR entries fail closed`() {
         for (change in listOf("missing", "changed", "duplicate")) {
             val fixture = BundledLegalFixture(root)
-            val project = "META-INF/visual-agent/legal/visual-agent/LICENSE"
-            val notice = "META-INF/visual-agent/legal/third-party/LICENSE.txt"
+            val project = "META-INF/danny/legal/danny/LICENSE"
+            val notice = "META-INF/danny/legal/third-party/LICENSE.txt"
             when (change) {
                 "missing" -> fixture.entries.removeAll { it.first == project }
                 "changed" -> {

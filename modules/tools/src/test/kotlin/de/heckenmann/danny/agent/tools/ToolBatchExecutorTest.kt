@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolBatchSafety
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolBatchSafety
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -254,7 +254,7 @@ class ToolBatchExecutorTest {
                 .execute(request(tools))
                 .block(Duration.ofSeconds(5))!!
         assertEquals(listOf(ToolBatchStatus.CANCELLED, ToolBatchStatus.FAILURE, ToolBatchStatus.SKIPPED), outcomes.map { it.status })
-        assertEquals(de.heckenmann.visualagent.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT, outcomes[1].errorCode)
+        assertEquals(de.heckenmann.danny.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT, outcomes[1].errorCode)
         assertTrue(cancelled.await(5, TimeUnit.SECONDS))
         assertEquals(0, queued.get())
     }
@@ -267,14 +267,14 @@ class ToolBatchExecutorTest {
             }
         val registry = ToolRegistry(listOf(tool), ToolEventBus())
         val single =
-            Json.decodeFromString<de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope>(
+            Json.decodeFromString<de.heckenmann.danny.agent.tools.api.ToolResultEnvelope>(
                 registry.executeBlocking(tool, "{}", emptyMap()),
             )
         val outcome = ToolBatchExecutor(registry).execute(request(listOf(tool))).block(Duration.ofSeconds(5))!!.single()
         assertEquals(single, outcome.result)
     }
 
-    private fun request(tools: List<VisualAgentTool>) =
+    private fun request(tools: List<DannyTool>) =
         ToolBatchRequest(
             tools.mapIndexed { index, tool ->
                 ToolBatchItem(
@@ -293,8 +293,8 @@ class ToolBatchExecutorTest {
         id: String,
         safety: ToolBatchSafety = ToolBatchSafety.SEQUENTIAL_ONLY,
         work: () -> Mono<ToolResult>,
-    ): VisualAgentTool =
-        object : VisualAgentTool {
+    ): DannyTool =
+        object : DannyTool {
             override val definition = ToolDefinition(ToolId(id), id, "Test", "{}", safety)
 
             override fun execute(

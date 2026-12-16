@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono

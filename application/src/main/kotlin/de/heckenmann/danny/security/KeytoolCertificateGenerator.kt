@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
 import java.nio.file.Files
 import java.nio.file.Path

@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.workspace
+package de.heckenmann.danny.ui.workspace
 
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import de.heckenmann.visualagent.ui.theme.ApplyVisualAgentUiScale
+import de.heckenmann.danny.ui.theme.ApplyDannyUiScale
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -19,7 +19,7 @@ class ComposeWorkspaceUiScaleTest {
 
         composeTestRule.setContent {
             platformDensity = LocalDensity.current.density
-            ApplyVisualAgentUiScale(scalePercent = 150) {
+            ApplyDannyUiScale(scalePercent = 150) {
                 appliedDensity = LocalDensity.current.density
             }
         }
@@ -34,7 +34,7 @@ class ComposeWorkspaceUiScaleTest {
 
         composeTestRule.setContent {
             platformDensity = LocalDensity.current.density
-            ApplyVisualAgentUiScale(scalePercent = null) {
+            ApplyDannyUiScale(scalePercent = null) {
                 appliedDensity = LocalDensity.current.density
             }
         }

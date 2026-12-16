@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.task.TaskContractCodec
-import de.heckenmann.visualagent.task.TaskPolicy
+import de.heckenmann.danny.task.TaskContractCodec
+import de.heckenmann.danny.task.TaskPolicy
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive

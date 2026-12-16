@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Repository

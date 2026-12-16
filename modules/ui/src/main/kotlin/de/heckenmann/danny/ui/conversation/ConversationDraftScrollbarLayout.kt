@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.LocalScrollbarStyle
 import androidx.compose.foundation.ScrollState
@@ -15,7 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
-import de.heckenmann.visualagent.ui.components.TextFieldScrollbar
+import de.heckenmann.danny.ui.components.TextFieldScrollbar
 import kotlin.math.roundToInt
 
 /** Keeps the scrollbar outside the text field's pointer hierarchy so dragging does not move the caret. */

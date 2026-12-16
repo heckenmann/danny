@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.provider.ProviderWorkingDirectory
+import de.heckenmann.danny.agent.provider.ProviderWorkingDirectory
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import java.nio.file.Path

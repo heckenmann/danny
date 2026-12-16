@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -28,7 +28,7 @@ class SystemFilesystemToolTest {
         val result = tool.execute("{}", emptyMap())
 
         assertTrue(result.success)
-        assertTrue(result.content.contains("\"hostScope\":\"visual-agent-server\""))
+        assertTrue(result.content.contains("\"hostScope\":\"danny-server\""))
         assertTrue(result.content.contains("\"id\":\"server-data\""))
         assertTrue(result.content.contains("\"id\":\"workspace\""))
         assertTrue(result.content.contains("\"exists\":false"))

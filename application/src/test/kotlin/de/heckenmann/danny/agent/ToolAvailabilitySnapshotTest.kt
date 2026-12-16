@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.config.catalogWorkers
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.knowledge.SubAgentConfigStore
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.config.catalogWorkers
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.knowledge.SubAgentConfigStore
 import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk

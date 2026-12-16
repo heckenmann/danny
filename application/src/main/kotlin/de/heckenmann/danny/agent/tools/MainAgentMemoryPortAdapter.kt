@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.MainAgentMemoryEditResult
-import de.heckenmann.visualagent.agent.tools.api.MainAgentMemoryPort
-import de.heckenmann.visualagent.agent.tools.api.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryEdit
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.agent.tools.api.MainAgentMemoryEditResult
+import de.heckenmann.danny.agent.tools.api.MainAgentMemoryPort
+import de.heckenmann.danny.agent.tools.api.MainAgentMemorySnapshot
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryEdit
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
 import org.springframework.stereotype.Component
 
 /** Adapts durable main-agent memory persistence to the provider-neutral tool boundary. */
@@ -32,5 +32,5 @@ class MainAgentMemoryPortAdapter(
         }
 }
 
-private fun de.heckenmann.visualagent.knowledge.MainAgentLongTermMemory.toToolSnapshot(limit: Int): MainAgentMemorySnapshot =
+private fun de.heckenmann.danny.knowledge.MainAgentLongTermMemory.toToolSnapshot(limit: Int): MainAgentMemorySnapshot =
     MainAgentMemorySnapshot(content, revision, contentLength, limit)

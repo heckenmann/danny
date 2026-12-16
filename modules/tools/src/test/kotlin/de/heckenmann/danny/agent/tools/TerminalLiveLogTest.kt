@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.model.ToolLiveState
+import de.heckenmann.danny.model.ToolLiveState
 import java.io.StringReader
 import kotlin.test.Test
 import kotlin.test.assertEquals

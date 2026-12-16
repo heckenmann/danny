@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
 import io.mockk.every
 import io.mockk.mockk

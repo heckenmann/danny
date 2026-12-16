@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.conversation.ConversationCompletionEventBus
+import de.heckenmann.danny.agent.conversation.ConversationCompletionEventBus
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 

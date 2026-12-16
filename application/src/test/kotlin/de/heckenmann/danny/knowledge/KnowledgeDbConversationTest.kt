@@ -1,20 +1,20 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.todo.Todo
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.todo.Todo
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class KnowledgeDbConversationTest {
     @Test
     fun `caller supplied message identity is insert only and idempotent`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-id-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-id-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val id = "11111111-1111-4111-8111-111111111111"
 
@@ -30,9 +30,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `save load and delete conversation messages`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-db-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-db-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val sessionId = "main"
 
@@ -56,9 +56,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `conversation supports paging and keyword search`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-page-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-page-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val sessionId = "main"
         repeat(10) { idx ->
@@ -83,9 +83,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `conversation messages receive database timeline sequence values`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-sequence-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-sequence-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
 
         db.saveConversationMessage("main", "user", "First")
@@ -99,9 +99,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `main context query keeps recent turns and excludes audit-only records`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-context-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-context-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val ids = (1..4).map { "11111111-1111-4111-8111-11111111111$it" }
 
@@ -119,9 +119,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `main context query returns available dialogue when fewer turns exist than requested`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-short-context-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-short-context-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
 
         db.conversationStore.saveConversationMessage(
@@ -169,9 +169,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `main context query retains the current dialogue when execution events exceed the record budget`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-context-budget-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-context-budget-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val userId = "22222222-2222-4222-8222-222222222222"
         db.conversationStore.saveConversationMessage(
@@ -205,9 +205,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `main context query includes summary events that immediately precede the selected user turn`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-prelude-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-prelude-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         db.conversationStore.saveConversationMessage(
             "33333333-3333-4333-8333-333333333333",
@@ -235,9 +235,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `main context query remains bounded when legacy timeline values are zero`() {
-        val tempDb = createTempDirectory("visual-agent-conversation-legacy-sequence-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-conversation-legacy-sequence-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         repeat(12) { index ->
             db.saveConversationMessage("main", "user", "Request $index")
@@ -258,9 +258,9 @@ class KnowledgeDbConversationTest {
 
     @Test
     fun `todo activity shares the conversation ordering sequence`() {
-        val tempDb = createTempDirectory("visual-agent-todo-sequence-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-todo-sequence-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
 
         db.saveConversationMessage("main", "user", "Create a task")
@@ -278,11 +278,11 @@ class KnowledgeDbConversationTest {
     @Test
     fun `todo reordering preserves existing conversation timeline activity`() {
         val tempDb =
-            createTempDirectory("visual-agent-todo-reorder-sequence-test")
+            createTempDirectory("danny-todo-reorder-sequence-test")
                 .resolve("history.db")
                 .toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val first = Todo("first", "First", position = 0)
         val second = Todo("second", "Second", position = 1)

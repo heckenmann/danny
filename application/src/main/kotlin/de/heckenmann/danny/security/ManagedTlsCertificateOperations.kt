@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.tools.GeneratedServerCertificate
-import de.heckenmann.visualagent.agent.tools.ServerTlsStore
+import de.heckenmann.danny.agent.tools.GeneratedServerCertificate
+import de.heckenmann.danny.agent.tools.ServerTlsStore
 import org.springframework.stereotype.Component
 import java.nio.file.Files
 import java.nio.file.Path

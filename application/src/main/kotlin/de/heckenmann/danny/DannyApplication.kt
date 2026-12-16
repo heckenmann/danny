@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent
+package de.heckenmann.danny
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 
@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
  * Spring Boot application root used to assemble persistence, provider, tool, and server beans.
  */
 @SpringBootApplication
-class VisualAgentApplication {
+class DannyApplication {
     init {
         if (System.getProperty(BOUNDED_ELASTIC_VIRTUAL_THREADS) == null) {
             System.setProperty(BOUNDED_ELASTIC_VIRTUAL_THREADS, "true")

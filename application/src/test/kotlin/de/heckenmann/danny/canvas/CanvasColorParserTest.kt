@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

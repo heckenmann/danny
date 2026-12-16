@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 /** Assigns the first selectable model with each supported application task capability when unset. */
 internal fun CatalogState.withAutomaticTaskModelAssignments(): CatalogState {

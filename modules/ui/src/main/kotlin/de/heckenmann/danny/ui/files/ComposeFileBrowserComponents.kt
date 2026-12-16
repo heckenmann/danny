@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.WorkspaceDownload
-import de.heckenmann.visualagent.protocol.WorkspaceDownloadState
-import de.heckenmann.visualagent.ui.components.ActionIconButton
-import de.heckenmann.visualagent.ui.components.HorizontalScrollViewport
-import de.heckenmann.visualagent.ui.components.PanelContentCard
-import de.heckenmann.visualagent.ui.components.PanelDropdownField
-import de.heckenmann.visualagent.ui.components.PanelSelectOption
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
+import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.HorizontalScrollViewport
+import de.heckenmann.danny.ui.components.PanelContentCard
+import de.heckenmann.danny.ui.components.PanelDropdownField
+import de.heckenmann.danny.ui.components.PanelSelectOption
 
 /** Renders clickable workspace breadcrumbs. */
 @Composable

@@ -1,12 +1,12 @@
 @file:Suppress("ktlint:standard:no-wildcard-imports")
 
-package de.heckenmann.visualagent.ui.skills
+package de.heckenmann.danny.ui.skills
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import de.heckenmann.visualagent.protocol.SkillDocument
-import de.heckenmann.visualagent.protocol.SkillSearchResult
+import de.heckenmann.danny.protocol.SkillDocument
+import de.heckenmann.danny.protocol.SkillSearchResult
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

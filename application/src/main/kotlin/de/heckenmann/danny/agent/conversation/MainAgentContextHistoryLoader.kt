@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.AgentManagerConstants
-import de.heckenmann.visualagent.agent.Message
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.AgentManagerConstants
+import de.heckenmann.danny.agent.Message
 
 /** Loads only the recent database history that can plausibly fit the configured model context. */
 internal class MainAgentContextHistoryLoader(

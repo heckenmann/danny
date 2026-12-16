@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamResult
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.ProtocolVersion
-import de.heckenmann.visualagent.protocol.v1.ChatRequest
-import de.heckenmann.visualagent.protocol.v1.ClientFrame
-import de.heckenmann.visualagent.protocol.v1.Hello
-import de.heckenmann.visualagent.protocol.v1.ServerFrame
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamResult
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.ProtocolVersion
+import de.heckenmann.danny.protocol.v1.ChatRequest
+import de.heckenmann.danny.protocol.v1.ClientFrame
+import de.heckenmann.danny.protocol.v1.Hello
+import de.heckenmann.danny.protocol.v1.ServerFrame
 import io.grpc.stub.StreamObserver
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -21,8 +21,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Verifies protocol negotiation and safe incompatibility handling at the server boundary. */
-class VisualAgentGrpcSessionServiceTest {
-    private val service = VisualAgentGrpcSessionService(mockk<ConversationPort>(relaxed = true))
+class DannyGrpcSessionServiceTest {
+    private val service = DannyGrpcSessionService(mockk<ConversationPort>(relaxed = true))
 
     @Test
     fun `hello returns acknowledgement and initial snapshot`() {
@@ -127,7 +127,7 @@ class VisualAgentGrpcSessionServiceTest {
             thirdArg<(ConversationStreamUpdate) -> Unit>().invoke(ConversationStreamUpdate(REQUEST_ONE, "world"))
             ConversationStreamResult(ConversationMessage("assistant", "world", id = request.assistantEntryId))
         }
-        val sessionService = VisualAgentGrpcSessionService(conversationPort)
+        val sessionService = DannyGrpcSessionService(conversationPort)
         val observer = RecordingObserver<ServerFrame>()
         val requestObserver = sessionService.openSession(observer)
 
@@ -186,7 +186,7 @@ class VisualAgentGrpcSessionServiceTest {
             assertEquals(null, request.clientDataRequester)
             ConversationStreamResult(ConversationMessage("assistant", "ok", id = request.assistantEntryId))
         }
-        val sessionService = VisualAgentGrpcSessionService(conversationPort)
+        val sessionService = DannyGrpcSessionService(conversationPort)
         val observer = RecordingObserver<ServerFrame>()
         val requestObserver = sessionService.openSession(observer)
         requestObserver.onNext(
@@ -218,7 +218,7 @@ class VisualAgentGrpcSessionServiceTest {
     @Test
     fun `invalid chat identities are rejected before the conversation port is called`() {
         val conversationPort = mockk<ConversationPort>(relaxed = true)
-        val sessionService = VisualAgentGrpcSessionService(conversationPort)
+        val sessionService = DannyGrpcSessionService(conversationPort)
         val observer = RecordingObserver<ServerFrame>()
         val requestObserver = sessionService.openSession(observer)
         requestObserver.onNext(

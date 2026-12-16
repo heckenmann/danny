@@ -1,25 +1,25 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.protocol.CanvasCircleInput
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasDocumentReference
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasImageSnapshot
-import de.heckenmann.visualagent.protocol.CanvasLineInput
-import de.heckenmann.visualagent.protocol.CanvasMoveInput
-import de.heckenmann.visualagent.protocol.CanvasOpenInput
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.CanvasRectangleInput
-import de.heckenmann.visualagent.protocol.CanvasResizeInput
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.CanvasStrokeInput
-import de.heckenmann.visualagent.protocol.CanvasSvgImportResult
-import de.heckenmann.visualagent.protocol.CanvasTextInput
-import de.heckenmann.visualagent.protocol.fromDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.v1.DesktopCanvasServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopCanvasValue
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.protocol.CanvasCircleInput
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasDocumentReference
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasImageSnapshot
+import de.heckenmann.danny.protocol.CanvasLineInput
+import de.heckenmann.danny.protocol.CanvasMoveInput
+import de.heckenmann.danny.protocol.CanvasOpenInput
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.CanvasRectangleInput
+import de.heckenmann.danny.protocol.CanvasResizeInput
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasStrokeInput
+import de.heckenmann.danny.protocol.CanvasSvgImportResult
+import de.heckenmann.danny.protocol.CanvasTextInput
+import de.heckenmann.danny.protocol.fromDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopCanvasServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopCanvasValue
 import io.grpc.Channel
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
@@ -111,7 +111,7 @@ internal class GrpcDesktopCanvasClient(
 
     override fun deleteSelectedFigures(): CanvasSnapshot = Json.decodeFromString(call { it.deleteSelectedFigures(empty).json })
 
-    override fun reportView(view: de.heckenmann.visualagent.protocol.CanvasViewState): Boolean =
+    override fun reportView(view: de.heckenmann.danny.protocol.CanvasViewState): Boolean =
         Json.decodeFromString(
             call {
                 it.reportView(payload(view)).json

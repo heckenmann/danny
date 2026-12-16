@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
 /** Tracks the serialized result budget while traversing guest values. */
 internal class JavaScriptResultBudget(

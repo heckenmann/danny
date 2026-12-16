@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Maximum UTF-8 size accepted for one user-authored conversation message. */
 const val MAX_CONVERSATION_TEXT_BYTES = 1_048_576L

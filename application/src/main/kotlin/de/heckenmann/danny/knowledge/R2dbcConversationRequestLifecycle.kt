@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
 import kotlinx.coroutines.CancellationException
 import org.springframework.context.annotation.DependsOn

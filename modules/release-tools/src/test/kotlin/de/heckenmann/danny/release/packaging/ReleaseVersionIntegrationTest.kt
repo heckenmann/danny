@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -88,18 +88,18 @@ class ReleaseVersionIntegrationTest {
             "gradle/release-version.settings.gradle.kts",
             Files.readString(repository.resolve("gradle/release-version.settings.gradle.kts")),
         )
-        write(project, "gradle/libs.versions.toml", "[versions]\nvisual-agent = \"1.0.0\"\n")
+        write(project, "gradle/libs.versions.toml", "[versions]\ndanny = \"1.0.0\"\n")
         write(
             project,
             "settings.gradle.kts",
             "rootProject.name = \"fixture\"\napply(from = \"gradle/release-version.settings.gradle.kts\")\ninclude(\":child\")\n",
         )
-        write(project, "child/build.gradle.kts", "version = libs.versions.visual.agent.get()\n")
+        write(project, "child/build.gradle.kts", "version = libs.versions.danny.get()\n")
         write(
             project,
             "build.gradle.kts",
             """
-            version = libs.versions.visual.agent.get()
+            version = libs.versions.danny.get()
             tasks.register("printVersions") { doLast { allprojects.forEach { println("${'$'}{it.path}=${'$'}{it.version}") } } }
             """.trimIndent(),
         )

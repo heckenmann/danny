@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.release
+package de.heckenmann.danny.release
 
-import de.heckenmann.visualagent.release.bundles.ReleaseMaterialBundles
+import de.heckenmann.danny.release.bundles.ReleaseMaterialBundles
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path

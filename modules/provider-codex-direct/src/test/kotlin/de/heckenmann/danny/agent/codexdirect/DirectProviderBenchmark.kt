@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.openai.core.jsonMapper
 import com.sun.management.ThreadMXBean
-import de.heckenmann.visualagent.agent.codexdirect.benchmark.DirectNetworkBenchmark
+import de.heckenmann.danny.agent.codexdirect.benchmark.DirectNetworkBenchmark
 import org.springframework.ai.chat.messages.UserMessage
 import org.springframework.ai.content.Media
 import org.springframework.core.io.ByteArrayResource

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Parses RGB or ARGB hexadecimal text into a packed ARGB color value. */
 fun parseHexColor(hex: String): Int? {

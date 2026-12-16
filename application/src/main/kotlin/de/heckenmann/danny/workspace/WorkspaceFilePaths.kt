@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -15,7 +15,7 @@ import kotlin.io.path.isRegularFile
  * Use cases: UC-0000023, UC-0000024, UC-0000026, UC-0000027, UC-0000031.
  */
 internal object WorkspaceFilePaths {
-    const val CANVAS_MIME_TYPE = "application/vnd.visual-agent.canvas+xml"
+    const val CANVAS_MIME_TYPE = "application/vnd.danny.canvas+xml"
     val TEXT_EXTENSIONS = setOf("txt", "md", "csv", "json", "xml", "log", "kt", "java", "draw", "jhd", "canvas")
 
     /** Returns the managed workspace root below an already resolved server data root. */
@@ -37,7 +37,7 @@ internal object WorkspaceFilePaths {
         if (databasePath.startsWith("jdbc:h2:mem:")) {
             return Path
                 .of(System.getProperty("java.io.tmpdir"))
-                .resolve("visual-agent-memory-workspace-${ProcessHandle.current().pid()}")
+                .resolve("danny-memory-workspace-${ProcessHandle.current().pid()}")
                 .toAbsolutePath()
                 .normalize()
         }

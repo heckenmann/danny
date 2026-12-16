@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ModelSelection
-import de.heckenmann.visualagent.agent.ResponseSchema
-import de.heckenmann.visualagent.task.TaskAttemptResult
-import de.heckenmann.visualagent.task.TaskCheckMethod
-import de.heckenmann.visualagent.task.TaskCheckState
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskObservation
-import de.heckenmann.visualagent.task.mapToolNames
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ModelSelection
+import de.heckenmann.danny.agent.ResponseSchema
+import de.heckenmann.danny.task.TaskAttemptResult
+import de.heckenmann.danny.task.TaskCheckMethod
+import de.heckenmann.danny.task.TaskCheckState
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskObservation
+import de.heckenmann.danny.task.mapToolNames
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -30,7 +30,7 @@ internal fun reviewTaskContract(
     provider: LLMProvider,
     contract: TaskContract,
     result: TaskAttemptResult,
-    evidence: de.heckenmann.visualagent.task.TaskReviewEvidence,
+    evidence: de.heckenmann.danny.task.TaskReviewEvidence,
     selection: ModelSelection?,
     token: CancellationToken,
     toolName: (String) -> String = { it },
@@ -68,7 +68,7 @@ internal fun reviewTaskContract(
                     model = selection?.model,
                     variant = selection?.variant,
                     parameters =
-                        selection?.parameters ?: de.heckenmann.visualagent.agent
+                        selection?.parameters ?: de.heckenmann.danny.agent
                             .ModelParameters(),
                     options = selection?.options ?: emptyMap(),
                     enabledTools = emptySet(),

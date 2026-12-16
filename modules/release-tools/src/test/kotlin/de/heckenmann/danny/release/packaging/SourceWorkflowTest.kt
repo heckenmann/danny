@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.release.packaging
+package de.heckenmann.danny.release.packaging
 
-import de.heckenmann.visualagent.release.SupplementalEvidence
-import de.heckenmann.visualagent.release.noticeSha256
+import de.heckenmann.danny.release.SupplementalEvidence
+import de.heckenmann.danny.release.noticeSha256
 import kotlinx.serialization.json.jsonArray
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
@@ -44,7 +44,7 @@ class SourceWorkflowTest {
         val desktop = Files.readString(repository.resolve("modules/desktop/build.gradle.kts"))
         val verifier =
             Files.readString(
-                repository.resolve("modules/release-tools/src/main/kotlin/de/heckenmann/visualagent/release/AppImageRuntime.kt"),
+                repository.resolve("modules/release-tools/src/main/kotlin/de/heckenmann/danny/release/AppImageRuntime.kt"),
             )
         for (text in listOf(
             "tasks.register<Exec>(\"buildAppImageRuntime\")",

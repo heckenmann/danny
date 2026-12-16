@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,17 +14,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.SettingsSection
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
-import de.heckenmann.visualagent.protocol.UpdateStatus
-import de.heckenmann.visualagent.ui.application.UpdatePresentationState
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
-import de.heckenmann.visualagent.ui.components.settingsDraftActionRow
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsPageDraft
-import de.heckenmann.visualagent.ui.status.PanelStatus
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSection
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.UpdateStatus
+import de.heckenmann.danny.ui.application.UpdatePresentationState
+import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.components.settingsDraftActionRow
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.settings.navigation.SettingsPageDraft
+import de.heckenmann.danny.ui.status.PanelStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -144,10 +144,10 @@ private object DisabledUpdatePort : UpdatePort {
         )
 
     override fun download(request: UpdateRequest) =
-        de.heckenmann.visualagent.protocol
+        de.heckenmann.danny.protocol
             .UpdateDownloadResult(error = "Update service is unavailable")
 
     override fun install(stagedId: String) =
-        de.heckenmann.visualagent.protocol
+        de.heckenmann.danny.protocol
             .UpdateInstallResult(false, "Update service is unavailable")
 }

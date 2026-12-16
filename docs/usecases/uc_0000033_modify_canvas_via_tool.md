@@ -90,9 +90,9 @@ Agents can create, select, move, resize, delete, save, open, import, or capture 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.agent.tools.canvas.CanvasTool`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasOperations`
+- `de.heckenmann.danny.agent.tools.canvas.CanvasTool`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasOperations`
 
 ## Acceptance Criteria
 

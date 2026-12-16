@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.javascript.GraalJavaScriptExecutionService
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolSettingsPort
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.TodoManager
-import de.heckenmann.visualagent.workspace.WorkspaceJavaScriptWriter
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.javascript.GraalJavaScriptExecutionService
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.agent.tools.api.ToolSettingsPort
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.TodoManager
+import de.heckenmann.danny.workspace.WorkspaceJavaScriptWriter
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -43,7 +43,7 @@ class ToolCompositionConfiguration {
     /** Creates the provider-neutral registry over every composed tool. */
     @Bean
     fun toolRegistry(
-        tools: List<VisualAgentTool>,
+        tools: List<DannyTool>,
         toolEventBus: ToolEventBus,
         settings: ToolSettingsPort,
     ) = ToolRegistry(tools, toolEventBus) { settings.read().timeoutSeconds }
@@ -52,7 +52,7 @@ class ToolCompositionConfiguration {
     @Bean
     fun toolBatchExecutor(
         registry: ToolRegistry,
-        @org.springframework.beans.factory.annotation.Value("\${visual-agent.tools.batch.global-concurrency:16}") concurrency: Int,
+        @org.springframework.beans.factory.annotation.Value("\${danny.tools.batch.global-concurrency:16}") concurrency: Int,
     ): ToolBatchExecutor = ToolBatchExecutor(registry, concurrency)
 
     /** Creates the lazy batch entry point without introducing a registry cycle. */

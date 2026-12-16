@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.todo.TodoChange
-import de.heckenmann.visualagent.todo.TodoProgressUpdate
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoTerminalReason
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.todo.TodoChange
+import de.heckenmann.danny.todo.TodoProgressUpdate
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoTerminalReason
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.CopyOnWriteArrayList

@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
-import de.heckenmann.visualagent.protocol.DirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DirectoryGrantOrigin
-import de.heckenmann.visualagent.protocol.DirectoryGrantView
-import de.heckenmann.visualagent.protocol.ServerDirectoryPickerPage
-import de.heckenmann.visualagent.workspace.DirectoryGrant
-import de.heckenmann.visualagent.workspace.DirectoryGrantService
-import de.heckenmann.visualagent.workspace.ServerDirectoryBrowserService
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.protocol.DirectoryGrantView
+import de.heckenmann.danny.protocol.ServerDirectoryPickerPage
+import de.heckenmann.danny.workspace.DirectoryGrant
+import de.heckenmann.danny.workspace.DirectoryGrantService
+import de.heckenmann.danny.workspace.ServerDirectoryBrowserService
 import org.springframework.stereotype.Component
 
 /** Spring protocol adapter for direct-user directory grant management. */

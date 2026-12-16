@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.workspace.layout
+package de.heckenmann.danny.workspace.layout
 
 import kotlinx.serialization.Serializable
 import mu.KotlinLogging

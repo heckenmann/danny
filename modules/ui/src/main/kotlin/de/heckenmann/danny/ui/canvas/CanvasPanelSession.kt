@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,14 +7,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.CanvasChangeActor
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.CanvasSvgImportResult
-import de.heckenmann.visualagent.protocol.CanvasViewState
-import de.heckenmann.visualagent.ui.components.toUiErrorMessage
-import de.heckenmann.visualagent.ui.status.ToolEventRefreshEffect
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.CanvasChangeActor
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.CanvasSvgImportResult
+import de.heckenmann.danny.protocol.CanvasViewState
+import de.heckenmann.danny.ui.components.toUiErrorMessage
+import de.heckenmann.danny.ui.status.ToolEventRefreshEffect
 import io.ak1.drawbox.domain.model.Mode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

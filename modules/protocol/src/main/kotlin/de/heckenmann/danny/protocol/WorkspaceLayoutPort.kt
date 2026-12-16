@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Workspace layout operations exposed to the desktop presentation client. */
 interface WorkspaceLayoutPort {

@@ -1,13 +1,13 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.runtime.Composable
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapAction
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.model.CanvasMindMapNode
-import de.heckenmann.visualagent.model.CanvasMindMapNodeInput
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapAction
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.model.CanvasMindMapNode
+import de.heckenmann.danny.model.CanvasMindMapNodeInput
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 
 @Composable
 internal fun CanvasMindMapActions(

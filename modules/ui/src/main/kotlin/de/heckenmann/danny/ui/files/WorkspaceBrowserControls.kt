@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.files
+package de.heckenmann.danny.ui.files
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ActionIconButton
 
 /** Groups the workspace browser actions, location, filters, and result count. */
 @Composable

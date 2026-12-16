@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.todo.TodoChangeType
-import de.heckenmann.visualagent.todo.TodoStatus
-import de.heckenmann.visualagent.todo.TodoTerminalReason
+import de.heckenmann.danny.todo.TodoChangeType
+import de.heckenmann.danny.todo.TodoStatus
+import de.heckenmann.danny.todo.TodoTerminalReason
 
 /** Registers main-agent reviews for terminal todo transitions. */
 internal fun AgentManager.registerTodoTerminalReviewListener(): AutoCloseable =

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,9 +26,9 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.ui.CompletionIdlingResource
-import de.heckenmann.visualagent.ui.awaitCompletion
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.ui.CompletionIdlingResource
+import de.heckenmann.danny.ui.awaitCompletion
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

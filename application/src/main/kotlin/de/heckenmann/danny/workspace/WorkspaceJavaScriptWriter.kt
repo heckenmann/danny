@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.workspace
+package de.heckenmann.danny.workspace
 
-import de.heckenmann.visualagent.agent.javascript.JavaScriptWorkspaceDeleteResult
-import de.heckenmann.visualagent.agent.javascript.JavaScriptWorkspaceReadLimitExceededException
-import de.heckenmann.visualagent.agent.javascript.JavaScriptWorkspaceReadResult
-import de.heckenmann.visualagent.agent.javascript.JavaScriptWorkspaceWriteResult
-import de.heckenmann.visualagent.agent.javascript.JavaScriptWorkspaceWriter
+import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceDeleteResult
+import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceReadLimitExceededException
+import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceReadResult
+import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceWriteResult
+import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceWriter
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
 

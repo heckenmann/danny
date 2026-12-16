@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.status
+package de.heckenmann.danny.ui.status
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.components.ScrollableColumn
 
 /** Renders compact status text for feature panels with a bounded viewport. */
 @Composable

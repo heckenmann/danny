@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -25,7 +25,7 @@ class ToolBatchToolTest {
             Json.decodeFromString<ToolResultEnvelope>(
                 registry.executeReactive(batch, "{", emptyMap()).block(Duration.ofSeconds(5))!!,
             )
-        assertEquals(de.heckenmann.visualagent.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT, result.error?.code)
+        assertEquals(de.heckenmann.danny.agent.tools.api.ToolErrorCode.INVALID_ARGUMENT, result.error?.code)
         assertFalse(result.error!!.retryable)
     }
 
@@ -33,7 +33,7 @@ class ToolBatchToolTest {
     fun `argument failure preserves completed envelopes and skips remaining calls`() {
         val called = mutableListOf<String>()
         val child =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Test", "{}")
 
                 override fun execute(
@@ -83,7 +83,7 @@ class ToolBatchToolTest {
     fun `canonical function names dispatch only enabled children`() {
         val ids = mutableListOf<String>()
         val child =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read:item"), "read_item", "Read", "{}")
 
                 override fun execute(
@@ -119,7 +119,7 @@ class ToolBatchToolTest {
     fun `async parent is rejected before any child work`() {
         var called = false
         val child =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("read"), "read", "Read", "{}")
 
                 override fun execute(
@@ -149,7 +149,7 @@ class ToolBatchToolTest {
     @Test
     fun `function name aliases cannot bypass recursive composition checks`() {
         val recursive =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition = ToolDefinition(ToolId("javascript:execute"), "javascript_execute", "Execute", "{}")
 
                 override fun execute(

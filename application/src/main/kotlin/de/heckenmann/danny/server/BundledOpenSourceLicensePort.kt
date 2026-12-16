@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
-import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.OpenSourceLicenseDocument
+import de.heckenmann.danny.protocol.OpenSourceLicensePort
+import de.heckenmann.danny.protocol.ProjectMetadata
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -87,8 +87,8 @@ class BundledOpenSourceLicensePort : OpenSourceLicensePort {
             path.split('/').none { it == ".." || it.isBlank() }
 
     private companion object {
-        const val PROJECT_LICENSE = "META-INF/visual-agent/legal/visual-agent/LICENSE"
-        const val THIRD_PARTY_ROOT = "META-INF/visual-agent/legal/third-party"
+        const val PROJECT_LICENSE = "META-INF/danny/legal/danny/LICENSE"
+        const val THIRD_PARTY_ROOT = "META-INF/danny/legal/third-party"
         const val THIRD_PARTY_INDEX = "$THIRD_PARTY_ROOT/sources.json"
     }
 }

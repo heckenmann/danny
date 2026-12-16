@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -13,13 +13,13 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerToolPayloadNormalizationTest {
     @Test
     fun `textless native replay remains available after loading persisted history`() {
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory.create(
-                createTempDirectory("visual-agent-empty-replay").resolve("history.db").toString(),
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory.create(
+                createTempDirectory("danny-empty-replay").resolve("history.db").toString(),
             )
         try {
             val replay = ProviderReplayState("openai.responses.parts.v1", "profile", "model", "native-parts")
@@ -48,9 +48,9 @@ class AgentManagerToolPayloadNormalizationTest {
 
     @Test
     fun `sendMessage does not fabricate an answer for an empty tool_calls payload`() {
-        val tempDb = createTempDirectory("visual-agent-tool-payload-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-tool-payload-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         every { provider.chatReactive(any<ChatRequestContext>()) } returns

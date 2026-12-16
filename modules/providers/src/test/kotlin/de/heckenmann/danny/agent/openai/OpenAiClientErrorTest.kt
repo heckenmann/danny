@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.openai
+package de.heckenmann.danny.agent.openai
 
-import de.heckenmann.visualagent.agent.ShowResponse
-import de.heckenmann.visualagent.agent.TestProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.TestToolRegistry
+import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.TestProviderRuntimeConfig
+import de.heckenmann.danny.agent.TestToolRegistry
 import kotlinx.coroutines.reactor.awaitSingle
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -53,10 +53,10 @@ class OpenAiClientErrorTest {
                     TestProviderRuntimeConfig(),
                 )
             val profile =
-                de.heckenmann.visualagent.agent.provider.ProviderProfile(
+                de.heckenmann.danny.agent.provider.ProviderProfile(
                     id = "custom",
                     name = "Custom",
-                    adapter = de.heckenmann.visualagent.agent.provider.ProviderAdapter.OPENAI_COMPATIBLE,
+                    adapter = de.heckenmann.danny.agent.provider.ProviderAdapter.OPENAI_COMPATIBLE,
                     baseUrl = "http://localhost:8080",
                     apiKey = "",
                     defaultModel = "m",

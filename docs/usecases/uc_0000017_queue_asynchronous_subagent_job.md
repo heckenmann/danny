@@ -46,9 +46,9 @@ This lifecycle guarantee addresses issues #437 and #375 without introducing a ne
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.orchestration.AutonomousCoordinator`
-- `de.heckenmann.visualagent.agent.SubAgentJobScheduler`
-- `de.heckenmann.visualagent.agent.AgentManager`
+- `de.heckenmann.danny.orchestration.AutonomousCoordinator`
+- `de.heckenmann.danny.agent.SubAgentJobScheduler`
+- `de.heckenmann.danny.agent.AgentManager`
 
 ## Acceptance Criteria
 

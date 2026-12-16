@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.EffectiveServerConfigurationDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ProviderConfigurationDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerConfigurationDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.EffectiveServerConfigurationDiagnostic
+import de.heckenmann.danny.agent.tools.api.ProviderConfigurationDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerConfigurationDiagnosticsPort
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

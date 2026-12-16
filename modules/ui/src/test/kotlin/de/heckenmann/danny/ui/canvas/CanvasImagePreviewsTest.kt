@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
 import io.ak1.drawbox.domain.model.Element
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat

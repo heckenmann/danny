@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryRequest
-import de.heckenmann.visualagent.protocol.ProtocolVersion
-import de.heckenmann.visualagent.protocol.v1.ClientFrame
+import de.heckenmann.danny.protocol.ClientProcessInventoryRequest
+import de.heckenmann.danny.protocol.ProtocolVersion
+import de.heckenmann.danny.protocol.v1.ClientFrame
 import io.grpc.stub.StreamObserver
 import java.util.UUID
 import kotlin.test.Test
@@ -21,7 +21,7 @@ class DesktopServerSessionTest {
 
         val frame = observer.values.single()
         assertEquals(ProtocolVersion.CURRENT, frame.hello.protocolVersion)
-        assertEquals("visual-agent-desktop", frame.hello.clientName)
+        assertEquals("danny-desktop", frame.hello.clientName)
         assertTrue(frame.sessionId.isNotBlank())
     }
 

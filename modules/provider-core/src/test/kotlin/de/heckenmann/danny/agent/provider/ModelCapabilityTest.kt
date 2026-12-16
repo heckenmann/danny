@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

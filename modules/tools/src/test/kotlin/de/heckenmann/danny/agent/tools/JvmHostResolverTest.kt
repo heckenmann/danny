@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import org.xbill.DNS.ARecord
 import org.xbill.DNS.CNAMERecord

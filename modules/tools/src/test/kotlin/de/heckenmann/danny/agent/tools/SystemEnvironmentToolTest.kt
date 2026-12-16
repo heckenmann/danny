@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,7 +11,7 @@ class SystemEnvironmentToolTest {
             "API_TOKEN" to "sensitive-marker-123456",
             "PATH" to "/usr/bin",
             "UNICODE_VALUE" to "A😀B",
-            "VISUAL_AGENT_MODE" to "test",
+            "DANNY_MODE" to "test",
         )
     private val tool = SystemEnvironmentTool(EnvironmentVariablesProvider { values })
 

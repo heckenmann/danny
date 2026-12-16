@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Sinks

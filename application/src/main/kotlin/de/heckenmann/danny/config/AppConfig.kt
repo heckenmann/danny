@@ -1,6 +1,7 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.knowledge.PreferenceStore
 import mu.KotlinLogging
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Sinks
@@ -196,7 +197,7 @@ class AppConfig private constructor() {
      */
     fun exportTo(file: File) {
         FileOutputStream(file).use { output ->
-            AppConfigProperties.exportFrom(this).store(output, "Visual Agent Configuration")
+            AppConfigProperties.exportFrom(this).store(output, "$APP_NAME Configuration")
         }
     }
 

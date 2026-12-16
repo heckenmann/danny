@@ -1,26 +1,26 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
-import de.heckenmann.visualagent.protocol.ClientDataRequestPort
-import de.heckenmann.visualagent.protocol.ClientRuntimeSnapshot
-import de.heckenmann.visualagent.protocol.ConversationClearResult
-import de.heckenmann.visualagent.protocol.ConversationCompletionEvent
-import de.heckenmann.visualagent.protocol.ConversationHistoryPage
-import de.heckenmann.visualagent.protocol.ConversationMessage
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamResult
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.ConversationSuggestionRequest
-import de.heckenmann.visualagent.protocol.ConversationSuggestionResult
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.UserFacingError
-import de.heckenmann.visualagent.server.GrpcDesktopConversationService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.ClientDataRequestPort
+import de.heckenmann.danny.protocol.ClientRuntimeSnapshot
+import de.heckenmann.danny.protocol.ConversationClearResult
+import de.heckenmann.danny.protocol.ConversationCompletionEvent
+import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamResult
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.ConversationSuggestionRequest
+import de.heckenmann.danny.protocol.ConversationSuggestionResult
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.UserFacingError
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopConversationService
 import io.grpc.StatusRuntimeException
 import io.mockk.coEvery
 import io.mockk.every
@@ -96,8 +96,8 @@ class GrpcDesktopConversationClientTest {
                 welcomePrepared.complete(Unit)
                 ConversationClearResult(warning = "Welcome fallback")
             }
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(conversation),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(conversation),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

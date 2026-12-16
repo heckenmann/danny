@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.ui.conversation.queue
+package de.heckenmann.danny.ui.conversation.queue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import de.heckenmann.visualagent.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.*
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

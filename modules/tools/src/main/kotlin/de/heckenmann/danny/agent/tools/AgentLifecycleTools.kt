@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AgentToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolAgent
-import de.heckenmann.visualagent.agent.tools.api.ToolAgentConfig
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AgentToolPort
+import de.heckenmann.danny.agent.tools.api.ToolAgent
+import de.heckenmann.danny.agent.tools.api.ToolAgentConfig
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,7 +20,7 @@ import org.springframework.beans.factory.ObjectProvider
 @AgentTool
 class AgentCreateTool(
     private val agents: AgentToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("agent:create"),
@@ -77,7 +77,7 @@ class AgentCreateTool(
 class AgentUpdateTool(
     private val agents: AgentToolPort,
     private val registry: ObjectProvider<ToolRegistry>,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("agent:update"),
@@ -173,7 +173,7 @@ class AgentUpdateTool(
 @AgentTool
 class AgentDeleteTool(
     private val agents: AgentToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("agent:delete"),
@@ -204,7 +204,7 @@ class AgentDeleteTool(
 @AgentTool
 class AgentLogTool(
     private val agents: AgentToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("agent:log"),
@@ -237,7 +237,7 @@ class AgentLogTool(
 @AgentTool
 class AgentShowTool(
     private val agents: AgentToolPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("agent:show"),

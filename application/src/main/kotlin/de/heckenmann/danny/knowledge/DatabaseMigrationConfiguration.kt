@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
 import org.flywaydb.core.api.MigrationState
 import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy

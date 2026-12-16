@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-/** MIME type used for editable Visual Agent canvas documents. */
-const val CANVAS_MIME_TYPE: String = "application/vnd.visual-agent.canvas+xml"
+/** MIME type used for editable Danny canvas documents. */
+const val CANVAS_MIME_TYPE: String = "application/vnd.danny.canvas+xml"
 
 /** Maximum size accepted for an imported or generated workspace file. */
 const val MAX_WORKSPACE_FILE_IMPORT_BYTES: Long = 50L * 1024L * 1024L

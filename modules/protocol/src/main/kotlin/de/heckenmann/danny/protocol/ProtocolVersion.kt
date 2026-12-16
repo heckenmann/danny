@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 import kotlinx.serialization.Serializable
 
-/** Version negotiated by desktop clients and Visual Agent servers. */
+/** Version negotiated by desktop clients and Danny servers. */
 object ProtocolVersion {
     /** Current wire contract version. */
     const val CURRENT = "v9"

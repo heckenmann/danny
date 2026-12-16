@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.VisualAgentApplication
-import de.heckenmann.visualagent.protocol.ApplicationConnection
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.ui.application.ComposeApplicationDependencies
+import de.heckenmann.danny.DannyApplication
+import de.heckenmann.danny.protocol.ApplicationConnection
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.ui.application.ComposeApplicationDependencies
 import org.springframework.boot.WebApplicationType
 import org.springframework.boot.builder.SpringApplicationBuilder
 
@@ -55,12 +55,12 @@ internal class DesktopRuntimeSession(
 private fun openEmbeddedRuntime(): DesktopRuntimeSession {
     val endpoint = selectEndpoint() as DesktopServerEndpoint.LocalInProcess
     val context =
-        SpringApplicationBuilder(VisualAgentApplication::class.java)
+        SpringApplicationBuilder(DannyApplication::class.java)
             .web(WebApplicationType.NONE)
-            .properties("visualagent.server.in-process-name=${endpoint.name}")
+            .properties("danny.server.in-process-name=${endpoint.name}")
             .run()
     try {
-        val server = context.getBean(VisualAgentGrpcServer::class.java)
+        val server = context.getBean(DannyGrpcServer::class.java)
         val connection = LocalApplicationConnection(server.inProcessServerName())
         return DesktopRuntimeSession(
             connection = connection,

@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
 /**
- * Canonical autonomous UX seed tasks for the Visual Agent backlog.
+ * Canonical autonomous UX seed tasks for the Danny backlog.
  *
  * Use cases: UC-0000053.
  */

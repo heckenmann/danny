@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
-import de.heckenmann.visualagent.model.ModelContinuationMedia
-import de.heckenmann.visualagent.model.ModelContinuationMediaCollector
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.model.ModelContinuationMedia
+import de.heckenmann.danny.model.ModelContinuationMediaCollector
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
@@ -179,7 +179,7 @@ class ToolRegistryTest {
         bus.addListener { events += it }
         var receivedInput = ""
         val tool =
-            object : VisualAgentTool {
+            object : DannyTool {
                 override val definition =
                     ToolDefinition(
                         id = ToolId("workspace:download"),
@@ -276,11 +276,11 @@ class ToolRegistryTest {
         assertEquals("boolean", properties["async"]!!.jsonObject["type"]!!.jsonPrimitive.content)
     }
 
-    private fun registry(vararg tools: VisualAgentTool) = ToolRegistry(tools.toList(), ToolEventBus()) { timeoutSeconds }
+    private fun registry(vararg tools: DannyTool) = ToolRegistry(tools.toList(), ToolEventBus()) { timeoutSeconds }
 
     private class FakeTool(
         id: String,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val definition =
             ToolDefinition(
                 id = ToolId(id),
@@ -297,7 +297,7 @@ class ToolRegistryTest {
 
     private class FailingTool(
         id: String,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val definition =
             ToolDefinition(
                 id = ToolId(id),
@@ -314,7 +314,7 @@ class ToolRegistryTest {
 
     private class TimeoutRecordingTool(
         id: String,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val definition =
             ToolDefinition(
                 id = ToolId(id),

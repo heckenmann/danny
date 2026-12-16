@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent.codexdirect
+package de.heckenmann.danny.agent.codexdirect
 
 import com.openai.client.OpenAIClient
 import com.openai.core.RequestOptions
 import com.openai.core.jsonMapper
 import com.openai.models.responses.ResponseCreateParams
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.provider.DirectProviderAuthMode
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.provider.DirectProviderAuthMode
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

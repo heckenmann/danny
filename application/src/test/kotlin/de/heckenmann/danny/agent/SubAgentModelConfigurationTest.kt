@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ModelCapability
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

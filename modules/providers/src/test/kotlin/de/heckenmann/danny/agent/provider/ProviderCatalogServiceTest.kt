@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
-import de.heckenmann.visualagent.agent.TestProviderRuntimeConfig
+import de.heckenmann.danny.agent.TestProviderRuntimeConfig
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

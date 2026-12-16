@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,7 +33,7 @@ class SystemThreadsToolTest {
         assertFalse(invalidLimit.success)
         assertEquals(ThreadDiagnosticsRequest("dump", "RUNNABLE", 1, 1), observed)
         assertTrue(result.success)
-        assertTrue(result.content.contains("\"runtimeScope\":\"visual-agent-server-jvm\""))
+        assertTrue(result.content.contains("\"runtimeScope\":\"danny-server-jvm\""))
         assertTrue(result.content.contains("\"threadScope\":\"platform-only\""))
         assertTrue(tool.definition.description.contains("virtual threads are not included"))
         assertTrue(result.content.contains("\"deadlockedThreads\":0"))

@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.canvas.CanvasTool
+import de.heckenmann.danny.agent.tools.canvas.CanvasTool
 import io.mockk.mockk
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -200,7 +200,7 @@ class CanvasAndWorkspaceSchemaTest {
         assertFalse(schema["required"]?.jsonArray.orEmpty().any { it.jsonPrimitive.content == "action" })
     }
 
-    private fun schema(tool: VisualAgentTool) =
+    private fun schema(tool: DannyTool) =
         Json
             .parseToJsonElement(ToolRegistry(listOf(tool), ToolEventBus()).definition(tool).inputSchema)
             .jsonObject

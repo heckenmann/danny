@@ -1,12 +1,12 @@
 
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.TodoAssignmentMode
-import de.heckenmann.visualagent.agent.tools.api.TodoToolPort
-import de.heckenmann.visualagent.agent.tools.api.TodoUpdateRequest
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.TodoAssignmentMode
+import de.heckenmann.danny.agent.tools.api.TodoToolPort
+import de.heckenmann.danny.agent.tools.api.TodoUpdateRequest
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -21,7 +21,7 @@ const val AUTOMATIC_TERMINAL_REVIEW_CONTEXT_KEY = "automaticTerminalReview"
 class TodosTool(
     private val todos: TodoToolPort,
     private val registry: org.springframework.beans.factory.ObjectProvider<ToolRegistry>? = null,
-) : VisualAgentTool {
+) : DannyTool {
     private val contractActions = TodoContractActions(todos, TaskContractToolNames { registry?.getObject()?.toolDefinitions().orEmpty() })
 
     override val definition =

@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.knowledge.SkillCreateResult
-import de.heckenmann.visualagent.knowledge.SkillDeleteResult
-import de.heckenmann.visualagent.knowledge.SkillRecord
-import de.heckenmann.visualagent.knowledge.SkillSearchRecord
-import de.heckenmann.visualagent.knowledge.SkillStore
-import de.heckenmann.visualagent.knowledge.SkillUpdateResult
-import de.heckenmann.visualagent.protocol.SkillDocument
-import de.heckenmann.visualagent.protocol.SkillPort
-import de.heckenmann.visualagent.protocol.SkillSearchResult
+import de.heckenmann.danny.knowledge.SkillCreateResult
+import de.heckenmann.danny.knowledge.SkillDeleteResult
+import de.heckenmann.danny.knowledge.SkillRecord
+import de.heckenmann.danny.knowledge.SkillSearchRecord
+import de.heckenmann.danny.knowledge.SkillStore
+import de.heckenmann.danny.knowledge.SkillUpdateResult
+import de.heckenmann.danny.protocol.SkillDocument
+import de.heckenmann.danny.protocol.SkillPort
+import de.heckenmann.danny.protocol.SkillSearchResult
 import org.springframework.stereotype.Component
-import de.heckenmann.visualagent.protocol.SkillCreateResult as ProtocolSkillCreateResult
-import de.heckenmann.visualagent.protocol.SkillDeleteResult as ProtocolSkillDeleteResult
-import de.heckenmann.visualagent.protocol.SkillUpdateResult as ProtocolSkillUpdateResult
+import de.heckenmann.danny.protocol.SkillCreateResult as ProtocolSkillCreateResult
+import de.heckenmann.danny.protocol.SkillDeleteResult as ProtocolSkillDeleteResult
+import de.heckenmann.danny.protocol.SkillUpdateResult as ProtocolSkillUpdateResult
 
 /** Exposes the server-owned skill catalog to the Compose presentation. */
 @Component

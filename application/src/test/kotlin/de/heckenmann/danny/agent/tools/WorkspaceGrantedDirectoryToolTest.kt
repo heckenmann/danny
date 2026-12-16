@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.DirectoryToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryEntry
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryGrant
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMatch
-import de.heckenmann.visualagent.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test

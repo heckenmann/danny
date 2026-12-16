@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.conversation.ResponseTelemetryMetadata
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.conversation.ResponseTelemetryMetadata
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -14,13 +14,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerStructuredResponseTest {
     @Test
     fun `stream message persists accumulated reasoning summaries only when enabled`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             every { provider.streamReactive(any<ChatRequestContext>()) } returns
@@ -76,7 +76,7 @@ class AgentManagerStructuredResponseTest {
     fun `stream message clears telemetry after a repetition retry`() =
         runBlocking {
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create("jdbc:h2:mem:test")
             val provider = mockk<LLMProvider>(relaxed = true)
             every { provider.streamReactive(any<ChatRequestContext>()) } returns

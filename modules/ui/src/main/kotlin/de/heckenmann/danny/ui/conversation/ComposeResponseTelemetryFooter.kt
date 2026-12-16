@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import de.heckenmann.visualagent.protocol.ConversationResponseTelemetry
+import de.heckenmann.danny.protocol.ConversationResponseTelemetry
 
 /** Displays compact, safe model-response telemetry when the provider supplied it. */
 @Composable

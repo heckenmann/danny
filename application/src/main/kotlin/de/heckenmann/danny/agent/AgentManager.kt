@@ -1,29 +1,29 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.conversation.AgentManagerConversationOps
-import de.heckenmann.visualagent.agent.conversation.ConversationCompletionEventBus
-import de.heckenmann.visualagent.agent.conversation.ConversationHistoryPage
-import de.heckenmann.visualagent.agent.conversation.WelcomeMessageComposer
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.text.AgentResponseCoordinator
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.knowledge.InMemoryMainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.knowledge.MainAgentLongTermMemoryStore
-import de.heckenmann.visualagent.knowledge.MemoryStore
-import de.heckenmann.visualagent.knowledge.PersistenceStores
-import de.heckenmann.visualagent.knowledge.SubAgentStore
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.orchestration.AutonomousCoordinator
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.LifecyclePort
-import de.heckenmann.visualagent.protocol.LifecycleState
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoEventBus
-import de.heckenmann.visualagent.todo.TodoManager
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.conversation.AgentManagerConversationOps
+import de.heckenmann.danny.agent.conversation.ConversationCompletionEventBus
+import de.heckenmann.danny.agent.conversation.ConversationHistoryPage
+import de.heckenmann.danny.agent.conversation.WelcomeMessageComposer
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.text.AgentResponseCoordinator
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.knowledge.InMemoryMainAgentLongTermMemoryStore
+import de.heckenmann.danny.knowledge.MainAgentLongTermMemoryStore
+import de.heckenmann.danny.knowledge.MemoryStore
+import de.heckenmann.danny.knowledge.PersistenceStores
+import de.heckenmann.danny.knowledge.SubAgentStore
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.orchestration.AutonomousCoordinator
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.LifecyclePort
+import de.heckenmann.danny.protocol.LifecycleState
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoEventBus
+import de.heckenmann.danny.todo.TodoManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,7 +61,7 @@ class AgentManager
         internal val providerCatalog: ProviderCatalogService,
         internal val conversationCompletionEvents: ConversationCompletionEventBus,
         internal val todoToolScopeSource: TodoToolScopeSource,
-        internal val taskExecutionService: de.heckenmann.visualagent.task.TaskExecutionService? = null,
+        internal val taskExecutionService: de.heckenmann.danny.task.TaskExecutionService? = null,
     ) : DisposableBean {
         internal constructor(
             stores: PersistenceStores,
@@ -258,7 +258,7 @@ class AgentManager
             onChunk: (ConversationStreamUpdate) -> Unit,
             userEntryId: String,
             assistantEntryId: String,
-            clientDataRequester: de.heckenmann.visualagent.protocol.ClientDataRequestPort? = null,
+            clientDataRequester: de.heckenmann.danny.protocol.ClientDataRequestPort? = null,
         ): String = conversationOps.streamMessage(content, token, onChunk, userEntryId, assistantEntryId, clientDataRequester)
 
         /**
@@ -286,7 +286,7 @@ class AgentManager
         /**
          * Adds a welcome message to the conversation after a history reset.
          */
-        suspend fun addWelcomeMessageAfterReset(): de.heckenmann.visualagent.agent.conversation.WelcomeResult =
+        suspend fun addWelcomeMessageAfterReset(): de.heckenmann.danny.agent.conversation.WelcomeResult =
             conversationOps.addWelcomeMessageAfterReset()
 
         /**

@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import de.heckenmann.visualagent.protocol.ProjectMetadata
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.UpdatePort
-import de.heckenmann.visualagent.protocol.UpdateRequest
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.UpdateRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -37,7 +37,7 @@ internal fun ComposeAutomaticUpdateCheck(
     }
 }
 
-private fun updateMessage(status: de.heckenmann.visualagent.protocol.UpdateStatus): String =
+private fun updateMessage(status: de.heckenmann.danny.protocol.UpdateStatus): String =
     when {
         status.error != null -> status.error ?: "Update check failed"
         status.updateAvailable -> "Update ${status.latestVersion} is available"

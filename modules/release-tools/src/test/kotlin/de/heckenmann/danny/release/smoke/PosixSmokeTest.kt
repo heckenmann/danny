@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.release.smoke
+package de.heckenmann.danny.release.smoke
 
+import de.heckenmann.danny.branding.APP_NAME
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs
 import org.junit.jupiter.api.condition.OS
@@ -30,9 +31,9 @@ class PosixSmokeTest {
             test "${'$'}2" = "${'$'}FIXTURE_ARTIFACT" || exit 13
             test "${'$'}HOME" = "${'$'}PWD/home" || exit 14
             mkdir -p server-data/workspace
-            echo H2 > server-data/visual-agent.db.mv.db
+            echo H2 > server-data/danny.db.mv.db
             echo "${'$'}PWD" > "${'$'}FIXTURE_ROOT/work-directory"
-            echo VISUAL_AGENT_DESKTOP_READY
+            echo DANNY_DESKTOP_READY
             trap 'echo stopped > "${'$'}FIXTURE_ROOT/stopped"; exit 0' TERM
             while :; do sleep 0.1; done
             """.trimIndent(),
@@ -98,13 +99,13 @@ class PosixSmokeTest {
                 function(
                     "smoke_linux_command $kind /release.$kind; printf '%s' \"${'$'}{smoke_command[0]}\"",
                     mapOf(
-                        "FIXTURE_INVENTORY" to "/opt/lib/app.jar\n/opt/bin/Visual Agent",
+                        "FIXTURE_INVENTORY" to "/opt/lib/app.jar\n/opt/bin/$APP_NAME",
                     ),
                 )
             assertEquals(0, result.first, result.second)
-            assertEquals("/opt/bin/Visual Agent", result.second)
+            assertEquals("/opt/bin/$APP_NAME", result.second)
         }
-        listOf("/opt/lib/app.jar", "/a/bin/Visual Agent\n/b/bin/Visual Agent").forEach {
+        listOf("/opt/lib/app.jar", "/a/bin/$APP_NAME\n/b/bin/$APP_NAME").forEach {
             val result = function("smoke_linux_command deb /release.deb", mapOf("FIXTURE_INVENTORY" to it))
             assertEquals(1, result.first, result.second)
             assertTrue(result.second.contains("Expected one installed launcher"), result.second)
@@ -174,14 +175,14 @@ class PosixSmokeTest {
             function(
                 """
                 smoke_repository=${'$'}FIXTURE_ROOT
-                smoke_work=${'$'}FIXTURE_ROOT/build/visual-agent-smoke.fixture
+                smoke_work=${'$'}FIXTURE_ROOT/build/danny-smoke.fixture
                 mkdir -p "${'$'}smoke_work"
                 smoke_installed=deb
                 trap smoke_cleanup EXIT
                 """.trimIndent(),
             )
         assertEquals(1, result.first, result.second)
-        assertTrue(Files.notExists(root.resolve("build/visual-agent-smoke.fixture")))
+        assertTrue(Files.notExists(root.resolve("build/danny-smoke.fixture")))
     }
 
     @Test
@@ -191,7 +192,7 @@ class PosixSmokeTest {
                 """
                 set -m
                 smoke_repository=${'$'}FIXTURE_ROOT
-                smoke_work=${'$'}FIXTURE_ROOT/build/visual-agent-smoke.timeout
+                smoke_work=${'$'}FIXTURE_ROOT/build/danny-smoke.timeout
                 mkdir -p "${'$'}smoke_work"
                 : > "${'$'}smoke_work/application.log"
                 (trap 'exit 0' TERM; while :; do /bin/sleep 0.1; done) & smoke_app_pid=${'$'}!
@@ -203,7 +204,7 @@ class PosixSmokeTest {
             )
         assertEquals(1, result.first, result.second)
         assertTrue(result.second.contains("Readiness marker was not emitted within 180 seconds"), result.second)
-        assertTrue(Files.notExists(root.resolve("build/visual-agent-smoke.timeout")))
+        assertTrue(Files.notExists(root.resolve("build/danny-smoke.timeout")))
         val pid = Files.readString(root.resolve("owned-pid")).trim().toLong()
         assertTrue(ProcessHandle.of(pid).isEmpty || !ProcessHandle.of(pid).get().isAlive)
     }

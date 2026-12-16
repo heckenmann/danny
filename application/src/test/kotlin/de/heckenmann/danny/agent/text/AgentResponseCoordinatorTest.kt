@@ -1,16 +1,16 @@
-package de.heckenmann.visualagent.agent.text
+package de.heckenmann.danny.agent.text
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.ConversationOpsProvider
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ProviderReplayState
-import de.heckenmann.visualagent.agent.ToolId
-import de.heckenmann.visualagent.agent.ToolResult
-import de.heckenmann.visualagent.agent.context.MainToolDiscoveryPrompt
-import de.heckenmann.visualagent.agent.tools.ToolCallEvent
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.ConversationOpsProvider
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ProviderReplayState
+import de.heckenmann.danny.agent.ToolId
+import de.heckenmann.danny.agent.ToolResult
+import de.heckenmann.danny.agent.context.MainToolDiscoveryPrompt
+import de.heckenmann.danny.agent.tools.ToolCallEvent
+import de.heckenmann.danny.agent.tools.ToolEventBus
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -204,7 +204,7 @@ class AgentResponseCoordinatorTest {
             inputJson = "{}",
             context = emptyMap(),
             result =
-                de.heckenmann.visualagent.agent.tools.api
+                de.heckenmann.danny.agent.tools.api
                     .ToolResult("file:read", success, "file content"),
             startedAtUtc = Instant.EPOCH,
             finishedAtUtc = Instant.EPOCH,

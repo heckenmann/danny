@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderPreferenceStore
-import de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.ProviderToolCallbacks
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderPreferenceStore
+import de.heckenmann.danny.agent.provider.ProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ProviderToolCallbacks
 import org.springframework.ai.tool.ToolCallback
 import org.springframework.ai.tool.definition.ToolDefinition as SpringToolDefinition
 
@@ -39,7 +39,7 @@ internal fun configuredProviderTestCatalog(config: ProviderRuntimeConfig): Provi
     return ProviderCatalogService(preferences, config)
 }
 
-internal interface TestVisualAgentTool {
+internal interface TestDannyTool {
     val definition: ToolDefinition
 
     fun execute(
@@ -49,7 +49,7 @@ internal interface TestVisualAgentTool {
 }
 
 internal class TestToolRegistry(
-    private val tools: List<TestVisualAgentTool> = emptyList(),
+    private val tools: List<TestDannyTool> = emptyList(),
     @Suppress("UNUSED_PARAMETER") vararg ignored: Any?,
 ) : ProviderToolCallbacks {
     override fun functionCallbacks(

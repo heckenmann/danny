@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ClientProcessEntry
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryDiagnosticsPort
-import de.heckenmann.visualagent.protocol.ClientProcessInventoryRequest
-import de.heckenmann.visualagent.protocol.ClientProcessInventorySnapshot
+import de.heckenmann.danny.protocol.ClientProcessEntry
+import de.heckenmann.danny.protocol.ClientProcessInventoryDiagnosticsPort
+import de.heckenmann.danny.protocol.ClientProcessInventoryRequest
+import de.heckenmann.danny.protocol.ClientProcessInventorySnapshot
 
 /** Captures all process identifiers and operating-system-reported commands from the desktop host. */
 class JvmClientProcessInventoryDiagnosticsPort : ClientProcessInventoryDiagnosticsPort {

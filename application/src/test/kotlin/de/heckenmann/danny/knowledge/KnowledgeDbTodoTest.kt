@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.todo.Todo
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.todo.Todo
+import de.heckenmann.danny.todo.TodoStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -14,16 +14,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class KnowledgeDbTodoTest {
     @Test
     fun `todo schema does not retain the removed priority column`() {
         val tempDb =
-            createTempDirectory("visual-agent-db-todo-schema-test")
+            createTempDirectory("danny-db-todo-schema-test")
                 .resolve("todos.db")
                 .toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val names =
             db.databaseClient
@@ -42,9 +42,9 @@ class KnowledgeDbTodoTest {
 
     @Test
     fun `todo crud is persisted in h2`() {
-        val tempDb = createTempDirectory("visual-agent-db-todo-test").resolve("todos.db").toString()
+        val tempDb = createTempDirectory("danny-db-todo-test").resolve("todos.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
 
         val todo =
@@ -76,11 +76,11 @@ class KnowledgeDbTodoTest {
     fun `concurrent h2 claims change a pending todo exactly once`() =
         runBlocking {
             val tempDb =
-                createTempDirectory("visual-agent-db-todo-claim-test")
+                createTempDirectory("danny-db-todo-claim-test")
                     .resolve("todos.db")
                     .toString()
             val db =
-                de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+                de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                     .create(tempDb)
             db.saveTodo(Todo(id = "todo-claim", description = "Claim me", status = TodoStatus.PENDING))
 
@@ -104,9 +104,9 @@ class KnowledgeDbTodoTest {
 
     @Test
     fun `deleted todo snapshot survives active row removal`() {
-        val tempDb = createTempDirectory("visual-agent-db-deleted-todo-test").resolve("todos.db").toString()
+        val tempDb = createTempDirectory("danny-db-deleted-todo-test").resolve("todos.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val todo = Todo(id = "todo-deleted", description = "Retain this snapshot", status = TodoStatus.COMPLETED)
 

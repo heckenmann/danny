@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -20,18 +20,18 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.protocol.SettingsSnapshot
-import de.heckenmann.visualagent.protocol.TerminalConsentPort
-import de.heckenmann.visualagent.protocol.TerminalConsentSnapshot
-import de.heckenmann.visualagent.ui.application.ComposePanelServices
-import de.heckenmann.visualagent.ui.application.UpdatePresentationState
-import de.heckenmann.visualagent.ui.modal.ComposeModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalHost
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsDestination
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsNavigationState
-import de.heckenmann.visualagent.ui.settings.navigation.SettingsWorkspacePanel
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.TerminalConsentPort
+import de.heckenmann.danny.protocol.TerminalConsentSnapshot
+import de.heckenmann.danny.ui.application.ComposePanelServices
+import de.heckenmann.danny.ui.application.UpdatePresentationState
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalHost
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.settings.navigation.SettingsDestination
+import de.heckenmann.danny.ui.settings.navigation.SettingsNavigationState
+import de.heckenmann.danny.ui.settings.navigation.SettingsWorkspacePanel
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

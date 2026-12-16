@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -8,11 +8,29 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** Verifies client-local Visual Agent server bookmark persistence and validation. */
+/** Verifies client-local Danny server bookmark persistence and validation. */
 class DesktopServerBookmarkStoreTest {
     @Test
+    fun `legacy bookmark names preserve the remote selection`() {
+        val id = UUID.randomUUID().toString()
+        val state =
+            Json.decodeFromString<DesktopServerBookmarkState>(
+                """
+                {
+                  "lastSelectedVisualAgentServerId": "$id",
+                  "visualAgentServerBookmarks": [
+                    {"id":"$id","name":"Home","visualAgentServerEndpoint":"grpcs://server.example:7443"}
+                  ]
+                }
+                """.trimIndent(),
+            )
+        assertEquals(id, state.lastSelectedDannyServerId)
+        assertEquals("grpcs://server.example:7443", state.dannyServerBookmarks.single().dannyServerEndpoint)
+    }
+
+    @Test
     fun `missing bookmark file loads local selection without creating storage`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val file = directory.resolve("startup-servers.json")
 
         val loaded = DesktopServerBookmarkStore(file).load()
@@ -23,32 +41,32 @@ class DesktopServerBookmarkStoreTest {
 
     @Test
     fun `save normalizes endpoint and preserves selected remote bookmark`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val file = directory.resolve("startup-servers.json")
         val bookmark = bookmark(name = "  Home server  ", endpoint = "grpcs://SERVER.EXAMPLE:7443")
-        val state = DesktopServerBookmarkState(visualAgentServerBookmarks = listOf(bookmark), lastSelectedVisualAgentServerId = bookmark.id)
+        val state = DesktopServerBookmarkState(dannyServerBookmarks = listOf(bookmark), lastSelectedDannyServerId = bookmark.id)
 
         DesktopServerBookmarkStore(file).save(state)
 
         val loaded = assertIs<DesktopServerBookmarkLoadResult.Loaded>(DesktopServerBookmarkStore(file).load()).state
-        assertEquals("Home server", loaded.visualAgentServerBookmarks.single().name)
-        assertEquals("grpcs://server.example:7443", loaded.visualAgentServerBookmarks.single().visualAgentServerEndpoint)
-        assertEquals(bookmark.id, loaded.lastSelectedVisualAgentServerId)
+        assertEquals("Home server", loaded.dannyServerBookmarks.single().name)
+        assertEquals("grpcs://server.example:7443", loaded.dannyServerBookmarks.single().dannyServerEndpoint)
+        assertEquals(bookmark.id, loaded.lastSelectedDannyServerId)
     }
 
     @Test
     fun `duplicate normalized endpoints are rejected before overwriting the stored file`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val file = directory.resolve("startup-servers.json")
         val store = DesktopServerBookmarkStore(file)
-        val initial = DesktopServerBookmarkState(visualAgentServerBookmarks = listOf(bookmark(endpoint = "grpcs://one.example:7443")))
+        val initial = DesktopServerBookmarkState(dannyServerBookmarks = listOf(bookmark(endpoint = "grpcs://one.example:7443")))
         store.save(initial)
 
         val failure =
             runCatching {
                 store.save(
                     DesktopServerBookmarkState(
-                        visualAgentServerBookmarks =
+                        dannyServerBookmarks =
                             listOf(
                                 bookmark(endpoint = "grpcs://SERVER.EXAMPLE:7443"),
                                 bookmark(endpoint = "grpcs://server.example:7443"),
@@ -63,7 +81,7 @@ class DesktopServerBookmarkStoreTest {
 
     @Test
     fun `invalid persisted file is preserved and reported without removing local fallback`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val file = directory.resolve("startup-servers.json")
         Files.writeString(file, "not json")
 
@@ -75,11 +93,11 @@ class DesktopServerBookmarkStoreTest {
 
     @Test
     fun `valid legacy bookmark file is copied to the client config root`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val primary = directory.resolve("config/startup-servers.json")
         val legacy = directory.resolve("legacy/startup-servers.json")
         val bookmark = bookmark(name = "Migrated")
-        val state = DesktopServerBookmarkState(visualAgentServerBookmarks = listOf(bookmark))
+        val state = DesktopServerBookmarkState(dannyServerBookmarks = listOf(bookmark))
         val legacyStore = DesktopServerBookmarkStore(legacy, legacyStorageFile = null)
         legacyStore.save(state)
 
@@ -92,11 +110,11 @@ class DesktopServerBookmarkStoreTest {
 
     @Test
     fun `existing client config wins over legacy bookmarks without being overwritten`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val primary = directory.resolve("config/startup-servers.json")
         val legacy = directory.resolve("legacy/startup-servers.json")
-        val primaryState = DesktopServerBookmarkState(visualAgentServerBookmarks = listOf(bookmark(name = "Current")))
-        val legacyState = DesktopServerBookmarkState(visualAgentServerBookmarks = listOf(bookmark(name = "Legacy")))
+        val primaryState = DesktopServerBookmarkState(dannyServerBookmarks = listOf(bookmark(name = "Current")))
+        val legacyState = DesktopServerBookmarkState(dannyServerBookmarks = listOf(bookmark(name = "Legacy")))
         DesktopServerBookmarkStore(primary, legacy, Json { prettyPrint = true }).save(primaryState)
         DesktopServerBookmarkStore(legacy, legacyStorageFile = null, json = Json { prettyPrint = true }).save(legacyState)
 
@@ -108,7 +126,7 @@ class DesktopServerBookmarkStoreTest {
 
     @Test
     fun `legacy publication never replaces a concurrently created destination`() {
-        val directory = Files.createTempDirectory("visual-agent-bookmarks")
+        val directory = Files.createTempDirectory("danny-bookmarks")
         val source = directory.resolve("legacy.tmp")
         val target = directory.resolve("startup-servers.json")
         Files.writeString(source, "legacy")
@@ -120,7 +138,7 @@ class DesktopServerBookmarkStoreTest {
 
     @Test
     fun `client config root override resolves without consulting the working directory`() {
-        val configuredRoot = Files.createTempDirectory("visual-agent-client-config")
+        val configuredRoot = Files.createTempDirectory("danny-client-config")
 
         assertEquals(
             configuredRoot.resolve("startup-servers.json").toAbsolutePath().normalize(),
@@ -135,6 +153,6 @@ class DesktopServerBookmarkStoreTest {
         DesktopServerBookmark(
             id = UUID.randomUUID().toString(),
             name = name,
-            visualAgentServerEndpoint = endpoint,
+            dannyServerEndpoint = endpoint,
         )
 }

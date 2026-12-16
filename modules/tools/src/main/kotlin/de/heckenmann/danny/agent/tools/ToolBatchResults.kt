@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolError
-import de.heckenmann.visualagent.agent.tools.api.ToolErrorCode
-import de.heckenmann.visualagent.agent.tools.api.ToolResultEnvelope
+import de.heckenmann.danny.agent.tools.api.ToolError
+import de.heckenmann.danny.agent.tools.api.ToolErrorCode
+import de.heckenmann.danny.agent.tools.api.ToolResultEnvelope
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -14,7 +14,7 @@ internal object ToolBatchResults {
 
     fun overhead(
         item: ToolBatchItem,
-        tool: VisualAgentTool,
+        tool: DannyTool,
     ): Int =
         Json
             .encodeToString(
@@ -35,7 +35,7 @@ internal object ToolBatchResults {
     fun collect(
         request: ToolBatchRequest,
         item: ToolBatchItem,
-        tool: VisualAgentTool,
+        tool: DannyTool,
         result: ToolResultEnvelope,
         duration: Long,
     ): ToolBatchOutcome {
@@ -64,7 +64,7 @@ internal object ToolBatchResults {
 
     fun failure(
         item: ToolBatchItem,
-        tool: VisualAgentTool,
+        tool: DannyTool,
         status: ToolBatchStatus,
         code: ToolErrorCode,
         message: String,

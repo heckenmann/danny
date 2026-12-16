@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /** Maximum draft or result length accepted by prompt interpolation. */
 const val MAX_INTERPOLATION_CHARACTERS: Int = 16_384

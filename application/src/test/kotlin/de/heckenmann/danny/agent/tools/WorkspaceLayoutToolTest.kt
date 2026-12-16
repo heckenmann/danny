@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.knowledge.PreferenceStore
-import de.heckenmann.visualagent.workspace.layout.WorkspaceLayout
-import de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutPersistence
-import de.heckenmann.visualagent.workspace.layout.WorkspaceLayoutService
-import de.heckenmann.visualagent.workspace.layout.WorkspaceWindowState
+import de.heckenmann.danny.knowledge.PreferenceStore
+import de.heckenmann.danny.workspace.layout.WorkspaceLayout
+import de.heckenmann.danny.workspace.layout.WorkspaceLayoutPersistence
+import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
+import de.heckenmann.danny.workspace.layout.WorkspaceWindowState
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double

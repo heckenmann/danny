@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -51,12 +51,12 @@ class ToolRegistryNamingTest {
         assertContains(failure.message.orEmpty(), "must use provider function name 'agent_list'")
     }
 
-    private fun registry(vararg tools: VisualAgentTool): ToolRegistry = ToolRegistry(tools.toList(), ToolEventBus())
+    private fun registry(vararg tools: DannyTool): ToolRegistry = ToolRegistry(tools.toList(), ToolEventBus())
 
     private class FakeTool(
         id: String,
         name: String = ToolId(id).toFunctionName(),
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val definition = ToolDefinition(ToolId(id), name, "Fake $id", "{}")
 
         override fun execute(

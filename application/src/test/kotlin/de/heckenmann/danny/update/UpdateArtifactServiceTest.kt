@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
-import de.heckenmann.visualagent.config.AppConfigBean
+import de.heckenmann.danny.config.AppConfigBean
 import org.springframework.core.io.buffer.DataBuffer
 import org.springframework.core.io.buffer.DefaultDataBufferFactory
 import reactor.core.publisher.Flux
@@ -129,7 +129,7 @@ class UpdateArtifactServiceTest {
     fun `unsupported package is left for manual installation`() {
         val bytes = "archive update".toByteArray()
         withService(bytes) { service, _ ->
-            val result = service.download("1.2.0", asset(bytes).copy(name = "visual-agent.zip"))
+            val result = service.download("1.2.0", asset(bytes).copy(name = "danny.zip"))
 
             val install = service.install(requireNotNull(result.staged).stagedId)
 
@@ -151,9 +151,9 @@ class UpdateArtifactServiceTest {
         processLauncher: (List<String>) -> Unit = {},
         block: (UpdateArtifactService, Path) -> Unit,
     ) {
-        val root = Files.createTempDirectory("visual-agent-update-test")
+        val root = Files.createTempDirectory("danny-update-test")
         try {
-            val config = AppConfigBean().apply { databasePath = root.resolve("visual-agent.db").toString() }
+            val config = AppConfigBean().apply { databasePath = root.resolve("danny.db").toString() }
             val service = UpdateArtifactService(config, releaseClient, processLauncher)
             block(service, root)
         } finally {
@@ -163,7 +163,7 @@ class UpdateArtifactServiceTest {
 
     private fun asset(bytes: ByteArray): GitHubReleaseAsset =
         GitHubReleaseAsset(
-            name = "visual-agent-linux-appimage.AppImage",
+            name = "danny-linux-appimage.AppImage",
             sizeBytes = bytes.size.toLong(),
             digest = sha256(bytes),
             downloadUrl = "https://example.invalid/update",

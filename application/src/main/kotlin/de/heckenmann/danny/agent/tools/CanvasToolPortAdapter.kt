@@ -1,24 +1,24 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.agent.tools.api.CanvasToolPort
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasImage
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPoint
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasPreview
-import de.heckenmann.visualagent.agent.tools.api.ToolCanvasRegion
-import de.heckenmann.visualagent.canvas.CanvasChangeActorContext
-import de.heckenmann.visualagent.canvas.CanvasLayoutValidationRequest
-import de.heckenmann.visualagent.canvas.CanvasOperations
-import de.heckenmann.visualagent.canvas.CanvasPoint
-import de.heckenmann.visualagent.canvas.CanvasPreviewRegion
-import de.heckenmann.visualagent.canvas.CanvasTextRasterizer
-import de.heckenmann.visualagent.canvas.svg.SvgImportService
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.model.CanvasMindMapCommand
-import de.heckenmann.visualagent.protocol.CanvasBatchEdit
-import de.heckenmann.visualagent.protocol.CanvasChangeActor
-import de.heckenmann.visualagent.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.agent.tools.api.CanvasToolPort
+import de.heckenmann.danny.agent.tools.api.ToolCanvasImage
+import de.heckenmann.danny.agent.tools.api.ToolCanvasPoint
+import de.heckenmann.danny.agent.tools.api.ToolCanvasPreview
+import de.heckenmann.danny.agent.tools.api.ToolCanvasRegion
+import de.heckenmann.danny.canvas.CanvasChangeActorContext
+import de.heckenmann.danny.canvas.CanvasLayoutValidationRequest
+import de.heckenmann.danny.canvas.CanvasOperations
+import de.heckenmann.danny.canvas.CanvasPoint
+import de.heckenmann.danny.canvas.CanvasPreviewRegion
+import de.heckenmann.danny.canvas.CanvasTextRasterizer
+import de.heckenmann.danny.canvas.svg.SvgImportService
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.model.CanvasMindMapCommand
+import de.heckenmann.danny.protocol.CanvasBatchEdit
+import de.heckenmann.danny.protocol.CanvasChangeActor
+import de.heckenmann.danny.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -63,7 +63,7 @@ class CanvasToolPortAdapter(
     ): String = encode(canvas.changesSince(documentId, afterSequence, limit))
 
     override fun applyEdit(json: String): String {
-        val edit = Json.decodeFromString<de.heckenmann.visualagent.protocol.CanvasEdit>(json)
+        val edit = Json.decodeFromString<de.heckenmann.danny.protocol.CanvasEdit>(json)
         require(!edit.deleteSelection) { "Use deleteSelectedFigures to delete figures." }
         val operation =
             when {
@@ -129,7 +129,7 @@ class CanvasToolPortAdapter(
 
     override fun applyConnectorEdit(json: String): String =
         modelChange("connectorEdit") {
-            encode(canvas.applyConnectorEdit(Json.decodeFromString<de.heckenmann.visualagent.protocol.CanvasConnectorEdit>(json)))
+            encode(canvas.applyConnectorEdit(Json.decodeFromString<de.heckenmann.danny.protocol.CanvasConnectorEdit>(json)))
         }
 
     override fun drawStroke(

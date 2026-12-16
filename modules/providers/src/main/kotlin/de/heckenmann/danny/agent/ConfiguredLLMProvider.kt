@@ -1,18 +1,18 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.openai.OpenAiClient
-import de.heckenmann.visualagent.agent.provider.DefaultProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.ModelCapability
-import de.heckenmann.visualagent.agent.provider.ProfiledProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderEnvironmentCredentials
-import de.heckenmann.visualagent.agent.provider.ProviderModelConfig
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
-import de.heckenmann.visualagent.agent.provider.ProviderRuntimeConfig
-import de.heckenmann.visualagent.agent.provider.capabilitySupport
-import de.heckenmann.visualagent.agent.provider.supportsCapability
-import de.heckenmann.visualagent.model.CapabilitySupport
+import de.heckenmann.danny.agent.openai.OpenAiClient
+import de.heckenmann.danny.agent.provider.DefaultProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.ModelCapability
+import de.heckenmann.danny.agent.provider.ProfiledProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderEnvironmentCredentials
+import de.heckenmann.danny.agent.provider.ProviderModelConfig
+import de.heckenmann.danny.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.provider.ProviderRuntimeConfig
+import de.heckenmann.danny.agent.provider.capabilitySupport
+import de.heckenmann.danny.agent.provider.supportsCapability
+import de.heckenmann.danny.model.CapabilitySupport
 import org.springframework.ai.content.Media
 import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Component
@@ -207,7 +207,7 @@ class ConfiguredLLMProvider(
                 providerFor(profile) to modelId
             }.subscribeOn(Schedulers.boundedElastic())
 
-    private fun providerFor(profile: de.heckenmann.visualagent.agent.provider.ProviderProfile?): LLMProvider =
+    private fun providerFor(profile: de.heckenmann.danny.agent.provider.ProviderProfile?): LLMProvider =
         when (profile?.adapter) {
             ProviderAdapter.OPENAI_COMPATIBLE -> openAiClient
             ProviderAdapter.OLLAMA -> ollamaClient

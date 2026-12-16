@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
-import de.heckenmann.visualagent.protocol.DirectProviderAuthMode
-import de.heckenmann.visualagent.protocol.ProviderAdapter
+import de.heckenmann.danny.protocol.DirectProviderAuthMode
+import de.heckenmann.danny.protocol.ProviderAdapter
 
 /** Selection intent retained while a provider's current model catalog is refreshed. */
 internal data class ProviderDraftSelection(

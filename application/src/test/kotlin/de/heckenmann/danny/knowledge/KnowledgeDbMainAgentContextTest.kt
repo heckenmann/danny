@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.flywaydb.core.Flyway
 import java.sql.DriverManager
 import java.util.UUID
@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class KnowledgeDbMainAgentContextTest {
     @Test
     fun `upgrading existing history adds the user turn index and preserves stored messages`() {

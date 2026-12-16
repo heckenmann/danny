@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.javascript
+package de.heckenmann.danny.agent.javascript
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.tools.ToolRegistry
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.tools.ToolRegistry
 import org.graalvm.polyglot.Context
 import org.graalvm.polyglot.PolyglotException
 import org.graalvm.polyglot.Value
@@ -16,8 +16,8 @@ import java.util.concurrent.atomic.AtomicReference
 class GraalJavaScriptExecutionService(
     private val registryProvider: () -> ToolRegistry,
     private val workspaceWriter: JavaScriptWorkspaceWriter,
-    private val batchExecutorProvider: () -> de.heckenmann.visualagent.agent.tools.ToolBatchExecutor = {
-        de.heckenmann.visualagent.agent.tools
+    private val batchExecutorProvider: () -> de.heckenmann.danny.agent.tools.ToolBatchExecutor = {
+        de.heckenmann.danny.agent.tools
             .ToolBatchExecutor(registryProvider())
     },
 ) : AutoCloseable {

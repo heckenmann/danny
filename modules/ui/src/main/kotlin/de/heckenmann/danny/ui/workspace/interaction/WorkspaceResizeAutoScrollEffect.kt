@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.workspace.interaction
+package de.heckenmann.danny.ui.workspace.interaction
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
@@ -7,10 +7,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.workspace.ComposeWorkspaceWindow
-import de.heckenmann.visualagent.ui.workspace.WORKSPACE_PANEL_RESIZER_WIDTH
-import de.heckenmann.visualagent.ui.workspace.panels.resizerScrollDelta
-import de.heckenmann.visualagent.ui.workspace.panels.workspacePanelTrailingGapPx
+import de.heckenmann.danny.ui.workspace.ComposeWorkspaceWindow
+import de.heckenmann.danny.ui.workspace.WORKSPACE_PANEL_RESIZER_WIDTH
+import de.heckenmann.danny.ui.workspace.panels.resizerScrollDelta
+import de.heckenmann.danny.ui.workspace.panels.workspacePanelTrailingGapPx
 
 /** Keeps the active resize handle visible while the workspace row scrolls at its viewport edge. */
 @Composable

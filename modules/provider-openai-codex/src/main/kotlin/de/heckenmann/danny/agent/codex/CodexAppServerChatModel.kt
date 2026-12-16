@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.codex
+package de.heckenmann.danny.agent.codex
 
-import de.heckenmann.visualagent.agent.CancellationToken
-import de.heckenmann.visualagent.agent.ResponseSchema
+import de.heckenmann.danny.agent.CancellationToken
+import de.heckenmann.danny.agent.ResponseSchema
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.reactor.flux
 import kotlinx.coroutines.withContext
@@ -31,7 +31,7 @@ internal class CodexAppServerChatModel(
     private val workingDirectory: Path,
     private val showReasoningSummary: Boolean = false,
     private val responseSchema: ResponseSchema? = null,
-    private val recordToolTurn: ((de.heckenmann.visualagent.agent.ProviderTurnResponse) -> String?)? = null,
+    private val recordToolTurn: ((de.heckenmann.danny.agent.ProviderTurnResponse) -> String?)? = null,
 ) : ChatModel {
     /** Spring AI's imperative compatibility method; the provider uses [completeReactive] reactively. */
     override fun call(prompt: Prompt): SpringChatResponse =
@@ -224,20 +224,20 @@ internal class CodexAppServerChatModel(
             withContext(Dispatchers.IO) {
                 runCatching {
                     val call =
-                        de.heckenmann.visualagent.agent.ProviderToolCall(
+                        de.heckenmann.danny.agent.ProviderToolCall(
                             providerCallId,
                             "function",
                             requireNotNull(toolName),
                             arguments,
                         )
                     val turn =
-                        de.heckenmann.visualagent.agent.ProviderTurnResponse(
+                        de.heckenmann.danny.agent.ProviderTurnResponse(
                             model = model,
                             content = "",
                             toolCalls = listOf(call),
-                            finishReason = de.heckenmann.visualagent.agent.ProviderFinishReason.TOOL_CALLS,
+                            finishReason = de.heckenmann.danny.agent.ProviderFinishReason.TOOL_CALLS,
                             metadata =
-                                de.heckenmann.visualagent.agent
+                                de.heckenmann.danny.agent
                                     .ProviderResponseMetadata(round = sequence),
                         )
                     val parent = recordToolTurn?.invoke(turn)

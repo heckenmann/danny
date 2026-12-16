@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import org.springframework.context.annotation.Lazy
 
 /**
@@ -20,8 +21,8 @@ import org.springframework.context.annotation.Lazy
  */
 @AgentTool
 class ManualTool(
-    @param:Lazy private val allTools: List<VisualAgentTool> = emptyList(),
-) : VisualAgentTool {
+    @param:Lazy private val allTools: List<DannyTool> = emptyList(),
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = ToolId("manual"),
@@ -86,12 +87,12 @@ class ManualTool(
             val toolDefinitions =
                 allTools
                     .filter { it.definition.id.value in enabledIds }
-                    .map(VisualAgentTool::forDiscovery)
+                    .map(DannyTool::forDiscovery)
                     .sortedBy { it.name }
             put(
                 "index",
                 """
-                # Visual Agent Manual
+                # $APP_NAME Manual
                 
                 ## Usage
                 - `{"action":"list"}`
@@ -162,10 +163,10 @@ class ManualTool(
         ### Conversation Image Sources
         Use a complete image node with meaningful alt text:
         ![diagram](workspace:generated/diagram.png)
-        ![diagram](visual-agent-file://<root-id>/generated/diagram.png)
+        ![diagram](danny-file://<root-id>/generated/diagram.png)
         ![diagram](https://example.com/diagram.png)
         ![diagram](data:image/png;base64,<validated-data>)
-        `workspace:` and `visual-agent-file:` are resolved through the Visual Agent server. Use only sources returned by a tool or supplied by the user; do not invent paths or base64 data. Remote URLs must point directly to image bytes. A canvas capture is stored as a conversation attachment automatically.
+        `workspace:` and `danny-file:` are resolved through the $APP_NAME server. Use only sources returned by a tool or supplied by the user; do not invent paths or base64 data. Remote URLs must point directly to image bytes. A canvas capture is stored as a conversation attachment automatically.
 
         ## Code
         `inline code`

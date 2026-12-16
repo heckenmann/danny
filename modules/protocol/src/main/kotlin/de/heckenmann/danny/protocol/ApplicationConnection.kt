@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
 /**
  * Client-side lifecycle boundary between the desktop presentation and the application server.

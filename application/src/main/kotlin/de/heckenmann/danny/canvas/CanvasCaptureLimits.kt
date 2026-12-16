@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.error.CanvasOperationException
+import de.heckenmann.danny.error.CanvasOperationException
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos

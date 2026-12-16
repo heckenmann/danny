@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.todo
+package de.heckenmann.danny.todo
 
-import de.heckenmann.visualagent.knowledge.TodoStore
+import de.heckenmann.danny.knowledge.TodoStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,14 +27,14 @@ class TodoManagerTest {
                     agentId: String,
                 ): Todo? = null
 
-                override fun createTodoIfAbsent(todo: Todo): de.heckenmann.visualagent.knowledge.TodoCreation {
+                override fun createTodoIfAbsent(todo: Todo): de.heckenmann.danny.knowledge.TodoCreation {
                     val existing = saved.firstOrNull { it.description.equals(todo.description, ignoreCase = true) }
                     return if (existing == null) {
                         saveTodo(todo)
-                        de.heckenmann.visualagent.knowledge
+                        de.heckenmann.danny.knowledge
                             .TodoCreation(todo, created = true)
                     } else {
-                        de.heckenmann.visualagent.knowledge
+                        de.heckenmann.danny.knowledge
                             .TodoCreation(existing, created = false)
                     }
                 }

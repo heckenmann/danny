@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
 import com.google.protobuf.ByteString
-import de.heckenmann.visualagent.protocol.DesktopWorkspaceCreateDirectory
-import de.heckenmann.visualagent.protocol.DesktopWorkspaceDeleteDirectory
-import de.heckenmann.visualagent.protocol.DesktopWorkspaceRename
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.protocol.toDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.v1.DesktopWorkspaceBytes
-import de.heckenmann.visualagent.protocol.v1.DesktopWorkspaceFileServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopWorkspaceFileValue
-import de.heckenmann.visualagent.protocol.v1.DesktopWorkspaceUpload
+import de.heckenmann.danny.protocol.DesktopWorkspaceCreateDirectory
+import de.heckenmann.danny.protocol.DesktopWorkspaceDeleteDirectory
+import de.heckenmann.danny.protocol.DesktopWorkspaceRename
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceBytes
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileValue
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUpload
 import io.grpc.stub.ServerCallStreamObserver
 import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.Dispatchers

@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.protocol.v1.DesktopLayoutPosition
-import de.heckenmann.visualagent.protocol.v1.DesktopLayoutSize
-import de.heckenmann.visualagent.protocol.v1.DesktopLayoutWindow
-import de.heckenmann.visualagent.protocol.v1.WorkspaceLayoutReportResponse
+import de.heckenmann.danny.protocol.v1.DesktopLayoutPosition
+import de.heckenmann.danny.protocol.v1.DesktopLayoutSize
+import de.heckenmann.danny.protocol.v1.DesktopLayoutWindow
+import de.heckenmann.danny.protocol.v1.WorkspaceLayoutReportResponse
 
 /** Maps a workspace snapshot to its gRPC response, preserving absent geometry. */
 fun WorkspaceLayoutSnapshot.toWire(): WorkspaceLayoutReportResponse =

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -21,7 +21,7 @@ class SystemResourceDiagnosticsToolTest {
         val result = tool.execute("{}", emptyMap())
 
         assertTrue(result.success)
-        assertTrue(result.content.contains("\"runtimeScope\":\"visual-agent-server-jvm\""))
+        assertTrue(result.content.contains("\"runtimeScope\":\"danny-server-jvm\""))
         assertTrue(result.content.contains("\"collectionCount\":12"))
         assertTrue(result.content.contains("\"usedBytes\":1024"))
         assertFalse(result.content.contains("heapDump"))
@@ -48,7 +48,7 @@ class SystemResourceDiagnosticsToolTest {
         val result = tool.execute("{}", emptyMap())
 
         assertTrue(result.success)
-        assertTrue(result.content.contains("\"runtimeScope\":\"visual-agent-server-process\""))
+        assertTrue(result.content.contains("\"runtimeScope\":\"danny-server-process\""))
         assertTrue(result.content.contains("\"processId\":42"))
         assertTrue(result.content.contains("\"cpuTimeMillis\":900"))
         assertFalse(result.content.contains("commandLine"))

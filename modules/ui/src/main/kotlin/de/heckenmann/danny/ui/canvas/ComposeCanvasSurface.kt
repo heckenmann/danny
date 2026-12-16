@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,12 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.CanvasConnectorEdit
-import de.heckenmann.visualagent.protocol.CanvasEdit
-import de.heckenmann.visualagent.protocol.CanvasFigureTextEdit
-import de.heckenmann.visualagent.protocol.CanvasPoint
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.CanvasConnectorEdit
+import de.heckenmann.danny.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasFigureTextEdit
+import de.heckenmann.danny.protocol.CanvasPoint
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.WorkspaceFilePort
 import io.ak1.drawbox.DrawBox
 import io.ak1.drawbox.domain.model.Mode
 import kotlinx.coroutines.Dispatchers
@@ -184,7 +184,7 @@ internal fun CanvasSurface(
 @Composable
 private fun CanvasInlineTextEditor(
     request: CanvasTextEditRequest,
-    figure: de.heckenmann.visualagent.protocol.CanvasFigureSnapshot,
+    figure: de.heckenmann.danny.protocol.CanvasFigureSnapshot,
     snapshot: CanvasSnapshot,
     viewport: io.ak1.drawbox.domain.model.Viewport,
     viewportSize: IntSize,

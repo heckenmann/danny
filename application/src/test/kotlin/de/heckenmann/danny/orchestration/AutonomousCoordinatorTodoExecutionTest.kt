@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.agent.AgentStatus
-import de.heckenmann.visualagent.agent.SubAgent
-import de.heckenmann.visualagent.agent.run
-import de.heckenmann.visualagent.todo.TodoStatus
+import de.heckenmann.danny.agent.AgentStatus
+import de.heckenmann.danny.agent.SubAgent
+import de.heckenmann.danny.agent.run
+import de.heckenmann.danny.todo.TodoStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -171,7 +171,7 @@ class AutonomousCoordinatorTodoExecutionTest {
                     name = "Analyst",
                     role = "Analysis",
                     config =
-                        de.heckenmann.visualagent.agent
+                        de.heckenmann.danny.agent
                             .AgentConfig(templateName = "analyst"),
                     status = AgentStatus.IDLE,
                 ),

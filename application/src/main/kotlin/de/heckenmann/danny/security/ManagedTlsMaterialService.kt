@@ -1,12 +1,12 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
-import de.heckenmann.visualagent.agent.provider.ServerTrustSnapshot
-import de.heckenmann.visualagent.agent.tools.GeneratedServerCertificate
-import de.heckenmann.visualagent.agent.tools.ServerTlsEntry
-import de.heckenmann.visualagent.agent.tools.ServerTlsMaterialPort
-import de.heckenmann.visualagent.agent.tools.ServerTlsStore
-import de.heckenmann.visualagent.protocol.PresentedCertificateKind
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.ServerTrustSnapshot
+import de.heckenmann.danny.agent.tools.GeneratedServerCertificate
+import de.heckenmann.danny.agent.tools.ServerTlsEntry
+import de.heckenmann.danny.agent.tools.ServerTlsMaterialPort
+import de.heckenmann.danny.agent.tools.ServerTlsStore
+import de.heckenmann.danny.protocol.PresentedCertificateKind
 import org.springframework.boot.ssl.SslBundle
 import org.springframework.boot.ssl.SslBundleKey
 import org.springframework.boot.ssl.SslManagerBundle

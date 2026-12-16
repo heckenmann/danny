@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ConversationContextPolicy
-import de.heckenmann.visualagent.knowledge.ConversationRecord
+import de.heckenmann.danny.agent.ConversationContextPolicy
+import de.heckenmann.danny.knowledge.ConversationRecord
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray

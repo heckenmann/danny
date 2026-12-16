@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.task.TaskContract
-import de.heckenmann.visualagent.task.TaskCriterion
-import de.heckenmann.visualagent.task.TaskDeliverable
+import de.heckenmann.danny.task.TaskContract
+import de.heckenmann.danny.task.TaskCriterion
+import de.heckenmann.danny.task.TaskDeliverable
 
 /** Independent output/criterion fixture for structured planner regression tests. */
 internal fun planningContract(objective: String): TaskContract =

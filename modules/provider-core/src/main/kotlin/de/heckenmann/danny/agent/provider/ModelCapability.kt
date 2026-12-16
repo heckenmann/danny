@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
-import de.heckenmann.visualagent.model.CapabilitySupport
-import de.heckenmann.visualagent.model.capabilitySupport
+import de.heckenmann.danny.model.CapabilitySupport
+import de.heckenmann.danny.model.capabilitySupport
 
 /** Provider-facing source alias for the shared model capability vocabulary. */
-typealias ModelCapability = de.heckenmann.visualagent.model.ModelCapability
+typealias ModelCapability = de.heckenmann.danny.model.ModelCapability
 
 /**
  * Classifies OpenAI model families where the model-list API contains no capability metadata.

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.directories
+package de.heckenmann.danny.ui.directories
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +21,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryAccessMode
 
 @Composable
 internal fun DirectoryAccessModeSelector(

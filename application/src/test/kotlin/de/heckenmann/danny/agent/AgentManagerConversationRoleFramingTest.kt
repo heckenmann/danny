@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import reactor.core.publisher.Mono
@@ -12,13 +12,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Verifies that provider protocol framing cannot contaminate persisted main-agent history. */
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerConversationRoleFramingTest {
     @Test
     fun `protocol role framing is removed before assistant messages are persisted and reused`() {
-        val tempDb = createTempDirectory("visual-agent-agent-role-framing-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-role-framing-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         val requests = mutableListOf<ChatRequestContext>()
@@ -55,9 +55,9 @@ class AgentManagerConversationRoleFramingTest {
 
     @Test
     fun `legacy assistant role framing is removed when history is reloaded`() {
-        val tempDb = createTempDirectory("visual-agent-agent-legacy-role-framing-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-legacy-role-framing-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         db.saveConversationMessage("main", "user", "Previous request")
         db.saveConversationMessage("main", "assistant", "assistant: Previous answer")

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,7 +15,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
-import de.heckenmann.visualagent.ui.application.StartupStatus
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.ui.application.StartupStatus
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -39,7 +40,7 @@ class ComposeStartupSplashTest {
         listOf(StartupStatus.initial(), StartupStatus.startingServer(), StartupStatus.failed("Unavailable"))
             .forEachIndexed { index, next ->
                 composeTestRule.runOnIdle { status.value = next }
-                composeTestRule.onNodeWithContentDescription("Close Danny").assertIsDisplayed().performClick()
+                composeTestRule.onNodeWithContentDescription("Close ${ProjectMetadata.DISPLAY_NAME}").assertIsDisplayed().performClick()
                 composeTestRule.runOnIdle { kotlin.test.assertEquals(index + 1, closeRequests) }
             }
     }
@@ -52,10 +53,10 @@ class ComposeStartupSplashTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Danny").assertExists()
+        composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).assertExists()
         composeTestRule.waitUntil(
             5_000,
-        ) { composeTestRule.onAllNodesWithContentDescription("Danny").fetchSemanticsNodes().isNotEmpty() }
+        ) { composeTestRule.onAllNodesWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNodes().isNotEmpty() }
         composeTestRule.onNodeWithText("Starting the local runtime").assertExists()
     }
 
@@ -72,8 +73,8 @@ class ComposeStartupSplashTest {
             composeTestRule.runOnIdle { scale.floatValue = density }
             composeTestRule.waitUntil(
                 5_000,
-            ) { composeTestRule.onAllNodesWithContentDescription("Danny").fetchSemanticsNodes().isNotEmpty() }
-            val pixels = composeTestRule.onNodeWithContentDescription("Danny").captureToImage().toPixelMap()
+            ) { composeTestRule.onAllNodesWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNodes().isNotEmpty() }
+            val pixels = composeTestRule.onNodeWithContentDescription(ProjectMetadata.DISPLAY_NAME).captureToImage().toPixelMap()
             val extent = (80 * density).toInt()
             assertEquals(extent, pixels.width)
             assertEquals(extent, pixels.height)
@@ -102,7 +103,7 @@ class ComposeStartupSplashTest {
 
         composeTestRule.onNodeWithText("Starting the user interface").assertExists()
         composeTestRule.onNodeWithText("Add server").assertDoesNotExist()
-        composeTestRule.onNodeWithContentDescription("Local Danny server").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Local ${ProjectMetadata.DISPLAY_NAME} server").assertDoesNotExist()
     }
 
     @Test

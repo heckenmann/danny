@@ -1,17 +1,17 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.OllamaClient
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.ollama.OllamaPromptFactory
-import de.heckenmann.visualagent.agent.ollama.OllamaToolRecovery
-import de.heckenmann.visualagent.agent.tools.SpringAiToolCallbacksAdapter
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.agent.tools.toolRegistry
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.OllamaClient
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.ollama.OllamaPromptFactory
+import de.heckenmann.danny.agent.ollama.OllamaToolRecovery
+import de.heckenmann.danny.agent.tools.SpringAiToolCallbacksAdapter
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.agent.tools.toolRegistry
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -36,16 +36,16 @@ import kotlin.test.assertTrue
  * behaviour that caused HTTP 500 on some endpoints when an empty `tools: []`
  * was sent for tool-less requests.
  */
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class WelcomeToollessOllamaRequestTest {
     @Test
     fun `clean history welcome sends Ollama chat request without tools array`() {
         val tempDb =
-            createTempDirectory("visual-agent-welcome-toolless-test")
+            createTempDirectory("danny-welcome-toolless-test")
                 .resolve("history.db")
                 .toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
 
         val ollamaApi = mockk<OllamaApi>()
@@ -118,7 +118,7 @@ class WelcomeToollessOllamaRequestTest {
     private class StubbedConnectionOllamaProvider(
         private val delegate: OllamaClient,
         private val availableModels: List<String>,
-    ) : de.heckenmann.visualagent.agent.LLMProvider {
+    ) : de.heckenmann.danny.agent.LLMProvider {
         override fun chatReactive(messages: List<Message>): Mono<ChatResponse> = delegate.chatReactive(messages)
 
         override fun streamReactive(messages: List<Message>): Flux<ChatResponse> = delegate.streamReactive(messages)
@@ -130,7 +130,7 @@ class WelcomeToollessOllamaRequestTest {
 
         override fun getModelsReactive(): Mono<List<String>> = Mono.just(availableModels)
 
-        override fun getModelDetailsReactive(modelName: String): Mono<de.heckenmann.visualagent.agent.ShowResponse> =
+        override fun getModelDetailsReactive(modelName: String): Mono<de.heckenmann.danny.agent.ShowResponse> =
             delegate.getModelDetailsReactive(modelName)
 
         override fun checkConnectionReactive(): Mono<Boolean> = Mono.just(true)

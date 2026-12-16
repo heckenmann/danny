@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.onboarding
+package de.heckenmann.danny.ui.onboarding
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -19,21 +19,22 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.OnboardingAgentCreationAvailability
-import de.heckenmann.visualagent.protocol.OnboardingPort
-import de.heckenmann.visualagent.protocol.OnboardingProviderDraft
-import de.heckenmann.visualagent.protocol.OnboardingValidationCode
-import de.heckenmann.visualagent.protocol.OnboardingValidationResult
-import de.heckenmann.visualagent.protocol.PresentedCertificate
-import de.heckenmann.visualagent.protocol.PresentedCertificateChain
-import de.heckenmann.visualagent.protocol.PresentedCertificateKind
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.TrustedCertificate
-import de.heckenmann.visualagent.protocol.UserFacingError
-import de.heckenmann.visualagent.ui.settings.certificates.FIXTURE_PEM
-import de.heckenmann.visualagent.ui.settings.certificates.TestCertificateTrustPort
+import de.heckenmann.danny.protocol.OnboardingAgentCreationAvailability
+import de.heckenmann.danny.protocol.OnboardingPort
+import de.heckenmann.danny.protocol.OnboardingProviderDraft
+import de.heckenmann.danny.protocol.OnboardingValidationCode
+import de.heckenmann.danny.protocol.OnboardingValidationResult
+import de.heckenmann.danny.protocol.PresentedCertificate
+import de.heckenmann.danny.protocol.PresentedCertificateChain
+import de.heckenmann.danny.protocol.PresentedCertificateKind
+import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.TrustedCertificate
+import de.heckenmann.danny.protocol.UserFacingError
+import de.heckenmann.danny.ui.settings.certificates.FIXTURE_PEM
+import de.heckenmann.danny.ui.settings.certificates.TestCertificateTrustPort
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -55,7 +56,7 @@ class ComposeOnboardingCertificateTest {
         val certificates = TestCertificateTrustPort()
         val onboarding = mockk<OnboardingPort>()
         val drafts = CopyOnWriteArrayList<OnboardingProviderDraft>()
-        val error = "Import the provider's public CA certificate on the connected Visual Agent server, then retry."
+        val error = "Import the provider's public CA certificate on the connected ${ProjectMetadata.DISPLAY_NAME} server, then retry."
         every { onboarding.providers() } returns emptyList()
         every { onboarding.agents() } returns emptyList()
         every { onboarding.agentCreationAvailability() } returns OnboardingAgentCreationAvailability(available = true)

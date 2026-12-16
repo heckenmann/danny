@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolAgentConfig
-import de.heckenmann.visualagent.model.ModelCapability
+import de.heckenmann.danny.agent.tools.api.ToolAgentConfig
+import de.heckenmann.danny.model.ModelCapability
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

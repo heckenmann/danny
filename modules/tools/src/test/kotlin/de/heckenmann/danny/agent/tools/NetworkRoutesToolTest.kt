@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -30,7 +30,7 @@ class NetworkRoutesToolTest {
         val result = tool.execute("{}", emptyMap())
 
         assertTrue(result.success)
-        assertTrue(result.content.contains("visual-agent-server"))
+        assertTrue(result.content.contains("danny-server"))
         assertTrue(result.content.contains("192.0.2.1"))
         val data = assertNotNull(result.data).jsonObject
         val tables = data["tables"] as kotlinx.serialization.json.JsonArray

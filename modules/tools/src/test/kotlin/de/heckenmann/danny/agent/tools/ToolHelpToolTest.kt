@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -96,7 +96,7 @@ class ToolHelpToolTest {
 
     private class FakeTool(
         id: String,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         var called = false
 
         override val definition =
@@ -118,7 +118,7 @@ class ToolHelpToolTest {
 
     private class FailingTool(
         id: String,
-    ) : VisualAgentTool {
+    ) : DannyTool {
         override val definition =
             ToolDefinition(
                 id = ToolId(id),

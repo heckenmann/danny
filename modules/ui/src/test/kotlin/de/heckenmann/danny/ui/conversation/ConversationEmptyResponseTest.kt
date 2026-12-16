@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
-import de.heckenmann.visualagent.protocol.ConversationMessage
+import de.heckenmann.danny.protocol.ConversationMessage
 import org.junit.Test
 import kotlin.test.assertEquals
 

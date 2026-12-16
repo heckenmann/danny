@@ -1,12 +1,13 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -17,13 +18,13 @@ import org.springframework.stereotype.Component
 @AgentTool
 class NetworkRoutesTool(
     private val probe: RouteTableProbe,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect the Visual Agent server's IPv4 and IPv6 routes, including normalized destinations, default gateways, " +
+                "Inspect the $APP_NAME server's IPv4 and IPv6 routes, including normalized destinations, default gateways, " +
                     "interfaces, and metrics where reported. Raw output is bounded and commands are fixed; " +
                     "no host, interface, or command can be supplied. Input: {\"family\":\"all\"}.",
             input = networkRoutesToolInput,
@@ -42,7 +43,7 @@ class NetworkRoutesTool(
                 .getOrElse { return failure(TOOL_ID.value, "Server route tables are unavailable.") }
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 putJsonArray("tables") {
                     results.forEach { result ->
                         add(

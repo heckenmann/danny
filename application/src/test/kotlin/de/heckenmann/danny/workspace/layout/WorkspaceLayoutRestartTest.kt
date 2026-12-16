@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.workspace.layout
+package de.heckenmann.danny.workspace.layout
 
-import de.heckenmann.visualagent.protocol.LayoutPosition
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.server.SpringWorkspaceLayoutPort
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.protocol.LayoutPosition
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.server.SpringWorkspaceLayoutPort
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path

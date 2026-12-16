@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.agent.tools.ServerTlsStore
+import de.heckenmann.danny.agent.tools.ServerTlsStore
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import java.io.IOException

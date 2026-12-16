@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui
+package de.heckenmann.danny.ui
 
 import androidx.compose.ui.test.IdlingResource
 import androidx.compose.ui.test.junit4.ComposeContentTestRule

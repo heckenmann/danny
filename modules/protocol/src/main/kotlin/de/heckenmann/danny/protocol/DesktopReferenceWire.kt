@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.protocol
+package de.heckenmann.danny.protocol
 
-import de.heckenmann.visualagent.protocol.v1.MemoryState
-import de.heckenmann.visualagent.protocol.v1.SkillSummary
+import de.heckenmann.danny.protocol.v1.MemoryState
+import de.heckenmann.danny.protocol.v1.SkillSummary
 
 /** Serializes the revision, bounds, and content of main agent memory. */
 fun MainAgentMemorySnapshot.toWire(): MemoryState =

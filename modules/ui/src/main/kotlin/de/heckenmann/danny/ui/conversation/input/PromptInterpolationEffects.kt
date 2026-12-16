@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.input
+package de.heckenmann.danny.ui.conversation.input
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -8,10 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.conversation.suggestions.ConversationSuggestionController
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.conversation.suggestions.ConversationSuggestionController
 import kotlinx.coroutines.CancellationException
 
 /** Cancels interpolation on disposal and suspends idle suggestions during preparation. */

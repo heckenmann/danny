@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.agents
+package de.heckenmann.danny.ui.agents
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -6,18 +6,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.Agent
-import de.heckenmann.visualagent.protocol.AgentExecutionSnapshot
-import de.heckenmann.visualagent.protocol.AgentPort
-import de.heckenmann.visualagent.protocol.AgentStatus
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.ui.application.SubAgentsPanel
-import de.heckenmann.visualagent.ui.modal.ComposeConfirmationModal
-import de.heckenmann.visualagent.ui.modal.ComposeContentModal
-import de.heckenmann.visualagent.ui.modal.ComposeInfoModal
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.Agent
+import de.heckenmann.danny.protocol.AgentExecutionSnapshot
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.AgentStatus
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.ui.application.SubAgentsPanel
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.ComposeInfoModal
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

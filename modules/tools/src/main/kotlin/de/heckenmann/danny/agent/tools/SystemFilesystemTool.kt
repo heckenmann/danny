@@ -1,8 +1,9 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -11,17 +12,17 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** Reports bounded storage capacity for selected Visual Agent server locations. */
+/** Reports bounded storage capacity for selected Danny server locations. */
 @AgentTool
 class SystemFilesystemTool(
     private val provider: FilesystemSnapshotProvider,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect capacity and access status for the Visual Agent server data, workspace, database, and temporary locations. " +
+                "Inspect capacity and access status for the $APP_NAME server data, workspace, database, and temporary locations. " +
                     "The tool does not enumerate arbitrary mounts or return filesystem paths. Input: {}.",
             input = emptyOpenToolInput,
         )
@@ -35,7 +36,7 @@ class SystemFilesystemTool(
                 .getOrElse { return failure(TOOL_ID.value, "Server storage diagnostics are unavailable.") }
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 putJsonArray("locations") {
                     locations.sortedBy(FilesystemLocationSnapshot::id).forEach { item ->
                         add(
@@ -65,7 +66,7 @@ class SystemFilesystemTool(
     }
 }
 
-/** Logical storage location known to the Visual Agent server. */
+/** Logical storage location known to the Danny server. */
 data class FilesystemLocation(
     /** Stable logical ID; never a filesystem path. */
     val id: String,
@@ -75,7 +76,7 @@ data class FilesystemLocation(
 
 /** Source of server-owned storage paths. */
 fun interface FilesystemLocationProvider {
-    /** Return only the named locations relevant to Visual Agent operation. */
+    /** Return only the named locations relevant to Danny operation. */
     fun locations(): List<FilesystemLocation>
 }
 
@@ -99,7 +100,7 @@ data class FilesystemLocationSnapshot(
     val readOnly: Boolean?,
     /** Total capacity in bytes. */
     val totalBytes: Long?,
-    /** Usable bytes available to the Visual Agent process. */
+    /** Usable bytes available to the Danny process. */
     val usableBytes: Long?,
     /** Unallocated bytes on the backing store. */
     val unallocatedBytes: Long?,
@@ -107,7 +108,7 @@ data class FilesystemLocationSnapshot(
     val error: String?,
 )
 
-/** Provides bounded filesystem snapshots for selected Visual Agent locations. */
+/** Provides bounded filesystem snapshots for selected Danny locations. */
 fun interface FilesystemSnapshotProvider {
     /** Inspect the selected server storage locations without returning their paths. */
     fun snapshot(): List<FilesystemLocationSnapshot>

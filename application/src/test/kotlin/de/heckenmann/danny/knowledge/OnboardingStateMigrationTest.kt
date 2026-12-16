@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.knowledge
+package de.heckenmann.danny.knowledge
 
-import de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import kotlin.test.assertEquals
@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 class OnboardingStateMigrationTest {
     @Test
     fun `fresh database starts onboarding`() {
-        val databasePath = Files.createTempDirectory("visual-agent-onboarding-fresh").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-onboarding-fresh").resolve("database")
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
 
         assertEquals("NOT_STARTED", db.preferenceStore.getPreference("ui.onboarding.v1"))
@@ -18,7 +18,7 @@ class OnboardingStateMigrationTest {
 
     @Test
     fun `existing onboarding state survives a repeated schema initialization`() {
-        val databasePath = Files.createTempDirectory("visual-agent-onboarding-existing").resolve("database")
+        val databasePath = Files.createTempDirectory("danny-onboarding-existing").resolve("database")
         val db = KnowledgeDbTestFactory.create(databasePath.toString())
         db.preferenceStore.setPreference("ui.onboarding.v1", "COMPLETED")
         db.close()

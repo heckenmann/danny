@@ -30,10 +30,10 @@ Workspace panel resizing does not move drawings into inaccessible space or blur 
 
 ## Code Entry Points
 
-- `de.heckenmann.visualagent.ui.canvas.CanvasPanel`
-- `de.heckenmann.visualagent.ui.workspace.ComposeSplitWorkspace`
-- `de.heckenmann.visualagent.canvas.InMemoryCanvasService`
-- `de.heckenmann.visualagent.canvas.CanvasOperations`
+- `de.heckenmann.danny.ui.canvas.CanvasPanel`
+- `de.heckenmann.danny.ui.workspace.ComposeSplitWorkspace`
+- `de.heckenmann.danny.canvas.InMemoryCanvasService`
+- `de.heckenmann.danny.canvas.CanvasOperations`
 - `io.ak1.drawbox.DrawBox`
 
 ## Acceptance Criteria

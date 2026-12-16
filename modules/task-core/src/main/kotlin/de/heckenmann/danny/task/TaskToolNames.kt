@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.task
+package de.heckenmann.danny.task
 
 /** Translates only tool identity fields, preserving task prose, paths, actions and revisions. */
 fun TaskContract.mapToolNames(name: (String) -> String): TaskContract =

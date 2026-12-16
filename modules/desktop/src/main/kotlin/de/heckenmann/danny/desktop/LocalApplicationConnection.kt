@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ApplicationConnection
-import de.heckenmann.visualagent.protocol.ApplicationPort
-import de.heckenmann.visualagent.protocol.ClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.ApplicationConnection
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import io.grpc.inprocess.InProcessChannelBuilder
 
 /** Owns a same-process desktop channel without a direct application port or Spring object. */

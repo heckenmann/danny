@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.knowledge.WorkspaceFileRecord
-import de.heckenmann.visualagent.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
-import de.heckenmann.visualagent.protocol.WorkspaceDirectoryDeletion
-import de.heckenmann.visualagent.protocol.WorkspaceDownload
-import de.heckenmann.visualagent.protocol.WorkspaceFile
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.protocol.WorkspaceSyncResult
-import de.heckenmann.visualagent.workspace.WorkspaceDownloadService
-import de.heckenmann.visualagent.workspace.WorkspaceFileActivityEventBus
-import de.heckenmann.visualagent.workspace.WorkspaceFileService
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
+import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceSyncResult
+import de.heckenmann.danny.workspace.WorkspaceDownloadService
+import de.heckenmann.danny.workspace.WorkspaceFileActivityEventBus
+import de.heckenmann.danny.workspace.WorkspaceFileService
 import org.springframework.stereotype.Component
 
 /** Maps managed workspace files to the neutral [WorkspaceFilePort]. */

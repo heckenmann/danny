@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.canvas
+package de.heckenmann.danny.ui.canvas
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -13,16 +13,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.model.CanvasMindMap
-import de.heckenmann.visualagent.model.CanvasMindMapNode
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.CanvasChangeActor
-import de.heckenmann.visualagent.protocol.CanvasChangeRecord
-import de.heckenmann.visualagent.protocol.CanvasFigureSnapshot
-import de.heckenmann.visualagent.protocol.CanvasPort
-import de.heckenmann.visualagent.protocol.CanvasSnapshot
-import de.heckenmann.visualagent.protocol.WorkspaceFilePort
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.model.CanvasMindMap
+import de.heckenmann.danny.model.CanvasMindMapNode
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.CanvasChangeActor
+import de.heckenmann.danny.protocol.CanvasChangeRecord
+import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -125,7 +125,7 @@ class CanvasPanelAsyncTest {
         val activity = mockk<ActivityPort>(relaxed = true)
         val workspace = mockk<WorkspaceFilePort>()
         val session = AtomicReference<CanvasPanelSession>()
-        val last = AtomicReference<de.heckenmann.visualagent.protocol.CanvasViewState>()
+        val last = AtomicReference<de.heckenmann.danny.protocol.CanvasViewState>()
         val reporter = AtomicReference<Thread>()
         val panelVisible = mutableStateOf(true)
         every { canvas.snapshot() } returns
@@ -137,7 +137,7 @@ class CanvasPanelAsyncTest {
                 viewGeneration = 3,
                 viewRequests =
                     listOf(
-                        de.heckenmann.visualagent.protocol
+                        de.heckenmann.danny.protocol
                             .CanvasViewRequest(1, "hideGrid", 0.0, 0.0),
                     ),
             )

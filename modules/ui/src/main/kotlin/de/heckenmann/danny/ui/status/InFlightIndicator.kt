@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.status
+package de.heckenmann.danny.ui.status
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.ui.components.ActionTooltip
+import de.heckenmann.danny.ui.components.ActionTooltip
 
 /**
  * Header activity indicator. Renders nothing when [state.totalActive] is zero so

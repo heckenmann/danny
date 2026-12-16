@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
-import de.heckenmann.visualagent.model.CapabilitySupport
+import de.heckenmann.danny.model.CapabilitySupport
 import mu.KotlinLogging
 import org.springframework.context.annotation.DependsOn
 import org.springframework.stereotype.Service

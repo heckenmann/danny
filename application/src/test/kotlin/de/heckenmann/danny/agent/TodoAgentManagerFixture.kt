@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.testsupport.seedDefaultTestAgents
-import de.heckenmann.visualagent.todo.TodoEventBus
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.testsupport.seedDefaultTestAgents
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -15,7 +15,7 @@ import kotlinx.coroutines.reactor.mono
  */
 internal fun createInstantTodoAgentManager(): TodoAgentManagerFixture {
     val db =
-        de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+        de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
             .create("jdbc:h2:mem:test")
     val provider = mockk<LLMProvider>(relaxed = true)
     seedDefaultTestAgents(db)

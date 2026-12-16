@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,11 +17,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.desktop.generated.resources.Res
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.ui.theme.isSystemInDarkTheme
-import de.heckenmann.visualagent.ui.theme.visualAgentDarkColorScheme
-import de.heckenmann.visualagent.ui.theme.visualAgentLightColorScheme
+import de.heckenmann.danny.desktop.generated.resources.Res
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.ui.theme.dannyDarkColorScheme
+import de.heckenmann.danny.ui.theme.dannyLightColorScheme
+import de.heckenmann.danny.ui.theme.isSystemInDarkTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -59,16 +59,16 @@ class ComposeStartupBackgroundTest {
         val dark = mutableStateOf(true)
         var foreground = Color.Unspecified
         compose.setContent {
-            MaterialTheme(colorScheme = if (dark.value) visualAgentDarkColorScheme() else visualAgentLightColorScheme()) {
+            MaterialTheme(colorScheme = if (dark.value) dannyDarkColorScheme() else dannyLightColorScheme()) {
                 ComposeOnboardingBackground(dark.value) {
                     foreground = LocalContentColor.current
                     Text("Readable onboarding")
                 }
             }
         }
-        compose.runOnIdle { assertEquals(visualAgentDarkColorScheme().onSurface, foreground) }
+        compose.runOnIdle { assertEquals(dannyDarkColorScheme().onSurface, foreground) }
         compose.runOnIdle { dark.value = false }
-        compose.runOnIdle { assertEquals(visualAgentLightColorScheme().onSurface, foreground) }
+        compose.runOnIdle { assertEquals(dannyLightColorScheme().onSurface, foreground) }
         compose.onNodeWithText("Readable onboarding").assertIsDisplayed()
     }
 
@@ -108,7 +108,7 @@ class ComposeStartupBackgroundTest {
             listOf(
                 "files/startup_background_light.png",
                 "files/startup_background_dark.png",
-                "drawable/visual_agent.png",
+                "drawable/danny.png",
             ).forEach { path ->
                 val imageBytes = Res.readBytes(path)
                 assertTrue(

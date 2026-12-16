@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.conversation
+package de.heckenmann.danny.agent.conversation
 
 /**
  * Appends one provider stream part without changing provider-supplied content.

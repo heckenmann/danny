@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.agent.config
+package de.heckenmann.danny.agent.config
 
-import de.heckenmann.visualagent.agent.ServerTerminalConsent
-import de.heckenmann.visualagent.knowledge.PreferenceStore
+import de.heckenmann.danny.agent.ServerTerminalConsent
+import de.heckenmann.danny.knowledge.PreferenceStore
 
 /** Reuses preference reads within one eligibility calculation, never across requests or invocations. */
 internal class ToolAvailabilitySnapshot(

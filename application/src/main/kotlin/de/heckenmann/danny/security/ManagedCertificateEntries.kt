@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.security
+package de.heckenmann.danny.security
 
-import de.heckenmann.visualagent.protocol.PresentedCertificateKind
+import de.heckenmann.danny.protocol.PresentedCertificateKind
 import org.springframework.boot.ssl.SslBundle
 import org.springframework.boot.ssl.SslBundleKey
 import org.springframework.boot.ssl.SslManagerBundle

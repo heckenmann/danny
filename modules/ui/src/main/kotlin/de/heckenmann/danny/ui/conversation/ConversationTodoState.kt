@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,13 +9,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.TodoChange
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.protocol.TodoProgress
-import de.heckenmann.visualagent.protocol.TodoResponseSnapshot
-import de.heckenmann.visualagent.ui.todo.TodoResponseState
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.TodoChange
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.TodoProgress
+import de.heckenmann.danny.protocol.TodoResponseSnapshot
+import de.heckenmann.danny.ui.todo.TodoResponseState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -137,7 +137,7 @@ internal fun rememberConversationTodoState(
                     val contracted =
                         change.todo?.takeIf {
                             it.contract != null &&
-                                it.status != de.heckenmann.visualagent.protocol.TodoState.IN_PROGRESS
+                                it.status != de.heckenmann.danny.protocol.TodoState.IN_PROGRESS
                         }
                     if (contracted != null) {
                         val snapshot = withContext(Dispatchers.IO) { todoPort.responseSnapshots(setOf(contracted.id)) }.firstOrNull()

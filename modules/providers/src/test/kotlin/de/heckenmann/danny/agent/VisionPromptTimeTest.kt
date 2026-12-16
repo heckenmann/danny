@@ -1,11 +1,11 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import com.sun.net.httpserver.HttpServer
-import de.heckenmann.visualagent.agent.ollama.OllamaPromptFactory
-import de.heckenmann.visualagent.agent.openai.OpenAiClient
-import de.heckenmann.visualagent.agent.openai.OpenAiPromptFactory
-import de.heckenmann.visualagent.agent.provider.ProviderAdapter
-import de.heckenmann.visualagent.agent.provider.ProviderProfile
+import de.heckenmann.danny.agent.ollama.OllamaPromptFactory
+import de.heckenmann.danny.agent.openai.OpenAiClient
+import de.heckenmann.danny.agent.openai.OpenAiPromptFactory
+import de.heckenmann.danny.agent.provider.ProviderAdapter
+import de.heckenmann.danny.agent.provider.ProviderProfile
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

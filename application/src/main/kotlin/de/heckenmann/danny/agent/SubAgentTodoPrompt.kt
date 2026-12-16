@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /** Builds the unchanged worker-only tool and lifecycle instructions. */
 internal fun todoWorkerMessages(
@@ -12,7 +12,7 @@ internal fun todoWorkerMessages(
             buildString {
                 append("Worker policy worker/1. You are ${agent.name}. Your role is ${agent.role}.")
                 append(
-                    de.heckenmann.visualagent.task.TaskPrompts
+                    de.heckenmann.danny.task.TaskPrompts
                         .specialist(agent.config.templateName.orEmpty()),
                 )
                 append(" The main agent and orchestrator control the todo lifecycle.")

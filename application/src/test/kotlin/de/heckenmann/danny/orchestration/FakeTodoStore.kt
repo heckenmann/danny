@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.orchestration
+package de.heckenmann.danny.orchestration
 
-import de.heckenmann.visualagent.knowledge.TodoStore
-import de.heckenmann.visualagent.todo.Todo
+import de.heckenmann.danny.knowledge.TodoStore
+import de.heckenmann.danny.todo.Todo
 
 /** In-memory store for coordinator tests, with the same claim semantics as persistence. */
 internal class FakeTodoStore : TodoStore {
@@ -18,22 +18,22 @@ internal class FakeTodoStore : TodoStore {
         todoId: String,
         agentId: String,
     ): Todo? {
-        val todo = todos.firstOrNull { it.id == todoId && it.status == de.heckenmann.visualagent.todo.TodoStatus.PENDING } ?: return null
+        val todo = todos.firstOrNull { it.id == todoId && it.status == de.heckenmann.danny.todo.TodoStatus.PENDING } ?: return null
         todo.assignedAgentId = agentId
-        todo.status = de.heckenmann.visualagent.todo.TodoStatus.IN_PROGRESS
+        todo.status = de.heckenmann.danny.todo.TodoStatus.IN_PROGRESS
         todo.updatedAt = java.time.Instant.now()
         return todo.copy()
     }
 
     @Synchronized
-    override fun createTodoIfAbsent(todo: Todo): de.heckenmann.visualagent.knowledge.TodoCreation {
+    override fun createTodoIfAbsent(todo: Todo): de.heckenmann.danny.knowledge.TodoCreation {
         val existing = todos.firstOrNull { it.description.equals(todo.description, ignoreCase = true) }
         return if (existing == null) {
             saveTodo(todo)
-            de.heckenmann.visualagent.knowledge
+            de.heckenmann.danny.knowledge
                 .TodoCreation(todo, created = true)
         } else {
-            de.heckenmann.visualagent.knowledge
+            de.heckenmann.danny.knowledge
                 .TodoCreation(existing, created = false)
         }
     }

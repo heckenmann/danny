@@ -1,29 +1,30 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.AnnotatedToolInput
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolInputAdditionalProperties
-import de.heckenmann.visualagent.agent.tools.api.ToolInputContract
-import de.heckenmann.visualagent.agent.tools.api.ToolInputField
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.AnnotatedToolInput
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolInputAdditionalProperties
+import de.heckenmann.danny.agent.tools.api.ToolInputContract
+import de.heckenmann.danny.agent.tools.api.ToolInputField
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-/** Provides bounded diagnostics for threads in the Visual Agent server JVM. */
+/** Provides bounded diagnostics for threads in the Danny server JVM. */
 @AgentTool
 class SystemThreadsTool(
     private val probe: ThreadDiagnosticsProbe,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect platform threads in the Visual Agent server JVM; virtual threads are not included. " +
+                "Inspect platform threads in the $APP_NAME server JVM; virtual threads are not included. " +
                     "Thread dumps include names, states, lock owners, and bounded stack frames only. " +
                     "Input: {\"action\":\"summary|deadlocks|dump\",\"state\":\"RUNNABLE\",\"maxThreads\":50,\"maxFrames\":12}.",
             input = systemThreadsToolInput,
@@ -92,7 +93,7 @@ data class ThreadDiagnosticsResult(
     val truncated: Boolean,
 )
 
-/** Aggregate platform-thread counts for the current Visual Agent JVM; virtual threads are excluded. */
+/** Aggregate platform-thread counts for the current Danny JVM; virtual threads are excluded. */
 data class ThreadSummary(
     /** Current live thread count. */
     val liveThreads: Int,
@@ -122,7 +123,7 @@ data class ThreadEntry(
     val stack: List<String>,
 )
 
-/** Reads thread state from the current Visual Agent JVM. */
+/** Reads thread state from the current Danny JVM. */
 fun interface ThreadDiagnosticsProbe {
     /** Return bounded details for [request]. */
     fun inspect(request: ThreadDiagnosticsRequest): ThreadDiagnosticsResult
@@ -131,7 +132,7 @@ fun interface ThreadDiagnosticsProbe {
 private fun ThreadDiagnosticsResult.toJson() =
     buildJsonObject {
         put("action", action)
-        put("runtimeScope", "visual-agent-server-jvm")
+        put("runtimeScope", "danny-server-jvm")
         put("threadScope", "platform-only")
         put("matchingThreads", matchingThreads)
         put("truncated", truncated)

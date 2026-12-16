@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.config
+package de.heckenmann.danny.config
 
 import java.util.Properties
 

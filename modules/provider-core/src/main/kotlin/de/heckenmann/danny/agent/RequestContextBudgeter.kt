@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 import org.springframework.ai.chat.messages.AssistantMessage
 import org.springframework.ai.chat.messages.SystemMessage
@@ -87,7 +87,7 @@ class RequestContextBudgeter(
                 if (profile != null &&
                     replay != null &&
                     (
-                        profile.adapter != de.heckenmann.visualagent.agent.provider.ProviderAdapter.CODEX_DIRECT ||
+                        profile.adapter != de.heckenmann.danny.agent.provider.ProviderAdapter.CODEX_DIRECT ||
                             replay.providerProfileId != profile.id ||
                             replay.modelId != request.model
                     )

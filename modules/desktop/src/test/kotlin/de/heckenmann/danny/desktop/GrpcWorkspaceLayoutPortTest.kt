@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.LayoutPosition
-import de.heckenmann.visualagent.protocol.LayoutSize
-import de.heckenmann.visualagent.protocol.LayoutWindowState
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutPort
-import de.heckenmann.visualagent.protocol.WorkspaceLayoutSnapshot
-import de.heckenmann.visualagent.server.GrpcDesktopWorkspaceLayoutService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.LayoutPosition
+import de.heckenmann.danny.protocol.LayoutSize
+import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.WorkspaceLayoutSnapshot
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopWorkspaceLayoutService
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
 import io.mockk.every
@@ -48,8 +48,8 @@ class GrpcWorkspaceLayoutPortTest {
             val desktop = LayoutSize(1440.0, 1000.0)
             val position = LayoutPosition(0.0, -30.0)
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk<ConversationPort>()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk<ConversationPort>()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

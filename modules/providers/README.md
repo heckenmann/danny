@@ -8,7 +8,7 @@ bundle is exposed by `:providers`.
 
 - Provides provider-specific, application-independent implementation slices.
 - Declares narrow provider contracts when an integration needs application-supplied behavior.
-- Keeps provider implementation independent from the Compose UI and every other Visual Agent module.
+- Keeps provider implementation independent from the Compose UI and every other Danny module.
 
 ## Dependency rule
 

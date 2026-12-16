@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -16,9 +16,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
-import de.heckenmann.visualagent.protocol.TodoItem
-import de.heckenmann.visualagent.protocol.TodoState
-import de.heckenmann.visualagent.ui.todo.TodoResponseState
+import de.heckenmann.danny.protocol.TodoItem
+import de.heckenmann.danny.protocol.TodoState
+import de.heckenmann.danny.ui.todo.TodoResponseState
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

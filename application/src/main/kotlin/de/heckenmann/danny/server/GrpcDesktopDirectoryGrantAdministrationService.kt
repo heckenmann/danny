@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.protocol.ClientDirectoryCapabilityRegistration
-import de.heckenmann.visualagent.protocol.ClientDirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.DesktopClientGrant
-import de.heckenmann.visualagent.protocol.DesktopDirectoryChildren
-import de.heckenmann.visualagent.protocol.DesktopPrepareGrant
-import de.heckenmann.visualagent.protocol.DesktopReactivateGrant
-import de.heckenmann.visualagent.protocol.DesktopServerGrant
-import de.heckenmann.visualagent.protocol.DesktopUpdateGrant
-import de.heckenmann.visualagent.protocol.DirectoryGrantAdministrationPort
-import de.heckenmann.visualagent.protocol.toDesktopRpcFailure
-import de.heckenmann.visualagent.protocol.v1.DesktopDirectoryGrantAdministrationServiceGrpc
-import de.heckenmann.visualagent.protocol.v1.DesktopDirectoryGrantAdministrationValue
-import de.heckenmann.visualagent.workspace.ClientDirectoryCapabilityRegistry
-import de.heckenmann.visualagent.workspace.VisualAgentProtectedDirectoryPolicy
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
+import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.DesktopClientGrant
+import de.heckenmann.danny.protocol.DesktopDirectoryChildren
+import de.heckenmann.danny.protocol.DesktopPrepareGrant
+import de.heckenmann.danny.protocol.DesktopReactivateGrant
+import de.heckenmann.danny.protocol.DesktopServerGrant
+import de.heckenmann.danny.protocol.DesktopUpdateGrant
+import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopDirectoryGrantAdministrationServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopDirectoryGrantAdministrationValue
+import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
+import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
 import io.grpc.stub.StreamObserver
 import kotlinx.serialization.json.Json
 import org.springframework.stereotype.Component
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component
 class GrpcDesktopDirectoryGrantAdministrationService(
     private val port: DirectoryGrantAdministrationPort,
     capabilities: ClientDirectoryCapabilityRegistry,
-    protectedDirectories: VisualAgentProtectedDirectoryPolicy,
+    protectedDirectories: DannyProtectedDirectoryPolicy,
     localDirectoryAccess: ClientDirectoryGrantAdministrationPort? = null,
 ) : DesktopDirectoryGrantAdministrationServiceGrpc.DesktopDirectoryGrantAdministrationServiceImplBase(),
     DesktopOnlyGrpcService {

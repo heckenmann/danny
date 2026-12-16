@@ -1,8 +1,8 @@
-package de.heckenmann.visualagent.ui.components
+package de.heckenmann.danny.ui.components
 
-import de.heckenmann.visualagent.protocol.ProtocolErrorCategory
-import de.heckenmann.visualagent.protocol.ProtocolOperationException
-import de.heckenmann.visualagent.protocol.UserFacingError
+import de.heckenmann.danny.protocol.ProtocolErrorCategory
+import de.heckenmann.danny.protocol.ProtocolOperationException
+import de.heckenmann.danny.protocol.UserFacingError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation.live
+package de.heckenmann.danny.ui.conversation.live
 
 /** One unchanged span or replacement slot in a paragraph; numeric tokens are individual digits. */
 internal data class LiveTextPiece(

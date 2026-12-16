@@ -1,22 +1,23 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Reports safe resource metrics for the current Visual Agent server process only. */
+/** Reports safe resource metrics for the current Danny server process only. */
 @AgentTool
 class SystemProcessTool(
     private val probe: ServerProcessMetricsProbe,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Report PID, start time, CPU time/load, JVM uptime, and JVM memory for the current Visual Agent server process. " +
+                "Report PID, start time, CPU time/load, JVM uptime, and JVM memory for the current $APP_NAME server process. " +
                     "Does not inspect other processes, command lines, or environment values. Input: {}.",
             input = emptyClosedToolInput,
         )
@@ -66,7 +67,7 @@ fun interface ServerProcessMetricsProbe {
 
 private fun ServerProcessMetrics.toJson() =
     buildJsonObject {
-        put("runtimeScope", "visual-agent-server-process")
+        put("runtimeScope", "danny-server-process")
         put("processId", processId)
         startedAtEpochMillis?.let { put("startedAtEpochMillis", it) }
         cpuTimeMillis?.let { put("cpuTimeMillis", it) }

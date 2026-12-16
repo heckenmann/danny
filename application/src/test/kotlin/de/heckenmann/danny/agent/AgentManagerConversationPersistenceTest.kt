@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.agent
-import de.heckenmann.visualagent.agent.config.AgentToolConfigService
-import de.heckenmann.visualagent.agent.conversation.WelcomeResult
-import de.heckenmann.visualagent.agent.tools.ToolEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.todo.TodoEventBus
+package de.heckenmann.danny.agent
+import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.conversation.WelcomeResult
+import de.heckenmann.danny.agent.tools.ToolEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.todo.TodoEventBus
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -14,13 +14,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@de.heckenmann.visualagent.testsupport.DatabaseTest
+@de.heckenmann.danny.testsupport.DatabaseTest
 class AgentManagerConversationPersistenceTest {
     @Test
     fun `conversation is persisted and reloaded on next manager instance`() {
-        val tempDb = createTempDirectory("visual-agent-agent-history-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-history-test").resolve("history.db").toString()
         val db1 =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider1 = mockk<LLMProvider>(relaxed = true)
         every { provider1.chatReactive(any<ChatRequestContext>()) } returns
@@ -40,7 +40,7 @@ class AgentManagerConversationPersistenceTest {
         db1.close()
 
         val db2 =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider2 = mockk<LLMProvider>(relaxed = true)
         val manager2 = AgentManager(db2, provider2, AgentToolConfigService(db2), ToolEventBus(), TodoEventBus(), AppConfigBean(db2))
@@ -55,9 +55,9 @@ class AgentManagerConversationPersistenceTest {
 
     @Test
     fun `manager loads only latest 20 messages and can page older history`() {
-        val tempDb = createTempDirectory("visual-agent-agent-history-page-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-history-page-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         repeat(30) { idx ->
             db.saveConversationMessage("main", if (idx % 2 == 0) "user" else "assistant", "message-$idx")
@@ -80,9 +80,9 @@ class AgentManagerConversationPersistenceTest {
 
     @Test
     fun `clear then welcome persists greeting message`() {
-        val tempDb = createTempDirectory("visual-agent-agent-welcome-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-welcome-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         every { provider.checkConnectionReactive() } returns Mono.just(true)
@@ -120,9 +120,9 @@ class AgentManagerConversationPersistenceTest {
 
     @Test
     fun `clear then welcome falls back to static greeting when provider chat fails`() {
-        val tempDb = createTempDirectory("visual-agent-agent-welcome-fallback-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-welcome-fallback-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         every { provider.checkConnectionReactive() } returns Mono.just(true)
@@ -147,9 +147,9 @@ class AgentManagerConversationPersistenceTest {
 
     @Test
     fun `welcome request includes user model instruction when configured`() {
-        val tempDb = createTempDirectory("visual-agent-agent-welcome-instruction-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-welcome-instruction-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         every { provider.checkConnectionReactive() } returns Mono.just(true)
@@ -190,9 +190,9 @@ class AgentManagerConversationPersistenceTest {
 
     @Test
     fun `runaway repetition response is sanitized before persisting`() {
-        val tempDb = createTempDirectory("visual-agent-agent-repetition-guard-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-repetition-guard-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         val repeated = List(80) { "Meine letzte Nachricht war:" }.joinToString(" ")
@@ -231,9 +231,9 @@ class AgentManagerConversationPersistenceTest {
 
     @Test
     fun `clear then welcome sends a tool-less chat request`() {
-        val tempDb = createTempDirectory("visual-agent-agent-welcome-no-tools-test").resolve("history.db").toString()
+        val tempDb = createTempDirectory("danny-agent-welcome-no-tools-test").resolve("history.db").toString()
         val db =
-            de.heckenmann.visualagent.testsupport.KnowledgeDbTestFactory
+            de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
                 .create(tempDb)
         val provider = mockk<LLMProvider>(relaxed = true)
         every { provider.checkConnectionReactive() } returns Mono.just(true)

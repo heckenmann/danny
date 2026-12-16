@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.info
+package de.heckenmann.danny.ui.info
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,12 +25,12 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.AppIdentity
-import de.heckenmann.visualagent.protocol.ApplicationInformation
-import de.heckenmann.visualagent.protocol.ApplicationInformationPort
-import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
-import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
-import de.heckenmann.visualagent.protocol.ProjectMetadata
+import de.heckenmann.danny.AppIdentity
+import de.heckenmann.danny.protocol.ApplicationInformation
+import de.heckenmann.danny.protocol.ApplicationInformationPort
+import de.heckenmann.danny.protocol.OpenSourceLicenseDocument
+import de.heckenmann.danny.protocol.OpenSourceLicensePort
+import de.heckenmann.danny.protocol.ProjectMetadata
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -88,7 +88,7 @@ class AboutPanelTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("View Danny license").performClick()
+        compose.onNodeWithContentDescription("View ${ProjectMetadata.DISPLAY_NAME} license").performClick()
         compose.onNodeWithText("Filter licenses").assertExists()
         compose.onNodeWithText("Project MIT license text").assertExists()
     }
@@ -180,6 +180,6 @@ class AboutPanelTest {
     private fun licensePort(): OpenSourceLicensePort =
         object : OpenSourceLicensePort {
             override fun documents(): List<OpenSourceLicenseDocument> =
-                listOf(OpenSourceLicenseDocument("Visual Agent", "LICENSE", "Project MIT license text"))
+                listOf(OpenSourceLicenseDocument(ProjectMetadata.DISPLAY_NAME, "LICENSE", "Project MIT license text"))
         }
 }

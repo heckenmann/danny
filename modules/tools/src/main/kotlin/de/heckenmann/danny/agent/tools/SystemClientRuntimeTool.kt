@@ -1,14 +1,14 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** Requests and returns the desktop client's JVM snapshot only when explicitly called. */
 @AgentTool
-class SystemClientRuntimeTool : VisualAgentTool {
+class SystemClientRuntimeTool : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,

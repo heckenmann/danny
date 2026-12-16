@@ -1,7 +1,7 @@
-package de.heckenmann.visualagent.ui.settings
+package de.heckenmann.danny.ui.settings
 
-import de.heckenmann.visualagent.protocol.CapabilitySupport
-import de.heckenmann.visualagent.protocol.capabilitySupport
+import de.heckenmann.danny.protocol.CapabilitySupport
+import de.heckenmann.danny.protocol.capabilitySupport
 
 /** Allows saving only a valid selection, preserving unchanged catalogs with missing discovery metadata. */
 internal fun ProviderSettingsDraft.canSaveModelSelection(configurationChanged: Boolean): Boolean =

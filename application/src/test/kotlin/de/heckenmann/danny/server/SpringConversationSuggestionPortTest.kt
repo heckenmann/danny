@@ -1,15 +1,15 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.ChatRequestContext
-import de.heckenmann.visualagent.agent.ChatResponse
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.conversation.ConversationCompletionEventBus
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.knowledge.ConversationRecord
-import de.heckenmann.visualagent.knowledge.ConversationStore
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
-import de.heckenmann.visualagent.protocol.ConversationSuggestionRequest
+import de.heckenmann.danny.agent.ChatRequestContext
+import de.heckenmann.danny.agent.ChatResponse
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.conversation.ConversationCompletionEventBus
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.knowledge.ConversationRecord
+import de.heckenmann.danny.knowledge.ConversationStore
+import de.heckenmann.danny.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.ConversationSuggestionRequest
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

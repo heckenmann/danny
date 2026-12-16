@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent
+package de.heckenmann.danny
 
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
+import de.heckenmann.danny.server.DannyGrpcServer
 import org.junit.jupiter.api.Test
 import org.springframework.boot.WebApplicationType
 import org.springframework.boot.builder.SpringApplicationBuilder
@@ -13,11 +13,11 @@ class ApplicationStartupTest {
     @Test
     fun `application context starts and closes`() {
         val context =
-            SpringApplicationBuilder(VisualAgentApplication::class.java)
+            SpringApplicationBuilder(DannyApplication::class.java)
                 .web(WebApplicationType.NONE)
                 .properties(
-                    "visual-agent.ui.enabled=false",
-                    "visual-agent.db.path=jdbc:h2:mem:application-startup",
+                    "danny.ui.enabled=false",
+                    "danny.db.path=jdbc:h2:mem:application-startup",
                     "spring.main.lazy-initialization=true",
                 ).run()
         try {
@@ -32,17 +32,17 @@ class ApplicationStartupTest {
     @Test
     fun `obsolete server network options do not open a TCP listener`() {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { occupied ->
-            SpringApplicationBuilder(VisualAgentApplication::class.java)
+            SpringApplicationBuilder(DannyApplication::class.java)
                 .web(WebApplicationType.NONE)
                 .properties(
-                    "visual-agent.db.path=jdbc:h2:mem:obsolete-network-option",
+                    "danny.db.path=jdbc:h2:mem:obsolete-network-option",
                     "spring.main.lazy-initialization=true",
                 ).run(
-                    "--visualagent.server.port=${occupied.localPort}",
-                    "--visualagent.server.bind-address=${occupied.inetAddress.hostAddress}",
-                    "--visualagent.server.in-process-name=obsolete-network-option",
+                    "--danny.server.port=${occupied.localPort}",
+                    "--danny.server.bind-address=${occupied.inetAddress.hostAddress}",
+                    "--danny.server.in-process-name=obsolete-network-option",
                 ).use { context ->
-                    assertTrue(context.getBean(VisualAgentGrpcServer::class.java).isReady())
+                    assertTrue(context.getBean(DannyGrpcServer::class.java).isReady())
                 }
         }
     }

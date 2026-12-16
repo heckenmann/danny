@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.text
+package de.heckenmann.danny.agent.text
 
 /** Removes provider-internal reasoning markup before text is reused in a provider request. */
 internal object ThinkingMarkup {

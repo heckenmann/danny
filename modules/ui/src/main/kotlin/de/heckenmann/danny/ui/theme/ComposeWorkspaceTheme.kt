@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.theme
+package de.heckenmann.danny.ui.theme
 
 import androidx.compose.foundation.LocalScrollbarStyle
 import androidx.compose.foundation.defaultScrollbarStyle
@@ -18,48 +18,48 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import de.heckenmann.visualagent.protocol.ThemeMode
-import de.heckenmann.visualagent.ui.agents.*
-import de.heckenmann.visualagent.ui.application.*
-import de.heckenmann.visualagent.ui.canvas.*
-import de.heckenmann.visualagent.ui.components.*
-import de.heckenmann.visualagent.ui.conversation.*
-import de.heckenmann.visualagent.ui.files.*
-import de.heckenmann.visualagent.ui.modal.*
-import de.heckenmann.visualagent.ui.settings.*
-import de.heckenmann.visualagent.ui.status.*
-import de.heckenmann.visualagent.ui.todo.*
-import de.heckenmann.visualagent.ui.workspace.*
+import de.heckenmann.danny.protocol.ThemeMode
+import de.heckenmann.danny.ui.agents.*
+import de.heckenmann.danny.ui.application.*
+import de.heckenmann.danny.ui.canvas.*
+import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.conversation.*
+import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.modal.*
+import de.heckenmann.danny.ui.settings.*
+import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.todo.*
+import de.heckenmann.danny.ui.workspace.*
 
 /**
  * Light Material3 color scheme for Danny.
  *
  * Uses the baseline Material3 light color scheme without custom colors.
  */
-fun visualAgentLightColorScheme(): ColorScheme = lightColorScheme()
+fun dannyLightColorScheme(): ColorScheme = lightColorScheme()
 
 /**
  * Dark Material3 color scheme for Danny.
  *
  * Uses the baseline Material3 dark color scheme without custom colors.
  */
-fun visualAgentDarkColorScheme(): ColorScheme = darkColorScheme()
+fun dannyDarkColorScheme(): ColorScheme = darkColorScheme()
 
 /** Applies the application palette, typography, and visible desktop scrollbar colors. */
 @Composable
-fun VisualAgentTheme(
+fun DannyTheme(
     darkTheme: Boolean,
     fontSize: Int,
     content: @Composable () -> Unit,
 ) {
-    val colors = if (darkTheme) visualAgentDarkColorScheme() else visualAgentLightColorScheme()
+    val colors = if (darkTheme) dannyDarkColorScheme() else dannyLightColorScheme()
     val scrollbarStyle =
         defaultScrollbarStyle().copy(
             unhoverColor = colors.onSurface.copy(alpha = 0.6f),
             hoverColor = colors.onSurface.copy(alpha = 0.85f),
         )
     CompositionLocalProvider(LocalScrollbarStyle provides scrollbarStyle) {
-        MaterialTheme(colorScheme = colors, typography = visualAgentTypography(fontSize), content = content)
+        MaterialTheme(colorScheme = colors, typography = dannyTypography(fontSize), content = content)
     }
 }
 
@@ -122,7 +122,7 @@ internal fun resolveDarkTheme(
  * @param fontSize User-selected font size in pixels, coerced to the supported range
  * @return A [Typography] instance with all text styles scaled proportionally
  */
-fun visualAgentTypography(fontSize: Int): Typography {
+fun dannyTypography(fontSize: Int): Typography {
     val scale = fontSize.coerceIn(10, 24) / DEFAULT_FONT_SIZE.toFloat()
     val defaults = Typography()
     return defaults.copy(
@@ -151,7 +151,7 @@ fun visualAgentTypography(fontSize: Int): Typography {
  * A manual value changes all Compose dimensions, including text, icons, spacing, and controls.
  */
 @Composable
-fun ApplyVisualAgentUiScale(
+fun ApplyDannyUiScale(
     scalePercent: Int?,
     content: @Composable () -> Unit,
 ) {

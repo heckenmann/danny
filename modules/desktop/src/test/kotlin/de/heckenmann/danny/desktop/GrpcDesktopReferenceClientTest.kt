@@ -1,19 +1,19 @@
-package de.heckenmann.visualagent.desktop
+package de.heckenmann.danny.desktop
 
-import de.heckenmann.visualagent.protocol.MainAgentMemoryPort
-import de.heckenmann.visualagent.protocol.MainAgentMemorySnapshot
-import de.heckenmann.visualagent.protocol.MainAgentMemoryUpdate
-import de.heckenmann.visualagent.protocol.OpenSourceLicenseDocument
-import de.heckenmann.visualagent.protocol.OpenSourceLicensePort
-import de.heckenmann.visualagent.protocol.SkillCreateResult
-import de.heckenmann.visualagent.protocol.SkillDeleteResult
-import de.heckenmann.visualagent.protocol.SkillDocument
-import de.heckenmann.visualagent.protocol.SkillPort
-import de.heckenmann.visualagent.protocol.SkillSearchResult
-import de.heckenmann.visualagent.protocol.SkillUpdateResult
-import de.heckenmann.visualagent.server.GrpcDesktopReferenceService
-import de.heckenmann.visualagent.server.VisualAgentGrpcServer
-import de.heckenmann.visualagent.server.VisualAgentGrpcSessionService
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.MainAgentMemoryUpdate
+import de.heckenmann.danny.protocol.OpenSourceLicenseDocument
+import de.heckenmann.danny.protocol.OpenSourceLicensePort
+import de.heckenmann.danny.protocol.SkillCreateResult
+import de.heckenmann.danny.protocol.SkillDeleteResult
+import de.heckenmann.danny.protocol.SkillDocument
+import de.heckenmann.danny.protocol.SkillPort
+import de.heckenmann.danny.protocol.SkillSearchResult
+import de.heckenmann.danny.protocol.SkillUpdateResult
+import de.heckenmann.danny.server.DannyGrpcServer
+import de.heckenmann.danny.server.DannyGrpcSessionService
+import de.heckenmann.danny.server.GrpcDesktopReferenceService
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
 import io.mockk.every
@@ -48,8 +48,8 @@ class GrpcDesktopReferenceClientTest {
             every { skills.delete("skill", 5) } returns SkillDeleteResult.Deleted("skill", "Title", 5)
             every { licenses.documents() } returns listOf(license)
 
-            VisualAgentGrpcServer(
-                sessionService = VisualAgentGrpcSessionService(mockk()),
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
                 inProcessName = UUID.randomUUID().toString(),
                 desktopServices =
                     listOf(

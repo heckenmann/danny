@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.conversation
+package de.heckenmann.danny.ui.conversation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,20 +24,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import de.heckenmann.visualagent.protocol.ActivityPort
-import de.heckenmann.visualagent.protocol.CancellationToken
-import de.heckenmann.visualagent.protocol.ClientImagePort
-import de.heckenmann.visualagent.protocol.ConversationInputPlacement
-import de.heckenmann.visualagent.protocol.ConversationPort
-import de.heckenmann.visualagent.protocol.ConversationSuggestionPort
-import de.heckenmann.visualagent.protocol.SettingsPort
-import de.heckenmann.visualagent.protocol.TodoPort
-import de.heckenmann.visualagent.ui.conversation.input.*
-import de.heckenmann.visualagent.ui.conversation.live.ConversationPanelProviders
-import de.heckenmann.visualagent.ui.conversation.queue.*
-import de.heckenmann.visualagent.ui.conversation.suggestions.*
-import de.heckenmann.visualagent.ui.modal.ComposeModalRequester
-import de.heckenmann.visualagent.ui.status.InFlightStateHolder
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.CancellationToken
+import de.heckenmann.danny.protocol.ClientImagePort
+import de.heckenmann.danny.protocol.ConversationInputPlacement
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.ui.conversation.input.*
+import de.heckenmann.danny.ui.conversation.live.ConversationPanelProviders
+import de.heckenmann.danny.ui.conversation.queue.*
+import de.heckenmann.danny.ui.conversation.suggestions.*
+import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.status.InFlightStateHolder
 import kotlinx.coroutines.sync.Mutex
 
 internal typealias ConversationScrollStateObserver = (ConversationUiState, LazyListState) -> Unit

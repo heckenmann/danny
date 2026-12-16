@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.application
+package de.heckenmann.danny.ui.application
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -6,10 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import de.heckenmann.visualagent.protocol.ProviderModel
-import de.heckenmann.visualagent.protocol.ProviderPort
-import de.heckenmann.visualagent.ui.status.ModelCapabilityWarnings
-import de.heckenmann.visualagent.ui.status.modelCapabilityWarnings
+import de.heckenmann.danny.protocol.ProviderModel
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.ui.status.ModelCapabilityWarnings
+import de.heckenmann.danny.ui.status.modelCapabilityWarnings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

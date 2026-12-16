@@ -1,10 +1,10 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.LLMProvider
-import de.heckenmann.visualagent.agent.provider.ProviderCatalogService
-import de.heckenmann.visualagent.agent.provider.ProviderErrorMessages
-import de.heckenmann.visualagent.agent.tools.api.ServerProviderDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerProviderDiagnosticsPort
+import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.provider.ProviderCatalogService
+import de.heckenmann.danny.agent.provider.ProviderErrorMessages
+import de.heckenmann.danny.agent.tools.api.ServerProviderDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerProviderDiagnosticsPort
 import org.springframework.context.annotation.Lazy
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Mono

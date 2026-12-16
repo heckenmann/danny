@@ -1,6 +1,6 @@
-package de.heckenmann.visualagent.update
+package de.heckenmann.danny.update
 
-import de.heckenmann.visualagent.agent.provider.ServerTrustManagerProvider
+import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
 import org.junit.jupiter.api.Test
 import java.security.cert.X509Certificate
 import javax.net.ssl.X509TrustManager

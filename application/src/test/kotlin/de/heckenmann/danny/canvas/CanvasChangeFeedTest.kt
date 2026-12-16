@@ -1,9 +1,9 @@
-package de.heckenmann.visualagent.canvas
+package de.heckenmann.danny.canvas
 
-import de.heckenmann.visualagent.protocol.CanvasBatchEdit
-import de.heckenmann.visualagent.protocol.CanvasBatchOperation
-import de.heckenmann.visualagent.protocol.CanvasChangeActor
-import de.heckenmann.visualagent.protocol.CanvasEdit
+import de.heckenmann.danny.protocol.CanvasBatchEdit
+import de.heckenmann.danny.protocol.CanvasBatchOperation
+import de.heckenmann.danny.protocol.CanvasChangeActor
+import de.heckenmann.danny.protocol.CanvasEdit
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

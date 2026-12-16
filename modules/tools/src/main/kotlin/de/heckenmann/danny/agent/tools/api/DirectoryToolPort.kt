@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.tools.api
+package de.heckenmann.danny.agent.tools.api
 
 /** Model-safe projection of a persisted directory grant. */
 data class ToolDirectoryGrant(

@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.ui.modal
+package de.heckenmann.danny.ui.modal
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size

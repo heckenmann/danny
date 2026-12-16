@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent
+package de.heckenmann.danny.agent
 
 /**
  * Immutable todo summary snapshot sourced from the database.

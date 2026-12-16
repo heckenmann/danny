@@ -1,10 +1,11 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnostic
-import de.heckenmann.visualagent.agent.tools.api.ServerDatabaseDiagnosticsPort
-import de.heckenmann.visualagent.agent.tools.api.ToolDefinition
-import de.heckenmann.visualagent.agent.tools.api.ToolId
-import de.heckenmann.visualagent.agent.tools.api.ToolResult
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnostic
+import de.heckenmann.danny.agent.tools.api.ServerDatabaseDiagnosticsPort
+import de.heckenmann.danny.agent.tools.api.ToolDefinition
+import de.heckenmann.danny.agent.tools.api.ToolId
+import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import reactor.core.publisher.Mono
@@ -13,13 +14,13 @@ import reactor.core.publisher.Mono
 @AgentTool
 class DiagnosticsDatabaseTool(
     private val diagnostics: ServerDatabaseDiagnosticsPort,
-) : VisualAgentTool {
+) : DannyTool {
     override val definition =
         ToolDefinition(
             id = TOOL_ID,
             name = TOOL_ID.toFunctionName(),
             description =
-                "Inspect the Visual Agent server database connection and schema migration status. " +
+                "Inspect the $APP_NAME server database connection and schema migration status. " +
                     "This read-only diagnostic never queries application records or returns database paths, credentials, or SQL. Input: {}.",
             input = emptyClosedToolInput,
         )
@@ -56,7 +57,7 @@ class DiagnosticsDatabaseTool(
             }
         val data =
             buildJsonObject {
-                put("hostScope", "visual-agent-server")
+                put("hostScope", "danny-server")
                 put("databaseEngine", "H2")
                 put("status", status)
                 put("reachable", snapshot.reachable)

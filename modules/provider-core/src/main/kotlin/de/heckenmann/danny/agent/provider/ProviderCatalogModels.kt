@@ -1,4 +1,4 @@
-package de.heckenmann.visualagent.agent.provider
+package de.heckenmann.danny.agent.provider
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient

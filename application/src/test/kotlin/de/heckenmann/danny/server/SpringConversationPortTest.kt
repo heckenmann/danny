@@ -1,20 +1,20 @@
-package de.heckenmann.visualagent.server
+package de.heckenmann.danny.server
 
-import de.heckenmann.visualagent.agent.AgentManager
-import de.heckenmann.visualagent.agent.Message
-import de.heckenmann.visualagent.agent.ProviderTurnResponse
-import de.heckenmann.visualagent.agent.clearTodos
-import de.heckenmann.visualagent.agent.conversation.ConversationHistoryPage
-import de.heckenmann.visualagent.agent.conversation.ResponseTelemetryMetadata
-import de.heckenmann.visualagent.agent.conversation.WelcomeResult
-import de.heckenmann.visualagent.config.AppConfigBean
-import de.heckenmann.visualagent.protocol.CancellationTokenImpl
-import de.heckenmann.visualagent.protocol.ConversationImageResolution
-import de.heckenmann.visualagent.protocol.ConversationInputPlacement
-import de.heckenmann.visualagent.protocol.ConversationPreferences
-import de.heckenmann.visualagent.protocol.ConversationStreamRequest
-import de.heckenmann.visualagent.protocol.ConversationStreamUpdate
-import de.heckenmann.visualagent.protocol.MAX_CONVERSATION_TEXT_BYTES
+import de.heckenmann.danny.agent.AgentManager
+import de.heckenmann.danny.agent.Message
+import de.heckenmann.danny.agent.ProviderTurnResponse
+import de.heckenmann.danny.agent.clearTodos
+import de.heckenmann.danny.agent.conversation.ConversationHistoryPage
+import de.heckenmann.danny.agent.conversation.ResponseTelemetryMetadata
+import de.heckenmann.danny.agent.conversation.WelcomeResult
+import de.heckenmann.danny.config.AppConfigBean
+import de.heckenmann.danny.protocol.CancellationTokenImpl
+import de.heckenmann.danny.protocol.ConversationImageResolution
+import de.heckenmann.danny.protocol.ConversationInputPlacement
+import de.heckenmann.danny.protocol.ConversationPreferences
+import de.heckenmann.danny.protocol.ConversationStreamRequest
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
+import de.heckenmann.danny.protocol.MAX_CONVERSATION_TEXT_BYTES
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -207,7 +207,7 @@ class SpringConversationPortTest {
     @Test
     fun `conversation preferences are mapped without exposing application enums`() {
         val config = AppConfigBean()
-        config.conversationInputPlacement = de.heckenmann.visualagent.config.ConversationInputPlacement.FIXED
+        config.conversationInputPlacement = de.heckenmann.danny.config.ConversationInputPlacement.FIXED
         config.queueFlushMode = "ALL"
         val configPort = SpringConversationPort(manager, config, mediaResolver, mockk())
 
@@ -221,7 +221,7 @@ class SpringConversationPortTest {
             ),
         )
         assertEquals(
-            de.heckenmann.visualagent.config.ConversationInputPlacement.CONVERSATION_MESSAGE,
+            de.heckenmann.danny.config.ConversationInputPlacement.CONVERSATION_MESSAGE,
             config.conversationInputPlacement,
         )
         assertEquals("ONE_BY_ONE", config.queueFlushMode)
@@ -264,7 +264,7 @@ class SpringConversationPortTest {
             every { manager.clearTodos() } throws IllegalStateException("Deletion failed")
             var cleared = false
 
-            assertFailsWith<de.heckenmann.visualagent.protocol.ProtocolOperationException> {
+            assertFailsWith<de.heckenmann.danny.protocol.ProtocolOperationException> {
                 port.clearAndCreateWelcome { cleared = true }
             }
             assertEquals(false, cleared)

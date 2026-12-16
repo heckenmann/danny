@@ -1,5 +1,6 @@
-package de.heckenmann.visualagent.agent.tools
+package de.heckenmann.danny.agent.tools
 
+import de.heckenmann.danny.branding.APP_NAME
 import org.springframework.stereotype.Component
 import java.lang.management.ManagementFactory
 import java.util.Locale
@@ -84,7 +85,7 @@ class JvmRuntimeDiagnosticsProvider : RuntimeDiagnosticsProvider {
 /** Formats a concise runtime snapshot without exposing environment variables or system properties wholesale. */
 fun RuntimeDiagnosticSnapshot.toContextText(): String =
     buildString {
-        appendLine("Visual Agent server JVM runtime (a separate desktop client's JVM is not included):")
+        appendLine("$APP_NAME server JVM runtime (a separate desktop client's JVM is not included):")
         appendLine("  OS: $osName $osVersion ($architecture)")
         appendLine("  Available processors: $availableProcessors")
         appendLine("  Java: $javaVersion; $jvmVendor; $vmName")
