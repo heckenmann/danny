@@ -5,24 +5,33 @@ import kotlinx.serialization.Serializable
 /** Opaque registration emitted by the filesystem-owning desktop client. */
 @Serializable
 data class ClientDirectoryCapabilityRegistration(
+    /** Grant identifier associated with the registered local root. */
     val grantId: String,
+    /** Identifier of the desktop client that owns the filesystem access. */
     val clientId: String,
+    /** Opaque handle for the registered access, not a filesystem path. */
     val capabilityId: String,
 )
 
 /** Safe metadata for one file or directory owned by a connected client. */
 @Serializable
 data class ClientDirectoryEntry(
+    /** Entry path relative to the granted client directory. */
     val path: String,
+    /** Whether this entry is a directory rather than a file. */
     val directory: Boolean,
+    /** Byte size when the client reports one for the entry. */
     val sizeBytes: Long?,
 )
 
 /** One bounded text-search match returned by a connected client. */
 @Serializable
 data class ClientDirectoryMatch(
+    /** Matched file path relative to the granted client directory. */
     val path: String,
+    /** Line number of the match in the file. */
     val line: Int,
+    /** Bounded excerpt of text around the match. */
     val snippet: String,
 )
 
