@@ -73,47 +73,6 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
-      - name: Compare original and shared JaCoCo inputs on this draft
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/issue-710-coverage-inputs' && github.event.pull_request.head.repo.full_name == github.repository }}
-        shell: bash
-        run: |
-          # Verify report equivalence and the existing coverage gate using the already-run tests.
-          set -euo pipefail
-          temp_dir="$(mktemp -d)"
-          trap 'rm -rf -- "$temp_dir"' EXIT
-          ./gradlew :jacocoBaselineProbeReport --no-daemon --max-workers=2
-          test -s build/reports/jacoco/test/html/index.html
-          normalize_report() {
-            sed -E 's/<report name="[^"]*">/<report>/; s/<sessioninfo[^>]*\/>//g' "$1"
-          }
-          normalize_report build/reports/jacoco/baseline-probe.xml > "$temp_dir/baseline.xml"
-          normalize_report build/reports/jacoco/test/jacocoTestReport.xml > "$temp_dir/candidate.xml"
-          cmp "$temp_dir/baseline.xml" "$temp_dir/candidate.xml"
-          echo "Identical JaCoCo results; aggregate LINE:"
-          grep -oE '<counter type="LINE" missed="[0-9]+" covered="[0-9]+"/>' "$temp_dir/candidate.xml" | tail -1
-          ./gradlew :check --dry-run --no-daemon --max-workers=2 > "$temp_dir/graph"
-          grep -Fx ':jacocoTestCoverageVerification SKIPPED' "$temp_dir/graph"
-          test "$(grep -Ec '^:[^:]+:test SKIPPED$' "$temp_dir/graph")" = 17
-          test "$(grep -E '^:[^:]+:test SKIPPED$' "$temp_dir/graph" | sort -u | wc -l)" = 17
-          echo "All 17 module test tasks appear once in the root check graph."
-          test -s modules/quality-rules/build/jacoco/test.exec
-          cat > "$temp_dir/low-coverage.gradle" <<'GROOVY'
-          gradle.taskGraph.whenReady {
-              def root = gradle.rootProject
-              def gate = root.tasks.findByName('jacocoTestCoverageVerification')
-              def execData = root.file('modules/quality-rules/build/jacoco/test.exec')
-              if (gate != null && execData.isFile()) {
-                  gate.executionData.setFrom(execData)
-              }
-          }
-          GROOVY
-          if ./gradlew :jacocoTestCoverageVerification -x :test -I "$temp_dir/low-coverage.gradle" --no-configuration-cache --no-daemon --max-workers=2 > "$temp_dir/low-coverage.log" 2>&1; then
-            cat "$temp_dir/low-coverage.log"; echo "Expected the existing gate to reject partial coverage."; exit 1
-          fi
-          cat "$temp_dir/low-coverage.log"
-          grep -F "Execution failed for task ':jacocoTestCoverageVerification'" "$temp_dir/low-coverage.log"
-          grep -E 'lines covered ratio is .*expected minimum is 0\.80' "$temp_dir/low-coverage.log"
-
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
         uses: actions/upload-artifact@v7

@@ -514,32 +514,6 @@ gradle.projectsEvaluated {
             html.required.set(true)
         }
     }
-    tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoBaselineProbeReport") {
-        executionData(moduleTestExecutionData)
-        classDirectories.setFrom(
-            files(
-                moduleMainSourceSets.map { sourceSet ->
-                    sourceSet.output.classesDirs.map { classesDir ->
-                        fileTree(classesDir) {
-                            // Protobuf generates transport implementation classes; coverage belongs
-                            // to the handwritten protocol adapters, not generated builders/accessors.
-                            exclude("de/heckenmann/danny/protocol/v1/**")
-                            // Branding constants are compiled into standalone modules from one source file.
-                            exclude("de/heckenmann/danny/branding/ProductNameKt.class")
-                            // Remote transfer adapters require live HTTP/FTP/SSH endpoints; their
-                            // bounded service orchestration and validation are covered by unit tests.
-                            exclude("de/heckenmann/danny/workspace/WorkspaceDownloadTransport*")
-                            exclude("de/heckenmann/danny/workspace/WorkspaceScpTransport*")
-                        }
-                    }
-                },
-            ),
-        )
-        reports {
-            xml.required.set(true)
-            xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/baseline-probe.xml"))
-        }
-    }
     tasks.jacocoTestCoverageVerification {
         dependsOn(tasks.test)
         executionData(moduleTestExecutionData)
