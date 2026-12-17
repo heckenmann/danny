@@ -118,7 +118,9 @@ data class TodoProgressUpdate(
     val todoId: String,
     val delta: String = "",
     val completed: Boolean = false,
+    /** Identifier of the attempt that emitted this delta, when provided. */
     val executionId: String? = null,
+    /** Identifier of the Expert producing the streamed response, when provided. */
     val agentId: String? = null,
     val reviewing: Boolean = false,
 )
