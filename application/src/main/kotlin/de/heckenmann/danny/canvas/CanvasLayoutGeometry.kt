@@ -16,12 +16,16 @@ internal data class CanvasGeometryBounds(
 ) {
     /** Horizontal span in canvas coordinate units. */
     val width get() = right - left
+
     /** Vertical span in canvas coordinate units. */
     val height get() = bottom - top
+
     /** Area with negative spans treated as zero. */
     val area get() = width.coerceAtLeast(0.0) * height.coerceAtLeast(0.0)
+
     /** Horizontal coordinate halfway between the left and right edges. */
     val centerX get() = (left + right) / 2.0
+
     /** Vertical coordinate halfway between the top and bottom edges. */
     val centerY get() = (top + bottom) / 2.0
 
