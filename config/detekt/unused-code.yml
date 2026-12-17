@@ -1,4 +1,4 @@
-# Enforce unused private declarations in handwritten production Kotlin.
+# Type-resolved policies for handwritten production Kotlin.
 config:
   validation: true
   warningsAsErrors: true
