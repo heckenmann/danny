@@ -237,22 +237,31 @@ interface CanvasOperations {
 /** Batch snapshot plus the stable IDs resolved from its declared local references. */
 @Serializable
 data class CanvasBatchResult(
+    /** Canvas state after the entire batch has been applied. */
     val snapshot: CanvasSnapshot,
+    /** Mapping from caller-chosen batch aliases to committed figure IDs. */
     val resolvedLocalIds: Map<String, String>,
 )
 
 /** Optional crop in the full canvas capture's pixel coordinates. */
 data class CanvasPreviewRegion(
+    /** Left edge of the crop in full-capture pixels. */
     val x: Double,
+    /** Top edge of the crop in full-capture pixels. */
     val y: Double,
+    /** Horizontal span of the requested crop in pixels. */
     val width: Double,
+    /** Vertical span of the requested crop in pixels. */
     val height: Double,
 )
 
 /** Bounded image bytes and the exact document revision rendered for model inspection. */
 data class CanvasPreviewSnapshot(
+    /** Encoded preview and its actual rendered dimensions. */
     val image: CanvasImageSnapshot,
+    /** Exact canvas revision rendered into this preview. */
     val revision: Long,
+    /** Requested crop, or null when the full canvas was captured. */
     val region: CanvasPreviewRegion?,
 )
 
@@ -272,17 +281,26 @@ data class CanvasSnapshot(
     val gridVisible: Boolean,
     val selectedFigureIndices: Set<Int> = emptySet(),
     val figures: List<CanvasFigureSnapshot>,
+    /** Document revision used to detect stale edits and reads. */
     val revision: Long = 0,
+    /** Semantic mind maps represented by the derived canvas figures. */
     val mindMaps: List<CanvasMindMap> = emptyList(),
+    /** Whether the previous server-owned canvas state can be restored. */
     val canUndo: Boolean = false,
+    /** Whether a previously undone canvas state can be reapplied. */
     val canRedo: Boolean = false,
+    /** Pending presentation commands for the desktop view. */
     val viewRequests: List<de.heckenmann.danny.protocol.CanvasViewRequest> = emptyList(),
+    /** Identifier for the current batch of presentation state. */
     val viewGeneration: Long = 0,
+    /** Last view state reported by the desktop for this document, if any. */
     val appliedView: de.heckenmann.danny.protocol.CanvasViewState? = null,
+    /** Stable document identity used to scope revisions and change history. */
     val documentId: String =
         java.util.UUID
             .randomUUID()
             .toString(),
+    /** Latest committed change record, if one is available. */
     val latestChange: CanvasChangeRecord? = null,
 )
 
@@ -304,16 +322,27 @@ data class CanvasFigureSnapshot(
     val y: Double,
     val width: Double,
     val height: Double,
+    /** Figure-specific content such as the label of a text figure. */
     val content: String = "",
+    /** Primary color, interpreted as fill, text, or stroke according to the figure type. */
     val color: String = "",
+    /** Thickness of the stroke in canvas units. */
     val strokeWidth: Double = 1.0,
+    /** Ordered canvas coordinates defining a freehand stroke. */
     val points: List<CanvasPoint> = emptyList(),
+    /** Optional outline color, separate from the figure's primary color. */
     val strokeColor: String? = null,
+    /** Rotation angle in degrees. */
     val rotation: Double = 0.0,
+    /** Optional bend point between an arrow's endpoints. */
     val bend: CanvasPoint? = null,
+    /** Identity of the semantic mind map that owns this figure, if any. */
     val mindMapId: String? = null,
+    /** Semantic node ID for a mind-map figure that represents a node. */
     val mindMapNodeId: String? = null,
+    /** Role of this figure within its owning semantic mind map. */
     val mindMapRole: String? = null,
+    /** Stable figure identity independent of its position in draw order. */
     val id: String =
         java.util.UUID
             .randomUUID()

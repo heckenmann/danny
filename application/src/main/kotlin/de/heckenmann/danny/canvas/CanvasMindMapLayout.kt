@@ -4,9 +4,13 @@ import de.heckenmann.danny.model.CanvasMindMap
 import de.heckenmann.danny.model.CanvasMindMapNode
 
 internal data class CanvasMindMapNodeBounds(
+    /** Left edge of the positioned node in mind-map coordinates. */
     val x: Double,
+    /** Top edge of the positioned node in mind-map coordinates. */
     val y: Double,
+    /** Horizontal size used to place the node relative to its parent. */
     val width: Double,
+    /** Vertical size used to center the node in its allotted subtree space. */
     val height: Double,
 )
 

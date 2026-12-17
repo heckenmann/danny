@@ -72,9 +72,12 @@ private fun InMemoryCanvasService.requireSelectionOperationFields(operation: Can
 }
 
 private data class CanvasSelectionUnit(
+    /** Selected figures that move together as a group or a single figure. */
     val figures: List<CanvasFigureSnapshot>,
+    /** Union of the member bounds used for alignment and distribution. */
     val bounds: CanvasGeometryBounds,
 ) {
+    /** Lowest member draw index, used to pick an anchor or break ordering ties. */
     val firstIndex get() = figures.minOf(CanvasFigureSnapshot::index)
 }
 

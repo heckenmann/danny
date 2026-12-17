@@ -94,13 +94,21 @@ internal object CanvasTextRasterizer {
 
 @Serializable
 internal data class CanvasTextLayoutMeasurement(
+    /** Requested layout width, or the paragraph's intrinsic width if unbounded by the caller. */
     val width: Double,
+    /** Height of the measured paragraph after wrapping. */
     val height: Double,
+    /** Width of the widest measured line after wrapping. */
     val longestLine: Double,
+    /** Distance from the paragraph top to its alphabetic baseline. */
     val baseline: Double,
+    /** Number of wrapped lines in the measured paragraph. */
     val lineCount: Int,
+    /** Whether the text exceeded the line, width, or input-length budget. */
     val overflow: Boolean,
+    /** Whether the input was shortened before shaping to stay within the character limit. */
     val truncated: Boolean,
 ) {
+    /** Legacy accessor for the complete overflow flag, including width and input truncation. */
     val exceedsMaxLines: Boolean get() = overflow
 }
