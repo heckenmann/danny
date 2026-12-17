@@ -73,6 +73,79 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
+      - name: Probe production annotation policy on this draft
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/issue-708-detekt-suppress' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          # Check Detekt on temporary Kotlin fixtures without changing production sources.
+          set -euo pipefail
+          fixture_dir="$(mktemp -d application/src/main/kotlin/danny-suppress-probe.XXXXXX)"
+          log="$(mktemp)"
+          trap 'rm -rf -- "$fixture_dir"; rm -f -- "$log"' EXIT
+          cat > "$fixture_dir/DirectProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @Suppress("unused")
+          class DirectProbe
+          KOTLIN
+          cat > "$fixture_dir/QualifiedProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @kotlin.Suppress("unused")
+          class QualifiedProbe
+          KOTLIN
+          cat > "$fixture_dir/AliasedProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          import kotlin.Suppress as Quiet
+          @Quiet("unused")
+          class AliasedProbe
+          KOTLIN
+          cat > "$fixture_dir/UseSiteProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          class UseSiteProbe(@get:Suppress("unused") val value: Int)
+          KOTLIN
+          cat > "$fixture_dir/FileLevelProbe.kt" <<'KOTLIN'
+          @file:Suppress("unused")
+          package de.heckenmann.danny.qualityprobe
+          class FileLevelProbe
+          KOTLIN
+          cat > "$fixture_dir/SelfProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @Suppress("ForbiddenAnnotation")
+          class SelfProbe
+          KOTLIN
+          cat > "$fixture_dir/SelfAliasProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          import kotlin.Suppress as Quiet
+          @Quiet("ForbiddenAnnotation")
+          class SelfAliasProbe
+          KOTLIN
+          cat > "$fixture_dir/SelfFileProbe.kt" <<'KOTLIN'
+          @file:Suppress("ForbiddenAnnotation")
+          package de.heckenmann.danny.qualityprobe
+          class SelfFileProbe
+          KOTLIN
+          cat > "$fixture_dir/LookalikeProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe.lookalike
+          annotation class Suppress(val value: String)
+          // @kotlin.Suppress("unused")
+          @Suppress("unrelated")
+          class LookalikeProbe(val source: String = "@Suppress(\"unused\")")
+          KOTLIN
+          if ./gradlew :application:detektMain --no-daemon --max-workers=2 > "$log" 2>&1; then
+            cat "$log"; echo "Expected Detekt to reject the fixtures."; exit 1
+          fi
+          cat "$log"
+          for fixture in Direct Qualified Aliased UseSite FileLevel; do
+            grep -E "/${fixture}Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenAnnotation\]" "$log"
+          done
+          if grep -E "/LookalikeProbe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenAnnotation\]" "$log"; then
+            echo "Detekt reported an unrelated annotation or textual lookalike."; exit 1
+          fi
+          for fixture in Self SelfAlias SelfFile; do
+            if ! grep -E "/${fixture}Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenAnnotation\]" "$log"; then
+              echo "Self-suppression probe not reported: $fixture"
+            fi
+          done
+
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
         uses: actions/upload-artifact@v7
