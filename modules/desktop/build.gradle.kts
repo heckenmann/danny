@@ -1090,9 +1090,19 @@ val verifyNativeDistributionLauncher =
                     else -> distributionDirectory.resolve("$appName/lib/app/resources")
                 }
             val expectedModules =
-                project.file("packaging/runtime-modules.txt").readLines().filter(String::isNotBlank).toSet()
+                project
+                    .file("packaging/runtime-modules.txt")
+                    .readLines()
+                    .filter(String::isNotBlank)
+                    .toSet()
             val provenance =
-                verifyPackagedRuntimeLegalMaterials(resources, runtimeHome, desktopJavaHome, rootProject.file("LICENSE"), expectedModules)
+                verifyPackagedRuntimeLegalMaterials(
+                    resources,
+                    runtimeHome,
+                    desktopJavaHome,
+                    rootProject.file("LICENSE"),
+                    expectedModules,
+                )
             verifyNativeProjectLegalMaterials(resources, rootProject.projectDir)
             layout.buildDirectory.file("reports/dependency-license/runtime-provenance.properties").get().asFile.apply {
                 parentFile.mkdirs()
