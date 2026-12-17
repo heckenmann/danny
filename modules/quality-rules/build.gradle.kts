@@ -15,6 +15,7 @@ repositories {
 
 dependencies {
     compileOnly(libs.detekt.api)
+    compileOnly(libs.detekt.rules.style)
     testImplementation(libs.detekt.test)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit.jupiter)

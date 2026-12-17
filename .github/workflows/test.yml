@@ -130,21 +130,31 @@ jobs:
           @Suppress("unrelated")
           class LookalikeProbe(val source: String = "@Suppress(\"unused\")")
           KOTLIN
+          cat > "$fixture_dir/GlobalProbe.kt" <<'KOTLIN'
+          @file:Suppress("ALL")
+          package de.heckenmann.danny.qualityprobe
+          class GlobalProbe
+          KOTLIN
+          cat > "$fixture_dir/NamespaceProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @Suppress("detekt.danny.ForbiddenSuppress", "danny")
+          class NamespaceProbe
+          KOTLIN
+          cat > "$fixture_dir/JavaProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @java.lang.SuppressWarnings("ALL")
+          class JavaProbe
+          KOTLIN
           if ./gradlew :application:detektMain --no-daemon --max-workers=2 > "$log" 2>&1; then
             cat "$log"; echo "Expected Detekt to reject the fixtures."; exit 1
           fi
           cat "$log"
-          for fixture in Direct Qualified Aliased UseSite FileLevel; do
-            grep -E "/${fixture}Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenAnnotation\]" "$log"
+          for fixture in Direct Qualified Aliased UseSite FileLevel Self SelfAlias SelfFile Global Namespace; do
+            grep -E "/${fixture}Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenSuppress\]" "$log"
           done
-          if grep -E "/LookalikeProbe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenAnnotation\]" "$log"; then
+          if grep -E "/(Lookalike|Java)Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenSuppress\]" "$log"; then
             echo "Detekt reported an unrelated annotation or textual lookalike."; exit 1
           fi
-          for fixture in Self SelfAlias SelfFile; do
-            if ! grep -E "/${fixture}Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenAnnotation\]" "$log"; then
-              echo "Self-suppression probe not reported: $fixture"
-            fi
-          done
 
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}

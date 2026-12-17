@@ -392,6 +392,7 @@ subprojects {
     pluginManager.apply("danny.test-conventions")
     pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
         pluginManager.apply("dev.detekt")
+        dependencies.add("detektPlugins", rootProject.project(":quality-rules"))
         extensions.configure<DetektExtension> {
             toolVersion = rootProject.libs.versions.detekt.get()
             config.setFrom(unusedCodeDetektConfig)
