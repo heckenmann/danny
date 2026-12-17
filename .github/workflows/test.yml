@@ -92,9 +92,10 @@ jobs:
           echo "Identical JaCoCo results; aggregate LINE:"
           grep -oE '<counter type="LINE" missed="[0-9]+" covered="[0-9]+"/>' "$temp_dir/candidate.xml" | tail -1
           ./gradlew :check --dry-run --no-daemon --max-workers=2 > "$temp_dir/graph"
-          grep -F ':jacocoTestCoverageVerification SKIPPED' "$temp_dir/graph"
+          grep -Fx ':jacocoTestCoverageVerification SKIPPED' "$temp_dir/graph"
           test "$(grep -Ec '^:[^:]+:test SKIPPED$' "$temp_dir/graph")" = 17
           test "$(grep -E '^:[^:]+:test SKIPPED$' "$temp_dir/graph" | sort -u | wc -l)" = 17
+          echo "All 17 module test tasks appear once in the root check graph."
           test -s modules/quality-rules/build/jacoco/test.exec
           cat > "$temp_dir/low-coverage.gradle" <<'GROOVY'
           gradle.taskGraph.whenReady {
@@ -107,6 +108,7 @@ jobs:
           if ./gradlew :jacocoTestCoverageVerification -x :test -I "$temp_dir/low-coverage.gradle" --no-configuration-cache --no-daemon --max-workers=2 > "$temp_dir/low-coverage.log" 2>&1; then
             cat "$temp_dir/low-coverage.log"; echo "Expected the existing gate to reject partial coverage."; exit 1
           fi
+          cat "$temp_dir/low-coverage.log"
           grep -F "Execution failed for task ':jacocoTestCoverageVerification'" "$temp_dir/low-coverage.log"
           grep -E 'lines covered ratio is .*expected minimum is 0\.80' "$temp_dir/low-coverage.log"
 
