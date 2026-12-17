@@ -6,13 +6,20 @@ import kotlin.math.sqrt
 
 /** Composes SVG transforms with the importer viewBox-to-Canvas placement. */
 internal data class SvgCoordinateMap(
+    /** Horizontal origin of the SVG viewBox, subtracted after the SVG transform. */
     private val originX: Double,
+    /** Vertical origin of the SVG viewBox, subtracted after the SVG transform. */
     private val originY: Double,
+    /** Uniform fit factor from SVG viewBox units to canvas units. */
     private val scale: Double,
+    /** Horizontal placement of the fitted viewBox on the canvas. */
     private val offsetX: Double,
+    /** Vertical placement of the fitted viewBox on the canvas. */
     private val offsetY: Double,
+    /** Accumulated SVG element transform applied before viewBox placement. */
     private val transform: SvgAffine = SvgAffine.IDENTITY,
 ) {
+    /** Whether the transform preserves or swaps axes, keeping axis-aligned shapes axis-aligned. */
     val isAxisAligned: Boolean
         get() = transform.b == 0.0 && transform.c == 0.0 || transform.a == 0.0 && transform.d == 0.0
 
@@ -47,19 +54,29 @@ internal data class SvgCoordinateMap(
 }
 
 internal data class SvgBounds(
+    /** Left edge of the enclosing rectangle in canvas coordinates. */
     val x: Double,
+    /** Top edge of the enclosing rectangle in canvas coordinates. */
     val y: Double,
+    /** Horizontal distance between the transformed corner extremes. */
     val width: Double,
+    /** Vertical distance between the transformed corner extremes. */
     val height: Double,
 )
 
 /** Bounded affine subset: translate, scale, rotate, and matrix. */
 internal data class SvgAffine(
+    /** Contribution of the source X coordinate to the mapped X coordinate. */
     val a: Double,
+    /** Contribution of the source X coordinate to the mapped Y coordinate. */
     val b: Double,
+    /** Contribution of the source Y coordinate to the mapped X coordinate. */
     val c: Double,
+    /** Contribution of the source Y coordinate to the mapped Y coordinate. */
     val d: Double,
+    /** Horizontal translation in SVG coordinate units. */
     val e: Double,
+    /** Vertical translation in SVG coordinate units. */
     val f: Double,
 ) {
     fun map(

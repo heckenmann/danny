@@ -115,6 +115,8 @@ class SvgImportService {
 
 /** Converted Canvas figures and reduced-fidelity warnings from one SVG import. */
 data class SvgImportResult(
+    /** Editable figures in SVG traversal order, with unsupported content omitted. */
     val figures: List<CanvasFigureSnapshot>,
+    /** Distinct conversion warnings in the order they were first encountered. */
     val warnings: List<String>,
 )
