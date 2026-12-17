@@ -10,7 +10,8 @@ import org.jetbrains.kotlin.psi.KtFile
 /** Uses Detekt's typed annotation rule without allowing it to suppress itself. */
 internal class ForbiddenProductionSuppression(
     config: Config,
-) : Rule(config, "Production suppressions are forbidden."), RequiresAnalysisApi {
+) : Rule(config, "Production suppressions are forbidden."),
+    RequiresAnalysisApi {
     // Detekt reserves this rule name for rules that cannot be suppressed by source annotations.
     override val ruleName = RuleName("ForbiddenSuppress")
 
