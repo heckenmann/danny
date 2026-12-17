@@ -57,7 +57,9 @@ data class Todo(
     val dueDate: Instant? = null,
     var terminalDetail: String? = null,
     val decompositionDepth: Int = 0,
+    /** Structured requirements for verifying the task result, when configured. */
     val contract: TaskContract? = null,
+    /** Verified attempt result accepted as the to-do outcome. */
     val acceptedResult: TaskAttemptResult? = null,
 )
 
@@ -71,17 +73,25 @@ internal sealed interface TodoAssignmentChange {
 
     /** Assign the todo to the supplied agent. */
     data class Set(
+        /** Identifier of the Expert to assign. */
         val agentId: String,
     ) : TodoAssignmentChange
 }
 
 /** Complete todo mutation applied and persisted as one database operation. */
 internal data class TodoUpdateCommand(
+    /** Identifier of the to-do being changed. */
     val id: String,
+    /** Replacement description, or null to leave it unchanged. */
     val description: String? = null,
+    /** Requested assignment change, independent of status changes. */
     val assignment: TodoAssignmentChange = TodoAssignmentChange.Unchanged,
+    /** Requested status transition, or null to retain the current status. */
     val status: TodoStatus? = null,
+    /** Detail associated with the requested terminal transition. */
     val terminalDetail: String? = null,
+    /** Replacement contract, or null to clear it when replacement is requested. */
     val contract: TaskContract? = null,
+    /** Whether this command replaces or clears the current contract. */
     val replaceContract: Boolean = false,
 )

@@ -20,8 +20,11 @@ import reactor.core.publisher.Mono
 /** Independent review protocol; deterministic observations cannot be overwritten by the model. */
 @Serializable
 private data class ContractJudgment(
+    /** Reviewer's proposed approval or retry decision. */
     val verdict: WorkerReviewVerdict,
+    /** Reviewer feedback accompanying the decision. */
     val feedback: String,
+    /** Reviewer observations for the contract's manual criteria. */
     val criteria: List<TaskObservation>,
 )
 
