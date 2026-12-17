@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Danny — F2 Facette (16 and 24 px)</title>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#141218" />
+  <path fill="#D0BCFF" fill-rule="evenodd"
+        d="M64 224 C98 142 246 68 353 113 S447 278 362 342
+           S175 411 116 375 Q98 395 88 416 C83 350 108 229 144 165 Q97 182 64 224 Z
+           M134 289 C208 408 360 307 384 220 C352 116 206 106 134 289 Z" />
+  <path fill="#D0BCFF" d="M240 176 Q259 228 320 244 Q260 260 240 320 Q224 260 176 244 Q224 228 240 176 Z" />
+</svg>
