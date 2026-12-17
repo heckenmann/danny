@@ -11,6 +11,21 @@ The four license-inventory archives from [run 50115852108](https://github.com/he
 
 This checks the delivered images' metadata, not just the list passed to Gradle. On each target, reproduce it with `./gradlew :desktop:verifyNativeDistributionLauncher` and inspect `modules/desktop/build/reports/dependency-license/runtime-provenance.properties`. That task already checks the native launcher, packaged keytool, Java version and exact source legal materials; runtime creation also runs the copied keytool. Do not treat its success alone as proof that any module can be removed.
 
+## Published-package reference, not a controlled benchmark
+
+All six `v0.1.7` native release assets have published byte counts:
+
+| Asset | Bytes |
+| --- | ---: |
+| `visual-agent-linux-appimage.AppImage` | 298,121,720 |
+| `visual-agent-linux-deb.deb` | 279,693,464 |
+| `visual-agent-linux-rpm.rpm` | 279,845,474 |
+| `visual-agent-macos-arm64.dmg` | 309,788,895 |
+| `visual-agent-macos-x64.dmg` | 311,880,811 |
+| `visual-agent-windows.msi` | 300,860,176 |
+
+The SHA-256-verified Linux DEB contained an extracted application tree of **447,455,656 apparent bytes** and a bundled runtime tree of **100,215,151 apparent bytes** (GNU `du --apparent-size -sb`). Its runtime metadata matched the 26-module inventory above; retained source metadata identified Azul `27.0.1.0.3+1`. Its bundled `keytool -list -cacerts -storepass changeit` returned a readable trust store with 106 entries. This was an extracted-package check, not an installed-package smoke test or an application startup measurement.
+
 ## Validation to complete
 
 1. Run `jdeps` from the exact packaged JDK on the application's code and resolved runtime dependencies. Compare static results with startup, JNI, fonts and UI, service loading/reflective Spring paths, JS or other script tool selection, database providers, TLS/security and keytool. Map every explicit root to evidence. Keep unproven modules, including `java.compiler`, `jdk.jartool` and `jdk.jfr`, unless a controlled feature test justifies removal.
