@@ -100,9 +100,11 @@ jobs:
           cat > "$temp_dir/low-coverage.gradle" <<'GROOVY'
           gradle.taskGraph.whenReady {
               def root = gradle.rootProject
-              root.tasks.named('jacocoTestCoverageVerification').get().executionData.setFrom(
-                  root.file('modules/quality-rules/build/jacoco/test.exec')
-              )
+              def gate = root.tasks.findByName('jacocoTestCoverageVerification')
+              def execData = root.file('modules/quality-rules/build/jacoco/test.exec')
+              if (gate != null && execData.isFile()) {
+                  gate.executionData.setFrom(execData)
+              }
           }
           GROOVY
           if ./gradlew :jacocoTestCoverageVerification -x :test -I "$temp_dir/low-coverage.gradle" --no-configuration-cache --no-daemon --max-workers=2 > "$temp_dir/low-coverage.log" 2>&1; then
