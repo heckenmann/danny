@@ -14,12 +14,15 @@ import java.util.concurrent.atomic.AtomicLong
 sealed interface DesktopServerEndpoint {
     /** Local, same-JVM transport that does not expose a TCP listener. */
     data class LocalInProcess(
+        /** Name used to pair the in-process client channel with its server. */
         val name: String,
     ) : DesktopServerEndpoint
 
     /** Parsed legacy bookmark value; never opens a connection. */
     data class RemoteTls(
+        /** Host parsed from the retained legacy TLS address. */
         val host: String,
+        /** Port parsed from the retained legacy TLS address. */
         val port: Int,
     ) : DesktopServerEndpoint
 }

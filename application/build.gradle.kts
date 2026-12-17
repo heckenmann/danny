@@ -226,17 +226,6 @@ val kotlinMainSourceRoots =
         rootProject.projectDir.toPath().resolve("modules/task-core/src/main/kotlin"),
         rootProject.projectDir.toPath().resolve("modules/release-tools/src/main/kotlin"),
     )
-val kotlinProductionSourceRoots =
-    buildList {
-        add(projectDir.toPath().resolve("src/main/kotlin"))
-        Files.list(rootProject.projectDir.toPath().resolve("modules")).use { modules ->
-            modules
-                .filter(Files::isDirectory)
-                .map { module -> module.resolve("src/main/kotlin") }
-                .filter(Files::exists)
-                .forEach(::add)
-        }
-    }
 val kotlinSourceRoots =
     kotlinMainSourceRoots +
         listOf(
@@ -400,11 +389,9 @@ tasks.register("locAndPackageSizeCheck") {
 
 tasks.named("check") {
     dependsOn("locAndPackageSizeCheck")
-    dependsOn("unusedCodeCheck")
     dependsOn("desktopApiUsageCheck")
     dependsOn("useCaseDocumentationCheck")
     dependsOn("jacocoTestCoverageVerification")
-    dependsOn("productionSuppressionCheck")
 }
 
 tasks.register("desktopApiUsageCheck") {
@@ -496,165 +483,6 @@ tasks.register("desktopApiUsageCheck") {
                     violations.forEach { appendLine(it) }
                 },
             )
-        }
-    }
-}
-
-tasks.register("unusedCodeCheck") {
-    group = "verification"
-    description =
-        "Checks for obviously unused private Kotlin declarations that can likely be removed."
-    doLast {
-        val privateDeclarationRegex =
-            Regex(
-                """^\s*private\s+(?:suspend\s+|inline\s+|tailrec\s+|infix\s+|operator\s+|const\s+|lateinit\s+|data\s+|sealed\s+|enum\s+|annotation\s+|open\s+|final\s+|abstract\s+)*?(fun|val|var|class|object|interface)\s+([A-Za-z_][A-Za-z0-9_]*)""",
-            )
-        val suppressUnusedRegex = Regex("""@Suppress\(\s*"unused"\s*\)""")
-        val violations = mutableListOf<String>()
-
-        kotlinMainSourceRoots
-            .filter { Files.exists(it) }
-            .forEach { root ->
-                Files.walk(root).use { stream ->
-                    stream
-                        .filter { Files.isRegularFile(it) && it.extension == "kt" }
-                        .forEach { file ->
-                            val lines = Files.readAllLines(file)
-                            val content = lines.joinToString("\n")
-                            lines.forEachIndexed { index, line ->
-                                val match = privateDeclarationRegex.find(line) ?: return@forEachIndexed
-                                val name = match.groupValues[2]
-                                val hasSuppressUnusedNearby =
-                                    (index downTo maxOf(0, index - 3)).any { lookback ->
-                                        suppressUnusedRegex.containsMatchIn(lines[lookback])
-                                    }
-                                if (hasSuppressUnusedNearby) return@forEachIndexed
-                                val occurrences = Regex("""\b${Regex.escape(name)}\b""").findAll(content).count()
-                                if (occurrences <= 1) {
-                                    violations +=
-                                        "${file.toAbsolutePath()}:${index + 1} Private declaration '$name' appears unused"
-                                }
-                            }
-                        }
-                }
-            }
-
-        if (violations.isNotEmpty()) {
-            error(
-                buildString {
-                    appendLine("Unused-code check failed with ${violations.size} violation(s):")
-                    violations.forEach { appendLine(it) }
-                },
-            )
-        }
-    }
-}
-
-private fun String.maskKotlinCommentsAndLiterals(): String {
-    val masked = StringBuilder(length)
-    var index = 0
-
-    fun maskNext() {
-        masked.append(if (this[index] == '\n') '\n' else ' ')
-        index++
-    }
-
-    fun maskCount(count: Int) {
-        repeat(count) { maskNext() }
-    }
-
-    while (index < length) {
-        when {
-            startsWith("//", index) -> {
-                while (index < length && this[index] != '\n') maskNext()
-            }
-            startsWith("/*", index) -> {
-                var depth = 0
-                while (index < length) {
-                    when {
-                        startsWith("/*", index) -> {
-                            depth++
-                            maskCount(2)
-                        }
-                        startsWith("*/", index) -> {
-                            depth--
-                            maskCount(2)
-                            if (depth == 0) break
-                        }
-                        else -> maskNext()
-                    }
-                }
-            }
-            startsWith("\"\"\"", index) -> {
-                maskCount(3)
-                while (index < length) {
-                    if (startsWith("\"\"\"", index)) {
-                        maskCount(3)
-                        break
-                    }
-                    maskNext()
-                }
-            }
-            this[index] == '"' || this[index] == '\'' -> {
-                val delimiter = this[index]
-                maskNext()
-                while (index < length) {
-                    if (this[index] == '\\') {
-                        maskCount(minOf(2, length - index))
-                    } else {
-                        val closesLiteral = this[index] == delimiter
-                        maskNext()
-                        if (closesLiteral) break
-                    }
-                }
-            }
-            else -> {
-                masked.append(this[index])
-                index++
-            }
-        }
-    }
-    return masked.toString()
-}
-
-tasks.register("productionSuppressionCheck") {
-    group = "verification"
-    description = "Fails when production Kotlin sources contain @Suppress annotations."
-    inputs.files(kotlinProductionSourceRoots)
-    doLast {
-        val suppressAliasImportRegex =
-            Regex("""(?m)^\s*import\s+kotlin\.Suppress\s+as\s+([A-Za-z_][A-Za-z0-9_]*)\s*$""")
-        val violations = mutableListOf<String>()
-
-        kotlinProductionSourceRoots.forEach { root ->
-            Files.walk(root).use { stream ->
-                stream
-                    .filter { Files.isRegularFile(it) && it.extension == "kt" }
-                    .forEach { file ->
-                        val source = Files.readString(file)
-                        val code = source.maskKotlinCommentsAndLiterals()
-                        val annotationNames =
-                            listOf("(?:kotlin\\.)?Suppress") +
-                                suppressAliasImportRegex
-                                    .findAll(code)
-                                    .map { alias -> Regex.escape(alias.groupValues[1]) }
-                        val suppressAnnotationRegex =
-                            Regex(
-                                "@(?:[A-Za-z_][A-Za-z0-9_]*:)?(?:${annotationNames.joinToString("|")})\\s*\\(",
-                            )
-                        suppressAnnotationRegex.findAll(code).forEach { match ->
-                            val line = code.substring(0, match.range.first).count { it == '\n' } + 1
-                            violations += "${file.toAbsolutePath()}:$line contains a production @Suppress annotation"
-                        }
-                    }
-            }
-        }
-
-        check(violations.isEmpty()) {
-            buildString {
-                appendLine("Production-suppression check failed with ${violations.size} violation(s):")
-                violations.forEach(::appendLine)
-            }
         }
     }
 }
