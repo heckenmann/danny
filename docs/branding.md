@@ -1,15 +1,63 @@
 # Danny logo
 
-The application uses the selected **F2 Facette** mark: a closed eye with a
-stronger upper lid and a four-point star with a diagonally detached right tip.
-The artwork contains no letters, gradients, shadows, or embedded images.
+The **F2 Facette** mark combines Danny’s handwritten initial with an eye.
+The space inside the D forms the eye, with a four-point star at its center.
+
+## Origin and evolution
+
+The original [logo brief](https://github.com/heckenmann/danny/issues/476)
+called for a simple way to express visual perception and intelligent
+collaboration. [PR #478](https://github.com/heckenmann/danny/pull/478)
+introduced an almond-shaped eye with a star in place of the pupil. A diagonal
+cut separated the star’s right tip, giving the mark its distinctive facet.
+
+When the [project was renamed Danny](https://github.com/heckenmann/danny/pull/729),
+the eye provided a starting point for the new initial. A first sketch with
+a straight stem and a rounded bowl looked too much like a bullet. Tilting
+the stem and varying the width of the stroke gave the D a handwritten shape.
+The eye moved inside the letter, while the star and colors stayed familiar.
+
+Both Danny variants were drawn as SVG paths with AI assistance. The
+[asset provenance record](licensing/project-assets.md) documents the source
+artwork, revisions and file hashes.
+
+## Symbolism
+
+| Element | Intended association |
+| --- | --- |
+| Handwritten D | Danny’s initial and the personal touch of a signature |
+| Eye | Paying attention to what the user sees and understanding the task |
+| Four-point star | The moment an observation becomes an idea or insight |
+| Detached facet | An individual point of view and the possibility of seeing a problem from another angle |
+
+## Brand personality
+
+Danny should feel attentive, approachable and precise. The changing stroke
+width gives the initial the warmth of handwriting. The clean diagonal cut
+adds a small detail that rewards a closer look. Lavender suggests creativity
+and friendliness, while the dark charcoal tile gives the mark a calm setting.
+
+## Design philosophy
+
+Let the same outline do two jobs. Its outer edge defines the D and its inner
+edge defines the eye. Keep the slant, the tapered entry at the upper left
+and the short exit stroke at the base. Leave enough space around the star
+for the eye to remain visible in a single color. At small sizes, simplify
+the facet first so the letter and eye stay legible together.
 
 ## Canonical SVG
 
-The single editable source is
+The primary artwork is
 `modules/ui/src/main/resources/icons/danny.svg` with a 512 × 512 viewBox.
 The icon uses Material3 dark primary **#D0BCFF** over dark surface **#141218**.
-The same dark tile works with light/dark UI themes and OS backgrounds.
+The foreground and tile have a contrast ratio of 10.9 to 1. Keep the dark
+tile on both light and dark surfaces.
+
+For 16 and 24 px launcher icons, Gradle uses `gradle/branding/danny-small.svg`.
+This optical size gives the D a heavier stroke and joins the right tip to
+the star because the gap would be narrower than a pixel. Use the primary
+artwork from 32 px up. Preserve both 512 × 512 viewBoxes and the 16-unit
+margin around the tile.
 
 The splash and workspace header paint this bundled SVG directly using the
 Compose Desktop SVG painter, which renders at the current pixel size. The
@@ -23,7 +71,7 @@ logo. Native window and launcher icons still use the generated outputs below.
 ./gradlew verifyGeneratedBranding
 ```
 
-All application icons are automatically generated from the SVG during the normal
+All application icons are automatically generated from these SVGs during the normal
 Gradle resource-processing, packaging and verification tasks. No manual
 Inkscape, Python, Pillow or other native imaging tools are required. The
 build-only Apache Batik renderer generates PNGs on the JVM. PNGs are then packed
@@ -49,10 +97,6 @@ task explicitly depends on `generateBranding` before consuming icon content.
 The package CI job also configures `:desktop:run --dry-run` to catch startup
 task configuration failures without launching a graphical application.
 
-The README references the SVG directly. The only application icon committed
-to Git is the SVG; generated raster and native icon assets are neither checked
-in nor stored in Git LFS. The existing LFS settings remain for unrelated binary
-assets. Native installers are built on their respective CI operating systems.
-
-The small icon sizes retain the complete geometry but the detached facet is
-less legible below 32 px. No trademark clearance is implied.
+The README references the primary SVG directly. Only the two SVG sources
+are tracked in Git. Native installers are built on their respective CI
+operating systems. No trademark clearance is implied.
