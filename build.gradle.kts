@@ -302,11 +302,54 @@ val verifyGeneratedBranding =
         }
     }
 
+// Keep each import policy limited to the source trees that it already governs.
+fun registerImportPolicy(
+    taskSuffix: String,
+    policyFile: String,
+    modulePaths: List<String>,
+    sourceSets: List<String> = listOf("main"),
+    excludeFile: String? = null,
+) = tasks.register<Detekt>("detekt${taskSuffix}Imports") {
+    description = "Checks the $policyFile architectural import boundary."
+    setSource(
+        modulePaths.flatMap { modulePath ->
+            sourceSets.map { sourceSet ->
+                project(modulePath).fileTree("src/$sourceSet") {
+                    include("**/*.kt")
+                    excludeFile?.let { exclude("**/$it") }
+                }
+            }
+        },
+    )
+    config.setFrom(layout.projectDirectory.file("config/detekt/$policyFile.yml"))
+    basePath.set(layout.projectDirectory.asFile.absolutePath)
+    reports.checkstyle.required.set(true)
+}
+
+val architectureImportChecks =
+    listOf(
+        registerImportPolicy(
+            "DesktopApi",
+            "desktop-api-imports",
+            listOf(":application", ":ui", ":providers", ":provider-openai-codex", ":tools"),
+            listOf("main", "test"),
+        ),
+        registerImportPolicy("UiBackend", "ui-backend-imports", listOf(":ui")),
+        registerImportPolicy("ReactorBoundary", "reactor-imports", listOf(":ui", ":protocol")),
+        registerImportPolicy(
+            "DesktopSpring",
+            "desktop-spring-imports",
+            listOf(":desktop"),
+            excludeFile = "DesktopRuntimeBootstrap.kt",
+        ),
+    )
+
 val architectureCheck =
     tasks.register("architectureCheck") {
         group = "verification"
         description = "Checks module dependencies and UI-facing implementation boundaries."
         dependsOn("verifyModuleDependencies", "verifyReactorBoundaries", ":application:desktopApiUsageCheck")
+        dependsOn(architectureImportChecks)
     }
 
 val sourceQualityCheck =
