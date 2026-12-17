@@ -1,4 +1,4 @@
-# Enforce unused private declarations in handwritten production Kotlin.
+# Type-resolved policies for handwritten production Kotlin.
 config:
   validation: true
   warningsAsErrors: true
@@ -14,3 +14,10 @@ style:
   UnusedPrivateProperty:
     active: true
     severity: error
+danny:
+  active: true
+  ForbiddenSuppress:
+    active: true
+    severity: error
+    annotations:
+      - 'kotlin.Suppress'

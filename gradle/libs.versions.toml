@@ -46,6 +46,7 @@ xz = "1.13"
 
 [libraries]
 detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
+detekt-rules-style = { module = "dev.detekt:detekt-rules-style", version.ref = "detekt" }
 detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 skiko = { module = "org.jetbrains.skiko:skiko", version.ref = "skiko" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
