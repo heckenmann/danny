@@ -107,6 +107,14 @@ class RuntimeLegalIntegrationTest {
     }
 
     @Test
+    fun `rejects module drift even when java base remains present`() {
+        val fixture = RuntimeLegalFixture(temporary)
+        fixture.prepare()
+        fixture.write("packaged-runtime/release", "JAVA_VERSION=\"27.0.1\"\nMODULES=\"java.base java.sql\"\n")
+        failure(fixture, "verifyRuntimeFixture", "missing=[java.logging], unexpected=[java.sql]")
+    }
+
+    @Test
     fun `rejects missing empty or injected required metadata and licenses`() {
         listOf<Pair<String, (RuntimeLegalFixture) -> Unit>>(
             "Missing or escaping source-JDK file" to { f: RuntimeLegalFixture -> Files.delete(f.jdk.resolve("legal/java.base/LICENSE")) },

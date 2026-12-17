@@ -12,6 +12,7 @@ fun verifyPackagedRuntimeLegalMaterials(
     runtimeHome: File,
     sourceJdk: File,
     ownLicense: File,
+    expectedModules: Set<String>? = null,
 ): Map<String, String> {
     val legal = resources.resolve("legal/java-runtime")
     val retained = loadRuntimeProperties(legal.resolve("source-jdk.properties"))
@@ -30,6 +31,14 @@ fun verifyPackagedRuntimeLegalMaterials(
     val packagedModules = runtimeModules(loadRuntimeProperties(runtimeHome.resolve("release")))
     check("java.base" in sourceModules && "java.base" in packagedModules) {
         "Runtime module inventory is missing java.base"
+    }
+    if (expectedModules != null) {
+        val actualModules = packagedModules.toSet()
+        val missing = (expectedModules - actualModules).sorted()
+        val unexpected = (actualModules - expectedModules).sorted()
+        check(missing.isEmpty() && unexpected.isEmpty()) {
+            "Packaged runtime module inventory changed: missing=$missing, unexpected=$unexpected"
+        }
     }
     val suffix = if (sourceJdk.resolve("bin/keytool.exe").isFile) ".exe" else ""
     val records =

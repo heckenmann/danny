@@ -1089,7 +1089,10 @@ val verifyNativeDistributionLauncher =
                     osName.startsWith("Windows", ignoreCase = true) -> distributionDirectory.resolve("$appName/app/resources")
                     else -> distributionDirectory.resolve("$appName/lib/app/resources")
                 }
-            val provenance = verifyPackagedRuntimeLegalMaterials(resources, runtimeHome, desktopJavaHome, rootProject.file("LICENSE"))
+            val expectedModules =
+                project.file("packaging/runtime-modules.txt").readLines().filter(String::isNotBlank).toSet()
+            val provenance =
+                verifyPackagedRuntimeLegalMaterials(resources, runtimeHome, desktopJavaHome, rootProject.file("LICENSE"), expectedModules)
             verifyNativeProjectLegalMaterials(resources, rootProject.projectDir)
             layout.buildDirectory.file("reports/dependency-license/runtime-provenance.properties").get().asFile.apply {
                 parentFile.mkdirs()
