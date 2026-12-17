@@ -267,7 +267,7 @@ internal fun SubAgentTimelineRow(
             canEdit = false,
             canDelete = message.id != null && message.id !in deletingMessageIds,
             isDeleting = message.id in deletingMessageIds,
-            onCopied = { onStatusChange("Copied sub-agent message") },
+            onCopied = { onStatusChange("Copied Expert message") },
             onRetry = {},
             onEdit = {},
             onDelete = onDelete,

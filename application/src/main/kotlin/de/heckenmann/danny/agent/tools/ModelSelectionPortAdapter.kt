@@ -91,7 +91,7 @@ class ModelSelectionPortAdapter(
         val agentId = context["agentId"] as? String
         val agent =
             if (agentId != null) {
-                requireNotNull(manager.getSubAgent(agentId)) { "Calling sub-agent no longer exists." }
+                requireNotNull(manager.getSubAgent(agentId)) { "Calling Expert no longer exists." }
             } else {
                 require(context["agent"] == "main") { "A trusted agent identity is required." }
                 null
@@ -122,7 +122,7 @@ class ModelSelectionPortAdapter(
             catalog.setActiveSelection(providerId, modelId)
         } else {
             check(manager.updateAgent(agent.id, config = agent.config.copy(provider = providerId, model = modelId))) {
-                "Calling sub-agent no longer exists."
+                "Calling Expert no longer exists."
             }
         }
         return ModelSelectionResult(AgentModelSelection(agent?.id ?: "main", providerId, modelId))

@@ -55,7 +55,7 @@ data class AgentConfig(
      */
     fun modelSelection(capability: ModelCapability = ModelCapability.CHAT): ModelSelection {
         require(capability in enabledCapabilities) {
-            "Sub-agent is not configured for $capability. Enable $capability and assign a capable model in sub-agent settings."
+            "Expert is not configured for $capability. Enable $capability and assign a capable model in Expert settings."
         }
         val assigned = capabilityModels[capability]?.trim()?.takeIf(String::isNotBlank)
         val explicitProvider = assigned?.takeIf { "::" in it }?.substringBefore("::")

@@ -28,7 +28,7 @@ internal object MainAgentRuntimeStatePrompt {
             TODO counts: open=${counts.open}, inProgress=${counts.inProgress}, done=${counts.done}, cancelled=${counts.cancelled}, total=${counts.total}
             Current todos:
             $todoLines
-            Persisted sub-agents:
+            Persisted Experts:
             $agentLines
             """.trimIndent()
     }

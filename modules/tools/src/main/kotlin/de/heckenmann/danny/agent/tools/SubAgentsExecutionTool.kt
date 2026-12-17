@@ -25,10 +25,10 @@ class SubAgentsExecutionTool(
             id = ToolId("subagents:execution"),
             name = ToolId("subagents:execution").toFunctionName(),
             description =
-                "Inspect or change sub-agent execution. Input: " +
+                "Inspect or change Expert execution. Input: " +
                     "{\"action\":\"status|pause|resume\",\"agentId\":\"optional-agent-id\"}. " +
-                    "Without agentId, pause/resume controls all sub-agents. " +
-                    "The main agent remains active and individual pauses survive global resume.",
+                    "Without agentId, pause/resume controls all Experts. " +
+                    "Danny remains active and individual pauses survive global resume.",
             input = subAgentsExecutionToolInput,
         )
 
@@ -64,6 +64,6 @@ private val subAgentsExecutionToolInput = AnnotatedToolInput(SubAgentsExecutionT
 private class SubAgentsExecutionToolInput(
     @ToolInputField(choices = ["status", "pause", "resume"], defaultValue = "status")
     val action: String?,
-    @ToolInputField(description = "Omit for the global gate. Supply an existing sub-agent ID to target it.")
+    @ToolInputField(description = "Omit for the global gate. Supply an existing Expert ID to target it.")
     val agentId: String?,
 )

@@ -56,9 +56,9 @@ class ComposeOnboardingWizardTest {
         }
 
         composeTestRule.onNodeWithText("Welcome").assertExists()
-        composeTestRule.onNodeWithText("Main Agent — understands your request", substring = true).assertExists()
-        composeTestRule.onNodeWithText("Sub-agents — specialized helpers", substring = true).assertExists()
-        composeTestRule.onNodeWithText("Todos — durable work items", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Danny: understands your request", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Experts: specialized helpers", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Todos: durable work items", substring = true).assertExists()
         composeTestRule.onNodeWithText("Continue").performClick()
         composeTestRule.onNodeWithText("LLM provider").assertExists()
         composeTestRule.onNodeWithText("Add provider").performClick()
@@ -75,7 +75,7 @@ class ComposeOnboardingWizardTest {
         composeTestRule.onNodeWithText("Existing agent").assertExists()
         composeTestRule.onNodeWithText(DEFAULT_RESEARCHER_REQUEST).assertExists()
         composeTestRule.awaitCompletion(onboarding.agentCreation) {
-            composeTestRule.onNodeWithText("Ask model to create sub-agent").performClick()
+            composeTestRule.onNodeWithText("Ask Danny to create an Expert").performClick()
         }
         composeTestRule
             .onNodeWithText("Created Researcher", substring = true)
@@ -116,7 +116,7 @@ class ComposeOnboardingWizardTest {
             composeTestRule.onAllNodesWithText(notice, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         composeTestRule.onNodeWithText(notice, substring = true).assertIsDisplayed()
-        composeTestRule.onNodeWithText("Ask model to create sub-agent").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Ask Danny to create an Expert").assertIsNotEnabled()
         composeTestRule.onNodeWithText("Skip agent setup").performClick()
         composeTestRule.onNodeWithText("Terminal Access").assertIsDisplayed()
         assertEquals(1, onboarding.savedConfigurations.size)
@@ -156,7 +156,7 @@ class ComposeOnboardingWizardTest {
         composeTestRule.awaitCompletion(onboarding.providerSaved) {
             composeTestRule.onNodeWithText("Save and continue").performClick()
         }
-        composeTestRule.onNodeWithText("Create your first sub-agent").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Create your first Expert").assertIsDisplayed()
         assertEquals(listOf(firstAttempt, firstAttempt), onboarding.validationRequests.toList())
         assertEquals(Triple(firstAttempt.first, firstAttempt.second, "fingerprint"), onboarding.savedConfigurations.single())
     }

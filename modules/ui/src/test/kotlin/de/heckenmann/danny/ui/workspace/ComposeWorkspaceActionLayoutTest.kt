@@ -53,9 +53,9 @@ class ComposeWorkspaceActionLayoutTest {
             val todo = composeTestRule.onNodeWithTag("workspace-panel-content-todos").getUnclippedBoundsInRoot()
             val agent = composeTestRule.onNodeWithTag("workspace-panel-content-agents").getUnclippedBoundsInRoot()
             val addTodo = composeTestRule.onNodeWithContentDescription("Add todo").getUnclippedBoundsInRoot()
-            val addAgent = composeTestRule.onNodeWithContentDescription("Create sub-agent").getUnclippedBoundsInRoot()
+            val addAgent = composeTestRule.onNodeWithContentDescription("Create Expert").getUnclippedBoundsInRoot()
             val stop = composeTestRule.onNodeWithContentDescription("Stop all todos").getUnclippedBoundsInRoot()
-            val pause = composeTestRule.onNodeWithContentDescription("Pause all sub-agents").getUnclippedBoundsInRoot()
+            val pause = composeTestRule.onNodeWithContentDescription("Pause all Experts").getUnclippedBoundsInRoot()
             assertEquals(todo.right - addTodo.right, agent.right - addAgent.right)
             assertEquals(addTodo.top - todo.top, addAgent.top - agent.top)
             assertEquals(addTodo.right - addTodo.left, addAgent.right - addAgent.left)
@@ -77,7 +77,7 @@ class ComposeWorkspaceActionLayoutTest {
             ComposeWorkspaceWindow(
                 id = "agents",
                 icon = "agents",
-                title = "Subagents",
+                title = "Experts",
                 subtitle = "Worker creation and live job counts",
                 bounds = ComposeWorkspaceWindowBounds(0, 0, width, 600),
             ),

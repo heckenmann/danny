@@ -109,7 +109,7 @@ class ConfiguredLLMProvider(
                 val resolved = providerCatalog.resolve(taskSelection?.first ?: selection.provider, taskSelection?.second ?: selection.model)
                 require(resolved.model.supportsCapability(ModelCapability.VISION)) {
                     "Model '${resolved.provider.id}/${resolved.model.id}' does not support VISION. " +
-                        "Pick a vision-capable model in the sub-agent settings."
+                        "Pick a vision-capable model in the Expert settings."
                 }
                 resolved
             }.subscribeOn(Schedulers.boundedElastic())

@@ -29,7 +29,7 @@ internal fun AgentSettingsPage(
 ) {
     ScopedSettingsForm(settings, SettingsSection.AGENT, state, onSaved) { draft, change ->
         PanelSection("Agent instructions") {
-            conversationSettingField("Model instruction", "Persistent guidance for the main agent, such as language and tone.") {
+            conversationSettingField("Model instruction", "Persistent guidance for Danny, such as language and tone.") {
                 OutlinedTextField(
                     value = draft.userModelInstruction,
                     onValueChange = { change(draft.copy(userModelInstruction = it)) },
@@ -41,7 +41,7 @@ internal fun AgentSettingsPage(
         MainAgentMemoryEditor(memory, memoryDraft, configuredLimit = state.persisted.value.maxMainAgentMemoryChars)
         if (agents != null) MainAgentToolsSettings(agents)
         PanelSection("Execution") {
-            conversationNumberSetting("Parallel agents", draft.maxParallelSubAgents, "Maximum simultaneous sub-agent jobs.", 1..20, true) {
+            conversationNumberSetting("Parallel Experts", draft.maxParallelSubAgents, "Maximum simultaneous Expert jobs.", 1..20, true) {
                 change(draft.copy(maxParallelSubAgents = it))
             }
             conversationNumberSetting(

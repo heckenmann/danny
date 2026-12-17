@@ -15,7 +15,7 @@ internal fun todoWorkerMessages(
                     de.heckenmann.danny.task.TaskPrompts
                         .specialist(agent.config.templateName.orEmpty()),
                 )
-                append(" The main agent and orchestrator control the todo lifecycle.")
+                append(" Danny and the orchestrator control the todo lifecycle.")
                 append(" Enabled model capabilities: ${agent.config.enabledCapabilities.sorted().joinToString(", ")}.")
                 append(" Use only capabilities enabled for you; specialized models are selected by the server.")
                 append(
@@ -58,7 +58,7 @@ internal fun todoWorkerMessages(
                     )
                 } else {
                     append(
-                        " Skill requests are handled by the main agent's skills tool. Do not create, write, " +
+                        " Skill requests are handled by Danny's skills tool. Do not create, write, " +
                             "or modify SKILL.md or any other skill document in the workspace; report the " +
                             "request to the orchestrator instead.",
                     )

@@ -49,7 +49,7 @@ internal object OrchestrationConstants {
         listOf(
             Message(
                 "system",
-                "You are now reviewing a sub-agent's work result. Decide whether the task was completed successfully.\n\n" +
+                "You are now reviewing an Expert's work result. Decide whether the task was completed successfully.\n\n" +
                     "Evaluation criteria:\n" +
                     "- Does the result actually address the task description?\n" +
                     "- Is the result concrete and actionable, not vague or evasive?\n" +

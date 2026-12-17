@@ -113,7 +113,7 @@ class ComposeEntryActionLayoutTest {
                 width.value = panelWidth
                 showTodos.value = false
             }
-            val running = actionBounds("Pause sub-agent")
+            val running = actionBounds("Pause Expert")
             val name = composeTestRule.onNodeWithText(agent.name).getBoundsInRoot()
             val role = composeTestRule.onNodeWithText(agent.role).getBoundsInRoot()
             assertTrue(name.right + 6.dp <= running.first().left)
@@ -123,11 +123,11 @@ class ComposeEntryActionLayoutTest {
             val textCenter = (name.top + role.bottom) / 2
             assertTrue(kotlin.math.abs((actionCenter - textCenter).value) <= 1f)
 
-            composeTestRule.onNodeWithContentDescription("Pause sub-agent").performClick()
-            val pausedBounds = actionBounds("Resume sub-agent")
+            composeTestRule.onNodeWithContentDescription("Pause Expert").performClick()
+            val pausedBounds = actionBounds("Resume Expert")
             assertEquals(running.map { it.left to it.right }, pausedBounds.map { it.left to it.right })
-            composeTestRule.onNodeWithContentDescription("Resume sub-agent").performClick()
-            actionBounds("Pause sub-agent")
+            composeTestRule.onNodeWithContentDescription("Resume Expert").performClick()
+            actionBounds("Pause Expert")
 
             val panel = composeTestRule.onNodeWithTag("panel").getBoundsInRoot()
             val agentInset = panel.right - running.last().right
@@ -147,14 +147,14 @@ class ComposeEntryActionLayoutTest {
             showTodos.value = false
         }
         val largeRole = composeTestRule.onNodeWithText(agent.role).getBoundsInRoot()
-        val largeActions = actionBounds("Pause sub-agent")
+        val largeActions = actionBounds("Pause Expert")
         assertTrue(largeRole.bottom <= largeActions.first().top)
         coVerify(exactly = 2) { agents.pause(agent.id) }
         coVerify(exactly = 2) { agents.resume(agent.id) }
     }
 
     private fun actionBounds(toggleDescription: String): List<androidx.compose.ui.unit.DpRect> {
-        val descriptions = listOf(toggleDescription, "View sub-agent logs", "Configure sub-agent details", "Delete sub-agent")
+        val descriptions = listOf(toggleDescription, "View Expert logs", "Configure Expert details", "Delete Expert")
         val panel = composeTestRule.onNodeWithTag("panel").getBoundsInRoot()
         val bounds = descriptions.map { composeTestRule.onNodeWithContentDescription(it).assertIsDisplayed().getBoundsInRoot() }
         bounds.forEach {

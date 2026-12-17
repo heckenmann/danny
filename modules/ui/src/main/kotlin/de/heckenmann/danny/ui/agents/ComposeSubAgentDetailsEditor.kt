@@ -210,7 +210,7 @@ internal fun SubAgentDetailsEditor(
                 scrollState = optionsScroll,
                 label = { Text("Options key=value") },
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 4),
-                trailingIcon = { TextFieldScrollbar(optionsScroll, "Sub-agent options scrollbar") },
+                trailingIcon = { TextFieldScrollbar(optionsScroll, "Expert options scrollbar") },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (!numericFieldsAreValid) {

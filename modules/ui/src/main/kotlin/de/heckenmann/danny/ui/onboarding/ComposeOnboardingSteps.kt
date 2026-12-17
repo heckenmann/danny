@@ -39,9 +39,9 @@ internal fun OnboardingWelcome() {
     Text("Welcome", style = MaterialTheme.typography.titleLarge)
     Text("Choose a provider and model for this server. You can change them later in Providers and models.")
     Text("How ${ProjectMetadata.DISPLAY_NAME} works", style = MaterialTheme.typography.titleMedium)
-    Text("Main Agent — understands your request, plans the work, and coordinates available tools and helpers.")
-    Text("Sub-agents — specialized helpers created for roles such as research, coding, or analysis.")
-    Text("Todos — durable work items the Main Agent can assign to a Sub-agent and track until completion.")
+    Text("Danny: understands your request, plans the work, and coordinates available tools and Experts.")
+    Text("Experts: specialized helpers created for roles such as research, coding, or analysis.")
+    Text("Todos: durable work items Danny can assign to an Expert and track until completion.")
 }
 
 /** Renders selection and staged editing of one LLM provider profile. */

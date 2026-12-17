@@ -72,7 +72,7 @@ internal fun SubAgentRow(
             actions = {
                 ActionIconButton(
                     icon = if (individuallyPaused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                    description = if (individuallyPaused) "Resume sub-agent" else "Pause sub-agent",
+                    description = if (individuallyPaused) "Resume Expert" else "Pause Expert",
                     onClick = {
                         scope.launch {
                             if (individuallyPaused) {
@@ -88,7 +88,7 @@ internal fun SubAgentRow(
                 )
                 ActionIconButton(
                     icon = Icons.Filled.History,
-                    description = "View sub-agent logs",
+                    description = "View Expert logs",
                     onClick = {
                         modalRequester.requestInfo(
                             ComposeInfoModal(
@@ -100,7 +100,7 @@ internal fun SubAgentRow(
                 )
                 ActionIconButton(
                     icon = Icons.Filled.Edit,
-                    description = "Configure sub-agent details",
+                    description = "Configure Expert details",
                     onClick = {
                         modalRequester.request(
                             ComposeContentModal(title = "Configure ${agent.name}") { dismiss ->
@@ -120,13 +120,13 @@ internal fun SubAgentRow(
                 )
                 ActionIconButton(
                     icon = Icons.Filled.Delete,
-                    description = "Delete sub-agent",
+                    description = "Delete Expert",
                     onClick = {
                         modalRequester.requestConfirmation(
                             ComposeConfirmationModal(
-                                title = "Delete sub-agent?",
+                                title = "Delete Expert?",
                                 message = "Delete '${agent.name}' and its persisted configuration.",
-                                confirmDescription = "Delete sub-agent",
+                                confirmDescription = "Delete Expert",
                             ) {
                                 agentPort.delete(agent.id)
                                 refresh()

@@ -28,11 +28,11 @@ class TodosTool(
         ToolDefinition(
             id = ToolId("todos"),
             name = ToolId("todos").toFunctionName(),
-            description = "Track work, not code, data, or results. Sub-agents have read-only access.",
+            description = "Track work, not code, data, or results. Experts have read-only access.",
             help =
                 "Manage the task plan (work items / to-do list). " +
                     "This tool is ONLY for tracking work items — NEVER use it to store code, data, file contents, or results. " +
-                    "Sub-agents have read-only access; todo lifecycle changes are controlled by the main agent and orchestrator. " +
+                    "Experts have read-only access; todo lifecycle changes are controlled by Danny and the orchestrator. " +
                     "Use an available file function to save code and data when one is enabled; use todos only to describe work.\n" +
                     "For explicit work, add/update optional contract: {objective, inputs:[{id,path?,sourceUrl?,todoId?}], " +
                     "deliverables:[{id,description,path}], criteria:[{id,description,artifactId?,method," +
@@ -49,7 +49,7 @@ class TodosTool(
                     "- count: no parameters. Returns counts per status.\n" +
                     "- add: {\"action\":\"add\",\"description\":\"task description here\",\"assignedAgentId\":\"...\"}. " +
                     "Creates a new work item. The description must be a short task description, NOT code or data. " +
-                    "assignedAgentId is required and must reference an existing sub-agent. " +
+                    "assignedAgentId is required and must reference an existing Expert. " +
                     "New todos are queued for execution and start when their assigned agent is available.\n" +
                     "- update: {\"action\":\"update\",\"id\":\"...\",\"description\":\"...\"," +
                     "\"assignedAgentId\":\"...\",\"status\":\"PENDING|IN_PROGRESS|COMPLETED|CANCELLED\"}. " +
@@ -79,7 +79,7 @@ class TodosTool(
         if (isSubAgentRequest(context) && action !in SUB_AGENT_READ_ONLY_ACTIONS) {
             return failure(
                 "todos",
-                "Sub-agents may only read todos; lifecycle changes are controlled by the main agent.",
+                "Experts may only read todos; lifecycle changes are controlled by Danny.",
             )
         }
         if (isAutomaticTerminalReview(context) && action !in SUB_AGENT_READ_ONLY_ACTIONS) {
@@ -137,12 +137,12 @@ class TodosTool(
             input.string("assignedAgentId")
                 ?: return failure(
                     "todos",
-                    "assignedAgentId is required and must reference an existing sub-agent",
+                    "assignedAgentId is required and must reference an existing Expert",
                 )
         if (!agentExists(assignedAgentId)) {
             return failure(
                 "todos",
-                "assignedAgentId is required and must reference an existing sub-agent",
+                "assignedAgentId is required and must reference an existing Expert",
             )
         }
         val description = input.requiredString("description")
@@ -169,7 +169,7 @@ class TodosTool(
         if (newAssignedAgentId != null && !agentExists(newAssignedAgentId)) {
             return failure(
                 "todos",
-                "assignedAgentId must reference an existing sub-agent",
+                "assignedAgentId must reference an existing Expert",
             )
         }
         val updated =

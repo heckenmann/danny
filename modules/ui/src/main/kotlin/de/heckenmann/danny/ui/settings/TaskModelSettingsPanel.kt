@@ -109,7 +109,7 @@ internal fun TaskModelSettingsPanel(
             PanelInfoBox(
                 "These choices apply globally. $DISPLAY_NAME automatically assigns an available capable model when none is selected. " +
                     "Find compatible models in Settings → Providers. " +
-                    "An explicit sub-agent assignment takes precedence. Speech and image generation choices are stored for future execution support.",
+                    "An explicit Expert assignment takes precedence. Speech and image generation choices are stored for future execution support.",
             )
             taskModelCapabilities.forEach { capability ->
                 TaskModelAssignmentField(

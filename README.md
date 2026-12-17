@@ -67,13 +67,13 @@ procedure in the [release guide](docs/releases.md).
 - Chat with Ollama, OpenAI-compatible, Codex CLI, or CLI-independent Codex Direct providers, with streaming responses.
 - Editable canvas where the model can draw text, shapes, and images.
 - Managed workspace files the model can import, read, search, and render (including PDF page previews).
-- Todo list and sub-agents that can work on tasks autonomously.
+- Todo list and Experts that can work on tasks autonomously.
 - Per-agent tool configuration, provider profiles, and persisted settings.
 - Searchable model selection directly in the Conversation composer, with favorites
   and provider grouping. Global Settings separates Appearance, Providers, Agent,
   and Updates; Conversation settings contains only model context and message behavior.
-- Self-model switching through `model_selection`, with explicit grants required for sub-agents.
-- Searchable reusable Markdown skills that the main agent can save and retrieve explicitly,
+- Self-model switching through `model_selection`, with explicit grants required for Experts.
+- Searchable reusable Markdown skills that Danny can save and retrieve explicitly,
   with a user-facing Skills panel and database-backed search.
 - Command palette (`Cmd/Ctrl+K`) and customizable workspace panel layout.
 - Icon-only actions with descriptive tooltips throughout the Compose workspace.
@@ -158,7 +158,7 @@ See the module READMEs for ownership and migration details: [`:application`](app
 - [Gradle Module Architecture](docs/gradle-module-architecture.md) — module graph, dependency rules, migration sequence, and verification commands
 - [API Reference](docs/api.md) — `LLMProvider`, Spring AI integration, tool-calling contracts, activity surface
 - [Database Schema](docs/database.md) — H2 schema, indexes, persistence behavior
-- [SubAgents](docs/subagents.md) — autonomous/sub-agent model, tool sets, autonomous loop
+- [Experts](docs/subagents.md) — autonomous/sub-agent model, tool sets, autonomous loop
 - [Compose Migration Audit](docs/compose-migration-audit.md) — per-requirement evidence for the JavaFX to Compose Multiplatform decision
 - [Development Conventions](docs/conventions.md) — use-case traceability and documentation rules
 - [Codex Direct Provider](docs/codex-direct-provider.md) — CLI-independent Responses adapter and authentication

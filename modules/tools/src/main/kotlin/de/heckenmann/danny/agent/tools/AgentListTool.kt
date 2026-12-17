@@ -23,7 +23,7 @@ class AgentListTool(
             id = ToolId("agent:list"),
             name = ToolId("agent:list").toFunctionName(),
             description =
-                "List all sub-agents with their status, eligible tools, model, and current task. " +
+                "List all Experts with their status, eligible tools, model, and current task. " +
                     "No input parameters required. " +
                     "Input: {}. " +
                     "Use this first to discover available agents before assigning work.",
@@ -44,7 +44,7 @@ class AgentListTool(
             "agent:list",
             buildString {
                 appendLine("Jobs: active=${queue.active}, queued=${queue.queued}")
-                append(agents.ifBlank { "No sub-agents found." })
+                append(agents.ifBlank { "No Experts found." })
             },
         )
     }

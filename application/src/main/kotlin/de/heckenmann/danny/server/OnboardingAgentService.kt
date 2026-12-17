@@ -38,7 +38,7 @@ class OnboardingAgentService(
         if (missingTools.isNotEmpty()) {
             return OnboardingAgentCreationAvailability(
                 available = false,
-                reason = "Enable ${missingTools.joinToString()} in the Main Agent tool settings, or skip this step.",
+                reason = "Enable ${missingTools.joinToString()} in Danny's tool settings, or skip this step.",
             )
         }
         return OnboardingAgentCreationAvailability(available = true)
@@ -46,7 +46,7 @@ class OnboardingAgentService(
 
     /** Sends the user's request through the normal conversation and tool execution flow. */
     suspend fun createAgent(description: String): OnboardingAgentCreationResult {
-        require(description.isNotBlank()) { "Describe the sub-agent before asking the model to create it." }
+        require(description.isNotBlank()) { "Describe the Expert before asking Danny to create it." }
         val requestId = UUID.randomUUID().toString()
         val created = AtomicBoolean(false)
         val message =

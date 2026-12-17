@@ -90,7 +90,7 @@ class ComposeProviderSettingsOverlayTest {
         var changed = false
         compose.setContent { MaterialTheme { AgentSettingsPage(settings, memory, SettingsPageDraft()) { changed = true } } }
         compose.onNodeWithContentDescription("Model instruction").performTextInput("Keep answers concise")
-        compose.onNodeWithContentDescription("Increase Parallel agents").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Increase Parallel Experts").performScrollTo().performClick()
         compose.onNodeWithText("Save changes").performClick()
         compose.waitUntil { changed }
         verify {

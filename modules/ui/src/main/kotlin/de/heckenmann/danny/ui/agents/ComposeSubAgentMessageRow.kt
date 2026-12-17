@@ -73,7 +73,7 @@ internal fun SubAgentMessageRow(
     var expanded by remember { mutableStateOf(false) }
     val workType = if (metadata.todoId.isNullOrBlank()) "job" else "todo"
     val completion = if (metadata.success) "completed" else "failed"
-    val summary = "Agent \"${metadata.agentName ?: "sub-agent"}\" $completion a $workType"
+    val summary = "Expert \"${metadata.agentName ?: "Expert"}\" $completion a $workType"
     val accentColor =
         if (metadata.success) {
             MaterialTheme.colorScheme.tertiary
@@ -119,20 +119,20 @@ internal fun SubAgentMessageRow(
                     if (message.id != null) {
                         ActionIconButton(
                             icon = Icons.Filled.Delete,
-                            description = "Delete sub-agent message",
+                            description = "Delete Expert message",
                             modifier = Modifier.size(22.dp),
                             onClick = onDelete,
                         )
                     }
                     Icon(
                         imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                        contentDescription = if (expanded) "Collapse sub-agent details" else "Expand sub-agent details",
+                        contentDescription = if (expanded) "Collapse Expert details" else "Expand Expert details",
                         modifier = Modifier.size(18.dp).alpha(0.7f),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (isRunning) {
-                    SubAgentRunningChip(agentName = metadata.agentName ?: "sub-agent")
+                    SubAgentRunningChip(agentName = metadata.agentName ?: "Expert")
                 }
                 AnimatedVisibility(
                     visible = expanded,

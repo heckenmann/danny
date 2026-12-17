@@ -33,7 +33,7 @@ class ActivityIndicatorComposeTest {
                 InFlightIndicator(state = InFlightState())
             }
         }
-        composeTestRule.onNodeWithContentDescription("Agent busy: Idle").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Danny workspace busy: Idle").assertDoesNotExist()
     }
 
     @Test
@@ -50,7 +50,7 @@ class ActivityIndicatorComposeTest {
             }
         }
         composeTestRule
-            .onNodeWithContentDescription("Agent busy: 1 chat stream, 1 sub-agent")
+            .onNodeWithContentDescription("Danny workspace busy: 1 chat stream, 1 Expert")
             .assertExists()
     }
 }

@@ -78,7 +78,7 @@ internal fun TodoInProgressRow(
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
         )
         Text(
-            text = "Todo \"${todo.description}\" in progress${agentName?.let { " — Agent \"$it\"" } ?: ""}",
+            text = "Todo \"${todo.description}\" in progress${agentName?.let { " — Expert \"$it\"" } ?: ""}",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -120,7 +120,7 @@ internal fun SubAgentRunningChip(
                     .background(MaterialTheme.colorScheme.tertiary, CircleShape),
         )
         Text(
-            text = "Agent \"$agentName\" is working…",
+            text = "Expert \"$agentName\" is working…",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

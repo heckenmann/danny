@@ -76,7 +76,7 @@ class ConversationTimelineRowsTest {
         }
 
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Agent \"Researcher\" completed a todo").assertExists()
+        composeTestRule.onNodeWithText("Expert \"Researcher\" completed a todo").assertExists()
         composeTestRule.onNodeWithText("Assistant").assertDoesNotExist()
     }
 

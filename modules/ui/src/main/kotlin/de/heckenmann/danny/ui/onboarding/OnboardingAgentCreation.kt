@@ -78,7 +78,7 @@ private suspend fun loadOnboardingAgentStep(onboarding: OnboardingPort): Pair<Li
         emptyList<OnboardingAgent>() to
             OnboardingAgentCreationAvailability(
                 available = false,
-                reason = "Your provider and model are saved, but the sub-agent setup could not be loaded. You can skip this step.",
+                reason = "Your provider and model are saved, but the Expert setup could not be loaded. You can skip this step.",
             )
     }
 
