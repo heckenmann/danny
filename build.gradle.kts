@@ -4,6 +4,7 @@ import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
 import de.heckenmann.danny.gradle.GenerateBranding
 import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.testing.Test
@@ -386,8 +387,27 @@ val verificationModules =
     )
 val clientModules = listOf(":ui", ":protocol")
 
+val unusedCodeDetektConfig = layout.projectDirectory.file("config/detekt/unused-code.yml")
+
 subprojects {
     pluginManager.apply("danny.test-conventions")
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        pluginManager.apply("dev.detekt")
+        extensions.configure<DetektExtension> {
+            toolVersion = rootProject.libs.versions.detekt.get()
+            config.setFrom(unusedCodeDetektConfig)
+            basePath.set(rootProject.layout.projectDirectory.asFile)
+        }
+        // The root Detekt task already handles syntax-only checks.
+        tasks.withType<Detekt>().configureEach {
+            if (name == "detekt") enabled = false
+            if (name == "detektMain") exclude("**/generated/**")
+        }
+        // The Kotlin JVM plugin gives detektMain each module's compile classpath.
+        tasks.named("check") {
+            dependsOn("detektMain")
+        }
+    }
 }
 
 tasks.register("verifyKtlintCompilerCompatibility") {

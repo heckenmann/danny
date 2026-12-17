@@ -1,0 +1,16 @@
+# Inventory for #707. Keep the existing check until the typed replacement is verified.
+config:
+  validation: true
+  warningsAsErrors: true
+
+style:
+  active: true
+  UnusedPrivateClass:
+    active: true
+    severity: warning
+  UnusedPrivateFunction:
+    active: true
+    severity: warning
+  UnusedPrivateProperty:
+    active: true
+    severity: warning
