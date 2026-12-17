@@ -9,7 +9,9 @@ import de.heckenmann.danny.todo.TodoStatus
  * A pending todo and compatible idle agent selected for an atomic execution claim.
  */
 internal data class TodoExecutionCandidate(
+    /** Pending to-do to claim for execution. */
     val todo: Todo,
+    /** Compatible idle Expert selected for the claim. */
     val agent: SubAgent,
 )
 

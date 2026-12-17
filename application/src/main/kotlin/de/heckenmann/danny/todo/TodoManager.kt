@@ -26,8 +26,11 @@ data class TodoChange(
     val type: TodoChangeType,
     val todo: Todo? = null,
     val todoId: String? = null,
+    /** Status before the transition represented by this event. */
     val previousStatus: TodoStatus? = null,
+    /** Reason for a terminal transition, when available. */
     val terminalReason: TodoTerminalReason? = null,
+    /** Additional detail about the terminal outcome. */
     val terminalDetail: String? = null,
     val approval: TodoApproval? = null,
 )
