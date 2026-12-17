@@ -2,7 +2,6 @@
 config:
   validation: true
   warningsAsErrors: true
-  excludes: 'danny>.*'
 
 style:
   active: true
