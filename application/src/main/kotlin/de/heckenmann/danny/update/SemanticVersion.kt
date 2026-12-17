@@ -2,9 +2,13 @@ package de.heckenmann.danny.update
 
 /** Small SemVer 2.0-compatible comparator used for release selection. */
 internal data class SemanticVersion(
+    /** Most significant numeric component used in comparisons. */
     val major: Int,
+    /** Numeric component compared after the major version. */
     val minor: Int,
+    /** Numeric component compared after the minor version. */
     val patch: Int,
+    /** Ordered prerelease identifiers, empty for a stable version. */
     val prerelease: List<String> = emptyList(),
 ) : Comparable<SemanticVersion> {
     override fun compareTo(other: SemanticVersion): Int {
