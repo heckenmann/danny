@@ -111,7 +111,11 @@ jobs:
           }
           KOTLIN
 
-          ./gradlew :application:detektMain --no-daemon --max-workers=2 2>&1 | tee "$log"
+          if ./gradlew :application:check --no-daemon --max-workers=2 2>&1 | tee "$log"; then
+            echo "The application check accepted unused declarations."
+            exit 1
+          fi
+          grep -F "Execution failed for task ':application:detektMain'" "$log"
           grep -E 'UnusedCodeContractFixture\.kt:.*orphanFunction.*\[UnusedPrivateFunction\]' "$log"
           grep -E 'UnusedCodeContractFixture\.kt:.*orphanProperty.*\[UnusedPrivateProperty\]' "$log"
           grep -E 'UnusedCodeContractFixture\.kt:.*OrphanType.*\[UnusedPrivateClass\]' "$log"

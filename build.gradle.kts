@@ -318,7 +318,6 @@ val sourceQualityCheck =
             "ktlintCheck",
             ":detekt",
             ":application:locAndPackageSizeCheck",
-            ":application:unusedCodeCheck",
             ":application:productionSuppressionCheck",
         )
     }

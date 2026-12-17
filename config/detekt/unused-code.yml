@@ -1,4 +1,4 @@
-# Inventory for #707. Keep the existing check until the typed replacement is verified.
+# Enforce unused private declarations in handwritten production Kotlin.
 config:
   validation: true
   warningsAsErrors: true
@@ -7,10 +7,10 @@ style:
   active: true
   UnusedPrivateClass:
     active: true
-    severity: warning
+    severity: error
   UnusedPrivateFunction:
     active: true
-    severity: warning
+    severity: error
   UnusedPrivateProperty:
     active: true
-    severity: warning
+    severity: error
