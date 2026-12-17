@@ -19,12 +19,12 @@ import java.util.concurrent.atomic.AtomicReference
 internal class JavaScriptToolBridge(
     private val registry: ToolRegistry,
     private val workspaceWriter: JavaScriptWorkspaceWriter,
-    private val enabledTools: Set<String>,
+    enabledTools: Set<String>,
     private val requestContext: Map<String, Any>,
     private val cancellationToken: CancellationToken,
     private val limits: JavaScriptExecutionLimits,
     private val logs: MutableList<JavaScriptLogEntry>,
-    private val batchExecutor: de.heckenmann.danny.agent.tools.ToolBatchExecutor,
+    batchExecutor: de.heckenmann.danny.agent.tools.ToolBatchExecutor,
     private val onLogs: (List<JavaScriptLogEntry>) -> Unit = {},
 ) {
     /** Last bridge error, retained because Graal may erase host exception details in a Promise. */

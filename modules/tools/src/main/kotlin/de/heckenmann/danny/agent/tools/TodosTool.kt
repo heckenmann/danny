@@ -20,7 +20,7 @@ const val AUTOMATIC_TERMINAL_REVIEW_CONTEXT_KEY = "automaticTerminalReview"
 @AgentTool
 class TodosTool(
     private val todos: TodoToolPort,
-    private val registry: org.springframework.beans.factory.ObjectProvider<ToolRegistry>? = null,
+    registry: org.springframework.beans.factory.ObjectProvider<ToolRegistry>? = null,
 ) : DannyTool {
     private val contractActions = TodoContractActions(todos, TaskContractToolNames { registry?.getObject()?.toolDefinitions().orEmpty() })
 

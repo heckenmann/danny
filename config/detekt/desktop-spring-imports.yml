@@ -3,9 +3,9 @@ config:
   validation: true
   warningsAsErrors: true
 
-style:
+danny-architecture:
   active: true
-  ForbiddenImport:
+  ForbiddenSuppress:
     active: true
     severity: error
     forbiddenImports:

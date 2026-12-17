@@ -8,5 +8,5 @@ import dev.detekt.api.RuleSetProvider
 class DannyQualityRules : RuleSetProvider {
     override val ruleSetId = RuleSetId("danny")
 
-    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::DataClassPropertyKDoc))
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::DataClassPropertyKDoc, ::ForbiddenProductionSuppression))
 }

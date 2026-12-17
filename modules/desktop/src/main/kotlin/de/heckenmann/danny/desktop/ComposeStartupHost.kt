@@ -272,9 +272,13 @@ internal fun clampWindowPosition(
 
 /** Usable screen bounds in Compose desktop density-independent coordinates. */
 data class ScreenBounds(
+    /** Horizontal origin of the usable screen area in desktop density-independent units. */
     val x: Double,
+    /** Vertical origin of the usable screen area in desktop density-independent units. */
     val y: Double,
+    /** Usable horizontal extent, excluding desktop-reserved space. */
     val width: Double,
+    /** Usable vertical extent, excluding desktop-reserved space. */
     val height: Double,
 )
 

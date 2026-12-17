@@ -41,11 +41,13 @@ internal sealed interface LegacyProfileDecision {
 
     /** The remote selection is retained until the user expressly chooses the local workspace. */
     data class ConfirmLocal(
+        /** Bookmark state retained while waiting for the user to confirm local startup. */
         val state: DesktopServerBookmarkState,
     ) : LegacyProfileDecision
 
     /** The workspace must not start with the current configuration. */
     data class Blocked(
+        /** User-facing reason the desktop cannot start from this configuration. */
         val message: String,
     ) : LegacyProfileDecision
 }
