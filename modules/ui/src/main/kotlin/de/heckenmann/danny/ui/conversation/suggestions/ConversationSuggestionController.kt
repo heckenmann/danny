@@ -40,7 +40,7 @@ internal class ConversationSuggestionController(
     private val port: ConversationSuggestionPort,
     private val scope: CoroutineScope,
     private val pause: suspend (Long) -> Unit = { delay(it) },
-    private val reducedMotion: () -> Boolean = {
+    reducedMotion: () -> Boolean = {
         scope.coroutineContext[MotionDurationScale.Key]?.scaleFactor == 0f
     },
 ) {

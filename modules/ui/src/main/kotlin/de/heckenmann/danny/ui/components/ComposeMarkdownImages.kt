@@ -205,7 +205,7 @@ private val IMAGE_FALLBACK_HEIGHT = 64.dp
 
 /** Bounds concurrent and aggregate image resources for one Markdown message. */
 internal class MarkdownImageLoadBudget(
-    private val maxConcurrent: Int = MAX_CONCURRENT_MARKDOWN_IMAGE_LOADS,
+    maxConcurrent: Int = MAX_CONCURRENT_MARKDOWN_IMAGE_LOADS,
     private val maxBytes: Long = MAX_MARKDOWN_IMAGE_BYTES_PER_MESSAGE,
     private val maxPixels: Long = MAX_MARKDOWN_IMAGE_PIXELS_PER_MESSAGE,
 ) {

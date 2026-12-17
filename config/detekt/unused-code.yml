@@ -1,0 +1,16 @@
+# Enforce unused private declarations in handwritten production Kotlin.
+config:
+  validation: true
+  warningsAsErrors: true
+
+style:
+  active: true
+  UnusedPrivateClass:
+    active: true
+    severity: error
+  UnusedPrivateFunction:
+    active: true
+    severity: error
+  UnusedPrivateProperty:
+    active: true
+    severity: error
