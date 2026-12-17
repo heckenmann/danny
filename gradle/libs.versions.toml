@@ -42,7 +42,7 @@ dnsjava = "3.7.1"
 license-report = "3.1.6"
 commons-compress = "1.28.0"
 commons-csv = "1.14.1"
-xz = "1.12"
+xz = "1.13"
 
 [libraries]
 detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
