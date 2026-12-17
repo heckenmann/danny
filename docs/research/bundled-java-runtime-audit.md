@@ -26,10 +26,43 @@ All six `v0.1.7` native release assets have published byte counts:
 
 The SHA-256-verified Linux DEB contained an extracted application tree of **447,455,656 apparent bytes** and a bundled runtime tree of **100,215,151 apparent bytes** (GNU `du --apparent-size -sb`). Its runtime metadata matched the 26-module inventory above; retained source metadata identified Azul `27.0.1.0.3+1`. Its bundled `keytool -list -cacerts -storepass changeit` returned a readable trust store with 106 entries. This was an extracted-package check, not an installed-package smoke test or an application startup measurement.
 
+## Linux static and runtime-only experiments
+
+Using the verified Linux DEB above and Zulu `27.0.1.0.3+1` (Linux x64 SDK archive SHA-256 `c128817926e4eebb30868b6ba082028f493afa716e459e34049bde0ab49a9829`), run from the extracted `lib/app` directory:
+
+```bash
+cp=$(printf '%s:' ./*.jar)
+"$SDK/bin/jdeps" --multi-release 27 --ignore-missing-deps --class-path "${cp%:}" \
+  --print-module-deps ./*-0.1.7-*.jar
+```
+
+The 15 project archives, with all 284 package archives on the classpath, returned:
+`java.base,java.compiler,java.desktop,java.instrument,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.sql.rowset,jdk.jfr,jdk.management,jdk.net,jdk.security.auth,jdk.unsupported`.
+Directly making every original archive a root failed on a JPMS descriptor requiring `org.reactivestreams`; a second classpath-only scan of all archives, on temporary copies omitting only `module-info.class` entries, reproduced the same list. No distributed archives were modified. The linked closure of the static roots lacked `jdk.crypto.ec`, `jdk.jartool` and `jdk.internal.opt` compared with the packaged module inventory. Do not equate this with safe removal: security providers can be selected dynamically; the JAR tooling module still needs a feature-level audit, and `jdk.internal.opt` enters alongside it in this experiment.
+
+For a **runtime-only** comparison, use the same SDK and flags in separate output directories:
+
+```bash
+"$SDK/bin/jlink" --module-path "$SDK/jmods" --strip-debug --no-header-files \
+  --no-man-pages --add-modules "$MODULE_ROOTS" --output "$OUTPUT"
+du --apparent-size -sb "$OUTPUT"
+```
+
+| Roots | Modules | Apparent bytes |
+| --- | ---: | ---: |
+| `ALL-MODULE-PATH` | 65 | 180,833,670 |
+| Gradle's 16 configured modules plus `java.desktop` | 26 | 100,277,687 |
+
+That is **80,555,983 bytes less (44.55%)** in this single Linux runtime-only comparison. With only the explicit Gradle roots the independent image had 24 modules, missing `java.desktop` and `java.datatransfer`; adding `java.desktop` reproduced the released 26-module set exactly. This does not reproduce the full packaging path or the addition of the copied keytool. It says nothing about installed package size, launch latency or other hosts.
+
+## Verification paths
+
+PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel macOS and Apple Silicon, and `:release-tools:releaseIntegrationTest` verifies that the expected missing and extra module names are reported. The native format matrix and smoke jobs live in `.github/workflows/release.yml`, with `scripts/smoke-release-posix.sh` and `scripts/smoke-release-windows.ps1`. Reuse the same package tasks and smoke entry points for an isolated benchmark; do not dispatch the publishing workflow for it. A green PR package check is not proof of all six installed format smokes.
+
 ## Validation to complete
 
 1. Run `jdeps` from the exact packaged JDK on the application's code and resolved runtime dependencies. Compare static results with startup, JNI, fonts and UI, service loading/reflective Spring paths, JS or other script tool selection, database providers, TLS/security and keytool. Map every explicit root to evidence. Keep unproven modules, including `java.compiler`, `jdk.jartool` and `jdk.jfr`, unless a controlled feature test justifies removal.
 2. On each target, compare the pinned existing image with an explicitly defined unoptimized baseline (same app revision, packaging flags, JDK distribution and update), applying only a module-selection change in the existing pipeline. Record both measured runtime/app-image bytes and final package bytes. Use several launches with a fresh isolated profile and several warmed repeats, timing actual launch to `DANNY_DESKTOP_READY`; report raw values, median and spread. A fresh profile is not a cold OS cache. Record cache state separately; do not infer a benchmark from smoke test duration.
 3. Retain the installed package smoke tests and source legal checks. `verifyNativeDistributionLauncher` compares the package's module metadata with `modules/desktop/packaging/runtime-modules.txt` and reports missing and unexpected modules. The release integration fixture exercises replacement of a module while `java.base` remains present. Update the inventory only after revalidating all targets when changing the toolchain or module selection.
 
-No module, installation format, release workflow or published artifact changes at this stage. No startup or package-size savings have been measured.
+No module, installation format, release workflow or published artifact changes at this stage. No startup or final package-size savings have been measured.
