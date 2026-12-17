@@ -21,8 +21,11 @@ import java.util.UUID
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DesktopServerBookmark(
+    /** Stable bookmark identifier used to persist the selected server. */
     val id: String,
+    /** User-facing label shown in the server list. */
     val name: String,
+    /** Legacy remote address retained in client-local settings. */
     @JsonNames("visualAgentServerEndpoint")
     val dannyServerEndpoint: String,
 )
@@ -31,9 +34,12 @@ data class DesktopServerBookmark(
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DesktopServerBookmarkState(
+    /** Schema version used to validate the saved bookmark file. */
     val version: Int = CURRENT_BOOKMARK_VERSION,
+    /** Saved remote bookmarks retained across desktop restarts. */
     @JsonNames("visualAgentServerBookmarks")
     val dannyServerBookmarks: List<DesktopServerBookmark> = emptyList(),
+    /** Selected bookmark ID, or the built-in local server ID. */
     @JsonNames("lastSelectedVisualAgentServerId")
     val lastSelectedDannyServerId: String = LOCAL_SERVER_ID,
 )
@@ -42,11 +48,13 @@ data class DesktopServerBookmarkState(
 sealed interface DesktopServerBookmarkLoadResult {
     /** A valid bookmark state was loaded or the file did not exist yet. */
     data class Loaded(
+        /** Validated bookmark state, including defaults when no file exists. */
         val state: DesktopServerBookmarkState,
     ) : DesktopServerBookmarkLoadResult
 
     /** The source file was preserved but cannot be used until the user repairs the list. */
     data class Invalid(
+        /** User-facing reason the existing bookmark store could not be loaded. */
         val message: String,
     ) : DesktopServerBookmarkLoadResult
 }
