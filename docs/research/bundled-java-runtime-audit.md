@@ -55,6 +55,20 @@ du --apparent-size -sb "$OUTPUT"
 
 That is **80,555,983 bytes less (44.55%)** in this single Linux runtime-only comparison. With only the explicit Gradle roots the independent image had 24 modules, missing `java.desktop` and `java.datatransfer`; adding `java.desktop` reproduced the released 26-module set exactly. This does not reproduce the full packaging path or the addition of the copied keytool. It says nothing about installed package size, launch latency or other hosts.
 
+## Paired Linux DEB repack
+
+This is a historical artifact experiment, not a run of the current production package job. The input was the same SHA-256-verified `v0.1.7` amd64 DEB. Both variants used its unchanged application payload, the same pinned SDK, matching link flags and a copy of the exact same SDK `keytool`. Only the runtime subtree was substituted. Debian 13 x86-64, GNU apparent bytes, `dpkg-deb` 1.22.22, gzip level 1 in both runs:
+
+| Metric | All 65 modules | Selected 26 modules | Reduction |
+| --- | ---: | ---: | ---: |
+| Runtime | 180,833,670 | 100,277,687 | 80,555,983 (44.55%) |
+| Unpacked application tree | 528,074,175 | 447,518,192 | 80,555,983 (15.25%) |
+| Repacked DEB | 346,341,932 | 311,428,890 | 34,913,042 (10.08%) |
+
+To repeat, extract the package and control metadata with `dpkg-deb -R`, then use two independent trees. Replace `opt/visual-agent/lib/runtime` with each of the two images built by the command above, add `"$SDK/bin/keytool"` to both images, normalize runtime timestamps to the same `SOURCE_DATE_EPOCH` (1797177600 here), and use `dpkg-deb --root-owner-group -Zgzip -z1 --build TREE OUTPUT.deb` for both. Both outputs report the same package name, version and architecture. These experimental outputs were not installed, signed or published. Their compression intentionally differs from the original release. The Xvfb process could not establish a display socket in the isolated Linux runner, so no UI-ready measurement was accepted.
+
+In a separate disposable Linux probe, the pinned SDK's `jdk.crypto.ec.jmod` contained a module descriptor and legal notices, but no provider implementation. The 25-module image built without that module still reported `SunEC` and generated and reread an EC P-256 PKCS#12 key using bundled `keytool`. It saved only 54,367 apparent bytes versus the 26-module image. This is specific to the pinned JDK and not a platform or application compatibility proof. Keep the module in the shipped inventory for now. `jmod describe` separately confirms that `jdk.jartool` supplies the JAR `ToolProvider` and requires `jdk.internal.opt`; keep both until the app's packaging and tooling uses are verified.
+
 ## Verification paths
 
 PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel macOS and Apple Silicon, and `:release-tools:releaseIntegrationTest` verifies that the expected missing and extra module names are reported. The native format matrix and smoke jobs live in `.github/workflows/release.yml`, with `scripts/smoke-release-posix.sh` and `scripts/smoke-release-windows.ps1`. Reuse the same package tasks and smoke entry points for an isolated benchmark; do not dispatch the publishing workflow for it. A green PR package check is not proof of all six installed format smokes.
@@ -65,4 +79,4 @@ PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel mac
 2. On each target, compare the pinned existing image with an explicitly defined unoptimized baseline (same app revision, packaging flags, JDK distribution and update), applying only a module-selection change in the existing pipeline. Record both measured runtime/app-image bytes and final package bytes. Use several launches with a fresh isolated profile and several warmed repeats, timing actual launch to `DANNY_DESKTOP_READY`; report raw values, median and spread. A fresh profile is not a cold OS cache. Record cache state separately; do not infer a benchmark from smoke test duration.
 3. Retain the installed package smoke tests and source legal checks. `verifyNativeDistributionLauncher` compares the package's module metadata with `modules/desktop/packaging/runtime-modules.txt` and reports missing and unexpected modules. The release integration fixture exercises replacement of a module while `java.base` remains present. Update the inventory only after revalidating all targets when changing the toolchain or module selection.
 
-No module, installation format, release workflow or published artifact changes at this stage. No startup or final package-size savings have been measured.
+No module, installation format, release workflow or published artifact changes at this stage. No startup or current release package-size savings have been measured.
