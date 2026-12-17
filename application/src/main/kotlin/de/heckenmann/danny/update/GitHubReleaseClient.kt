@@ -22,22 +22,35 @@ import java.time.Duration
 
 /** Release metadata consumed from the GitHub Releases API. */
 internal data class GitHubRelease(
+    /** Exact Git tag used to identify the release. */
     val tagName: String,
+    /** Display title, when supplied by GitHub. */
     val name: String?,
+    /** Release notes as supplied by GitHub. */
     val body: String?,
+    /** Public web page for the release, when available. */
     val htmlUrl: String?,
+    /** Publication timestamp reported by GitHub. */
     val publishedAt: String?,
+    /** Creation timestamp reported by GitHub. */
     val createdAt: String?,
+    /** Whether GitHub flags the release as a draft. */
     val draft: Boolean,
+    /** Whether GitHub flags the release as a prerelease. */
     val prerelease: Boolean,
+    /** Downloadable files attached to the release. */
     val assets: List<GitHubReleaseAsset>,
 )
 
 /** Release asset metadata returned by GitHub. */
 internal data class GitHubReleaseAsset(
+    /** Filename used to match the package format and platform. */
     val name: String,
+    /** Expected download length in bytes. */
     val sizeBytes: Long,
+    /** Digest supplied by GitHub, including its algorithm prefix when provided. */
     val digest: String?,
+    /** Public download URL, or empty when not provided. */
     val downloadUrl: String = "",
 )
 
@@ -140,14 +153,23 @@ internal class GitHubReleaseHttpClient(
 
 @Serializable
 private data class GitHubReleasePayload(
+    /** Exact Git tag used to identify the release. */
     @SerialName("tag_name") val tagName: String,
+    /** Display title, when supplied by GitHub. */
     val name: String? = null,
+    /** Release notes as supplied by GitHub. */
     val body: String? = null,
+    /** Public web page for the release, when available. */
     @SerialName("html_url") val htmlUrl: String? = null,
+    /** Publication timestamp reported by GitHub. */
     @SerialName("published_at") val publishedAt: String? = null,
+    /** Creation timestamp reported by GitHub. */
     @SerialName("created_at") val createdAt: String? = null,
+    /** Whether GitHub flags the release as a draft. */
     val draft: Boolean = false,
+    /** Whether GitHub flags the release as a prerelease. */
     val prerelease: Boolean = false,
+    /** Downloadable files attached to the release. */
     val assets: List<GitHubReleaseAssetPayload> = emptyList(),
 ) {
     fun toDomain() =
@@ -166,9 +188,13 @@ private data class GitHubReleasePayload(
 
 @Serializable
 private data class GitHubReleaseAssetPayload(
+    /** Asset filename exposed by the REST API. */
     val name: String,
+    /** Asset length in bytes, defaulting to zero when omitted. */
     val size: Long = 0,
+    /** Optional digest as returned by the REST API. */
     val digest: String? = null,
+    /** Public browser download URL, defaulting to empty when omitted. */
     @SerialName("browser_download_url") val downloadUrl: String = "",
 ) {
     fun toDomain() = GitHubReleaseAsset(name, size, digest, downloadUrl)
