@@ -4,6 +4,7 @@ import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
 import de.heckenmann.danny.gradle.GenerateBranding
 import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.testing.Test
@@ -317,8 +318,6 @@ val sourceQualityCheck =
             "ktlintCheck",
             ":detekt",
             ":application:locAndPackageSizeCheck",
-            ":application:unusedCodeCheck",
-            ":application:productionSuppressionCheck",
         )
     }
 
@@ -386,8 +385,30 @@ val verificationModules =
     )
 val clientModules = listOf(":ui", ":protocol")
 
+val unusedCodeDetektConfig = layout.projectDirectory.file("config/detekt/unused-code.yml")
+
 subprojects {
     pluginManager.apply("danny.test-conventions")
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        pluginManager.apply("dev.detekt")
+        dependencies.add("detektPlugins", rootProject.project(":quality-rules"))
+        extensions.configure<DetektExtension> {
+            toolVersion = rootProject.libs.versions.detekt.get()
+            config.setFrom(unusedCodeDetektConfig)
+            basePath.set(rootProject.layout.projectDirectory.asFile)
+        }
+        // The root Detekt task already handles syntax-only checks.
+        tasks.withType<Detekt>().configureEach {
+            if (name == "detekt") enabled = false
+            if (name == "detektMain") exclude("**/generated/**")
+        }
+        // The Kotlin JVM plugin gives detektMain each module's compile classpath.
+        val productionDetektTask = "${project.path}:detektMain"
+        sourceQualityCheck.configure { dependsOn(productionDetektTask) }
+        tasks.named("check") {
+            dependsOn("detektMain")
+        }
+    }
 }
 
 tasks.register("verifyKtlintCompilerCompatibility") {
@@ -590,6 +611,8 @@ tasks.register("verifyModuleDependencies") {
                     .flatMap { configuration ->
                         configuration.dependencies
                             .withType(org.gradle.api.artifacts.ProjectDependency::class.java)
+                            // The checker plug-in runs in Detekt, not on the Kotlin compilation or runtime classpaths.
+                            .filterNot { configuration.name == "detektPlugins" && it.path == ":quality-rules" }
                             .map { it.path }
                     }.toSet()
             }

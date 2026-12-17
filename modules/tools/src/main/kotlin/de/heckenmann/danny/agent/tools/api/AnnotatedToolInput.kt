@@ -53,7 +53,7 @@ public annotation class ToolInputField(
 
 /** Renders a portable schema from a tool's annotated input class, without reading field values. */
 public class AnnotatedToolInput(
-    private val inputClass: Class<*>,
+    inputClass: Class<*>,
 ) {
     private val fields = inputClass.inputFields()
 

@@ -18,7 +18,9 @@ internal enum class WorkerReviewVerdict {
 /** Completed main-model judgment and the feedback to publish after an approved transition. */
 @Serializable
 internal data class WorkerReviewResult(
+    /** Decision on whether the worker's result can be accepted. */
     val verdict: WorkerReviewVerdict,
+    /** Reviewer feedback associated with this decision. */
     val feedback: String,
 ) {
     /** Whether the reviewer explicitly approved the worker output. */
