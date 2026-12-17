@@ -167,7 +167,9 @@ internal class UpdateArtifactService(
     }
 
     private data class StagedArtifact(
+        /** Local file to verify again before starting the installer. */
         val path: Path,
+        /** Expected size and digest used to recheck the staged file. */
         val asset: UpdateAsset,
     )
 

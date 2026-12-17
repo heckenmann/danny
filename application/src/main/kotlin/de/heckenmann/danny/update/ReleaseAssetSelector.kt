@@ -2,7 +2,9 @@ package de.heckenmann.danny.update
 
 /** Asset selection result for one operating-system and package preference. */
 internal data class ReleaseAssetSelection(
+    /** The sole matching asset, or null if none or several match. */
     val selected: GitHubReleaseAsset?,
+    /** Recognized assets matching the platform and package preference. */
     val matchingAssets: List<GitHubReleaseAsset>,
 )
 
