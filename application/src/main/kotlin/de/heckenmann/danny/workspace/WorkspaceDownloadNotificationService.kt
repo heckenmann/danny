@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component
 /** Adds download lifecycle messages to the conversation and main-agent context. */
 @Component
 class WorkspaceDownloadNotificationService(
-    private val eventBus: WorkspaceDownloadEventBus,
+    eventBus: WorkspaceDownloadEventBus,
     private val agentManager: AgentManager,
 ) : DisposableBean {
     private val registration: AutoCloseable = eventBus.addListener(::notifyConversation)
