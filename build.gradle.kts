@@ -318,7 +318,6 @@ val sourceQualityCheck =
             "ktlintCheck",
             ":detekt",
             ":application:locAndPackageSizeCheck",
-            ":application:productionSuppressionCheck",
         )
     }
 
@@ -404,6 +403,8 @@ subprojects {
             if (name == "detektMain") exclude("**/generated/**")
         }
         // The Kotlin JVM plugin gives detektMain each module's compile classpath.
+        val productionDetektTask = "${project.path}:detektMain"
+        sourceQualityCheck.configure { dependsOn(productionDetektTask) }
         tasks.named("check") {
             dependsOn("detektMain")
         }

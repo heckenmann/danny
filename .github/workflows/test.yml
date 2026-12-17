@@ -81,7 +81,20 @@ jobs:
           set -euo pipefail
           fixture_dir="$(mktemp -d application/src/main/kotlin/danny-suppress-probe.XXXXXX)"
           log="$(mktemp)"
-          trap 'rm -rf -- "$fixture_dir"; rm -f -- "$log"' EXIT
+          trap 'rm -rf -- "$fixture_dir" "${test_dir:-}" "${generated_dir:-}"; rm -f -- "$log"' EXIT
+          test_dir="$(mktemp -d application/src/test/kotlin/danny-suppress-probe.XXXXXX)"
+          mkdir -p application/src/main/kotlin/generated
+          generated_dir="$(mktemp -d application/src/main/kotlin/generated/danny-suppress-probe.XXXXXX)"
+          cat > "$test_dir/TestSourceProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @Suppress("ForbiddenSuppress")
+          class TestSourceProbe
+          KOTLIN
+          cat > "$generated_dir/GeneratedSourceProbe.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+          @Suppress("ForbiddenSuppress")
+          class GeneratedSourceProbe
+          KOTLIN
           cat > "$fixture_dir/DirectProbe.kt" <<'KOTLIN'
           package de.heckenmann.danny.qualityprobe
           @Suppress("unused")
@@ -109,17 +122,17 @@ jobs:
           KOTLIN
           cat > "$fixture_dir/SelfProbe.kt" <<'KOTLIN'
           package de.heckenmann.danny.qualityprobe
-          @Suppress("ForbiddenAnnotation")
+          @Suppress("ForbiddenSuppress")
           class SelfProbe
           KOTLIN
           cat > "$fixture_dir/SelfAliasProbe.kt" <<'KOTLIN'
           package de.heckenmann.danny.qualityprobe
           import kotlin.Suppress as Quiet
-          @Quiet("ForbiddenAnnotation")
+          @Quiet("ForbiddenSuppress")
           class SelfAliasProbe
           KOTLIN
           cat > "$fixture_dir/SelfFileProbe.kt" <<'KOTLIN'
-          @file:Suppress("ForbiddenAnnotation")
+          @file:Suppress("ForbiddenSuppress")
           package de.heckenmann.danny.qualityprobe
           class SelfFileProbe
           KOTLIN
@@ -145,14 +158,15 @@ jobs:
           @java.lang.SuppressWarnings("ALL")
           class JavaProbe
           KOTLIN
-          if ./gradlew :application:detektMain --no-daemon --max-workers=2 > "$log" 2>&1; then
+          if ./gradlew :sourceQualityCheck -x ktlintCheck -x :detekt -x :application:locAndPackageSizeCheck --no-daemon --max-workers=2 > "$log" 2>&1; then
             cat "$log"; echo "Expected Detekt to reject the fixtures."; exit 1
           fi
           cat "$log"
+          grep -F "Execution failed for task ':application:detektMain'" "$log"
           for fixture in Direct Qualified Aliased UseSite FileLevel Self SelfAlias SelfFile Global Namespace; do
             grep -E "/${fixture}Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenSuppress\]" "$log"
           done
-          if grep -E "/(Lookalike|Java)Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenSuppress\]" "$log"; then
+          if grep -E "/(Lookalike|Java|TestSource|GeneratedSource)Probe\.kt:[0-9]+:[0-9]+ .*\[ForbiddenSuppress\]" "$log"; then
             echo "Detekt reported an unrelated annotation or textual lookalike."; exit 1
           fi
 
