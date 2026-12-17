@@ -626,6 +626,8 @@ tasks.register("verifyModuleDependencies") {
                     .flatMap { configuration ->
                         configuration.dependencies
                             .withType(org.gradle.api.artifacts.ProjectDependency::class.java)
+                            // The checker plug-in runs in Detekt, not on the Kotlin compilation or runtime classpaths.
+                            .filterNot { configuration.name == "detektPlugins" && it.path == ":quality-rules" }
                             .map { it.path }
                     }.toSet()
             }
