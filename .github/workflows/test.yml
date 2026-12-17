@@ -73,6 +73,190 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
+      - name: Compare original and shared JaCoCo inputs on this draft
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'codex/issue-710-coverage-inputs' && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          # Verify report equivalence and the existing coverage gate using the already-run tests.
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$temp_dir"' EXIT
+          ./gradlew :jacocoBaselineProbeReport --no-daemon --max-workers=2
+          test -s build/reports/jacoco/test/html/index.html
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+          old = ET.parse("build/reports/jacoco/baseline-probe.xml").getroot()
+          new = ET.parse("build/reports/jacoco/test/jacocoTestReport.xml").getroot()
+          def coverage(report):
+              return sorted(ET.tostring(node) for node in report if node.tag != "sessioninfo")
+          assert coverage(old) == coverage(new), "Coverage classes, methods, or counters changed"
+          line = new.find("./counter[@type='LINE']")
+          assert line is not None
+          print("Identical JaCoCo results; LINE:", dict(line.attrib))
+          PY
+          ./gradlew :check --dry-run --no-daemon --max-workers=2 > "$temp_dir/graph"
+          grep -F ':jacocoTestCoverageVerification SKIPPED' "$temp_dir/graph"
+          test "$(grep -Ec '^:[^:]+:test SKIPPED
+        if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: detekt-complexity-report
+          path: build/reports/detekt/complexity.xml
+          if-no-files-found: error
+
+  release-contracts:
+    # Keep the existing required status without a second Gradle invocation.
+    name: Release workflow contracts
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the shared Gradle verification to pass
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$TEST_RESULT" = success
+
+  package-smoke:
+    name: Package and launch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version "${{ steps.gradle_wrapper.outputs.version }}"
+
+      - name: Validate generated Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6.5.0
+
+      - name: Verify packages
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew verifyPackages --build-cache --no-daemon --parallel --max-workers=4
+
+      - name: Verify desktop run task configuration
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew :desktop:run --dry-run --no-daemon
+
+      - name: Verify the desktop JAR reaches application readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          desktop_jar="$(find modules/desktop/build/libs -maxdepth 1 -type f -name 'desktop-*.jar' ! -name '*-plain.jar' -print -quit)"
+          test -n "$desktop_jar"
+          bash scripts/smoke-release-posix.sh linux jar "$desktop_jar"
+ "$temp_dir/graph")" = 17
+          test "$(grep -E '^:[^:]+:test SKIPPED
+        if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: detekt-complexity-report
+          path: build/reports/detekt/complexity.xml
+          if-no-files-found: error
+
+  release-contracts:
+    # Keep the existing required status without a second Gradle invocation.
+    name: Release workflow contracts
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the shared Gradle verification to pass
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: test "$TEST_RESULT" = success
+
+  package-smoke:
+    name: Package and launch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version "${{ steps.gradle_wrapper.outputs.version }}"
+
+      - name: Validate generated Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6.5.0
+
+      - name: Verify packages
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew verifyPackages --build-cache --no-daemon --parallel --max-workers=4
+
+      - name: Verify desktop run task configuration
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew :desktop:run --dry-run --no-daemon
+
+      - name: Verify the desktop JAR reaches application readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          desktop_jar="$(find modules/desktop/build/libs -maxdepth 1 -type f -name 'desktop-*.jar' ! -name '*-plain.jar' -print -quit)"
+          test -n "$desktop_jar"
+          bash scripts/smoke-release-posix.sh linux jar "$desktop_jar"
+ "$temp_dir/graph" | sort -u | wc -l)" = 17
+          test -s modules/quality-rules/build/jacoco/test.exec
+          cat > "$temp_dir/low-coverage.gradle" <<'GROOVY'
+          gradle.taskGraph.whenReady {
+              def root = gradle.rootProject
+              root.tasks.named('jacocoTestCoverageVerification').get().executionData.setFrom(
+                  root.file('modules/quality-rules/build/jacoco/test.exec')
+              )
+          }
+          GROOVY
+          if ./gradlew :jacocoTestCoverageVerification -x :test -I "$temp_dir/low-coverage.gradle" --no-configuration-cache --no-daemon --max-workers=2 > "$temp_dir/low-coverage.log" 2>&1; then
+            cat "$temp_dir/low-coverage.log"; echo "Expected the existing gate to reject partial coverage."; exit 1
+          fi
+          grep -F "Execution failed for task ':jacocoTestCoverageVerification'" "$temp_dir/low-coverage.log"
+          grep -E 'lines covered ratio is .*expected minimum is 0\.80' "$temp_dir/low-coverage.log"
+
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
         uses: actions/upload-artifact@v7
