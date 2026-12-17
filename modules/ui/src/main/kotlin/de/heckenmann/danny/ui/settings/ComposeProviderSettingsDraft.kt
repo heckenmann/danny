@@ -33,7 +33,7 @@ internal fun mainAgentMemorySection(
             minLines = 5,
             modifier = Modifier.fillMaxWidth(),
         )
-        PanelInfoBox("The main agent receives this durable reference on every request. Do not store secrets or credentials here.")
+        PanelInfoBox("Danny receives this durable reference on every request. Do not store secrets or credentials here.")
     }
 }
 

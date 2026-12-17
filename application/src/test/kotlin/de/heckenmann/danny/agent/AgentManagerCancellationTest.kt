@@ -275,7 +275,7 @@ class AgentManagerCancellationTest {
                 dispatcher.scheduler.runCurrent()
 
                 val messages = stores.getConversationMessages("main")
-                assertTrue(messages.none { it.content.contains("main agent could not be triggered") })
+                assertTrue(messages.none { it.content.contains("Danny could not be triggered") })
                 verify(exactly = 1) { provider.chatReactive(any<ChatRequestContext>()) }
             } finally {
                 manager.destroy()

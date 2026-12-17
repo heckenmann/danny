@@ -43,7 +43,7 @@ data class InFlightState(
         }
         if (runningAgentIds.isNotEmpty()) {
             val n = runningAgentIds.size
-            parts += if (n == 1) "1 sub-agent" else "$n sub-agents"
+            parts += if (n == 1) "1 Expert" else "$n Experts"
         }
         if (pendingToolIds.isNotEmpty()) {
             val n = pendingToolIds.size

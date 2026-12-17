@@ -71,7 +71,7 @@ internal fun SubAgentCreationForm(
         footer = {
             modalSecondaryButton(label = "Cancel", onClick = onCancel)
             modalPrimaryButton(
-                label = "Create sub-agent",
+                label = "Create Expert",
                 enabled = name.isNotBlank() && role.isNotBlank(),
                 onClick = {
                     onCreated(agentPort.create(name.trim(), role.trim(), templateName))

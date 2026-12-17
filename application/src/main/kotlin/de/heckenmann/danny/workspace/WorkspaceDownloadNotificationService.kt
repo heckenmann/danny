@@ -66,7 +66,7 @@ private fun DownloadActivity.toConversationMessage(): String {
         DownloadActivityStatus.RESUMED -> "Workspace download resumed: $relativePath$progress."
         DownloadActivityStatus.COMPLETED ->
             "Workspace download completed: $relativePath$progress. " +
-                "The managed file is now available to the main agent" +
+                "The managed file is now available to Danny" +
                 completionDetails() +
                 "."
         DownloadActivityStatus.CANCELLED -> "Workspace download cancelled: $relativePath$progress."

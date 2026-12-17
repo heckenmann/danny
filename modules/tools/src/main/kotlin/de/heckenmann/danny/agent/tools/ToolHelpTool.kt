@@ -20,7 +20,7 @@ class ToolHelpTool(
             description =
                 "Discover tools available to this agent. Use action=list to list them, action=show with a function name " +
                     "to inspect its description and JSON schema, or action=call with name and arguments to invoke it. " +
-                    "The main agent can use action=describe with a catalog tool ID for metadata only.",
+                    "Danny can use action=describe with a catalog tool ID for metadata only.",
             input = toolHelpToolInput,
         )
 
@@ -48,7 +48,7 @@ class ToolHelpTool(
         name: String?,
         context: Map<String, Any>,
     ): ToolResult {
-        if (context["agent"] != "main") return failure(TOOL_ID, "Catalog descriptions are available to the main agent only.")
+        if (context["agent"] != "main") return failure(TOOL_ID, "Catalog descriptions are available only to Danny.")
         val summary =
             name?.let { registry().catalogDescription(ToolId(it)) }
                 ?: return failure(TOOL_ID, "Unknown catalog tool: ${name.orEmpty()}")

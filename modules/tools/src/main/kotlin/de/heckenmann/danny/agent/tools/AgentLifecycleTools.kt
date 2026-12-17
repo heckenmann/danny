@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.springframework.beans.factory.ObjectProvider
 
 /**
- * Creates a new sub-agent from a template.
+ * Creates a new Expert from a template.
  */
 @AgentTool
 class AgentCreateTool(
@@ -26,7 +26,7 @@ class AgentCreateTool(
             id = ToolId("agent:create"),
             name = ToolId("agent:create").toFunctionName(),
             description =
-                "Create a new sub-agent. " +
+                "Create a new Expert. " +
                     "Input: {\"name\":\"Coder\",\"role\":\"Implementation\",\"templateName\":\"coder\"}. " +
                     "templateName selects the tool set: researcher (read/search), coder (write/terminal), analyst (analysis). " +
                     "Supports enabledCapabilities and capabilityModels (provider::model) for specialized models. " +
@@ -69,7 +69,7 @@ class AgentCreateTool(
 }
 
 /**
- * Updates an existing sub-agent.
+ * Updates an existing Expert.
  *
  * Accepts full AgentConfig fields and merges them over the existing configuration.
  */
@@ -83,7 +83,7 @@ class AgentUpdateTool(
             id = ToolId("agent:update"),
             name = ToolId("agent:update").toFunctionName(),
             description =
-                "Update an existing sub-agent's configuration. " +
+                "Update an existing Expert's configuration. " +
                     "Input fields: id (required), name, role, timeout, maxRetries, memoryLimitMb, provider, " +
                     "model, temperature, topP, maxTokens, variant, options, tools, templateName, " +
                     "enabledCapabilities, and capabilityModels (provider::model) (optional). " +
@@ -168,7 +168,7 @@ class AgentUpdateTool(
 }
 
 /**
- * Deletes a sub-agent.
+ * Deletes an Expert.
  */
 @AgentTool
 class AgentDeleteTool(
@@ -179,7 +179,7 @@ class AgentDeleteTool(
             id = ToolId("agent:delete"),
             name = ToolId("agent:delete").toFunctionName(),
             description =
-                "Delete a sub-agent. " +
+                "Delete an Expert. " +
                     "Input: {\"id\":\"123\"}. " +
                     "Permanently removes the agent. Any todos assigned to this agent will need reassignment.",
             input = agentIdToolInput,
@@ -199,7 +199,7 @@ class AgentDeleteTool(
 }
 
 /**
- * Reads the persisted work log for a sub-agent.
+ * Reads the persisted work log for an Expert.
  */
 @AgentTool
 class AgentLogTool(
@@ -210,7 +210,7 @@ class AgentLogTool(
             id = ToolId("agent:log"),
             name = ToolId("agent:log").toFunctionName(),
             description =
-                "Read the persisted work log for a sub-agent. " +
+                "Read the persisted work log for an Expert. " +
                     "Input: {\"id\":\"123\"}. " +
                     "Returns up to 50 recent log entries with timestamps.",
             input = agentIdToolInput,
@@ -243,7 +243,7 @@ class AgentShowTool(
             id = ToolId("agent:show"),
             name = ToolId("agent:show").toFunctionName(),
             description =
-                "Show full details for one sub-agent including tools, model, status, current task, and recent log. " +
+                "Show full details for one Expert including tools, model, status, current task, and recent log. " +
                     "Input: {\"id\":\"123\"}. " +
                     "Use this to inspect an agent's capabilities before assigning work.",
             input = agentIdToolInput,

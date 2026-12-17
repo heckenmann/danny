@@ -96,7 +96,7 @@ internal fun onboardingSkipConfirmation(
         title = if (providerSaved) "Finish setup?" else "Skip provider setup?",
         message =
             if (providerSaved) {
-                "Your provider and model are saved. You can create sub-agents later from the conversation."
+                "Your provider and model are saved. You can create Experts later from the conversation."
             } else {
                 "Setup will not open automatically again. You can run it later from Providers and models."
             },

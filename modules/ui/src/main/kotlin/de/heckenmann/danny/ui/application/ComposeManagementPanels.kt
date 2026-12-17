@@ -85,9 +85,9 @@ internal fun SubAgentsPanel(
                 icon = if (executionSnapshot.globallyPaused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
                 description =
                     if (executionSnapshot.globallyPaused) {
-                        "Resume all sub-agents"
+                        "Resume all Experts"
                     } else {
-                        "Pause all sub-agents"
+                        "Pause all Experts"
                     },
                 onClick = {
                     scope.launch {
@@ -102,15 +102,15 @@ internal fun SubAgentsPanel(
             )
             ActionIconButton(
                 icon = Icons.Filled.Add,
-                description = "Create sub-agent",
+                description = "Create Expert",
                 onClick = {
                     modalRequester.request(
-                        ComposeContentModal(title = "Create sub-agent") { dismiss ->
+                        ComposeContentModal(title = "Create Expert") { dismiss ->
                             SubAgentCreationForm(
                                 agentPort = agentPort,
                                 onCreated = {
                                     refresh()
-                                    status = "Created sub-agent"
+                                    status = "Created Expert"
                                     dismiss()
                                 },
                                 onCancel = dismiss,
@@ -122,16 +122,16 @@ internal fun SubAgentsPanel(
         }
         Text(
             if (executionSnapshot.globallyPaused) {
-                "All sub-agents paused"
+                "All Experts paused"
             } else {
-                "Sub-agents running"
+                "Experts running"
             },
             style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
         )
-        ScrollableColumn("Sub-agents scrollbar", Modifier.weight(1f)) {
+        ScrollableColumn("Experts scrollbar", Modifier.weight(1f)) {
             if (agents.isEmpty()) {
                 PanelEmptyState(
-                    title = "No sub-agents",
+                    title = "No Experts",
                     body = "Create a named role to delegate focused work from the main session.",
                 )
             } else {

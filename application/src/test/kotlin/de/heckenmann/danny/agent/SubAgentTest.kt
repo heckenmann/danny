@@ -162,7 +162,7 @@ class SubAgentTest {
                 request.captured.messages
                     .first()
                     .content
-            assertTrue(systemPrompt.contains("main agent and orchestrator control the todo lifecycle"))
+            assertTrue(systemPrompt.contains("Danny and the orchestrator control the todo lifecycle"))
             assertTrue(systemPrompt.contains("do not add, update, complete, cancel, start, stop, remove, or reorder todos"))
             assertTrue(systemPrompt.contains("orchestrator persists the result"))
         }

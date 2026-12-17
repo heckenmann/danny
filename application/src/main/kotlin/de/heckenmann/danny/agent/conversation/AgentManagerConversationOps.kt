@@ -109,8 +109,8 @@ internal class AgentManagerConversationOps(
         val completed = result.getOrNull()
         val notification =
             result.fold(
-                onSuccess = { "Sub-agent job $jobId completed by ${it.agentName} (${it.agentId}).\n${it.content}" },
-                onFailure = { "Sub-agent job $jobId failed: ${it.message ?: it::class.simpleName.orEmpty()}" },
+                onSuccess = { "Expert job $jobId completed by ${it.agentName} (${it.agentId}).\n${it.content}" },
+                onFailure = { "Expert job $jobId failed: ${it.message ?: it::class.simpleName.orEmpty()}" },
             )
         val metadata =
             buildJsonObject {

@@ -205,7 +205,7 @@ class AgentManagerConversationOpsTest {
             val agent = manager.createAgent("Worker", "Worker role")
             val finished = kotlinx.coroutines.CompletableDeferred<String>()
             manager.agentStatusCallbackAdapter.register { id, message ->
-                if (id == agent.id && message.startsWith("Sub-agent job")) {
+                if (id == agent.id && message.startsWith("Expert job")) {
                     finished.complete(id)
                 }
             }

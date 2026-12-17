@@ -98,7 +98,7 @@ class ComposeOnboardingCertificateTest {
         compose.onNodeWithText("Continue").performClick()
         compose.onNodeWithText("Review").assertIsDisplayed()
         compose.onNodeWithText("Save and continue").performClick()
-        waitFor("Create your first sub-agent")
+        waitFor("Create your first Expert")
     }
 
     @Test

@@ -148,11 +148,11 @@ class ConversationPanelRowsTest {
                 onDelete = {},
             )
         }
-        composeTestRule.onNodeWithText("Agent \"researcher\" completed a job").assertExists()
+        composeTestRule.onNodeWithText("Expert \"researcher\" completed a job").assertExists()
         // Hidden until expanded.
         composeTestRule.onNodeWithText("found something").assertDoesNotExist()
         composeTestRule
-            .onNodeWithContentDescription("Expand sub-agent details")
+            .onNodeWithContentDescription("Expand Expert details")
             .assertExists()
             .performClick()
         composeTestRule.waitForIdle()
@@ -176,7 +176,7 @@ class ConversationPanelRowsTest {
                 onDelete = {},
             )
         }
-        composeTestRule.onNodeWithText("Agent \"coder\" is working…").assertExists()
+        composeTestRule.onNodeWithText("Expert \"coder\" is working…").assertExists()
     }
 
     @Test
@@ -261,7 +261,7 @@ class ConversationPanelRowsTest {
                 onDelete = { deleteClicked = true },
             )
         }
-        composeTestRule.onNodeWithContentDescription("Delete sub-agent message").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Delete Expert message").assertDoesNotExist()
         assertFalse(deleteClicked)
     }
 

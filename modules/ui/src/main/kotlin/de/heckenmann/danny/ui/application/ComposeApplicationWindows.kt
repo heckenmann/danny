@@ -21,7 +21,7 @@ internal fun defaultWindows(): List<ComposeWorkspaceWindow> =
                     id = "chat",
                     icon = "C",
                     title = "Conversation",
-                    subtitle = "Main agent conversation and history",
+                    subtitle = "Conversation with Danny and its history",
                     bounds = ComposeWorkspaceWindowBounds(x = 24, y = 92, width = 520, height = 460),
                 )
             "todos" ->
@@ -45,7 +45,7 @@ internal fun defaultWindows(): List<ComposeWorkspaceWindow> =
                 ComposeWorkspaceWindow(
                     id = "agents",
                     icon = "A",
-                    title = "Subagents",
+                    title = "Experts",
                     subtitle = "Worker creation and live job counts",
                     bounds = ComposeWorkspaceWindowBounds(x = 690, y = 540, width = 460, height = 350),
                     visible = false,

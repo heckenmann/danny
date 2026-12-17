@@ -37,7 +37,7 @@ class ServerConfigurationDiagnosticsPortAdapter(
                 if (chatUnsupported) add("The active model declares CHAT unsupported.")
                 if (appConfig.contextLength <= 0) add("The configured context window must be positive.")
                 if (appConfig.timeoutSeconds <= 0) add("The configured timeout must be positive.")
-                if (appConfig.maxParallelSubAgents <= 0) add("The maximum parallel sub-agent count must be positive.")
+                if (appConfig.maxParallelSubAgents <= 0) add("The maximum parallel Expert count must be positive.")
             }
         val warningCodes =
             buildList {

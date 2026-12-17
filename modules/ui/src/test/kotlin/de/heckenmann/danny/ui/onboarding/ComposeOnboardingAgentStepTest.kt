@@ -51,7 +51,7 @@ class ComposeOnboardingAgentStepTest {
 
     @Test
     fun `model response without creation is shown as an error`() {
-        val error = "The model replied without creating a sub-agent. Revise the request or skip this step."
+        val error = "Danny replied without creating an Expert. Revise the request or skip this step."
         composeTestRule.setContent {
             MaterialTheme {
                 Column {
