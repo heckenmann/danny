@@ -73,6 +73,53 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
+      - name: Probe unused declaration detection on this draft
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 743 && github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        run: |
+          # Verify the draft rules against both real references and textual lookalikes.
+          set -euo pipefail
+          fixture_dir="$(mktemp -d application/src/main/kotlin/danny-unused-probe.XXXXXX)"
+          log="$(mktemp)"
+          trap 'rm -rf -- "$fixture_dir"; rm -f -- "$log"' EXIT
+          cat > "$fixture_dir/UnusedCodeContractFixture.kt" <<'KOTLIN'
+          package de.heckenmann.danny.qualityprobe
+
+          import jakarta.annotation.PreDestroy
+
+          // orphanFunction, orphanProperty, and OrphanType are mentioned but not used.
+          private fun orphanFunction() = 0
+
+          private val orphanProperty = 0
+
+          private class OrphanType
+
+          private class UsedType(val value: Int)
+
+          private val usedProperty = 1
+
+          private fun usedFunction() = UsedType(usedProperty).value
+
+          /** Provides actual Kotlin references and unrelated string literals. */
+          fun probeUnusedDeclarations() = usedFunction() to "orphanFunction orphanProperty OrphanType"
+
+          /** Exercises the narrow suppression for reflective framework invocation. */
+          class LifecycleFixture {
+              @PreDestroy
+              @Suppress("UnusedPrivateFunction")
+              private fun cleanupFromFramework() = Unit
+          }
+          KOTLIN
+
+          ./gradlew :application:detektMain --no-daemon --max-workers=2 2>&1 | tee "$log"
+          grep -E 'UnusedCodeContractFixture\.kt:.*orphanFunction.*\[UnusedPrivateFunction\]' "$log"
+          grep -E 'UnusedCodeContractFixture\.kt:.*orphanProperty.*\[UnusedPrivateProperty\]' "$log"
+          grep -E 'UnusedCodeContractFixture\.kt:.*OrphanType.*\[UnusedPrivateClass\]' "$log"
+          if grep -E 'UnusedCodeContractFixture\.kt:.*(usedFunction|usedProperty|UsedType|cleanupFromFramework).*\[UnusedPrivate' "$log"; then
+            echo "Detekt reported a used or intentionally reflected declaration."
+            exit 1
+          fi
+
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
         uses: actions/upload-artifact@v7
