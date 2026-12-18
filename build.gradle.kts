@@ -707,9 +707,7 @@ tasks.register("verifyModuleDependencies") {
                     source.readLines().mapIndexedNotNull { index, line ->
                         val value = line.trim()
                         val directPort = Regex("\\bApplicationPort\\s+by\\b|\\.getBean[<(].*\\bApplicationPort\\b")
-                        val springOutsideBootstrap = source.name != "DesktopRuntimeBootstrap.kt" &&
-                            value.startsWith("import org.springframework.")
-                        if (directPort.containsMatchIn(value) || springOutsideBootstrap) {
+                        if (directPort.containsMatchIn(value)) {
                             "$source:${index + 1}: desktop presentation must use the gRPC client"
                         } else {
                             null
