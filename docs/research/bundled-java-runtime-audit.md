@@ -90,6 +90,33 @@ The native app-image launcher reached `DANNY_DESKTOP_READY` and created its isol
 
 The timing differences are small relative to spread and polling resolution; do not claim a startup improvement. Fresh-profile runs do not mean a cold OS cache. This is native app-image launch evidence, not an installed-package smoke result.
 
+## Paired macOS and Windows production-task benchmark
+
+The [native matrix](https://github.com/heckenmann/danny/actions/runs/50220220908) ran the same comparison on both macOS architectures and Windows x64, using `packageDmg` and `packageMsi` and the same pinned SDK. Both variants passed the native build and keytool checks. The full baseline included 65 modules on macOS and 66 on Windows; the selected runtime contained 26 on each. App-image and runtime numbers below sum ordinary file lengths, excluding links. This byte-count definition differs from the Linux apparent-size command.
+
+| Target | Measurement | Full | Selected | Reduction |
+| --- | --- | ---: | ---: | ---: |
+| mac-x64 | runtime-regular-file-bytes | 171,845,399 | 92,786,725 | 46.01% |
+| mac-x64 | app-image-regular-file-bytes | 483,472,776 | 404,414,102 | 16.35% |
+| mac-x64 | package-bytes | 346,839,349 | 312,048,699 | 10.03% |
+| mac-arm64 | runtime-regular-file-bytes | 170,502,691 | 91,246,779 | 46.48% |
+| mac-arm64 | app-image-regular-file-bytes | 481,620,948 | 402,320,915 | 16.47% |
+| mac-arm64 | package-bytes | 344,853,244 | 310,050,337 | 10.09% |
+| win-x64 | runtime-regular-file-bytes | 169,074,264 | 87,526,304 | 48.23% |
+| win-x64 | app-image-regular-file-bytes | 511,139,238 | 429,591,278 | 15.95% |
+| win-x64 | package-bytes | 334,039,702 | 300,991,244 | 9.89% |
+
+Both macOS jobs verified the bundled JVM path and isolated workspace in all 12 app-image launches per target. Raw seconds and medians:
+
+| Target | Profile | Full | Selected | Median full / selected |
+| --- | --- | --- | --- | --- |
+| mac-x64 | fresh-profile | 26.931, 26.920, 38.474 | 52.781, 26.737, 33.850 | 26.931 / 33.850 |
+| mac-x64 | reused-profile | 25.451, 31.861, 24.859 | 25.505, 25.279, 26.422 | 25.451 / 25.505 |
+| mac-arm64 | fresh-profile | 16.192, 15.871, 12.880 | 19.215, 14.993, 17.507 | 15.871 / 17.507 |
+| mac-arm64 | reused-profile | 18.526, 15.030, 11.893 | 16.880, 12.108, 12.366 | 15.030 / 12.366 |
+
+The spread does not support a reliable startup advantage. No Windows start time is reported yet: the first benchmark launch did not reach readiness even though both MSI builds and bundled keytool checks passed. Do not equate these app-image tests with installed-package smoke tests.
+
 ## Verification paths
 
 PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel macOS and Apple Silicon, and `:release-tools:releaseIntegrationTest` verifies that the expected missing and extra module names are reported. The native format matrix and smoke jobs live in `.github/workflows/release.yml`, with `scripts/smoke-release-posix.sh` and `scripts/smoke-release-windows.ps1`. Reuse the same package tasks and smoke entry points for an isolated benchmark; do not dispatch the publishing workflow for it. A green PR package check is not proof of all six installed format smokes.
@@ -100,4 +127,4 @@ PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel mac
 2. On each target, compare the pinned existing image with an explicitly defined unoptimized baseline (same app revision, packaging flags, JDK distribution and update), applying only a module-selection change in the existing pipeline. Record both measured runtime/app-image bytes and final package bytes. Use several launches with a fresh isolated profile and several warmed repeats, timing actual launch to `DANNY_DESKTOP_READY`; report raw values, median and spread. A fresh profile is not a cold OS cache. Record cache state separately; do not infer a benchmark from smoke test duration.
 3. Retain the installed package smoke tests and source legal checks. `verifyNativeDistributionLauncher` compares the package's module metadata with `modules/desktop/packaging/runtime-modules.txt` and reports missing and unexpected modules. The release integration fixture exercises replacement of a module while `java.base` remains present. Update the inventory only after revalidating all targets when changing the toolchain or module selection.
 
-No module, installation format, release workflow or published artifact changes at this stage. The Linux comparison does not imply savings or startup changes on other targets.
+No module, installation format, release workflow or published artifact changes at this stage. The measured byte reductions did not establish a consistent startup improvement.

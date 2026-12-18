@@ -22,7 +22,7 @@ if (-not $Measure) {
 
 foreach ($order in @('selected full', 'full selected', 'selected full')) {
     foreach ($name in $order.Split(' ')) {
-        $bundleRoot = Join-Path $Work $name
+        $bundleRoot = Join-Path (Join-Path $Work $name) $(if ($IsWindows) { 'Danny' } else { 'Danny.app' })
         $exe = if ($IsWindows) { Join-Path $bundleRoot 'Danny.exe' } else { Join-Path $bundleRoot 'Contents/MacOS/Danny' }
         $profile = Join-Path $Work ([guid]::NewGuid().ToString())
         $homeDir = Join-Path $profile 'home'
@@ -40,13 +40,20 @@ foreach ($order in @('selected full', 'full selected', 'selected full')) {
             $env:XDG_CONFIG_HOME = Join-Path $homeDir 'config'
             $env:XDG_DATA_HOME = Join-Path $homeDir 'data'
             Remove-Item Env:JAVA_HOME -ErrorAction SilentlyContinue
-            $env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=""$homeDir"" -Ddanny.server.data-root=""$data"""
+            $spring = Join-Path $profile 'spring.log'
+            $env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=""$homeDir"" -Ddanny.server.data-root=""$data"" -Dlogging.file.name=""$spring"""
             $timer = [Diagnostics.Stopwatch]::StartNew()
             $app = Start-Process -FilePath $exe -WorkingDirectory $profile -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
             try {
-                while (-not (Select-String -LiteralPath $out, $err -SimpleMatch 'DANNY_DESKTOP_READY' -Quiet)) {
-                    if ($app.HasExited -or $timer.Elapsed.TotalSeconds -ge 120) {
-                        Get-Content -LiteralPath $out, $err -Tail 30
+                while ($true) {
+                    $logs = @($out, $err, $spring) | Where-Object { Test-Path -LiteralPath $_ }
+                    if ($logs -and (Select-String -LiteralPath $logs -SimpleMatch 'DANNY_DESKTOP_READY' -Quiet)) { break }
+                    if ($app.HasExited -or $timer.Elapsed.TotalSeconds -ge 180) {
+                        foreach ($log in $logs) {
+                            Write-Host "Startup diagnostics: $(Split-Path -Leaf $log)"
+                            Get-Content -LiteralPath $log -TotalCount 100
+                            Get-Content -LiteralPath $log -Tail 150
+                        }
                         throw "$name $state failed to reach readiness"
                     }
                     Start-Sleep -Milliseconds 100

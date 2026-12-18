@@ -14,14 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-latest
-            target: mac-arm64
-            task: packageDmg
-            extension: dmg
-          - runner: macos-15-intel
-            target: mac-x64
-            task: packageDmg
-            extension: dmg
           - runner: windows-latest
             target: win-x64
             task: packageMsi

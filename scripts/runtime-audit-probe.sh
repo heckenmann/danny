@@ -67,7 +67,8 @@ measure_variant() {
     printf 'runtime-audit %s %s modules %s\n' "$target" "$variant" "$(wc -l < "$module_file")"
     pwsh -NoLogo -NoProfile -File scripts/runtime-audit-startup.ps1 \
         -Target "$target" -Variant "$variant" -Bundle "$bundle" -Runtime "$runtime" -Package "$package" -Work "$work"
-    mv "$bundle" "$work/$variant"
+    mkdir "$work/$variant"
+    mv "$bundle" "$work/$variant/"
 }
 
 for variant in selected full; do
