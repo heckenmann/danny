@@ -69,8 +69,8 @@ measure_variant() {
         -Target "$target" -Variant "$variant" -Bundle "$bundle" -Runtime "$runtime" -Package "$package" -Work "$work"
     mkdir "$work/$variant"
     mv "$bundle" "$work/$variant/"
-    if [[ $target == win-x64 && $variant == selected ]]; then
-        cp "$package" "$work/selected/danny.msi"
+    if [[ $variant == selected ]]; then
+        cp "$package" "$work/selected/danny.$extension"
     fi
 }
 
@@ -92,4 +92,6 @@ pwsh -NoLogo -NoProfile -File scripts/runtime-audit-startup.ps1 -Target "$target
 if [[ $target == win-x64 ]]; then
     # Unlike the timing probe, run the real installed-package smoke without a system JDK.
     pwsh -NoLogo -NoProfile -File scripts/smoke-release-windows.ps1 -Kind msi -Artifact "$work/selected/danny.msi"
+else
+    bash scripts/smoke-release-posix.sh macos dmg "$work/selected/danny.dmg"
 fi

@@ -55,7 +55,8 @@ foreach ($order in @('selected full', 'full selected', 'selected full')) {
             $env:XDG_CONFIG_HOME = Join-Path $homeDir 'config'
             $env:XDG_DATA_HOME = Join-Path $homeDir 'data'
             Remove-Item Env:JAVA_HOME -ErrorAction SilentlyContinue
-            $spring = Join-Path $profile 'spring.log'
+            # Reuse only the profile, never a previous launch's readiness log.
+            $spring = Join-Path $profile "$state.spring.log"
             $env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=""$homeDir"" -Ddanny.client.config-root=""$clientConfig"" -Ddanny.server.data-root=""$data"" -Dlogging.file.name=""$spring"""
             $timer = [Diagnostics.Stopwatch]::StartNew()
             $app = Start-Process -FilePath $exe -WorkingDirectory $profile -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
