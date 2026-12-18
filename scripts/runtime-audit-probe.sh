@@ -58,8 +58,12 @@ measure_variant() {
         *) printf 'Unsupported target: %s\n' "$target" >&2; return 1 ;;
     esac
     "$runtime/bin/keytool$suffix" -list -cacerts -storepass changeit > "$work/$variant-keytool.txt"
-    package=$(find "$build/packages" -maxdepth 1 -type f -name "*.$extension")
-    test -f "$package"
+    # Compose's format-specific DMG/MSI outputs differ from the custom Linux directory.
+    package=$(find "$build/$extension" -maxdepth 1 -type f -name "*.$extension")
+    if [[ ! -f $package ]]; then
+        printf 'Expected one %s package in %s\n' "$extension" "$build/$extension" >&2
+        return 1
+    fi
     printf 'runtime-audit %s %s modules %s\n' "$target" "$variant" "$(wc -l < "$module_file")"
     pwsh -NoLogo -NoProfile -File scripts/runtime-audit-startup.ps1 \
         -Target "$target" -Variant "$variant" -Bundle "$bundle" -Runtime "$runtime" -Package "$package" -Work "$work"
