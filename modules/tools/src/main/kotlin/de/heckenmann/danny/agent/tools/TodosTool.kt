@@ -4,7 +4,6 @@
  * Repository: https://github.com/heckenmann/danny
  */
 
-
 package de.heckenmann.danny.agent.tools
 
 import de.heckenmann.danny.agent.tools.api.TodoAssignmentMode
