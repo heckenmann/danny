@@ -30,12 +30,21 @@ class KotlinFileHeadersIntegrationTest {
             "build.gradle.kts",
             """
             import de.heckenmann.danny.gradle.VerifyKotlinFileHeaders
+            import de.heckenmann.danny.gradle.effectiveKotlinLoc
             buildscript { dependencies { classpath(files("$logic")) } }
             plugins { base }
             val verifyHeaders = tasks.register<VerifyKotlinFileHeaders>("verifyKotlinFileHeaders") {
                 repositoryRoot.set(layout.projectDirectory)
             }
-            tasks.named("check") { dependsOn(verifyHeaders) }
+            val verifyLoc = tasks.register("verifyEffectiveLoc") {
+                doLast {
+                    val header = listOf("/*", " * License metadata", " */", "")
+                    val code = List(300) { "val example = 1" }
+                    check(effectiveKotlinLoc(header + code) == 300)
+                    check(effectiveKotlinLoc(header + code + "/* open" + " */ val extra = 1") == 301)
+                }
+            }
+            tasks.named("check") { dependsOn(verifyHeaders, verifyLoc) }
             """.trimIndent(),
         )
         write("app/src/TopLevel.kt", "$header\npackage fixture\nfun answer() = 42\n")
