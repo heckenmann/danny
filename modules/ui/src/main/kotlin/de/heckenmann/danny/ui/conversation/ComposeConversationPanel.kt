@@ -30,6 +30,7 @@ import de.heckenmann.danny.protocol.ClientImagePort
 import de.heckenmann.danny.protocol.ConversationInputPlacement
 import de.heckenmann.danny.protocol.ConversationPort
 import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.ProviderPort
 import de.heckenmann.danny.protocol.SettingsPort
 import de.heckenmann.danny.protocol.TodoPort
 import de.heckenmann.danny.ui.conversation.input.*
@@ -57,6 +58,7 @@ internal fun ConversationPanel(
     suggestionPort: ConversationSuggestionPort,
     settingsPort: SettingsPort,
     clientImagePort: ClientImagePort? = null,
+    providerPort: ProviderPort? = null,
     onScrollStateObserved: ConversationScrollStateObserver? = null,
     modelSelector: @Composable () -> Unit = {},
 ) {
@@ -113,7 +115,7 @@ internal fun ConversationPanel(
         listState = listState,
         gateway = conversationGateway,
     )
-    ConversationActivityHistoryEffect(activityPort, conversationPort, conversationState, suggestionPort)
+    ConversationActivityHistoryEffect(activityPort, conversationPort, conversationState, suggestionPort, providerPort)
     val sendContent =
         conversationSendAction(
             scope = scope,

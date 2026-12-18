@@ -31,7 +31,7 @@ class SettingsSectionUpdatesTest {
         mockk<MainAgentLongTermMemoryStore> {
             every { snapshot() } returns MainAgentLongTermMemory("", 0, 0, java.time.Instant.EPOCH)
         }
-    private val port = SpringSettingsPort(config, catalog, memory, model)
+    private val port = SpringSettingsPort(config, catalog, memory, model, mockk())
 
     @Test fun `appearance save writes only appearance keys and retains newer server and account settings`() {
         config.contextLength = 65536
