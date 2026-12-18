@@ -1,15 +1,13 @@
 # Danny
 
+[![Explore Danny — an AI workspace for your desktop](docs/site/assets/social-preview.jpg)](https://danny.heckenmann.de/)
+
 Danny is a desktop workspace for turning ideas into plans with AI. Keep your
 conversation, files, sketches and tasks together so you can pick up where you
 left off without copying context between apps.
 
 For example, bring in your project notes, ask Danny to turn them into a mind
 map, then edit it on the canvas and track the next steps in your task list.
-
-<p align="center">
-  <img src="branding/danny.svg" alt="Danny icon" width="128">
-</p>
 
 ## Download and Run
 
