@@ -1,0 +1,241 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const accessibilityTags = [
+    'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa',
+];
+
+async function assertLocalLinks(page, request, basePath) {
+    const references = await page.evaluate(() => {
+        const urls = [];
+        for (const element of document.querySelectorAll('[href], [src], [srcset]')) {
+            for (const attr of ['href', 'src']) {
+                const value = element.getAttribute(attr);
+                if (value) urls.push(new URL(value, document.baseURI).href);
+            }
+            const srcset = element.getAttribute('srcset');
+            if (srcset) urls.push(...srcset.split(',').map(candidate =>
+                new URL(candidate.trim().split(/\s+/)[0], document.baseURI).href
+            ));
+        }
+        return [...new Set(urls)].filter(url => new URL(url).origin === location.origin);
+    });
+    for (const reference of references) {
+        const url = new URL(reference);
+        expect(url.pathname.startsWith(basePath), reference).toBe(true);
+        if (url.hash) {
+            const id = decodeURIComponent(url.hash.slice(1));
+            expect(await page.evaluate(id => Boolean(document.getElementById(id)), id)).toBe(true);
+        } else {
+            const response = await request.get(url.href);
+            expect(response.ok(), reference).toBe(true);
+        }
+    }
+}
+
+// Axe reports the decorative hero image as an indeterminate background.
+// Measure the rendered background under the actual text ranges without the glyphs.
+async function assertHeroContrast(page) {
+    const textSelector = '#headline, .hero-content p, .hero-content .button';
+    const textRanges = await page.locator(textSelector).evaluateAll(elements =>
+        elements.flatMap(element => {
+            const color = getComputedStyle(element).color;
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return [...range.getClientRects()]
+                .filter(rect => rect.width > 0 && rect.height > 0)
+                .map(rect => ({ color, x: rect.x, y: rect.y, width: rect.width, height: rect.height }));
+        })
+    );
+    const style = await page.addStyleTag({
+        content: '.hero-content, .hero-content * { -webkit-text-fill-color: transparent !important; }',
+    });
+    const screenshot = await page.screenshot({ scale: 'css' });
+    await style.evaluate(element => element.remove());
+    const minimumContrast = await page.evaluate(async ({ png, textRanges }) => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + png;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+
+        function luminance(red, green, blue) {
+            const linear = [red, green, blue].map(channel => {
+                const normalized = channel / 255;
+                return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+        }
+
+        let minimum = Infinity;
+        for (const range of textRanges) {
+            const rgb = range.color.match(/[\d.]+/g).slice(0, 3).map(Number);
+            const foreground = luminance(...rgb);
+            const pixels = context.getImageData(
+                Math.floor(range.x), Math.floor(range.y),
+                Math.ceil(range.width), Math.ceil(range.height),
+            ).data;
+            for (let i = 0; i < pixels.length; i += 4) {
+                const background = luminance(pixels[i], pixels[i + 1], pixels[i + 2]);
+                const contrast = (Math.max(foreground, background) + 0.05)
+                    / (Math.min(foreground, background) + 0.05);
+                minimum = Math.min(minimum, contrast);
+            }
+        }
+        return minimum;
+    }, { png: screenshot.toString('base64'), textRanges });
+    expect(minimumContrast).toBeGreaterThanOrEqual(4.5);
+}
+
+for (const viewport of [
+    { width: 1440, height: 900, density: 1 },
+    { width: 320, height: 800, density: 2 },
+    { width: 800, height: 900, density: 1 },
+    { width: 1920, height: 1080, density: 2 },
+    { width: 5120, height: 1440, density: 1 },
+]) {
+    test.describe(`${viewport.width}px at ${viewport.density}x`, () => {
+        test.use({
+            viewport: { width: viewport.width, height: viewport.height },
+            deviceScaleFactor: viewport.density,
+        });
+
+        test('accessible page and expanded panel tour', async ({ page }) => {
+            await page.goto('/danny/');
+            await expect(page.getByRole('main')).toBeVisible();
+
+            const scan = await new AxeBuilder({ page }).withTags(accessibilityTags).analyze();
+            expect(scan.violations).toEqual([]);
+            await assertHeroContrast(page);
+
+            await page.locator('summary').click();
+            await expect(page.locator('#panel-settings')).toBeVisible();
+            const expandedScan = await new AxeBuilder({ page }).withTags(accessibilityTags).analyze();
+            expect(expandedScan.violations).toEqual([]);
+
+            // WCAG reflow: the page must fit even at a narrow 320 CSS pixel viewport.
+            const hasOverflow = await page.evaluate(() =>
+                document.documentElement.scrollWidth > document.documentElement.clientWidth
+            );
+            expect(hasOverflow).toBe(false);
+        });
+
+        test('images load at native proportions and local links resolve', async ({ page, request }) => {
+            await page.goto('/danny/');
+            await page.locator('summary').click();
+            const images = page.locator('main img');
+            for (const image of await images.all()) {
+                await image.scrollIntoViewIfNeeded();
+                await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+            }
+            const screenshots = page.locator('.overview img, .panel img');
+            await expect(screenshots).toHaveCount(10);
+            for (const image of await screenshots.all()) {
+                const dimensions = await image.evaluate(img => ({
+                    ratioError: Math.abs(img.clientWidth / img.clientHeight - img.naturalWidth / img.naturalHeight),
+                    renderedPixels: img.clientWidth * devicePixelRatio,
+                    nativeWidth: img.naturalWidth,
+                }));
+                expect(dimensions.ratioError).toBeLessThan(0.02);
+                expect(dimensions.renderedPixels).toBeLessThanOrEqual(dimensions.nativeWidth);
+            }
+            await assertLocalLinks(page, request, '/danny/');
+        });
+    });
+}
+
+test('keyboard navigation, skip link and reduced motion', async ({ page }) => {
+    await page.goto('/danny/');
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Download Danny' })).toBeFocused();
+    const details = page.locator('.more-panels');
+    const summary = details.locator('summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await page.keyboard.press('Enter');
+    await expect(details).not.toHaveAttribute('open', '');
+
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+});
+
+test('high-contrast mode retains the brand and navigation', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/danny/');
+    await expect(page.locator('.navigation .brand-name')).toBeVisible();
+    await expect(page.locator('.hero-art')).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Download Danny' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(accessibilityTags).analyze()).violations).toEqual([]);
+});
+
+test('metadata, sitemap and social image use the configured canonical URL', async ({ page, request }) => {
+    await page.goto('http://127.0.0.1:4174/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Download Danny' })).toHaveAttribute(
+        'href', 'https://github.com/heckenmann/danny/releases/latest'
+    );
+    await assertLocalLinks(page, request, '/');
+
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toMatch(/^https:\/\/.+\/$/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical);
+    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+        await expect(page.locator(selector)).toHaveAttribute('content', canonical + 'assets/social-preview.jpg');
+    }
+    const socialImage = await request.get('/danny/assets/social-preview.jpg');
+    expect(socialImage.ok()).toBe(true);
+    expect(socialImage.headers()['content-type']).toContain('image/jpeg');
+    const sitemap = await request.get('/danny/sitemap.xml');
+    expect(sitemap.ok()).toBe(true);
+    expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`);
+    const robots = await request.get('/danny/robots.txt');
+    expect(await robots.text()).toContain(`Sitemap: ${canonical}sitemap.xml`);
+});
+
+test('legal pages are reachable and accessible at both hosting paths', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const home of ['/danny/', 'http://127.0.0.1:4174/']) {
+        await page.goto(home);
+        for (const [label, heading] of [
+            ['Impressum', 'Legal notice'],
+            ['Privacy / Datenschutz', 'Privacy policy'],
+        ]) {
+            await page.getByRole('link', { name: label, exact: true }).click();
+            await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+            await expect(page.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page');
+            expect((await new AxeBuilder({ page }).withTags(accessibilityTags).analyze()).violations).toEqual([]);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+            await expect.poll(() => page.locator('.navigation img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+            await page.locator('.navigation .brand').click();
+            await expect(page.getByRole('heading', { level: 1 })).toContainText('An AI workspace');
+        }
+    }
+});
+
+test('website visits do not initiate external requests or client-side storage', async ({ page, context }) => {
+    const externalRequests = [];
+    page.on('request', request => {
+        if (new URL(request.url()).origin !== 'http://127.0.0.1:4173') {
+            externalRequests.push(request.url());
+        }
+    });
+    for (const path of ['', 'legal-notice.html', 'privacy.html']) {
+        await page.goto('/danny/' + path);
+        expect(await page.evaluate(() => ({
+            local: localStorage.length,
+            session: sessionStorage.length,
+        }))).toEqual({ local: 0, session: 0 });
+    }
+    expect(await context.cookies()).toEqual([]);
+    expect(externalRequests).toEqual([]);
+});

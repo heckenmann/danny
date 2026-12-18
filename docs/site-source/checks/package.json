@@ -1,0 +1,19 @@
+{
+  "name": "danny-website-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:html": "html-validate --config .htmlvalidate.json ../../../build/pages/danny/*.html",
+    "test": "playwright test",
+    "check:operator": "node --test operator.test.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "html-validate": "11.29.0",
+    "http-server": "14.1.1"
+  },
+  "engines": {
+    "node": ">=24.8.0"
+  }
+}
