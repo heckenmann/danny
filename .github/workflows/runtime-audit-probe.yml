@@ -9,26 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  native:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15-intel
-            target: mac-x64
-            task: packageDmg
-            extension: dmg
-          - runner: macos-latest
-            target: mac-arm64
-            task: packageDmg
-            extension: dmg
-          - runner: windows-latest
-            target: win-x64
-            task: packageMsi
-            extension: msi
-    name: ${{ matrix.target }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+  package-linux:
+    name: Build selected Linux packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       ZULU_JDK_VERSION: "27.0.1.0.3+1"
     steps:
@@ -52,9 +36,85 @@ jobs:
         with:
           cache-read-only: true
           gradle-version: ${{ steps.wrapper.outputs.version }}
-      - name: Build and verify paired native packages
+      - name: Build native Linux packages
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes rpm
           gradle wrapper --gradle-version "${{ steps.wrapper.outputs.version }}" --no-daemon
-          bash scripts/runtime-audit-probe.sh "${{ matrix.target }}" "${{ matrix.task }}" "${{ matrix.extension }}"
+          for task in verifyAppImageRuntimeInPackage packageLinuxDeb packageLinuxRpm; do
+            ./gradlew --no-daemon --no-configuration-cache ":desktop:${task}"
+          done
+          mkdir artifact
+          for kind in deb rpm AppImage; do
+            mapfile -d '' -t files < <(find modules/desktop/build/compose/binaries/main/packages -maxdepth 1 -type f -name "*.${kind}" -print0)
+            test "${#files[@]}" -eq 1
+            cp "${files[0]}" "artifact/danny-linux-${kind,,}.${kind}"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: danny-linux-deb
+          path: artifact/danny-linux-deb.deb
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: danny-linux-rpm
+          path: artifact/danny-linux-rpm.rpm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: danny-linux-appimage
+          path: artifact/danny-linux-appimage.AppImage
+          if-no-files-found: error
+
+  smoke-linux-native:
+    name: Smoke ${{ matrix.platform }} in ${{ matrix.image }}
+    needs: package-linux
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.image }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-deb
+            image: ubuntu:24.04
+            kind: deb
+          - platform: linux-appimage
+            image: ubuntu:24.04
+            kind: appimage
+          - platform: linux-rpm
+            image: fedora:latest
+            kind: rpm
+
+    steps:
+      - name: Check out smoke-test scripts
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download native package
+        uses: actions/download-artifact@v8
+        with:
+          name: danny-${{ matrix.platform }}
+          path: artifact
+
+      - name: Install Ubuntu desktop runtime dependencies
+        if: matrix.image == 'ubuntu:24.04'
+        run: |
+          apt-get update
+          # Process-group shutdown checks need ps even in minimal container images.
+          apt-get install --yes procps xvfb xauth dbus-x11 gnome-menus libgtk-3-0t64 libasound2t64 libx11-xcb1 libxrender1 libxtst6 libxi6 libxrandr2 libfuse2t64
+
+      - name: Install Fedora desktop runtime dependencies
+        if: matrix.image == 'fedora:latest'
+        run: |
+          # Fedora's minimal image omits ps; install its package for shutdown checks.
+          dnf install --assumeyes procps-ng gtk3 alsa-lib libX11-xcb libXrender libXtst libXi libXrandr mesa-libgbm xorg-x11-server-Xvfb xorg-x11-xauth dbus-x11
+
+      - name: Install, launch, and verify without a system JDK
+        run: |
+          test -z "$(command -v java || true)"
+          bash scripts/smoke-release-posix.sh linux "${{ matrix.kind }}" "artifact/danny-${{ matrix.platform }}.${{ matrix.kind == 'appimage' && 'AppImage' || matrix.kind }}"

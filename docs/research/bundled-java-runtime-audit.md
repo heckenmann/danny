@@ -92,30 +92,36 @@ The timing differences are small relative to spread and polling resolution; do n
 
 ## Paired macOS and Windows production-task benchmark
 
-The [native matrix](https://github.com/heckenmann/danny/actions/runs/50220220908) ran the same comparison on both macOS architectures and Windows x64, using `packageDmg` and `packageMsi` and the same pinned SDK. Both variants passed the native build and keytool checks. The full baseline included 65 modules on macOS and 66 on Windows; the selected runtime contained 26 on each. App-image and runtime numbers below sum ordinary file lengths, excluding links. This byte-count definition differs from the Linux apparent-size command.
+The [corrected native matrix](https://github.com/heckenmann/danny/actions/runs/50251648086) built both variants from revision `a64a3e942e5e6d62d5e3261698860c9ec107ff85` on macOS Intel (macos-15-intel), macOS Apple Silicon (macos-latest) and Windows x64 (windows-latest) with Azul `27.0.1.0.3+1`. The two variants differ only in the module selection and its expected inventory. Both passed the native verifier and bundled keytool. Full images retained 65 modules on macOS and 66 on Windows; selected images retained 26. The app-image and runtime figures sum regular file sizes, excluding links, unlike Linux's apparent-size measurement.
 
-| Target | Measurement | Full | Selected | Reduction |
+| Target | Measurement | Full (bytes) | Selected (bytes) | Saved |
 | --- | --- | ---: | ---: | ---: |
-| mac-x64 | runtime-regular-file-bytes | 171,845,399 | 92,786,725 | 46.01% |
-| mac-x64 | app-image-regular-file-bytes | 483,472,776 | 404,414,102 | 16.35% |
-| mac-x64 | package-bytes | 346,839,349 | 312,048,699 | 10.03% |
-| mac-arm64 | runtime-regular-file-bytes | 170,502,691 | 91,246,779 | 46.48% |
-| mac-arm64 | app-image-regular-file-bytes | 481,620,948 | 402,320,915 | 16.47% |
-| mac-arm64 | package-bytes | 344,853,244 | 310,050,337 | 10.09% |
-| win-x64 | runtime-regular-file-bytes | 169,074,264 | 87,526,304 | 48.23% |
-| win-x64 | app-image-regular-file-bytes | 511,139,238 | 429,591,278 | 15.95% |
-| win-x64 | package-bytes | 334,039,702 | 300,991,244 | 9.89% |
+| mac-x64 | Runtime | 171,845,399 | 92,786,725 | 79,058,674 (46.01%) |
+| mac-x64 | App image | 483,472,776 | 404,414,102 | 79,058,674 (16.35%) |
+| mac-x64 | DMG/MSI | 346,839,235 | 312,059,540 | 34,779,695 (10.03%) |
+| mac-arm64 | Runtime | 170,502,691 | 91,246,779 | 79,255,912 (46.48%) |
+| mac-arm64 | App image | 481,620,948 | 402,320,915 | 79,300,033 (16.47%) |
+| mac-arm64 | DMG/MSI | 344,853,630 | 310,050,399 | 34,803,231 (10.09%) |
+| win-x64 | Runtime | 169,074,264 | 87,526,304 | 81,547,960 (48.23%) |
+| win-x64 | App image | 511,139,238 | 429,591,278 | 81,547,960 (15.95%) |
+| win-x64 | DMG/MSI | 334,039,702 | 300,991,244 | 33,048,458 (9.89%) |
 
-Both macOS jobs verified the bundled JVM path and isolated workspace in all 12 app-image launches per target. Raw seconds and medians:
+Each target passed twelve launches of the native app image, alternating builds. The process reached `DANNY_DESKTOP_READY`, created the isolated workspace and loaded the bundled JVM (DLL path in the owned process tree on Windows, dylib path on macOS). Each launch reads its own logs even when it reuses a profile. Do not mix in timings from the earlier macOS run, whose reused-profile launches could see a previous ready marker. Raw seconds:
 
 | Target | Profile | Full | Selected | Median full / selected |
 | --- | --- | --- | --- | --- |
-| mac-x64 | fresh-profile | 26.931, 26.920, 38.474 | 52.781, 26.737, 33.850 | 26.931 / 33.850 |
-| mac-x64 | reused-profile | 25.451, 31.861, 24.859 | 25.505, 25.279, 26.422 | 25.451 / 25.505 |
-| mac-arm64 | fresh-profile | 16.192, 15.871, 12.880 | 19.215, 14.993, 17.507 | 15.871 / 17.507 |
-| mac-arm64 | reused-profile | 18.526, 15.030, 11.893 | 16.880, 12.108, 12.366 | 15.030 / 12.366 |
+| mac-x64 | Fresh | 23.222, 22.470, 37.468 | 32.722, 24.345, 22.553 | 23.222 / 24.345 |
+| mac-x64 | Reused | 19.588, 28.407, 19.672 | 26.769, 34.145, 19.888 | 19.672 / 26.769 |
+| mac-arm64 | Fresh | 21.858, 20.212, 17.630 | 29.765, 17.682, 19.804 | 20.212 / 19.804 |
+| mac-arm64 | Reused | 21.211, 13.869, 16.425 | 23.681, 26.907, 17.898 | 16.425 / 23.681 |
+| win-x64 | Fresh | 11.720, 15.150, 9.660 | 10.458, 8.956, 9.286 | 11.720 / 9.286 |
+| win-x64 | Reused | 10.485, 10.444, 8.879 | 10.083, 8.538, 8.562 | 10.444 / 8.562 |
 
-The spread does not support a reliable startup advantage. No Windows start time is reported yet: the first benchmark launch did not reach readiness even though both MSI builds and bundled keytool checks passed. Do not equate these app-image tests with installed-package smoke tests.
+The selected image was faster in this small Windows sample but not on both Mac architectures. There is no consistent cross-platform startup improvement. Fresh-profile and reused-profile starts are application-level controls; the hosted runners' OS caches were not flushed or measured.
+
+After the app-image benchmark, the standard smoke scripts passed on the selected [Intel DMG](https://github.com/heckenmann/danny/actions/runs/50251648086/job/154988207178), [Apple Silicon DMG](https://github.com/heckenmann/danny/actions/runs/50251648086/job/154988207013), and [Windows MSI](https://github.com/heckenmann/danny/actions/runs/50251648086/job/154988207249). The DMG tests mount read-only and use the bundled launcher; the MSI test installs and launches with external Java removed from the launcher environment and verifies an orderly shutdown. These checks are separate from the timings above.
+
+To reproduce, use the [audit revision's scripts and workflow](https://github.com/heckenmann/danny/tree/a64a3e942e5e6d62d5e3261698860c9ec107ff85). With the pinned SDK and Gradle wrapper on each matching native runner, run `bash scripts/runtime-audit-probe.sh mac-x64 packageDmg dmg`, substituting `mac-arm64` for Apple Silicon or `win-x64 packageMsi msi` on Windows. The script requires the disposable runner's `RUNNER_TEMP` and uses `pwsh`; it modifies a temporary checkout for the full variant and restores the manifest and build file before exit. The [Linux benchmark revision and workflow](https://github.com/heckenmann/danny/actions/runs/50204547671) retain the separate Linux harness.
 
 ## Verification paths
 
