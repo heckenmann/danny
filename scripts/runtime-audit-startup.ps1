@@ -27,8 +27,9 @@ foreach ($order in @('selected full', 'full selected', 'selected full')) {
         $profile = Join-Path $Work ([guid]::NewGuid().ToString())
         $homeDir = Join-Path $profile 'home'
         $data = Join-Path $profile 'server-data'
-        $roaming = Join-Path $homeDir 'roaming'
-        $local = Join-Path $homeDir 'local'
+        $roaming = Join-Path $homeDir 'AppData/Roaming'
+        $local = Join-Path $homeDir 'AppData/Local'
+        $clientConfig = Join-Path $homeDir 'client-config'
         New-Item -ItemType Directory -Force $homeDir, $roaming, $local | Out-Null
         foreach ($state in @('fresh-profile', 'reused-profile')) {
             $out = Join-Path $profile "$state.out"
@@ -41,7 +42,7 @@ foreach ($order in @('selected full', 'full selected', 'selected full')) {
             $env:XDG_DATA_HOME = Join-Path $homeDir 'data'
             Remove-Item Env:JAVA_HOME -ErrorAction SilentlyContinue
             $spring = Join-Path $profile 'spring.log'
-            $env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=""$homeDir"" -Ddanny.server.data-root=""$data"" -Dlogging.file.name=""$spring"""
+            $env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=""$homeDir"" -Ddanny.client.config-root=""$clientConfig"" -Ddanny.server.data-root=""$data"" -Dlogging.file.name=""$spring"""
             $timer = [Diagnostics.Stopwatch]::StartNew()
             $app = Start-Process -FilePath $exe -WorkingDirectory $profile -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
             try {
