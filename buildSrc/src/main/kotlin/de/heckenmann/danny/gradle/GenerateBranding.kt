@@ -25,7 +25,7 @@ import java.nio.ByteOrder
 import javax.imageio.ImageIO
 
 /**
- * Creates the UI, Compose, Windows and macOS icons from the canonical SVG.
+ * Creates the UI, Compose, Windows and macOS icons from the Danny artwork.
  * This build task is platform-independent and requires no native image tools.
  */
 @CacheableTask
@@ -34,14 +34,20 @@ abstract class GenerateBranding : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sourceSvg: RegularFileProperty
 
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val smallIconSvg: RegularFileProperty
+
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
     @TaskAction
     fun generate() {
         val destination = outputDirectory.get().asFile
-        val sourceUri = sourceSvg.get().asFile.toURI().toString()
         val images = listOf(16, 24, 32, 48, 64, 128, 256, 512, 1024).associateWith { size ->
+            // Below 32 px the gap between the star and its facet is less than one pixel.
+            val artwork = if (size < 32) smallIconSvg else sourceSvg
+            val sourceUri = artwork.get().asFile.toURI().toString()
             ByteArrayOutputStream().use { stream ->
                 val transcoder =
                     PNGTranscoder().apply {

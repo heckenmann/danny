@@ -254,8 +254,9 @@ repositories {
 val generateBranding =
     tasks.register<GenerateBranding>("generateBranding") {
         group = "build"
-        description = "Renders PNG, ICO and ICNS icons from the canonical Danny SVG."
-        sourceSvg.set(layout.projectDirectory.file("modules/ui/src/main/resources/icons/danny.svg"))
+        description = "Renders PNG, ICO and ICNS icons from the Danny SVG artwork."
+        sourceSvg.set(layout.projectDirectory.file("branding/danny.svg"))
+        smallIconSvg.set(layout.projectDirectory.file("branding/danny-small.svg"))
         outputDirectory.set(layout.buildDirectory.dir("generated/danny-branding"))
     }
 

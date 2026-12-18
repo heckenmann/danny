@@ -1,169 +1,36 @@
 # Danny
 
-<p align="center">
-  <img src="modules/ui/src/main/resources/icons/danny.svg" alt="Danny icon" width="160">
-</p>
+[![Explore Danny — an AI workspace for your desktop](docs/site/assets/social-preview.jpg)](https://danny.heckenmann.de/)
 
-Danny is a workspace for you and your AI specialists. It brings the canvas, workspace files, and agent tools together in a local desktop app.
+Danny is a desktop workspace for turning ideas into plans with AI. Keep your
+conversation, files, sketches and tasks together so you can pick up where you
+left off without copying context between apps.
 
-**Project history.** Danny was previously called **Visual Agent**. Older issues, pull requests,
-releases and package inventories refer to this same project. See [the rename in #58](https://github.com/heckenmann/visual-agent/issues/58).
-The repository URL still uses the original slug.
-
-> **Development notice:** This project was written entirely with LLM assistance and is still under active development.
-> Consult the documentation for supported features, requirements, and known limitations.
-
-Danny's source is [MIT-licensed](LICENSE). Dependencies and packaged components retain their
-own licenses; see the [dependency and distribution license audit](docs/dependency-license-audit.md)
-for the current inventory, outstanding notice obligations, and binary-release limitations. The
-packaged third-party license texts are also available in the application's About panel.
-
-The bundled Skiko native renderer includes Adobe DNG technology. Its required
-notice is:
-
-> This product includes DNG technology under license by Adobe.
+For example, bring in your project notes, ask Danny to turn them into a mind
+map, then edit it on the canvas and track the next steps in your task list.
 
 ## Download and Run
 
-The [latest stable release](https://github.com/heckenmann/visual-agent/releases/latest)
-provides platform-specific application packages and the accompanying legal and
-corresponding-source archives. Select the package for your system under **Assets**. Download availability does not establish that the open findings in the
-[distribution audit](docs/dependency-license-audit.md) are resolved.
+[Latest release and all downloads](https://github.com/heckenmann/danny/releases/latest)
 
-Native packages include the application, runtime dependencies, a Java runtime, and
-a platform-native launcher, so no separate Java installation is required. JAR
-downloads require a compatible Java installation; see the [Setup Guide](docs/setup.md)
-for runtime requirements.
+If a direct link below is unavailable, open the latest release above and
+choose your installer under **Assets**. Older releases use Danny’s former
+name, **Visual Agent**. All installers listed below include Java.
 
-| Operating system | Architecture | Package |
+| Your computer | Download | How to install |
 | --- | --- | --- |
-| macOS | Apple Silicon | DMG |
-| macOS | Apple Silicon | JAR |
-| macOS | Intel | DMG |
-| macOS | Intel | JAR |
-| Windows | x64 | MSI |
-| Windows | x64 | JAR |
-| Debian / Ubuntu Linux | x86_64 | DEB |
-| Fedora / openSUSE / RHEL Linux | x86_64 | RPM |
-| Linux | x86_64 | AppImage |
-| Linux | x86_64 | JAR |
+| macOS with Apple silicon | [DMG](https://github.com/heckenmann/danny/releases/latest/download/danny-macos-arm64.dmg) | Open the disk image and drag the app to Applications. |
+| macOS with Intel | [DMG](https://github.com/heckenmann/danny/releases/latest/download/danny-macos-x64.dmg) | Open the disk image and drag the app to Applications. |
+| Windows x64 | [MSI](https://github.com/heckenmann/danny/releases/latest/download/danny-windows.msi) | Open the installer and follow the prompts. |
+| Ubuntu or Debian x64 | [DEB](https://github.com/heckenmann/danny/releases/latest/download/danny-linux-deb.deb) | Open the package in your software installer and select **Install**. |
+| Fedora, openSUSE or RHEL x64 | [RPM](https://github.com/heckenmann/danny/releases/latest/download/danny-linux-rpm.rpm) | Open the package in your software installer and select **Install**. |
+| Linux x64, portable | [AppImage](https://github.com/heckenmann/danny/releases/latest/download/danny-linux-appimage.AppImage) | Allow the file to run as a program in its permissions, then double-click it. |
 
-Open a macOS disk image and move Danny to Applications, run the Windows
-installer, install Linux DEB/RPM files with the system package manager, or make the AppImage
-executable and start it directly. A platform-matched executable JAR can be run with `java -jar`;
-it does not provide native operating-system integration.
+On a Mac, choose **Apple menu → About This Mac**. If you see **Chip**, use
+the Apple silicon download. If you see **Processor**, use the Intel download.
 
-Older installers may appear under the former name. Install Danny separately if your
-previous version does not offer the update. Before opening Danny for the first time, close the previous
-app. Danny copies the default local profile to its new per-user location before opening
-the database and leaves the original intact. Explicit storage paths are unchanged.
-If a migration cannot complete, Danny stops rather than opening an empty profile.
+[Technical documentation](docs/README.md)
 
-Maintainers can find the release preparation, verification, and publication
-procedure in the [release guide](docs/releases.md).
+---
 
-## Features
-
-- Chat with Ollama, OpenAI-compatible, Codex CLI, or CLI-independent Codex Direct providers, with streaming responses.
-- Editable canvas where the model can draw text, shapes, and images.
-- Managed workspace files the model can import, read, search, and render (including PDF page previews).
-- Todo list and Experts that can work on tasks autonomously.
-- Per-agent tool configuration, provider profiles, and persisted settings.
-- Searchable model selection directly in the Conversation composer, with favorites
-  and provider grouping. Global Settings separates Appearance, Providers, Agent,
-  and Updates; Conversation settings contains only model context and message behavior.
-- Self-model switching through `model_selection`, with explicit grants required for Experts.
-- Searchable reusable Markdown skills that Danny can save and retrieve explicitly,
-  with a user-facing Skills panel and database-backed search.
-- Command palette (`Cmd/Ctrl+K`) and customizable workspace panel layout.
-- Icon-only actions with descriptive tooltips throughout the Compose workspace.
-
-See the [use-case catalog](docs/usecases/) for the full list of user-visible functions.
-
-## Prerequisites and Build from Source
-
-See [Setup Guide](docs/setup.md) for prerequisites, build/run commands, Ollama configuration, persistence, and troubleshooting.
-In a fresh clone, generate the intentionally unversioned Gradle Wrapper JAR as described there before invoking `./gradlew`.
-
-```bash
-./gradlew build
-./gradlew :desktop:run
-```
-
-`./gradlew :desktop:run` builds and starts the same native application image used by the release packages. Use `./gradlew :desktop:runDistributable` explicitly when you want to run that image without the `run` alias.
-
-## Gradle Modules
-
-The project uses an acyclic Gradle module graph:
-
-```text
-:desktop ──► :ui + :application + :protocol
-:application ──► :providers + :tools + :protocol
-:providers ──► :provider-standard + :provider-openai-codex + :provider-codex-direct
-:provider-standard ──► :provider-core + :agent-core
-:provider-openai-codex ──► :provider-core + :agent-core
-:provider-codex-direct ──► :provider-core + :provider-standard
-:tools ──► :tool-standard + :tool-javascript
-:tool-javascript ──► :tool-standard + :agent-core
-:ui ──► :protocol
-:protocol ──► :task-core + :model-core
-:provider-core ──► :agent-core + :model-core
-```
-
-`:application` is the Spring server composition root. `:desktop` is the presentation/lifecycle
-host and starts one non-web Spring context from `:application` in local mode. `:ui` is a
-protocol-only presentation module; `:providers`, `:provider-openai-codex`, and `:tools` remain server-side modules.
-
-Filesystem ownership follows the same structure:
-
-```text
-application/          # :application
-modules/ui/           # :ui
-modules/desktop/      # :desktop, startup and native packaging
-modules/protocol/     # :protocol, shared client/server contracts
-modules/task-core/    # :task-core, shared task models
-modules/agent-core/   # :agent-core
-modules/model-core/   # :model-core, pure capability evidence and override resolution
-modules/provider-core/ # :provider-core
-modules/providers/    # :provider-standard
-modules/provider-openai-codex/ # :provider-openai-codex
-modules/provider-codex-direct/ # CLI-independent Responses and explicit OAuth/API-key authentication
-modules/providers-bundle/ # :providers
-modules/tools/        # :tool-standard
-modules/tool-javascript/ # :tool-javascript
-modules/tools-bundle/ # :tools
-```
-
-Run targeted module tasks from the repository root:
-
-```bash
-./gradlew :ui:build :ui:test
-./gradlew :providers:build
-./gradlew :provider-standard:build :provider-standard:test
-./gradlew :provider-core:build :provider-core:test
-./gradlew :provider-openai-codex:build :provider-openai-codex:test
-./gradlew :tools:build
-./gradlew :tool-standard:build :tool-standard:test
-./gradlew :tool-javascript:build :tool-javascript:test
-./gradlew :application:build :application:test
-./gradlew :desktop:run
-```
-
-See the module READMEs for ownership and migration details: [`:application`](application/README.md), [`:ui`](modules/ui/README.md), [`:provider-standard`](modules/providers/README.md), and [`:provider-openai-codex`](modules/provider-openai-codex/README.md).
-
-## Documentation
-
-- [Setup Guide](docs/setup.md) — local development, Compose Hot Reload MCP, and quality checks
-- [Architecture](docs/architecture.md) — runtime layers, provider routing, tool system, persistence, in-flight indicator, current constraints
-- [Gradle Module Architecture](docs/gradle-module-architecture.md) — module graph, dependency rules, migration sequence, and verification commands
-- [API Reference](docs/api.md) — `LLMProvider`, Spring AI integration, tool-calling contracts, activity surface
-- [Database Schema](docs/database.md) — H2 schema, indexes, persistence behavior
-- [Experts](docs/subagents.md) — autonomous/sub-agent model, tool sets, autonomous loop
-- [Compose Migration Audit](docs/compose-migration-audit.md) — per-requirement evidence for the JavaFX to Compose Multiplatform decision
-- [Development Conventions](docs/conventions.md) — use-case traceability and documentation rules
-- [Codex Direct Provider](docs/codex-direct-provider.md) — CLI-independent Responses adapter and authentication
-- [Release Package Verification](docs/usecases/uc_0000146_smoke_test_packaged_release_artifacts.md) — versioning, package matrix, smoke tests, and publication
-
-## License
-
-MIT License
+This product includes DNG technology under license by Adobe.
