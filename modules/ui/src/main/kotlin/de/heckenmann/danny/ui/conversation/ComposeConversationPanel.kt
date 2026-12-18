@@ -94,13 +94,7 @@ internal fun ConversationPanel(
     val foregroundResponseActive = activeToken != null
     val overlayBottomPadding = with(LocalDensity.current) { overlayHeightPx.toDp() + 8.dp }.coerceAtLeast(112.dp)
     val composerInset =
-        if (inputIsConversationMessage) {
-            with(LocalDensity.current) {
-                inlineComposerHeightPx.toDp() + 4.dp
-            }
-        } else {
-            overlayBottomPadding
-        }
+        if (inputIsConversationMessage) with(LocalDensity.current) { inlineComposerHeightPx.toDp() + 4.dp } else overlayBottomPadding
     val timeline =
         buildConversationPanelTimeline(
             conversationState,

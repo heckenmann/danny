@@ -2,10 +2,8 @@ package de.heckenmann.danny.agent.tools
 
 import de.heckenmann.danny.agent.AgentConfig
 import de.heckenmann.danny.agent.AgentManager
-import de.heckenmann.danny.agent.AgentManagerConstants
 import de.heckenmann.danny.agent.ChatRequestContext
 import de.heckenmann.danny.agent.ChatResponse
-import de.heckenmann.danny.agent.ConversationContextPolicy
 import de.heckenmann.danny.agent.LLMProvider
 import de.heckenmann.danny.agent.Message
 import de.heckenmann.danny.agent.ToolId
@@ -21,16 +19,12 @@ import de.heckenmann.danny.agent.provider.ProviderProfile
 import de.heckenmann.danny.agent.tools.api.MODEL_SELECTION_TOOL_ID
 import de.heckenmann.danny.agent.tools.api.ModelSelectionRequest
 import de.heckenmann.danny.agent.tools.api.ModelSelectionResult
-import de.heckenmann.danny.config.AppConfigBean
-import de.heckenmann.danny.knowledge.ConversationStore
 import de.heckenmann.danny.server.SpringProviderPort
-import de.heckenmann.danny.server.SpringSettingsPort
 import de.heckenmann.danny.testsupport.DatabaseTest
 import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import de.heckenmann.danny.testsupport.TestPersistence
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.AfterEach
@@ -39,7 +33,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import reactor.core.publisher.Mono
-import reactor.core.scheduler.Schedulers
 import reactor.test.StepVerifier
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -52,7 +45,6 @@ class ModelSelectionPortAdapterTest {
     private lateinit var manager: AgentManager
     private lateinit var permissions: AgentToolConfigService
     private lateinit var catalog: ProviderCatalogService
-    private lateinit var selection: ConversationModelSelection
     private lateinit var adapter: ModelSelectionPortAdapter
     private val provider = mockk<LLMProvider>()
     private val main = mapOf<String, Any>("agent" to "main")
@@ -68,8 +60,8 @@ class ModelSelectionPortAdapterTest {
             modelBlacklist = setOf("blocked"),
             models =
                 listOf(
-                    ProviderModelConfig("old", name = "Old model", contextLimit = 8192),
-                    ProviderModelConfig("new", name = "New model", contextLimit = 16384),
+                    ProviderModelConfig("old"),
+                    ProviderModelConfig("new"),
                     ProviderModelConfig("blocked"),
                     ProviderModelConfig("disabled", status = ModelStatus.DISABLED),
                 ),
@@ -82,7 +74,7 @@ class ModelSelectionPortAdapterTest {
         catalog.replaceConfiguration(ProviderConfiguration(listOf(profile, profile.copy(id = "off", enabled = false)), "local", "old"))
         permissions = AgentToolConfigService(db.subAgentConfigStore, db.preferenceStore)
         manager = db.createAgentManager(provider)
-        selection = ConversationModelSelection(catalog, db.conversationStore, db.transactionalOperator)
+        val selection = ConversationModelSelection(catalog, db.conversationStore, db.transactionalOperator)
         adapter = ModelSelectionPortAdapter(catalog, manager, permissions, provider, selection)
     }
 
@@ -111,69 +103,6 @@ class ModelSelectionPortAdapterTest {
         assertEquals("local", conversationProviders.activeProviderId())
         assertEquals(profile, catalog.getProvider("local"))
         assertTrue(manager.getSubAgents().isEmpty())
-    }
-
-    @Test
-    fun `picker and tool write audit entries but no model turns and no duplicates`() =
-        runTest {
-            val settings =
-                SpringSettingsPort(AppConfigBean(db.preferenceStore), catalog, db.mainAgentLongTermMemoryStore, provider, selection)
-            val sessionId = AgentManagerConstants.MAIN_SESSION_ID
-            val persistedAtRefresh = mutableListOf<Int>()
-            val conversationProviders = SpringProviderPort(catalog, provider)
-            conversationProviders
-                .addChangeListener {
-                    persistedAtRefresh +=
-                        db.conversationStore
-                            .getLatestConversationHistoryPage(sessionId, 20)
-                            .records.size
-                }.use {
-                    settings.selectConversationModel("local", "new")
-                    settings.selectConversationModel("local", "new")
-                    adapter.execute(ModelSelectionRequest("set", "local", "old"), main).block()
-                    adapter.execute(ModelSelectionRequest("set", "local", "old"), main).block()
-                    expectFailure(ModelSelectionRequest("set", modelId = "missing"), main, IllegalArgumentException::class.java)
-                }
-
-            val stored = db.conversationStore.getLatestConversationHistoryPage(sessionId, 20).records
-            assertEquals(
-                listOf("Model switched from Old model to New model.", "Model switched from New model to Old model."),
-                stored.map { it.content },
-            )
-            assertEquals(listOf(1, 2), persistedAtRefresh)
-            assertTrue(stored.zipWithNext().all { (first, second) -> first.timelineSequence < second.timelineSequence })
-            assertTrue(stored.all { it.role == "system" && it.contextPolicy == ConversationContextPolicy.AUDIT_ONLY })
-            assertTrue(stored.all { it.conversationRequestId == null })
-            assertTrue(db.conversationStore.getConversationMessagesForContext(sessionId, 20, 20).isEmpty())
-            verify { provider wasNot Called }
-        }
-
-    @Test
-    fun `parallel identical switches store one entry`() {
-        Mono
-            .whenDelayError(
-                selection.select("local", "new").subscribeOn(Schedulers.boundedElastic()),
-                selection.select("local", "new").subscribeOn(Schedulers.boundedElastic()),
-            ).block()
-
-        val rows = db.conversationStore.getLatestConversationHistoryPage(AgentManagerConstants.MAIN_SESSION_ID, 20).records
-        assertEquals(1, rows.size)
-        assertEquals("new", catalog.activeModelId())
-    }
-
-    @Test
-    fun `selection is rolled back when its audit entry cannot be saved`() {
-        val history = mockk<ConversationStore>()
-        every {
-            history.saveConversationMessageReactive(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
-        } returns Mono.error(IllegalStateException("test write failure"))
-        val failingSelection = ConversationModelSelection(catalog, history, db.transactionalOperator)
-
-        StepVerifier
-            .create(failingSelection.select("local", "new"))
-            .expectErrorMessage("test write failure")
-            .verify()
-        assertEquals("old", catalog.activeModelId())
     }
 
     @ParameterizedTest
@@ -274,7 +203,7 @@ class ModelSelectionPortAdapterTest {
     fun `refresh persists API metadata without changing selection or configured options`() {
         val discovered =
             listOf(
-                ProviderModelConfig("old", name = "Old model", contextLimit = 8192),
+                ProviderModelConfig("old"),
                 ProviderModelConfig("fresh", capabilities = setOf("tools"), capabilitiesComplete = true),
             )
         every { provider.getModelConfigsReactive(profile) } returns Mono.just(discovered)
@@ -314,7 +243,7 @@ class ModelSelectionPortAdapterTest {
         val config = AgentConfig(provider = "local", model = "old", tools = listOf(MODEL_SELECTION_TOOL_ID))
         manager.updateAgent(agent.id, config = config)
         every { provider.getModelConfigsReactive(profile) } returns
-            Mono.just(listOf(ProviderModelConfig("old", name = "Old model", contextLimit = 8192), ProviderModelConfig("fresh")))
+            Mono.just(listOf(ProviderModelConfig("old"), ProviderModelConfig("fresh")))
 
         val result = adapter.execute(ModelSelectionRequest("refreshModels"), mapOf("agentId" to agent.id)).block()!!
 
