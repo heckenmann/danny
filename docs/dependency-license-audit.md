@@ -160,7 +160,7 @@ No AGPL, non-commercial, field-of-use, or commercial-only term was found among t
 
 | Asset | Provenance and distribution | Status |
 | --- | --- | --- |
-| `modules/ui/src/main/resources/icons/danny.svg`, `gradle/branding/danny-small.svg` | AI-assisted revisions of the original project eye logo for Danny. | [Project assets](licensing/project-assets.md) records both current hashes and the scope of the earlier owner confirmation. |
+| `branding/danny.svg`, `branding/danny-small.svg`, `branding/danny-wordmark.svg` | AI-assisted revisions of the original project eye logo for Danny. | [Project assets](licensing/project-assets.md) records the current hashes and the scope of the earlier owner confirmation. |
 | Generated UI/desktop PNG, ICO, and ICNS icon variants | Generated from the two SVGs by `./gradlew generateBranding` using Apache Batik. Native packaging consumes those generated outputs. | No independent third-party source identified. The conversion inputs and pipeline are documented in [project assets](licensing/project-assets.md). |
 | `modules/desktop/src/main/composeResources/files/startup_background_dark.png`, `startup_background_light.png` | Project-specific AI-generated background variants stored in Git LFS and copied into Compose resources. SHA-256 values: dark `5a3c4aea6778e266dc7af82fd613a9b8022f28f6d5edcf9bbc31ace3bdf7f5cf`; light `1899810630ff0892a3bdbd306ab78e8628d9699d77dcb6f1f4614bec3428969d`. | Owner confirmation and exact inputs are documented in [project assets](licensing/project-assets.md). This does not guarantee copyrightability or non-infringement. |
 | `modules/desktop/packaging/linux/*` | Project-authored launcher and `.desktop` metadata. | Covered by repository MIT license unless copied material is later introduced. |

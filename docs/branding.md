@@ -17,7 +17,7 @@ a straight stem and a rounded bowl looked too much like a bullet. Tilting
 the stem and varying the width of the stroke gave the D a handwritten shape.
 The eye moved inside the letter, while the star and colors stayed familiar.
 
-Both Danny variants were drawn as SVG paths with AI assistance. The
+The Danny logo variants were drawn as SVG paths with AI assistance. The
 [asset provenance record](licensing/project-assets.md) documents the source
 artwork, revisions and file hashes.
 
@@ -45,15 +45,20 @@ and the short exit stroke at the base. Leave enough space around the star
 for the eye to remain visible in a single color. At small sizes, simplify
 the facet first so the letter and eye stay legible together.
 
-## Canonical SVG
+## Canonical SVG artwork
+
+The repository-level `branding/` directory owns the shared logo sources.
+The [Smile wordmark](../branding/danny-wordmark.svg) extends the original D
+and star with hand-drawn lowercase letters and a curved, smiling y.
+The website and application build consume these central sources.
 
 The primary artwork is
-`modules/ui/src/main/resources/icons/danny.svg` with a 512 × 512 viewBox.
+`branding/danny.svg` with a 512 × 512 viewBox.
 The icon uses Material3 dark primary **#D0BCFF** over dark surface **#141218**.
 The foreground and tile have a contrast ratio of 10.9 to 1. Keep the dark
 tile on both light and dark surfaces.
 
-For 16 and 24 px launcher icons, Gradle uses `gradle/branding/danny-small.svg`.
+For 16 and 24 px launcher icons, Gradle uses `branding/danny-small.svg`.
 This optical size gives the D a heavier stroke and joins the right tip to
 the star because the gap would be narrower than a pixel. Use the primary
 artwork from 32 px up. Preserve both 512 × 512 viewBoxes and the 16-unit
@@ -97,6 +102,6 @@ task explicitly depends on `generateBranding` before consuming icon content.
 The package CI job also configures `:desktop:run --dry-run` to catch startup
 task configuration failures without launching a graphical application.
 
-The README references the primary SVG directly. Only the two SVG sources
+The README links the shared rendered website preview to the project site. The three canonical SVG sources
 are tracked in Git. Native installers are built on their respective CI
 operating systems. No trademark clearance is implied.

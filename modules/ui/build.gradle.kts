@@ -93,6 +93,11 @@ ktlint {
 }
 
 val generatedBranding = rootProject.tasks.named<GenerateBranding>("generateBranding")
+tasks.processResources {
+    from(rootProject.layout.projectDirectory.file("branding/danny.svg")) {
+        into("icons")
+    }
+}
 sourceSets.named("main") {
     resources.srcDir(generatedBranding.flatMap { task -> task.outputDirectory }.map { dir -> dir.dir("ui") })
 }

@@ -8,7 +8,7 @@ For example, bring in your project notes, ask Danny to turn them into a mind
 map, then edit it on the canvas and track the next steps in your task list.
 
 <p align="center">
-  <img src="modules/ui/src/main/resources/icons/danny.svg" alt="Danny icon" width="128">
+  <img src="branding/danny.svg" alt="Danny icon" width="128">
 </p>
 
 ## Download and Run

@@ -14,8 +14,9 @@ images, fonts or templates. The earlier confirmation does not extend to them.
 
 | Canonical tracked asset | SHA-256 |
 | --- | --- |
-| `modules/ui/src/main/resources/icons/danny.svg` | `40c8d9699411b951d9011a0b829d733a38058aed605ae7b4369ff0091d36cb3f` |
-| `gradle/branding/danny-small.svg` | `6689287f63905c7f0e35d97fe4c33e06fd39471ee784adf08da050b093c85f15` |
+| `branding/danny.svg` | `40c8d9699411b951d9011a0b829d733a38058aed605ae7b4369ff0091d36cb3f` |
+| `branding/danny-small.svg` | `6689287f63905c7f0e35d97fe4c33e06fd39471ee784adf08da050b093c85f15` |
+| `branding/danny-wordmark.svg` | `612f33d9a17c21198f9d7736d9a9a188043b993f2d5db7fc35940081afd38ace` |
 | `modules/desktop/src/main/composeResources/files/startup_background_dark.png` | `5a3c4aea6778e266dc7af82fd613a9b8022f28f6d5edcf9bbc31ace3bdf7f5cf` |
 | `modules/desktop/src/main/composeResources/files/startup_background_light.png` | `1899810630ff0892a3bdbd306ab78e8628d9699d77dcb6f1f4614bec3428969d` |
 
