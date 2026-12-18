@@ -57,8 +57,11 @@ for variant in selected full; do
         # its explicit expected module metadata. Never change the verifier.
         rm -rf "$build"
     fi
-    env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew --no-daemon --no-configuration-cache \
-        :desktop:packageLinuxDeb :desktop:packageLinuxRpm :desktop:verifyAppImageRuntimeInPackage
+    # Release builds each format separately. Putting them in one graph triggers
+    # Gradle's overlapping-output validation for the shared package directory.
+    for task in verifyAppImageRuntimeInPackage packageLinuxDeb packageLinuxRpm; do
+        env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew --no-daemon --no-configuration-cache ":desktop:$task"
+    done
     measure_package_sizes "$variant"
 done
 
