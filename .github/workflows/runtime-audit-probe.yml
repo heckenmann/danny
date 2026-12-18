@@ -1,0 +1,45 @@
+name: Runtime audit probe (no publishing)
+
+on:
+  push:
+    branches:
+      - codex/issue-481-runtime-audit
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ZULU_JDK_VERSION: "27.0.1.0.3+1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+      - name: Read Gradle wrapper version
+        id: wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-read-only: true
+          gradle-version: ${{ steps.wrapper.outputs.version }}
+      - name: Build and verify paired Linux packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle wrapper --gradle-version "${{ steps.wrapper.outputs.version }}" --no-daemon
+          sudo apt-get update
+          sudo apt-get install --yes rpm xvfb xauth dbus-x11
+          bash scripts/runtime-audit-probe.sh
