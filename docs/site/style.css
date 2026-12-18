@@ -122,7 +122,7 @@ p { color: var(--muted); }
 }
 @media (max-width: 1050px) {
   .panel-grid, .provider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero { --hero-shade: linear-gradient(90deg, #080710ef, #08071050 65%, transparent); }
+  .hero { --hero-shade: linear-gradient(90deg, #080710f8 0%, #080710e8 55%, #080710a8 80%, #08071040 100%); }
 }
 @media (max-width: 760px) {
   .navigation { gap: .75rem; min-height: 68px; }
