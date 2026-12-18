@@ -9,8 +9,25 @@ permissions:
   contents: read
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            target: mac-arm64
+            task: packageDmg
+            extension: dmg
+          - runner: macos-15-intel
+            target: mac-x64
+            task: packageDmg
+            extension: dmg
+          - runner: windows-latest
+            target: win-x64
+            task: packageMsi
+            extension: msi
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
       ZULU_JDK_VERSION: "27.0.1.0.3+1"
@@ -35,11 +52,9 @@ jobs:
         with:
           cache-read-only: true
           gradle-version: ${{ steps.wrapper.outputs.version }}
-      - name: Build and verify paired Linux packages
+      - name: Build and verify paired native packages
         shell: bash
         run: |
           set -euo pipefail
           gradle wrapper --gradle-version "${{ steps.wrapper.outputs.version }}" --no-daemon
-          sudo apt-get update
-          sudo apt-get install --yes rpm xvfb xauth dbus-x11
-          bash scripts/runtime-audit-probe.sh
+          bash scripts/runtime-audit-probe.sh "${{ matrix.target }}" "${{ matrix.task }}" "${{ matrix.extension }}"

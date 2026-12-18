@@ -69,6 +69,27 @@ To repeat, extract the package and control metadata with `dpkg-deb -R`, then use
 
 In a separate disposable Linux probe, the pinned SDK's `jdk.crypto.ec.jmod` contained a module descriptor and legal notices, but no provider implementation. The 25-module image built without that module still reported `SunEC` and generated and reread an EC P-256 PKCS#12 key using bundled `keytool`. It saved only 54,367 apparent bytes versus the 26-module image. This is specific to the pinned JDK and not a platform or application compatibility proof. Keep the module in the shipped inventory for now. `jmod describe` separately confirms that `jdk.jartool` supplies the JAR `ToolProvider` and requires `jdk.internal.opt`; keep both until the app's packaging and tooling uses are verified.
 
+## Paired Linux production-task benchmark
+
+An [isolated Ubuntu x64 job](https://github.com/heckenmann/danny/actions/runs/50204547671/job/154833700411) built the same source revision with the pinned SDK and existing package tasks, using the expected 26-module selection and an explicitly configured 65-module full baseline. The three packaging tasks ran separately, as in release CI. Neither variant was published.
+
+| Measurement | Full | Selected | Reduction |
+| --- | ---: | ---: | ---: |
+| runtime-bytes | 180,483,382 | 100,215,151 | 44.47% |
+| app-image-bytes | 527,809,314 | 447,541,083 | 15.21% |
+| deb-bytes | 301,640,730 | 279,788,074 | 7.24% |
+| rpm-bytes | 301,831,119 | 279,936,493 | 7.25% |
+| AppImage-bytes | 327,084,536 | 298,252,792 | 8.81% |
+
+The native app-image launcher reached `DANNY_DESKTOP_READY` and created its isolated workspace in all 12 launches. On one Xvfb session, the two builds alternated using three clean profiles each, immediately followed by a launch with each same profile. The launcher used the bundled `libjvm.so`. Raw seconds, in order within each cell:
+
+| Profile | Full | Selected | Median full / selected |
+| --- | --- | --- | --- |
+| Fresh | 13.023, 12.481, 13.021 | 14.784, 12.493, 12.497 | 13.021 / 12.497 |
+| Reused | 11.977, 11.948, 11.986 | 11.735, 12.007, 11.740 | 11.977 / 11.740 |
+
+The timing differences are small relative to spread and polling resolution; do not claim a startup improvement. Fresh-profile runs do not mean a cold OS cache. This is native app-image launch evidence, not an installed-package smoke result.
+
 ## Verification paths
 
 PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel macOS and Apple Silicon, and `:release-tools:releaseIntegrationTest` verifies that the expected missing and extra module names are reported. The native format matrix and smoke jobs live in `.github/workflows/release.yml`, with `scripts/smoke-release-posix.sh` and `scripts/smoke-release-windows.ps1`. Reuse the same package tasks and smoke entry points for an isolated benchmark; do not dispatch the publishing workflow for it. A green PR package check is not proof of all six installed format smokes.
@@ -79,4 +100,4 @@ PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel mac
 2. On each target, compare the pinned existing image with an explicitly defined unoptimized baseline (same app revision, packaging flags, JDK distribution and update), applying only a module-selection change in the existing pipeline. Record both measured runtime/app-image bytes and final package bytes. Use several launches with a fresh isolated profile and several warmed repeats, timing actual launch to `DANNY_DESKTOP_READY`; report raw values, median and spread. A fresh profile is not a cold OS cache. Record cache state separately; do not infer a benchmark from smoke test duration.
 3. Retain the installed package smoke tests and source legal checks. `verifyNativeDistributionLauncher` compares the package's module metadata with `modules/desktop/packaging/runtime-modules.txt` and reports missing and unexpected modules. The release integration fixture exercises replacement of a module while `java.base` remains present. Update the inventory only after revalidating all targets when changing the toolchain or module selection.
 
-No module, installation format, release workflow or published artifact changes at this stage. No startup or current release package-size savings have been measured.
+No module, installation format, release workflow or published artifact changes at this stage. The Linux comparison does not imply savings or startup changes on other targets.
