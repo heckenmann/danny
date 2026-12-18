@@ -43,8 +43,13 @@ abstract class VerifyKotlinFileHeaders : DefaultTask() {
             val patterns =
                 PatternSet()
                     .include("**/*.kt")
-                    .exclude("build/**", "buildSrc/build/**", "application/build/**", "modules/*/build/**")
-                    .exclude(excludedDirectories.map { directory -> "**/$directory/**" })
+                    .exclude(
+                        "build/**",
+                        "buildSrc/build/**",
+                        "build-logic/build/**",
+                        "application/build/**",
+                        "modules/*/build/**",
+                    ).exclude(excludedDirectories.map { directory -> "**/$directory/**" })
             root.asFileTree.matching(patterns)
         }
 

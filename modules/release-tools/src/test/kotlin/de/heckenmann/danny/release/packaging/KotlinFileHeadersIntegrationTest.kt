@@ -41,6 +41,7 @@ class KotlinFileHeadersIntegrationTest {
         write("app/src/TopLevel.kt", "$header\npackage fixture\nfun answer() = 42\n")
         write("gradle/branding/Annotated.kt", "$header\n@file:Suppress(\"unused\")\npackage fixture\n")
         write("modules/example/build/Generated.kt", "package fixture\n")
+        write("build-logic/build/generated-sources/GeneratedAccessor.kt", "package fixture\n")
         write("module/src/generated/AlsoGenerated.kt", "package fixture\n")
         write("docs/third-party/Vendored.kt", "/* Original vendor notice */\n")
         write("module/vendor/Foreign.kt", "/* Original vendor notice */\n")
@@ -59,7 +60,7 @@ class KotlinFileHeadersIntegrationTest {
         assertContains(output, "module/src/OldUrl.kt: line 4")
         assertContains(output, "module/src/Misplaced.kt: line 1")
         assertContains(output, "module/src/Duplicate.kt: duplicate SPDX header")
-        listOf("Generated.kt", "AlsoGenerated.kt", "Vendored.kt", "Foreign.kt", "Script.kts").forEach {
+        listOf("Generated.kt", "AlsoGenerated.kt", "GeneratedAccessor.kt", "Vendored.kt", "Foreign.kt", "Script.kts").forEach {
             assertFalse(output.contains(it))
         }
     }
