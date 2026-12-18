@@ -16,3 +16,9 @@
 # Preserve hash-bound license bytes across platform checkouts.
 LICENSE -text
 docs/licensing/third-party/** -text
+
+# Project website media and editable Blender sources.
+docs/site/**/*.webp filter=lfs diff=lfs merge=lfs -text
+docs/site/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+docs/site/**/*.webm filter=lfs diff=lfs merge=lfs -text
+docs/site-source/**/*.blend filter=lfs diff=lfs merge=lfs -text
