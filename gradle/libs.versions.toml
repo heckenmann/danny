@@ -59,6 +59,7 @@ spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-star
 spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
 spring-context = { module = "org.springframework:spring-context" }
 spring-webflux = { module = "org.springframework:spring-webflux" }
+snakeyaml = { module = "org.yaml:snakeyaml" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-core = { module = "tools.jackson.core:jackson-core" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
