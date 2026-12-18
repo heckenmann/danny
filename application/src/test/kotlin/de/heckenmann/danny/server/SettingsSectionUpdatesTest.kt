@@ -3,6 +3,7 @@ package de.heckenmann.danny.server
 import de.heckenmann.danny.agent.LLMProvider
 import de.heckenmann.danny.agent.ModelDetails
 import de.heckenmann.danny.agent.ShowResponse
+import de.heckenmann.danny.agent.conversation.ConversationModelSelection
 import de.heckenmann.danny.agent.provider.ProviderCatalogService
 import de.heckenmann.danny.agent.provider.ProviderModelConfig
 import de.heckenmann.danny.config.AppConfigBean
@@ -31,7 +32,11 @@ class SettingsSectionUpdatesTest {
         mockk<MainAgentLongTermMemoryStore> {
             every { snapshot() } returns MainAgentLongTermMemory("", 0, 0, java.time.Instant.EPOCH)
         }
-    private val port = SpringSettingsPort(config, catalog, memory, model, mockk())
+    private val selection =
+        mockk<ConversationModelSelection> {
+            every { select(any(), any()) } returns Mono.empty()
+        }
+    private val port = SpringSettingsPort(config, catalog, memory, model, selection)
 
     @Test fun `appearance save writes only appearance keys and retains newer server and account settings`() {
         config.contextLength = 65536
@@ -68,7 +73,7 @@ class SettingsSectionUpdatesTest {
             ),
             store.values.keys,
         )
-        verify(exactly = 0) { catalog.setActiveSelection(any(), any()) }
+        verify(exactly = 0) { selection.select(any(), any()) }
     }
 
     @Test fun `canvas preference defaults on and saves an explicit off value without touching appearance settings`() {
@@ -107,7 +112,8 @@ class SettingsSectionUpdatesTest {
             assertEquals(8192, config.contextLength)
             assertEquals(42, config.timeoutSeconds)
             assertEquals(setOf("session.context.length"), store.values.keys)
-            verify { catalog.setActiveSelection("provider", "small") }
+            verify(exactly = 1) { selection.select("provider", "large") }
+            verify(exactly = 1) { selection.select("provider", "small") }
         }
 
     @Test fun `missing catalog capacity is resolved through provider metadata and unknown limits are not guessed`() =
@@ -138,7 +144,7 @@ class SettingsSectionUpdatesTest {
             every { catalog.selectableModels("provider") } returns
                 listOf(ProviderModelConfig("blocked", capabilityOverrides = mapOf("chat" to false)))
             assertFailsWith<IllegalArgumentException> { port.selectConversationModel("provider", "blocked") }
-            verify(exactly = 0) { catalog.setActiveSelection(any(), any()) }
+            verify(exactly = 0) { selection.select(any(), any()) }
         }
 
     @Test fun `favorite updates write only the favorite preference`() {
