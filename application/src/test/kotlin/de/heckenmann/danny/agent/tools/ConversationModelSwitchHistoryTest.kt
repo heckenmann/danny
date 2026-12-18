@@ -19,6 +19,7 @@ import de.heckenmann.danny.server.SpringSettingsPort
 import de.heckenmann.danny.testsupport.DatabaseTest
 import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import de.heckenmann.danny.testsupport.TestPersistence
+import io.mockk.Called
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

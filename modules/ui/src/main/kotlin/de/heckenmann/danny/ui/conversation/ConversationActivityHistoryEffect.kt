@@ -19,7 +19,7 @@ internal fun ConversationActivityHistoryEffect(
     conversationPort: ConversationPort,
     conversationState: ConversationUiState,
     suggestionPort: ConversationSuggestionPort,
-    providerPort: ProviderPort?,
+    providerPort: ProviderPort? = null,
 ) {
     val scope = rememberCoroutineScope()
     DisposableEffect(activityPort, conversationPort, conversationState, suggestionPort, providerPort) {
