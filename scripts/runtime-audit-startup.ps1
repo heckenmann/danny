@@ -20,6 +20,20 @@ if (-not $Measure) {
     return
 }
 
+if ($IsWindows) {
+    . (Join-Path $PSScriptRoot 'windows-smoke-processes.ps1')
+    $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+    Remove-Item Env:JAVA_HOME -ErrorAction SilentlyContinue
+    if (Get-Command java.exe -ErrorAction SilentlyContinue) { throw 'System Java is still visible to the native launcher' }
+}
+function Get-AuditWindowsProcesses([int]$RootProcessId) {
+    $snapshot = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId)
+    foreach ($ownedId in @(Get-SmokeProcessIds -RootProcessId $RootProcessId -Snapshot $snapshot)) {
+        try { [Diagnostics.Process]::GetProcessById($ownedId) }
+        catch [ArgumentException] { } # A descendant can exit after the snapshot.
+    }
+}
+
 foreach ($order in @('selected full', 'full selected', 'selected full')) {
     foreach ($name in $order.Split(' ')) {
         $bundleRoot = Join-Path (Join-Path $Work $name) $(if ($IsWindows) { 'Danny' } else { 'Danny.app' })
@@ -62,8 +76,17 @@ foreach ($order in @('selected full', 'full selected', 'selected full')) {
                 $ms = $timer.ElapsedMilliseconds
                 if (-not (Test-Path -LiteralPath (Join-Path $data 'workspace'))) { throw 'No isolated workspace after readiness' }
                 if ($IsWindows) {
-                    $dll = $app.Modules | Where-Object { $_.ModuleName -eq 'jvm.dll' -and $_.FileName.StartsWith((Join-Path $bundleRoot 'runtime'), 'OrdinalIgnoreCase') }
-                    if (-not $dll) { throw 'Launcher did not load jvm.dll from its bundled runtime' }
+                    $runtimePrefix = [IO.Path]::GetFullPath((Join-Path $bundleRoot 'runtime')) + [IO.Path]::DirectorySeparatorChar
+                    $owned = @(Get-AuditWindowsProcesses $app.Id)
+                    $jvms = @($owned | ForEach-Object {
+                        $_.Refresh()
+                        if (-not $_.HasExited) { $_.Modules | Where-Object { $_.ModuleName -eq 'jvm.dll' } }
+                    })
+                    $dll = @($jvms | Where-Object { [IO.Path]::GetFullPath($_.FileName).StartsWith($runtimePrefix, 'OrdinalIgnoreCase') })
+                    if (-not $dll.Count -or $dll.Count -ne $jvms.Count) {
+                        Write-Host "JVM modules found in $($owned.Count) owned processes: $($jvms.FileName -join ', ')"
+                        throw 'Could not verify every loaded JVM is inside the bundled runtime'
+                    }
                 } else {
                     $dylib = & /usr/sbin/lsof -p $app.Id -Fn | Where-Object { $_.StartsWith("n$bundleRoot/Contents/runtime/") -and $_.EndsWith('/libjvm.dylib') }
                     if (-not $dylib) { throw 'Launcher did not load libjvm.dylib from its bundled runtime' }
@@ -72,7 +95,7 @@ foreach ($order in @('selected full', 'full selected', 'selected full')) {
             } finally {
                 if (-not $app.HasExited) {
                     if ($IsWindows) {
-                        $null = $app.CloseMainWindow()
+                        Close-SmokeWindows -Processes @(Get-AuditWindowsProcesses $app.Id)
                     } else {
                         & /bin/kill -TERM $app.Id
                     }
