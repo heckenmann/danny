@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 @file:Suppress("ktlint:standard:no-wildcard-imports", "FunctionName")
 
 package de.heckenmann.danny.ui.modal
