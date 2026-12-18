@@ -140,6 +140,9 @@ Pushing a new `v`-prefixed version tag starts release packaging automatically;
 creating a local tag without pushing it does not. See the [release guide](releases.md)
 and [UC-0000146](usecases/uc_0000146_smoke_test_packaged_release_artifacts.md) for the pipeline and constraints.
 
+Native installers and the AppImage include their Java runtime; they do not need a system Java installation.
+See the [bundled runtime audit](research/bundled-java-runtime-audit.md) for the module inventory and verification.
+
 Each JAR requires Java 24 and must be used only on the platform for which it was built. It does
 not provide native launcher or package-manager integration.
 

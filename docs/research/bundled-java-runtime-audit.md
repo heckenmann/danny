@@ -123,14 +123,35 @@ After the app-image benchmark, the standard smoke scripts passed on the selected
 
 To reproduce, use the [audit revision's scripts and workflow](https://github.com/heckenmann/danny/tree/a64a3e942e5e6d62d5e3261698860c9ec107ff85). With the pinned SDK and Gradle wrapper on each matching native runner, run `bash scripts/runtime-audit-probe.sh mac-x64 packageDmg dmg`, substituting `mac-arm64` for Apple Silicon or `win-x64 packageMsi msi` on Windows. The script requires the disposable runner's `RUNNER_TEMP` and uses `pwsh`; it modifies a temporary checkout for the full variant and restores the manifest and build file before exit. The [Linux benchmark revision and workflow](https://github.com/heckenmann/danny/actions/runs/50204547671) retain the separate Linux harness.
 
+## Module retention decision
+
+Keep all 26 modules with the pinned JDK. The full packaged classpath scan above provides positive static evidence for the roots marked *static* below. A category identifies the surface to exercise if reconsidering a root, not a claim that the smoke exercised every capability.
+
+| Configured root | Evidence and reason to retain |
+| --- | --- |
+| `java.compiler` | Static reference to compiler/language-model APIs in the shipped graph. This does not show that Danny invokes a Java compiler; removal needs an application and dependency-feature test. |
+| `java.instrument` | Static instrumentation API references; a normal launch does not prove that agent or instrumentation-dependent paths are optional. |
+| `java.net.http` | Static Java HTTP client references. Provider communication must remain available, including TLS. |
+| `java.prefs` | Static Preferences API references. Keep Java desktop preference access, which may be platform-specific. |
+| `java.rmi` | Static RMI API references. A desktop-ready smoke is not evidence that all management and remote-service paths can run without it. |
+| `java.scripting` | Static scripting API references. Remove only after exercising script engine discovery and supported script-tool paths. |
+| `java.security.jgss` | Static GSS API references; preserve authentication and provider paths not exercised by basic HTTPS or launch tests. |
+| `java.sql` | Transitively required by the observed `java.sql.rowset` root. Preserve the SQL/JDBC types used by the bundled graph; Flyway/H2 also need the database paths exercised. |
+| `java.sql.rowset` | Static RowSet API references. Launch plus isolated database creation exercises only part of the database stack. |
+| `jdk.crypto.ec` | Not required by the Linux static closure. The pinned Linux SDK's module is descriptor/legal only and the EC keytool check passed without it locally. The small space saving does not justify changing portability or provider assumptions across SDK updates. |
+| `jdk.jfr` | Static Flight Recorder API references. Recording and diagnostics were not separately exercised, so the baseline does not justify pruning it. |
+| `jdk.jartool` | Not required by the static scan. The pinned descriptor exposes the JAR ToolProvider, which can be discovered dynamically. Retain it and its `jdk.internal.opt` dependency until packaged tool lookup is covered. |
+| `jdk.management` | Static JDK management-extension references. Keep the diagnostics APIs even when not invoked by startup. |
+| `jdk.net` | Static extended JDK networking API references. Keep platform-specific socket functionality; smoke tests do not cover every network path. |
+| `jdk.security.auth` | Static JDK authentication API references. Keep the auth implementations available beyond the startup path. |
+| `jdk.unsupported` | Static references to JDK compatibility APIs. Native and reflective dependency paths require separate proof before removing it. |
+
+The shipped closure also includes `java.desktop` and `java.datatransfer`, even though the Gradle DSL does not list them explicitly. The static graph includes `java.desktop`, and the native launch smoke exercises the Compose desktop and bundled JVM path. The launch tests do not guarantee coverage of every Skiko/JNI, font, rendering or clipboard path. Likewise, static analysis cannot rule out reflection, Spring service loading, database drivers or TLS/crypto providers. The tested choice is to preserve the existing configuration and lock the observed inventory, not to assert an absolute minimum.
+
 ## Verification paths
 
-PR checks exercise the exact inventory gate on Linux x64, Windows x64, Intel macOS and Apple Silicon, and `:release-tools:releaseIntegrationTest` verifies that the expected missing and extra module names are reported. The native format matrix and smoke jobs live in `.github/workflows/release.yml`, with `scripts/smoke-release-posix.sh` and `scripts/smoke-release-windows.ps1`. Reuse the same package tasks and smoke entry points for an isolated benchmark; do not dispatch the publishing workflow for it. A green PR package check is not proof of all six installed format smokes.
+The selected Linux builds passed the existing package smoke scripts on [DEB (Ubuntu 24.04)](https://github.com/heckenmann/danny/actions/runs/50260620822/job/155023110365), [AppImage (Ubuntu 24.04)](https://github.com/heckenmann/danny/actions/runs/50260620822/job/155023110382), and [RPM (Fedora)](https://github.com/heckenmann/danny/actions/runs/50260620822/job/155023110339). All three jobs verified Java was not on the container path. DEB and RPM were installed through their package managers; AppImage ran directly. All reached readiness and created their isolated H2 database. Together with the two DMGs and MSI above, this covers all six native artifacts. Nothing was published.
 
-## Validation to complete
+Run `./gradlew :desktop:verifyNativeDistributionLauncher` on each target to compare the bundled runtime's module metadata with `modules/desktop/packaging/runtime-modules.txt`. This retains existing launcher, copied keytool and source legal-material checks. The `:release-tools:releaseIntegrationTest` fixture verifies that replacing a module while retaining `java.base` reports both the missing and unexpected modules. After a toolchain or module-selection change, reverify all four targets, refresh the inventory intentionally, and rerun the six existing package smokes without system Java. Do not treat the inventory check as coverage for individual application features.
 
-1. Run `jdeps` from the exact packaged JDK on the application's code and resolved runtime dependencies. Compare static results with startup, JNI, fonts and UI, service loading/reflective Spring paths, JS or other script tool selection, database providers, TLS/security and keytool. Map every explicit root to evidence. Keep unproven modules, including `java.compiler`, `jdk.jartool` and `jdk.jfr`, unless a controlled feature test justifies removal.
-2. On each target, compare the pinned existing image with an explicitly defined unoptimized baseline (same app revision, packaging flags, JDK distribution and update), applying only a module-selection change in the existing pipeline. Record both measured runtime/app-image bytes and final package bytes. Use several launches with a fresh isolated profile and several warmed repeats, timing actual launch to `DANNY_DESKTOP_READY`; report raw values, median and spread. A fresh profile is not a cold OS cache. Record cache state separately; do not infer a benchmark from smoke test duration.
-3. Retain the installed package smoke tests and source legal checks. `verifyNativeDistributionLauncher` compares the package's module metadata with `modules/desktop/packaging/runtime-modules.txt` and reports missing and unexpected modules. The release integration fixture exercises replacement of a module while `java.base` remains present. Update the inventory only after revalidating all targets when changing the toolchain or module selection.
-
-No module, installation format, release workflow or published artifact changes at this stage. The measured byte reductions did not establish a consistent startup improvement.
+The selected runtime reduces native package sizes by 7.24% to 10.09% against the matched full-module baseline, with no consistent launch-time improvement. Retain the current module selection, native packaging and standalone platform JARs. No change to release workflows or publication is required.
