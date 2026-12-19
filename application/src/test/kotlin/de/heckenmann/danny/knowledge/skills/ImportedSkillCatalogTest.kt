@@ -31,7 +31,7 @@ class ImportedSkillCatalogTest {
 
     @Test
     fun `replacement preserves the stable ID and rejects stale versions and a different name`() =
-        withCatalog { catalog, _, _ ->
+        withCatalog { catalog, _, _, _ ->
             val first = bundle("original")
             val id = requireNotNull(catalog.insert(first).block())
             assertEquals(ImportedSkillReference("sample", first.workspaceRelativePath, 1), catalog.find(id).block())
@@ -46,7 +46,7 @@ class ImportedSkillCatalogTest {
 
     @Test
     fun `duplicates preserve the original and native records cannot be replaced`() =
-        withCatalog { catalog, db, _ ->
+        withCatalog { catalog, db, _, _ ->
             val first = bundle("original")
             val id = requireNotNull(catalog.insert(first).block())
             assertFailsWith<DuplicateKeyException> { catalog.insert(bundle("duplicate name")).block() }
@@ -66,7 +66,7 @@ class ImportedSkillCatalogTest {
 
     @Test
     fun `search finds metadata and reads load only the active SKILL file`() =
-        withCatalog { catalog, _, store ->
+        withCatalog { catalog, _, store, _ ->
             val native = assertIs<SkillCreateResult.Created>(store.createSkill("Note", "Keep this native text")).skill
             assertEquals("Keep this native text", native.content)
             assertEquals(native, store.getSkill(native.id))
@@ -96,6 +96,40 @@ class ImportedSkillCatalogTest {
             assertEquals(1L, store.searchSkills("metadata", 25).single().readCount)
         }
 
+    @Test
+    fun `confirmed import keeps the active revision across conflicts and replaces only the expected version`() =
+        withCatalog { _, _, store, imports ->
+            val entries = importEntries("Original")
+            val workspace = serverDataRoot.resolve("workspace")
+            val revisions = workspace.resolve("skills/.revisions")
+            assertEquals(AgentSkillImportPreview("sample", "Original"), imports.preview("sample", entries))
+            assertFalse(Files.exists(workspace))
+
+            val id = imports.importConfirmed("sample", entries)
+            assertEquals("Original instructions", store.getSkill(id)?.content)
+            assertFailsWith<IllegalArgumentException> { imports.importConfirmed("sample", importEntries("Duplicate")) }
+            assertFailsWith<IllegalArgumentException> {
+                imports.importConfirmed("sample", importEntries("Stale"), AgentSkillImportReplacement(id, 10))
+            }
+            assertEquals(1L, Files.list(revisions).use { it.count() })
+            assertEquals("Original instructions", store.getSkill(id)?.content)
+
+            assertEquals(id, imports.importConfirmed("sample", importEntries("Updated"), AgentSkillImportReplacement(id, 1)))
+            assertEquals("Updated instructions", store.getSkill(id)?.content)
+            assertEquals(2L, store.getSkill(id)?.revision)
+            assertEquals(listOf(id), store.searchSkills("Updated", 25).map { it.id })
+            assertTrue(store.searchSkills("Original", 25).isEmpty())
+            assertEquals(2L, Files.list(revisions).use { it.count() })
+        }
+
+    private fun importEntries(description: String): List<AgentSkillBundleEntry> =
+        listOf(
+            AgentSkillBundleEntry(
+                "SKILL.md",
+                "---\nname: sample\ndescription: $description\n---\n$description instructions".encodeToByteArray(),
+            ),
+        )
+
     private fun bundle(
         description: String,
         name: String = "sample",
@@ -105,7 +139,7 @@ class ImportedSkillCatalogTest {
             AgentSkillManifest(name, description, "Only ever stored in the bundle."),
         )
 
-    private fun withCatalog(test: (ImportedSkillCatalog, java.sql.Connection, R2dbcSkillStore) -> Unit) {
+    private fun withCatalog(test: (ImportedSkillCatalog, java.sql.Connection, R2dbcSkillStore, AgentSkillImportService) -> Unit) {
         val database = "imported_skill_${UUID.randomUUID().toString().replace("-", "")}"
         DriverManager.getConnection("jdbc:h2:mem:$database").use { db ->
             listOf("V1__initial_h2_schema.sql", "V9__imported_skill_bundle_revisions.sql").forEach { file ->
@@ -122,7 +156,7 @@ class ImportedSkillCatalogTest {
             val factory = ConnectionFactories.get("r2dbc:h2:mem:///$database")
             val client = DatabaseClient.create(factory)
             val store = R2dbcSkillStore(client, TransactionalOperator.create(R2dbcTransactionManager(factory)), serverDataRoot)
-            test(ImportedSkillCatalog(client), db, store)
+            test(ImportedSkillCatalog(client), db, store, AgentSkillImportService(client, serverDataRoot))
         }
     }
 }

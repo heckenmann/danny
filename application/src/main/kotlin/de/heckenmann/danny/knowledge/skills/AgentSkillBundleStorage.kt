@@ -74,12 +74,7 @@ internal class AgentSkillBundleStorage(
         workspaceRelativePath: String,
         relativePath: String,
     ): ByteArray {
-        val revisionPath =
-            agentSkillPathComponents(workspaceRelativePath).also { parts ->
-                require(parts.size == 3 && parts[0] == "skills" && parts[1] == ".revisions" && revisionName.matches(parts[2])) {
-                    "Invalid managed skill revision."
-                }
-            }
+        val revisionPath = managedRevisionParts(workspaceRelativePath)
         val components = agentSkillPathComponents(relativePath)
 
         return try {
@@ -112,6 +107,30 @@ internal class AgentSkillBundleStorage(
         directoryName: String,
         workspaceRelativePath: String,
     ): AgentSkillManifest = parseAgentSkillManifest(directoryName, readResource(workspaceRelativePath, "SKILL.md"))
+
+    /** Discards only a revision created for an import that the catalog definitively rejected. */
+    fun discardUnregistered(bundle: StoredAgentSkillBundle) {
+        try {
+            val revision =
+                managedRevisionParts(bundle.workspaceRelativePath).fold(workspace.toRealPath()) { parent, segment ->
+                    val child = parent.resolve(segment)
+                    require(Files.isDirectory(child, LinkOption.NOFOLLOW_LINKS) && child.toRealPath() == child) {
+                        "Unregistered skill revision is unavailable."
+                    }
+                    child
+                }
+            deleteIncompleteRevision(revision)
+        } catch (_: IOException) {
+            throw IllegalStateException("Could not discard the unregistered skill revision.")
+        }
+    }
+
+    private fun managedRevisionParts(workspaceRelativePath: String): List<String> =
+        agentSkillPathComponents(workspaceRelativePath).also { parts ->
+            require(parts.size == 3 && parts[0] == "skills" && parts[1] == ".revisions" && revisionName.matches(parts[2])) {
+                "Invalid managed skill revision."
+            }
+        }
 
     private fun createManagedDirectory(path: Path) {
         try {
