@@ -1,0 +1,25 @@
+# Scope is selected by the matching architecture task in build.gradle.kts.
+config:
+  validation: true
+  warningsAsErrors: true
+
+danny-architecture:
+  active: true
+  ForbiddenSuppress:
+    active: true
+    severity: error
+    forbiddenImports:
+      - 'java.awt.*'
+      - 'javax.swing.*'
+      - 'javax.imageio.*'
+      - '*swingutilities*'
+      - '*JFrame*'
+      - '*JPanel*'
+      - '*JComponent*'
+      - '*SwingFXUtils*'
+      - '*BufferedImage*'
+      - '*ImageIO*'
+      - '*pdfbox.rendering*'
+      - '*openjfx*'
+      - '*javafx*'
+      - '*apple.awt*'

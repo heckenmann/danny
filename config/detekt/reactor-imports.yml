@@ -1,0 +1,13 @@
+# Scope is selected by the matching architecture task in build.gradle.kts.
+config:
+  validation: true
+  warningsAsErrors: true
+
+danny-architecture:
+  active: true
+  ForbiddenSuppress:
+    active: true
+    severity: error
+    forbiddenImports:
+      - 'reactor.*'
+      - '*.reactor.*'

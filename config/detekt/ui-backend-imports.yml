@@ -1,0 +1,19 @@
+# Scope is selected by the matching architecture task in build.gradle.kts.
+config:
+  validation: true
+  warningsAsErrors: true
+
+danny-architecture:
+  active: true
+  ForbiddenSuppress:
+    active: true
+    severity: error
+    forbiddenImports:
+      - 'org.springframework.*'
+      - 'de.heckenmann.danny.agent.*'
+      - 'de.heckenmann.danny.config.*'
+      - 'de.heckenmann.danny.error.*'
+      - 'de.heckenmann.danny.knowledge.*'
+      - 'de.heckenmann.danny.server.*'
+      - 'de.heckenmann.danny.todo.*'
+      - 'de.heckenmann.danny.workspace.*'
