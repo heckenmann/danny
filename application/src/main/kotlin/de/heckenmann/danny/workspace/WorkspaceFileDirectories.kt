@@ -17,6 +17,7 @@ internal object WorkspaceFileDirectories {
         root: Path,
     ) {
         require(directory.startsWith(root)) { "Workspace directory escapes the workspace" }
+        WorkspaceFilePaths.requireUnmanagedSkillPath(directory, root)
         var current = root
         root.relativize(directory).forEach { segment ->
             current = current.resolve(segment)

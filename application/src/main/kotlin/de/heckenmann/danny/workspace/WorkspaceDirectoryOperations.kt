@@ -14,16 +14,9 @@ import kotlin.streams.asSequence
 
 /** Lists workspace-relative directories independently from file metadata operations. */
 internal fun listWorkspaceDirectories(root: Path): List<String> =
-    Files
-        .walk(root)
-        .use { paths ->
-            paths
-                .asSequence()
-                .filter { it != root && Files.isDirectory(it) }
-                .map { WorkspaceFilePaths.relativePath(it, root) }
-                .sorted()
-                .toList()
-        }
+    buildList {
+        WorkspaceFilePaths.visitUnmanagedEntries(root, directory = { add(WorkspaceFilePaths.relativePath(it, root)) })
+    }.sorted()
 
 /** Result of deleting one managed workspace directory. */
 data class WorkspaceDirectoryDeletion(

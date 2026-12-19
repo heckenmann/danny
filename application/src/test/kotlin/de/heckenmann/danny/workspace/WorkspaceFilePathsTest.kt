@@ -59,4 +59,30 @@ class WorkspaceFilePathsTest {
         assumeTrue(runCatching { Files.createSymbolicLink(canonical.resolve("alias"), managed) }.isSuccess)
         assertFailsWith<IllegalArgumentException> { WorkspaceFilePaths.resolveWorkspacePath("alias/new.md", canonical) }
     }
+
+    @Test
+    fun `workspace scans omit private revision trees and keep ordinary skill files`(
+        @TempDir root: Path,
+    ) {
+        val privateRevision = root.resolve("skills/.revisions/bundle-example").createDirectories()
+        Files.writeString(privateRevision.resolve("SKILL.md"), "private")
+        val publicFile = Files.writeString(root.resolve("skills/note.md"), "public")
+        val directories = mutableListOf<Path>()
+        val files = mutableListOf<Path>()
+
+        WorkspaceFilePaths.visitUnmanagedEntries(root, directories::add, files::add)
+
+        assertEquals(listOf(root.resolve("skills")), directories)
+        assertEquals(listOf(publicFile), files)
+    }
+
+    @Test
+    fun `generic directory creation rejects reserved paths before writing`(
+        @TempDir root: Path,
+    ) {
+        assertFailsWith<IllegalArgumentException> {
+            WorkspaceFileDirectories.ensure(root.resolve("skills/.revisions/item"), root)
+        }
+        assertEquals(false, Files.exists(root.resolve("skills")))
+    }
 }
