@@ -77,7 +77,7 @@ class WorkspaceScrollbarTest {
             compose.waitForIdle()
         }
 
-        val left = scrollbar.thumb()
+        val left = hoveredThumb(scrollbar)
         val trackWidth = scrollbar.fetchSemanticsNode().size.width
         val expected = trackWidth * 450f / workspaceRowWidth(listOf(600, 720))
         assertTrue(abs(left.count() - expected) <= 3f, "Left thumb width: ${left.count()}, expected ${expected}px")
@@ -89,7 +89,7 @@ class WorkspaceScrollbarTest {
         }
         compose.waitForIdle()
 
-        val right = scrollbar.thumb()
+        val right = hoveredThumb(scrollbar)
         assertTrue(abs(right.count() - expected) <= 3f, "Right thumb width: ${right.count()}, expected ${expected}px")
         assertTrue(trackWidth - right.last <= 3, "Thumb did not reach the right edge: $right of $trackWidth")
 
@@ -100,22 +100,28 @@ class WorkspaceScrollbarTest {
             release()
         }
         compose.waitForIdle()
-        assertTrue(scrollbar.thumb().first <= 2, "Thumb did not return to the left edge")
+        assertTrue(hoveredThumb(scrollbar).first <= 2, "Thumb did not return to the left edge")
 
         compose.runOnIdle { windows = original.map { it.copy(visible = it.id == "a", preferredWidth = 350) } }
         compose.waitForIdle()
         scrollbar.assertDoesNotExist()
     }
 
-    private fun SemanticsNodeInteraction.thumb(): IntRange {
-        val image = captureToImage().toPixelMap()
+    private fun hoveredThumb(scrollbar: SemanticsNodeInteraction): IntRange {
+        // The translucent watermark shares the thumb's accent color behind the track.
+        // Hover the track so the opaque thumb can be measured independently of the backdrop.
+        scrollbar.performMouseInput { moveTo(Offset(center.x, bottom - 2f)) }
+        compose.mainClock.advanceTimeBy(350)
+        compose.waitForIdle()
+        val image = scrollbar.captureToImage().toPixelMap()
         val y = image.height - 4
         val green =
             (0 until image.width).filter { x ->
                 val px = image[x, y]
-                px.green - maxOf(px.red, px.blue) > 0.1f
+                px.green - maxOf(px.red, px.blue) > 0.6f
             }
-        assertTrue(green.isNotEmpty(), "Expected a visible green scrollbar thumb")
+        assertTrue(green.isNotEmpty(), "Expected an opaque green scrollbar thumb")
+        assertTrue(green.size == green.last() - green.first() + 1, "Expected a single contiguous thumb")
         return green.first()..green.last()
     }
 
