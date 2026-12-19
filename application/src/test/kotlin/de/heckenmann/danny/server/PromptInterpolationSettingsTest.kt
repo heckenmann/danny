@@ -31,7 +31,7 @@ class PromptInterpolationSettingsTest {
             every { it.snapshot() } returns
                 MainAgentLongTermMemory("", 0, 0, java.time.Instant.EPOCH)
         }
-    private val port = SpringSettingsPort(config, catalog, memory, mockk(relaxed = true))
+    private val port = SpringSettingsPort(config, catalog, memory, mockk(relaxed = true), mockk())
 
     @Test
     fun `assignment round trips independently of the active model`() {

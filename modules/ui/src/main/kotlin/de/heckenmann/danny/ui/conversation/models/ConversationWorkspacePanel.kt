@@ -24,6 +24,7 @@ internal fun ConversationWorkspacePanel(services: ComposePanelServices) {
         suggestionPort = services.conversationSuggestions,
         settingsPort = services.settings,
         clientImagePort = services.clientImagePort,
+        providerPort = services.providers,
         modelSelector = { ConversationModelPicker(models) { services.onOpenSettings(SettingsDestination.PROVIDERS) } },
     )
 }

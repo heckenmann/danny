@@ -12,21 +12,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.ConversationPort
 import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.ProviderPort
 import de.heckenmann.danny.protocol.ToolActivityPhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Refreshes history after persisted assistant completions, tool activity and workspace downloads. */
+/** Refreshes history after persisted conversation, catalog, tool, and download changes. */
 @Composable
 internal fun ConversationActivityHistoryEffect(
     activityPort: ActivityPort,
     conversationPort: ConversationPort,
     conversationState: ConversationUiState,
     suggestionPort: ConversationSuggestionPort,
+    providerPort: ProviderPort? = null,
 ) {
     val scope = rememberCoroutineScope()
-    DisposableEffect(activityPort, conversationPort, conversationState, suggestionPort) {
+    DisposableEffect(activityPort, conversationPort, conversationState, suggestionPort, providerPort) {
         val snapshotSync = conversationState.liveTools.beginSnapshotSync()
 
         /** Reloads the newest complete page while preserving older pages and live stream deltas. */
@@ -58,7 +60,9 @@ internal fun ConversationActivityHistoryEffect(
             }
         val downloadHandle = activityPort.addDownloadListener { refreshHistory() }
         val completionHandle = suggestionPort.addCompletionListener { refreshHistory() }
+        val catalogHandle = providerPort?.addChangeListener { refreshHistory() }
         onDispose {
+            catalogHandle?.close()
             liveSnapshotJob.cancel()
             conversationState.liveTools.cancelSnapshotSync(snapshotSync)
             toolHandle.close()

@@ -11,6 +11,7 @@ import de.heckenmann.danny.agent.LLMProvider
 import de.heckenmann.danny.agent.SubAgent
 import de.heckenmann.danny.agent.ToolId
 import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.conversation.ConversationModelSelection
 import de.heckenmann.danny.agent.provider.ProviderCatalogService
 import de.heckenmann.danny.agent.tools.api.AgentModelSelection
 import de.heckenmann.danny.agent.tools.api.MODEL_SELECTION_TOOL_ID
@@ -30,6 +31,7 @@ class ModelSelectionPortAdapter(
     @param:Lazy private val manager: AgentManager,
     @param:Lazy private val permissions: AgentToolConfigService,
     @param:Lazy private val provider: LLMProvider,
+    private val conversationModelSelection: ConversationModelSelection,
 ) : ModelSelectionPort {
     override fun execute(
         request: ModelSelectionRequest,
@@ -125,7 +127,7 @@ class ModelSelectionPortAdapter(
             "Model is unavailable or filtered. Refresh the provider catalog in settings and use listModels."
         }
         if (agent == null) {
-            catalog.setActiveSelection(providerId, modelId)
+            conversationModelSelection.select(providerId, modelId).block()
         } else {
             check(manager.updateAgent(agent.id, config = agent.config.copy(provider = providerId, model = modelId))) {
                 "Calling Expert no longer exists."
