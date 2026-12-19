@@ -54,7 +54,7 @@ class ComposeWorkspaceHeaderTest {
             }
         }
 
-        composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).assertExists()
+        composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).assertDoesNotExist()
         composeTestRule.waitUntil(10_000) {
             composeTestRule.onAllNodesWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNodes().isNotEmpty()
         }
@@ -62,14 +62,9 @@ class ComposeWorkspaceHeaderTest {
             .onNodeWithContentDescription(ProjectMetadata.DISPLAY_NAME)
             .assertIsDisplayed()
             .assertHasNoClickAction()
-            .assertWidthIsEqualTo(40.dp)
-            .assertHeightIsEqualTo(40.dp)
-        composeTestRule.onNodeWithText("Compose Multiplatform workspace").assertExists()
-        val titleBounds = composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNode().boundsInRoot
-        val subtitleBounds = composeTestRule.onNodeWithText("Compose Multiplatform workspace").fetchSemanticsNode().boundsInRoot
-        assertEquals(titleBounds.left, subtitleBounds.left)
-        val logoBounds = composeTestRule.onNodeWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNode().boundsInRoot
-        assertEquals((titleBounds.top + subtitleBounds.bottom) / 2f, logoBounds.center.y)
+            .assertWidthIsEqualTo(136.dp)
+            .assertHeightIsEqualTo(50.dp)
+        composeTestRule.onNodeWithText("Compose Multiplatform workspace").assertDoesNotExist()
         composeTestRule.onNodeWithText("Provider", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Model", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Beans", substring = true).assertDoesNotExist()

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -79,7 +80,11 @@ class ComposeWorkspaceNavigationTest {
                 )
             }
         }
-        composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).assertExists()
+        composeTestRule.waitUntil(10_000) {
+            composeTestRule.onAllNodesWithContentDescription(ProjectMetadata.DISPLAY_NAME).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithContentDescription(ProjectMetadata.DISPLAY_NAME).assertExists()
+        composeTestRule.onNodeWithText(ProjectMetadata.DISPLAY_NAME).assertDoesNotExist()
         composeTestRule.onNodeWithText("Provider", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Model", substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("Beans", substring = true).assertDoesNotExist()

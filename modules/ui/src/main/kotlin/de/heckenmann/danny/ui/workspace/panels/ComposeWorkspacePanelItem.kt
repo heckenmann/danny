@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,8 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import de.heckenmann.danny.ui.application.ComposeBrandingSvg
 import de.heckenmann.danny.ui.application.ComposePanelServices
 import de.heckenmann.danny.ui.canvas.CanvasWorkspace
 import de.heckenmann.danny.ui.workspace.*
@@ -48,7 +52,15 @@ internal fun workspaceBackdrop() {
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0x55 / 255f))
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0x1A / 255f), shape),
-    )
+    ) {
+        ComposeBrandingSvg(
+            asset = "danny-mark.svg",
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 75.dp, y = 65.dp).size(width = 420.dp, height = 363.dp),
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            alpha = 0.18f,
+        )
+    }
 }
 
 /** Renders the empty state shown when no workspace panel is available. */

@@ -29,7 +29,6 @@ data class InFlightState(
     val pendingToolIds: Set<String> = emptySet(),
     val settingsLoading: Boolean = false,
     val currentTodoInProgress: TodoItem? = null,
-    val lastAgentChange: String? = null,
 ) {
     /** Total number of activities that are currently in flight. */
     val totalActive: Int
@@ -130,7 +129,6 @@ class InFlightStateHolder internal constructor() {
                 }
             }
             ToolActivityPhase.FINISHED -> {
-                if (event.success && event.changedArea != null) state.value = state.value.copy(lastAgentChange = event.changedArea)
                 if (pendingToolKeys.remove(key)) {
                     publishTools()
                 }

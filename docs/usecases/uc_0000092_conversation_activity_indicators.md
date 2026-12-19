@@ -128,4 +128,4 @@ see where activity is happening without switching to other panels.
 - No new global state holder is introduced. Row and global indicators still
   derive from `InFlightStateHolder` and the existing event buses.
 
-The workspace header identifies the area of the last successful agent edit, even when its panel is hidden. Reads and failed actions leave that label unchanged. The activity stream carries a fixed area label without tool arguments. A managed Canvas save or PNG export also refreshes Files.
+The activity stream carries a fixed area label without tool arguments. A managed Canvas save or PNG export also refreshes Files.
