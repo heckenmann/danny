@@ -21,8 +21,23 @@ keep module-local entry points in module `check` when needed. Add a regression
 test before replacing an enforcement mechanism.
 
 Platform-specific packaging stays separate; the ordinary module checks retain
-their existing distribution metadata checks. The current source-based
-architecture and Kotlin policy implementations are unchanged by this wiring.
+their existing distribution metadata checks.
+
+## Architecture import and reference checks
+
+Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
+architecture tasks retain the previous source policy for references outside reported imports,
+including fully qualified names. The explicit dependency graph, Reactor classpaths and
+server execution restrictions, and desktop gRPC boundary are checked separately. The desktop
+API check also scans the same Java, properties, Markdown and root build scripts as before.
+
+## Kotlin source policies
+
+The 300-effective-line limit runs in Detekt with the previous source roots and counting algorithm.
+The `locAndPackageSizeCheck` entry point remains available. The autonomous Reactor gate combines
+the existing scoped source checks with Detekt's type-resolved `ForbiddenMethodCall` in the
+application's production analysis. Tests, other modules, and non-autonomous application code do not
+gain this typed rule.
 
 ## Kotlin file headers
 
@@ -43,7 +58,7 @@ declarations they describe. Do not overwrite an existing third-party notice;
 keep third-party and generated sources in their designated directories.
 
 Run `./gradlew verifyKotlinFileHeaders` directly or through `check`. The
-task scans all first-party Kotlin sources, including tests and build logic,
+Detekt task scans all first-party Kotlin sources, including tests and build logic,
 not only files changed in the current branch. It skips build output, generated,
 vendor, vendored, and third-party directories and Gradle/IDE metadata. It does
 not enforce prose or inspect KDoc.

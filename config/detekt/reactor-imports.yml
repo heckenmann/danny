@@ -8,6 +8,7 @@ danny-architecture:
   ForbiddenSuppress:
     active: true
     severity: error
+    sourceBoundary: reactor
     forbiddenImports:
       - 'reactor.*'
       - '*.reactor.*'

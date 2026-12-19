@@ -1,0 +1,13 @@
+style:
+  ForbiddenMethodCall:
+    active: true
+    severity: error
+    includes:
+      - '**/de/heckenmann/danny/orchestration/**'
+      - '**/de/heckenmann/danny/agent/SubAgent.kt'
+      - '**/de/heckenmann/danny/agent/TodoToolCompletion.kt'
+      - '**/de/heckenmann/danny/agent/SubAgentJobScheduler.kt'
+      - '**/de/heckenmann/danny/agent/SubAgentExecutionControl.kt'
+    methods:
+      - 'reactor.core.publisher.Mono.block'
+      - 'kotlinx.coroutines.runBlocking'

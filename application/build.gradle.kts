@@ -1,5 +1,4 @@
 import de.heckenmann.danny.branding.APP_NAME
-import de.heckenmann.danny.gradle.effectiveKotlinLoc
 import org.gradle.language.jvm.tasks.ProcessResources
 import java.nio.file.Files
 import kotlin.io.path.extension
@@ -217,27 +216,6 @@ ktlint {
     android.set(false)
 }
 
-val kotlinMainSourceRoots =
-    listOf(
-        projectDir.toPath().resolve("src/main/kotlin"),
-        rootProject.projectDir.toPath().resolve("modules/ui/src/main/kotlin"),
-        rootProject.projectDir.toPath().resolve("modules/providers/src/main/kotlin"),
-        rootProject.projectDir.toPath().resolve("modules/provider-openai-codex/src/main/kotlin"),
-        rootProject.projectDir.toPath().resolve("modules/tools/src/main/kotlin"),
-        rootProject.projectDir.toPath().resolve("modules/task-core/src/main/kotlin"),
-        rootProject.projectDir.toPath().resolve("modules/release-tools/src/main/kotlin"),
-    )
-val kotlinSourceRoots =
-    kotlinMainSourceRoots +
-        listOf(
-            projectDir.toPath().resolve("src/test/kotlin"),
-            rootProject.projectDir.toPath().resolve("modules/ui/src/test/kotlin"),
-            rootProject.projectDir.toPath().resolve("modules/providers/src/test/kotlin"),
-            rootProject.projectDir.toPath().resolve("modules/provider-openai-codex/src/test/kotlin"),
-            rootProject.projectDir.toPath().resolve("modules/tools/src/test/kotlin"),
-            rootProject.projectDir.toPath().resolve("modules/release-tools/src/test/kotlin"),
-        )
-
 val generatedUseCaseResources = layout.buildDirectory.dir("generated/usecase-resources")
 
 val generatedBuildMetadata = layout.buildDirectory.dir("generated/danny-build-metadata")
@@ -323,41 +301,8 @@ tasks.named("build") {
 
 tasks.register("locAndPackageSizeCheck") {
     group = "verification"
-    description = "Checks per-file LOC limits. Package size check intentionally disabled (see docs)."
-    doLast {
-        val maxLocPerFile = 300
-        val fileViolations = mutableListOf<String>()
-
-        kotlinSourceRoots
-            .filter { Files.exists(it) }
-            .forEach { root ->
-                Files.walk(root).use { stream ->
-                    stream
-                        .filter { Files.isRegularFile(it) && it.extension == "kt" }
-                        .forEach { file ->
-                            val fileLines = Files.readAllLines(file)
-                            val lines = effectiveKotlinLoc(fileLines)
-                            if (lines > maxLocPerFile) {
-                                val msg = "${file.toAbsolutePath()}: $lines effective LOC (max $maxLocPerFile)"
-                                fileViolations += msg
-                            }
-                        }
-                }
-            }
-
-        if (fileViolations.isEmpty()) return@doLast
-
-        val report =
-            buildString {
-                appendLine("LOC violations (blocking):")
-                appendLine("File LOC violations:")
-                fileViolations.forEach { appendLine(it) }
-                appendLine()
-                appendLine("Split the file to bring it under the limit.")
-            }
-        logger.error(report)
-        throw GradleException("locAndPackageSizeCheck failed: ${fileViolations.size} file(s) exceed the $maxLocPerFile LOC limit.")
-    }
+    description = "Checks the existing per-file Kotlin line limit through Detekt."
+    dependsOn(":detektEffectiveKotlinFileLength")
 }
 
 tasks.named("check") {
@@ -369,7 +314,8 @@ tasks.named("check") {
 
 tasks.register("desktopApiUsageCheck") {
     group = "verification"
-    description = "Fails when source files use desktop image or Swing integration APIs."
+    description = "Checks desktop API boundaries in Kotlin, other sources, and the root build scripts."
+    dependsOn(":detektDesktopApiImports")
     doLast {
         val forbidden =
             listOf(
@@ -423,7 +369,7 @@ tasks.register("desktopApiUsageCheck") {
                 Files.walk(root).use { stream ->
                     stream
                         .filter { Files.isRegularFile(it) }
-                        .filter { it.extension in setOf("kt", "java", "properties", "md") }
+                        .filter { it.extension in setOf("java", "properties", "md") }
                         .forEach { file ->
                             Files.readAllLines(file).forEachIndexed { index, line ->
                                 val lower = line.lowercase()

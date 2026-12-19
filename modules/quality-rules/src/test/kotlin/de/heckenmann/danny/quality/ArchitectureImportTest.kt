@@ -64,6 +64,62 @@ class ArchitectureImportTest {
         assertTrue(importRule("reactor.*").lint(code).isEmpty())
     }
 
-    private fun importRule(vararg imports: String): ArchitectureImport =
-        ArchitectureImport(TestConfig("forbiddenImports" to imports.toList()))
+    @Test
+    fun `reports one canonical import and also retains Reactor references outside imports`() {
+        val code =
+            """
+            @file:Suppress("ForbiddenSuppress")
+            package example
+            import reactor.core.publisher.Mono as ReactiveValue
+            import reactor.*
+            import kotlinx.coroutines.flow.Flow
+            fun sample() = reactor.core.publisher.Mono.empty<String>()
+            """.trimIndent()
+        val findings = importRule("reactor.*", "*.reactor.*", sourceBoundary = "reactor").lint(code)
+
+        assertEquals(listOf(3, 4, 6), findings.map { it.entity.location.source.line })
+        assertTrue(findings.last().message.contains("source reference"))
+    }
+
+    @Test
+    fun `retains the Desktop API check on qualified names and legacy import edge cases`() {
+        val code =
+            """
+            package example
+            import java.awt.Image as ImportedImage
+            import accepted.Image as ImageIO
+            import custom.bufferedimage
+            import de.heckenmann.danny.protocol.ApplicationPort
+            val factory = javax.swing.JPanel()
+            """.trimIndent()
+        val findings = importRule("java.awt.*", "javax.swing.*", "*BufferedImage*", sourceBoundary = "desktop-api").lint(code)
+
+        assertEquals(listOf(2, 3, 4, 6, 6), findings.map { it.entity.location.source.line })
+        assertTrue(findings.drop(1).all { it.message.contains("source reference") })
+    }
+
+    @Test
+    fun `retains UI backend checks outside imports without blocking protocol types`() {
+        val code =
+            """
+            package example
+            import de.heckenmann.danny.protocol.ApplicationPort
+            fun sample() = de.heckenmann.danny.agent.AgentManager::class
+            val reference = org.springframework.context.ApplicationContext::class
+            """.trimIndent()
+        val findings = importRule("org.springframework.*", "de.heckenmann.danny.agent.*", sourceBoundary = "ui-backend").lint(code)
+
+        assertEquals(listOf(3, 4), findings.map { it.entity.location.source.line })
+    }
+
+    private fun importRule(
+        vararg imports: String,
+        sourceBoundary: String = "",
+    ): ArchitectureImport =
+        ArchitectureImport(
+            TestConfig(
+                "forbiddenImports" to imports.toList(),
+                "sourceBoundary" to sourceBoundary,
+            ),
+        )
 }

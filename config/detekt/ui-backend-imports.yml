@@ -8,6 +8,7 @@ danny-architecture:
   ForbiddenSuppress:
     active: true
     severity: error
+    sourceBoundary: ui-backend
     forbiddenImports:
       - 'org.springframework.*'
       - 'de.heckenmann.danny.agent.*'
