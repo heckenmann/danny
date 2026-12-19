@@ -2,6 +2,7 @@ package de.heckenmann.danny.workspace
 
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.security.MessageDigest
 import kotlin.io.path.createDirectories
@@ -84,7 +85,46 @@ internal object WorkspaceFilePaths {
         val root = workspaceRoot.toAbsolutePath().normalize()
         val resolved = root.resolve(normalizeRelativePath(relativePath)).normalize()
         require(resolved.startsWith(root)) { "Path escapes workspace root" }
+        requireUnmanagedSkillPath(resolved, root)
         return resolved
+    }
+
+    /** Protects skill revisions from generic workspace paths, including aliases to existing parents. */
+    fun requireUnmanagedSkillPath(
+        target: Path,
+        root: Path,
+        allowSkillParent: Boolean = true,
+    ) {
+        fun rejectReserved(relative: Path) {
+            val first = relative.getName(0).toString().trimEnd(' ', '.')
+            if (!first.equals("skills", ignoreCase = true)) return
+            val isParent = relative.nameCount == 1
+            require(
+                if (isParent) {
+                    allowSkillParent
+                } else {
+                    !relative
+                        .getName(1)
+                        .toString()
+                        .trimEnd(' ', '.')
+                        .equals(".revisions", ignoreCase = true)
+                },
+            ) { "Managed skill revisions must be accessed through the Skills catalog." }
+        }
+        rejectReserved(root.relativize(target))
+        if (!Files.isDirectory(root)) return
+        val canonicalRoot = root.toRealPath()
+        val existing = generateSequence(target) { it.parent }.first { Files.exists(it, NOFOLLOW_LINKS) }
+        val canonicalExisting =
+            try {
+                existing.toRealPath()
+            } catch (_: NoSuchFileException) {
+                // A dangling alias is handled by the actual open or create operation.
+                return
+            }
+        if (canonicalExisting.startsWith(canonicalRoot)) {
+            rejectReserved(canonicalRoot.relativize(canonicalExisting.resolve(existing.relativize(target))))
+        }
     }
 
     /** Returns a path relative to the managed workspace root. */

@@ -38,7 +38,7 @@ internal fun deleteWorkspaceDirectory(
     val relativePath = WorkspaceFilePaths.normalizeRelativePath(requestedPath).trim('/')
     require(relativePath.isNotBlank()) { "The workspace root cannot be deleted" }
     val directory = WorkspaceFilePaths.resolveWorkspacePath(relativePath, root)
-    require(directory.startsWith(root.toAbsolutePath().normalize())) { "Workspace directory escapes the workspace" }
+    WorkspaceFilePaths.requireUnmanagedSkillPath(directory, root.toAbsolutePath().normalize(), allowSkillParent = false)
     require(Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
         "Workspace directory does not exist: $relativePath"
     }
