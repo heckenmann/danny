@@ -32,18 +32,33 @@ private const val MAX_SOURCE_BYTES = 16 * 1024 * 1024
 private const val MAX_SOURCE_SIDE = 8192
 private const val MAX_SOURCE_PIXELS = 16_777_216L
 
+/**
+ * The workspace image path and bounded preview size for canvas placement.
+ */
 internal data class CanvasImagePlacement(
+    /** Workspace-relative image path used to load the source. */
     val path: String,
+    /** Bounded preview dimensions requested for the image. */
     val size: IntSize,
 )
 
+/**
+ * PNG texture bytes and pixel dimensions prepared for canvas rendering.
+ */
 internal data class CanvasImageTexture(
+    /** PNG-encoded texture bytes used by the canvas renderer. */
     val png: ByteArray,
+    /** Pixel dimensions of the encoded texture. */
     val size: IntSize,
 )
 
+/**
+ * Decoded source textures cached by workspace-relative image path.
+ */
 private data class CanvasImageCache(
+    /** Decoded source textures indexed by their workspace path. */
     val sources: Map<String, CanvasImageTexture?> = emptyMap(),
+    /** Resized textures indexed by the requested placement. */
     val textures: Map<CanvasImagePlacement, CanvasImageTexture?> = emptyMap(),
 )
 
