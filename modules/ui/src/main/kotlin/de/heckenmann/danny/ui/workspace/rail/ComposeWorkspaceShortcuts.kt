@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.ui.workspace.rail
 import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*

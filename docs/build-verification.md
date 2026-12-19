@@ -24,6 +24,30 @@ Platform-specific packaging stays separate; the ordinary module checks retain
 their existing distribution metadata checks. The current source-based
 architecture and Kotlin policy implementations are unchanged by this wiring.
 
+## Kotlin file headers
+
+Start each handwritten Kotlin source (`.kt`) with this ordinary block comment,
+before file annotations, the package declaration or imports:
+
+```kotlin
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+```
+
+This records the repository's MIT terms and provenance without duplicating
+declaration KDoc. Keep purpose, behavior and regression explanations next to the
+declarations they describe. Do not overwrite an existing third-party notice;
+keep third-party and generated sources in their designated directories.
+
+Run `./gradlew verifyKotlinFileHeaders` directly or through `check`. The
+task scans all first-party Kotlin sources, including tests and build logic,
+not only files changed in the current branch. It skips build output, generated,
+vendor, vendored, and third-party directories and Gradle/IDE metadata. It does
+not enforce prose or inspect KDoc.
+
 ## Kotlin complexity (Detekt)
 
 The root `check` runs one Detekt analysis. Use `./gradlew :detekt` to run it on its own.

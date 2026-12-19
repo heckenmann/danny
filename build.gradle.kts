@@ -3,6 +3,7 @@ import com.github.jk1.license.render.ExtendedJsonReportRenderer
 import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
 import de.heckenmann.danny.gradle.GenerateBranding
+import de.heckenmann.danny.gradle.VerifyKotlinFileHeaders
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -354,10 +355,18 @@ val architectureCheck =
         dependsOn(architectureImportChecks)
     }
 
+val verifyKotlinFileHeaders =
+    tasks.register<VerifyKotlinFileHeaders>("verifyKotlinFileHeaders") {
+        group = "verification"
+        description = "Checks SPDX headers in all handwritten Kotlin sources."
+        repositoryRoot.set(layout.projectDirectory)
+    }
+
 val sourceQualityCheck =
     tasks.register("sourceQualityCheck") {
         group = "verification"
         description = "Checks Kotlin formatting and repository source policies."
+        dependsOn(verifyKotlinFileHeaders)
         dependsOn(
             "ktlintCheck",
             ":detekt",
