@@ -15,6 +15,9 @@ interface TerminalConsentPort {
 
     /** Records the user's confirmed consent or revokes it and stops active invocations. */
     fun setEnabled(enabled: Boolean): TerminalConsentSnapshot
+
+    /** Records the desktop user’s confirmed unrestricted terminal consent. */
+    fun setUnrestricted(): TerminalConsentSnapshot = error("Unrestricted terminal access is unavailable.")
 }
 
 /** State displayed by the terminal consent control for a single host. */
@@ -28,4 +31,8 @@ data class TerminalConsentSnapshot(
     val executionNotice: String,
     /** Current directory labels and access modes. */
     val directories: List<String>,
+    /** Whether the user authorized execution without a sandbox. */
+    val unrestricted: Boolean = false,
+    /** Whether the server has a supported native shell for unrestricted execution. */
+    val canEnableUnrestricted: Boolean = false,
 )

@@ -36,6 +36,9 @@ internal class GrpcDesktopAdministrationClient(
 
     override fun snapshot(): TerminalConsentSnapshot = Json.decodeFromString(call { it.terminalSnapshot(empty).json })
 
+    override fun setUnrestricted(): TerminalConsentSnapshot =
+        Json.decodeFromString(call { it.setTerminalEnabled(payload("unrestricted")).json })
+
     override fun setEnabled(enabled: Boolean): TerminalConsentSnapshot =
         Json.decodeFromString(call { it.setTerminalEnabled(payload(enabled)).json })
 

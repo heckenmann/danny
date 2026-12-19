@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -73,11 +72,12 @@ class SettingsNavigationTest {
             }
         }
 
-        val switch = "Allow terminal on Application server"
+        val mode = "Access mode"
         compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodesWithContentDescription(switch).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(mode).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithContentDescription(switch).performClick()
+        compose.onNodeWithText(mode).performClick()
+        compose.onNodeWithText("Sandboxed").performClick()
         compose.onNodeWithText("Enable terminal on Application server?").assertIsDisplayed()
         compose.onNodeWithText("Agent").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(SettingsDestination.TERMINAL_ACCESS, navigation.destination) }

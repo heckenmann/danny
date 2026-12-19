@@ -41,7 +41,7 @@ internal class LinuxServerTerminalBackend(
                 PIN_DIRECTORY,
                 "danny-terminal",
                 directory.root.toString(),
-                directory.identity,
+                requireNotNull(directory.identity),
                 BUBBLEWRAP,
                 "--unshare-all",
                 "--unshare-user",

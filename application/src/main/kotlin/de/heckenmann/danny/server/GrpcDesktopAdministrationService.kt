@@ -46,7 +46,15 @@ class GrpcDesktopAdministrationService(
     override fun setTerminalEnabled(
         request: DesktopAdminValue,
         responseObserver: StreamObserver<DesktopAdminValue>,
-    ) = value(responseObserver) { terminal().setEnabled(Json.decodeFromString(request.json)) }
+    ) = value(responseObserver) {
+        if (request.json ==
+            "\"unrestricted\""
+        ) {
+            terminal().setUnrestricted()
+        } else {
+            terminal().setEnabled(Json.decodeFromString(request.json))
+        }
+    }
 
     override fun listCertificates(
         request: DesktopAdminValue,

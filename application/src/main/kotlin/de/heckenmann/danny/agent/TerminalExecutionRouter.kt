@@ -30,6 +30,7 @@ internal class TerminalExecutionRouter(
     private val serverConsent: ServerTerminalConsent,
     private val directories: ServerTerminalDirectories,
     private val serverBackend: ServerTerminalBackend? = null,
+    private val unrestrictedBackend: UnrestrictedServerTerminalBackend? = null,
 ) : TerminalSandboxLauncher {
     override fun launch(
         request: TerminalSandboxRequest,
@@ -39,7 +40,15 @@ internal class TerminalExecutionRouter(
             TerminalHost.SERVER ->
                 serverConsent.launch(
                     request.grantId,
-                ) { serverBackend?.start(request, directories.resolve(request), context) }
+                ) {
+                    val unrestricted = serverConsent.isUnrestricted()
+                    val directory = directories.resolve(request, captureIdentity = !unrestricted)
+                    if (unrestricted) {
+                        unrestrictedBackend?.start(request, directory)
+                    } else {
+                        serverBackend?.start(request, directory, context)
+                    }
+                }
             TerminalHost.CLIENT -> null
         }
 }
