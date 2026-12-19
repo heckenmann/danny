@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.canvas
 
 /** Read-only, deterministic canvas layout checks with a fixed amount of work and output. */

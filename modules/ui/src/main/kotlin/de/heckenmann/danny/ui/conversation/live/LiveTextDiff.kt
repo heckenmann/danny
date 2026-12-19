@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.ui.conversation.live
 
 /** Aligns words/graphemes without rewriting text; overly large inputs use native static rendering. */

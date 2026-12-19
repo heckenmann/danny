@@ -43,6 +43,9 @@ Desktop user; an explicitly permitted agent can change the same active selection
 - Disabled or profile-filtered models do not become selectable.
 - External or tool-driven selection changes refresh the displayed model without
   rewriting the user's message or resetting scroll/pinning behavior.
+- An explicit successful switch from the Conversation picker or Danny's own model tool
+  records one English system entry in the saved timeline. It does not enqueue a turn
+  or change an in-flight reply, and the entry is not added to model context.
 - A context-budget draft cannot be applied after its associated active model changes.
 - A delayed context-capacity response clamps the latest draft only when necessary;
   it never increases or restores a budget that the user reduced during the lookup.

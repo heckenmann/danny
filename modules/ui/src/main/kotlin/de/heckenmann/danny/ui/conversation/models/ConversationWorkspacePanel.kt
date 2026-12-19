@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.ui.conversation.models
 
 import androidx.compose.runtime.Composable
@@ -18,6 +24,7 @@ internal fun ConversationWorkspacePanel(services: ComposePanelServices) {
         suggestionPort = services.conversationSuggestions,
         settingsPort = services.settings,
         clientImagePort = services.clientImagePort,
+        providerPort = services.providers,
         modelSelector = { ConversationModelPicker(models) { services.onOpenSettings(SettingsDestination.PROVIDERS) } },
     )
 }

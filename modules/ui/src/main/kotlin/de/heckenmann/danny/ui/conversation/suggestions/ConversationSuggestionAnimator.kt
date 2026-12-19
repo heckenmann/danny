@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.ui.conversation.suggestions
 import de.heckenmann.danny.ui.conversation.*
 import kotlinx.coroutines.flow.MutableStateFlow

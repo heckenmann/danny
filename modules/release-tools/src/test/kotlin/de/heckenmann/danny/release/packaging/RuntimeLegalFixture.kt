@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.release.packaging
 
 import java.nio.file.Files
@@ -48,7 +54,8 @@ internal class RuntimeLegalFixture(
             }
             tasks.register("verifyRuntimeFixture") { doLast {
                 val report = verifyPackagedRuntimeLegalMaterials(
-                    file("build/materials/common"), file("packaged-runtime"), file("fixture-jdk"), file("project-LICENSE"))
+                    file("build/materials/common"), file("packaged-runtime"), file("fixture-jdk"), file("project-LICENSE"),
+                    setOf("java.base", "java.logging"))
                 file("verified.properties").writeText(report.entries.joinToString("\n") { (key, value) -> "${'$'}key=${'$'}value" })
             } }
             """.trimIndent(),

@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.agent.provider
 
 import de.heckenmann.danny.model.CapabilitySupport
@@ -471,19 +477,69 @@ class ProviderCatalogService(
         providerId: String,
         modelId: String,
     ) {
-        require(modelId.isNotBlank()) { "Model is required" }
-        mutate { state ->
-            val provider =
-                state.providers.firstOrNull { it.id == providerId && it.enabled }
-                    ?: error("Provider is missing or disabled: $providerId")
-            require(
-                modelId !in provider.modelBlacklist &&
-                    (provider.modelWhitelist.isEmpty() || modelId in provider.modelWhitelist),
-            ) {
-                "Model is missing, disabled, or filtered: $providerId/$modelId"
-            }
-            state.copy(activeProviderId = providerId, activeModelId = modelId)
+        mutate { state -> state.selectActiveModel(providerId, modelId) }
+    }
+
+    /**
+     * Persists the active selection and runs [record] before notifying catalog observers.
+     *
+     * The caller can enclose both writes in one reactive transaction. The snapshot
+     * used for the previous selection is the one accepted by the compare-and-set.
+     */
+    fun selectConversationModelReactive(
+        providerId: String,
+        modelId: String,
+        record: (ActiveModelDisplay?, ActiveModelDisplay) -> Mono<Void>,
+    ): Mono<Void> =
+        Mono.defer {
+            var previous: ActiveModelDisplay? = null
+            persistence
+                .mutateReactive { state ->
+                    previous = state.activeDisplay()
+                    state.selectActiveModel(providerId, modelId).withAutomaticTaskModelAssignments()
+                }.flatMap { saved ->
+                    val next = requireNotNull(saved.activeDisplay())
+                    if (previous?.key == next.key) {
+                        Mono.empty()
+                    } else {
+                        record(previous, next).then(notifications.publishReactive())
+                    }
+                }
         }
+
+    private fun CatalogState.selectActiveModel(
+        providerId: String,
+        modelId: String,
+    ): CatalogState {
+        require(modelId.isNotBlank()) { "Model is required" }
+        val provider =
+            providers.firstOrNull { it.id == providerId && it.enabled }
+                ?: error("Provider is missing or disabled: $providerId")
+        require(
+            modelId !in provider.modelBlacklist &&
+                (provider.modelWhitelist.isEmpty() || modelId in provider.modelWhitelist),
+        ) {
+            "Model is missing, disabled, or filtered: $providerId/$modelId"
+        }
+        return copy(activeProviderId = providerId, activeModelId = modelId)
+    }
+
+    private fun CatalogState.activeDisplay(): ActiveModelDisplay? {
+        val provider = providers.firstOrNull { it.id == activeProviderId && it.enabled } ?: return null
+        val selectable = provider.selectableModels()
+        val modelId =
+            activeModelId.ifBlank {
+                provider.defaultModel.takeIf { id -> selectable.any { it.id == id } }
+                    ?: selectable.firstOrNull()?.id
+                    ?: return null
+            }
+        val modelName =
+            selectable
+                .firstOrNull { it.id == modelId }
+                ?.name
+                .orEmpty()
+                .ifBlank { modelId }
+        return ActiveModelDisplay(provider.id, modelId, provider.name.ifBlank { provider.id }, modelName)
     }
 
     /**

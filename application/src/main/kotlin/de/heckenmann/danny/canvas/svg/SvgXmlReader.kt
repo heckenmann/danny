@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.canvas.svg
 
 import de.heckenmann.danny.protocol.MAX_CANVAS_SVG_IMPORT_BYTES

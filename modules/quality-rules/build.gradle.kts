@@ -17,6 +17,8 @@ dependencies {
     compileOnly(libs.detekt.api)
     compileOnly(libs.detekt.rules.style)
     testImplementation(libs.detekt.test)
+    testRuntimeOnly(libs.detekt.rules.style)
+    testRuntimeOnly(libs.detekt.psi.utils)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit.jupiter)
 }

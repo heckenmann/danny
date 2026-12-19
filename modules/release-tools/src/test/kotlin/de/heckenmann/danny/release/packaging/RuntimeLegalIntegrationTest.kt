@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
 package de.heckenmann.danny.release.packaging
 
 import org.junit.jupiter.api.Assumptions.assumeFalse
@@ -104,6 +110,14 @@ class RuntimeLegalIntegrationTest {
             mutate(fixture)
             failure(fixture, "verifyRuntimeFixture", message)
         }
+    }
+
+    @Test
+    fun `rejects module drift even when java base remains present`() {
+        val fixture = RuntimeLegalFixture(temporary)
+        fixture.prepare()
+        fixture.write("packaged-runtime/release", "JAVA_VERSION=\"27.0.1\"\nMODULES=\"java.base java.sql\"\n")
+        failure(fixture, "verifyRuntimeFixture", "missing=[java.logging], unexpected=[java.sql]")
     }
 
     @Test

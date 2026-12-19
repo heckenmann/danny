@@ -1,4 +1,5 @@
 import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.gradle.effectiveKotlinLoc
 import org.gradle.language.jvm.tasks.ProcessResources
 import java.nio.file.Files
 import kotlin.io.path.extension
@@ -328,34 +329,6 @@ tasks.register("locAndPackageSizeCheck") {
         val maxLocPerFile = 300
         val fileViolations = mutableListOf<String>()
 
-        fun effectiveLoc(lines: List<String>): Int {
-            var inBlockComment = false
-            var count = 0
-            lines.forEach { line ->
-                var trimmed = line.trim()
-                if (trimmed.isEmpty()) return@forEach
-                if (inBlockComment) {
-                    if (trimmed.contains("*/")) {
-                        trimmed = trimmed.substringAfter("*/").trim()
-                        inBlockComment = false
-                    } else {
-                        return@forEach
-                    }
-                }
-                while (trimmed.startsWith("/*")) {
-                    if (!trimmed.contains("*/")) {
-                        inBlockComment = true
-                        return@forEach
-                    }
-                    trimmed = trimmed.substringAfter("*/").trim()
-                    if (trimmed.isEmpty()) return@forEach
-                }
-                if (trimmed.startsWith("//")) return@forEach
-                count++
-            }
-            return count
-        }
-
         kotlinSourceRoots
             .filter { Files.exists(it) }
             .forEach { root ->
@@ -364,7 +337,7 @@ tasks.register("locAndPackageSizeCheck") {
                         .filter { Files.isRegularFile(it) && it.extension == "kt" }
                         .forEach { file ->
                             val fileLines = Files.readAllLines(file)
-                            val lines = effectiveLoc(fileLines)
+                            val lines = effectiveKotlinLoc(fileLines)
                             if (lines > maxLocPerFile) {
                                 val msg = "${file.toAbsolutePath()}: $lines effective LOC (max $maxLocPerFile)"
                                 fileViolations += msg
