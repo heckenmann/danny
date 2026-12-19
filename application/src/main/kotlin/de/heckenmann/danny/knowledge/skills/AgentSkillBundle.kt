@@ -6,6 +6,11 @@
 
 package de.heckenmann.danny.knowledge.skills
 
+import de.heckenmann.danny.protocol.LocalSkillBundleLimits.MAX_BUNDLE_BYTES
+import de.heckenmann.danny.protocol.LocalSkillBundleLimits.MAX_ENTRIES
+import de.heckenmann.danny.protocol.LocalSkillBundleLimits.MAX_FILE_BYTES
+import de.heckenmann.danny.protocol.LocalSkillBundleLimits.MAX_PATH_DEPTH
+import de.heckenmann.danny.protocol.LocalSkillBundleLimits.MAX_PATH_LENGTH
 import java.text.Normalizer
 import java.util.Locale
 
@@ -31,11 +36,6 @@ internal data class ValidatedAgentSkillBundle(
     val entries: List<AgentSkillBundleEntry>,
 )
 
-private const val MAX_ENTRIES = 256
-private const val MAX_FILE_BYTES = 4 * 1024 * 1024
-private const val MAX_BUNDLE_BYTES = 16 * 1024 * 1024
-private const val MAX_PATH_LENGTH = 240
-private const val MAX_PATH_DEPTH = 16
 private val nonPortableCharacter = Regex("[\\p{Cntrl}<>:\"|?*\\\\]")
 private val reservedFileName = Regex("(?:con|conin\\\$|conout\\\$|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])", RegexOption.IGNORE_CASE)
 
