@@ -3,7 +3,7 @@
 ## Goal
 
 Explain Danny's core concepts, configure an LLM provider/model, and offer optional
-sub-agent creation and sandboxed server terminal access after the desktop client connects.
+sub-agent creation and server terminal access after the desktop client connects.
 
 ## Primary Actors
 
@@ -27,7 +27,7 @@ sub-agent creation and sandboxed server terminal access after the desktop client
 8. The wizard checks that the selected model supports tool calling and that `agent:list` and `agent:create` are enabled by the Main Agent tool settings. If the model is incompatible, the user may return to model selection. If required tools are disabled, the wizard explains the setting to change. The user may skip the optional step, including when the server cannot load its availability after saving the provider.
 9. When creation is available, the user may edit the request and ask the configured Main Agent to create a sub-agent through its normal tool execution flow. It uses direct function definitions when they fit the context budget, or the existing `tool_help` fallback when enabled.
 10. The wizard refreshes the persisted sub-agent list after the model request and reports when that request finishes without a successful creation tool call.
-11. The user continues from the optional sub-agent step or skips it and reaches **Terminal Access**. On a supported server, the user may enable the sandboxed terminal by accepting its risks in the [terminal consent flow](uc_0000021_execute_terminal_tool.md).
+11. The user continues from the optional sub-agent step or skips it and reaches **Terminal Access**. On a supported server, the user may select sandboxed or unrestricted terminal access by accepting its risks in the [terminal consent flow](uc_0000021_execute_terminal_tool.md).
 12. The user selects **Finish** or **Skip terminal access**. The server marks onboarding completed, and the desktop opens the workspace.
 
 When a wizard step exceeds the available height, its fields and messages scroll with a visible scrollbar.

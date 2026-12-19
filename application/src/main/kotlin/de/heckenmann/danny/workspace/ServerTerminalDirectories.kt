@@ -14,12 +14,23 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 
 /** Filesystem access resolved from the server's current workspace or directory grant. */
-internal data class ServerTerminalDirectory(
+internal class ServerTerminalDirectory(
     val root: Path,
     val workingDirectory: Path,
     val mode: DirectoryAccessMode,
+    captureIdentity: Boolean = true,
 ) {
-    val identity: String = Files.readAttributes(root, "unix:dev,ino", LinkOption.NOFOLLOW_LINKS).let { "${it["dev"]}:${it["ino"]}" }
+    val identity: String? =
+        if (captureIdentity) {
+            Files
+                .readAttributes(
+                    root,
+                    "unix:dev,ino",
+                    LinkOption.NOFOLLOW_LINKS,
+                ).let { "${it["dev"]}:${it["ino"]}" }
+        } else {
+            null
+        }
 }
 
 /** Resolves a server terminal invocation against the same grant rules as the file tools. */
@@ -31,7 +42,10 @@ internal class ServerTerminalDirectories(
     private val paths = DirectoryGrantPathPolicy()
 
     /** Resolves the target directory and preserves its grant's access mode. */
-    fun resolve(request: TerminalSandboxRequest): ServerTerminalDirectory {
+    fun resolve(
+        request: TerminalSandboxRequest,
+        captureIdentity: Boolean = true,
+    ): ServerTerminalDirectory {
         val grant = request.grantId?.let(grants::requireServerGrant)
         val relativePath = request.workingDirectory.orEmpty()
         val root =
@@ -51,6 +65,6 @@ internal class ServerTerminalDirectories(
         require(
             directory.startsWith(root) && Files.isDirectory(directory),
         ) { "Working directory is outside the authorized root or unavailable" }
-        return ServerTerminalDirectory(root, directory, grant?.mode ?: DirectoryAccessMode.READ_WRITE)
+        return ServerTerminalDirectory(root, directory, grant?.mode ?: DirectoryAccessMode.READ_WRITE, captureIdentity)
     }
 }

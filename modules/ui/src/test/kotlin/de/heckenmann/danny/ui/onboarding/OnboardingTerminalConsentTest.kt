@@ -14,8 +14,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -71,13 +70,14 @@ class OnboardingTerminalConsentTest {
             composeTestRule.onNodeWithText("Save and continue").performClick()
         }
         composeTestRule.onNodeWithText("Skip agent setup").performClick()
-        val switch = "Allow terminal on Application server"
+        val mode = "Access mode"
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
-            composeTestRule.onAllNodesWithContentDescription(switch).fetchSemanticsNodes().isNotEmpty()
+            composeTestRule.onAllNodesWithText(mode).fetchSemanticsNodes().isNotEmpty()
         }
-        val toggle = composeTestRule.onNodeWithContentDescription(switch)
+        val toggle = composeTestRule.onNodeWithText(mode)
         val confirmationTitle = composeTestRule.onNodeWithText("Enable terminal on Application server?")
         toggle.performClick()
+        composeTestRule.onNodeWithText("Sandboxed").performClick()
         confirmationTitle.assertIsDisplayed()
         composeTestRule.onNodeWithText("Finish").assertIsNotEnabled()
         confirmationTitle.performKeyInput { pressKey(Key.Escape) }
@@ -86,6 +86,7 @@ class OnboardingTerminalConsentTest {
         verify(exactly = 0) { terminal.setEnabled(any()) }
 
         toggle.performClick()
+        composeTestRule.onNodeWithText("Sandboxed").performClick()
         confirmationTitle.assertIsDisplayed()
         composeTestRule.onNodeWithText(grants.last()).performScrollTo().assertIsDisplayed()
         composeTestRule

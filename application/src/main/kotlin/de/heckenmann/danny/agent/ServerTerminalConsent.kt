@@ -24,22 +24,31 @@ class ServerTerminalConsent(
     private val active = mutableSetOf<TrackedExecution>()
 
     /** Returns true only for an explicit opt-in recorded by terminal administration. */
-    fun isEnabled(): Boolean = preferences.getPreference(SERVER_TERMINAL_CONSENT_KEY) == "true"
+    fun isEnabled(): Boolean = preferences.getPreference(SERVER_TERMINAL_CONSENT_KEY) in setOf("true", "unrestricted")
+
+    /** Reports whether the user authorized direct execution without the sandbox. */
+    fun isUnrestricted(): Boolean = preferences.getPreference(SERVER_TERMINAL_CONSENT_KEY) == "unrestricted"
 
     /** Persists consent and stops active server sandboxes when consent is withdrawn. */
-    fun setEnabled(enabled: Boolean) {
+    fun setEnabled(enabled: Boolean) = setMode(enabled.toString())
+
+    /** Records explicit unrestricted consent and stops commands running under the previous mode. */
+    fun setUnrestricted() = setMode("unrestricted")
+
+    private fun setMode(mode: String) {
         synchronized(lock) {
-            preferences.setPreference(SERVER_TERMINAL_CONSENT_KEY, enabled.toString())
-            if (!enabled) {
+            if (preferences.getPreference(SERVER_TERMINAL_CONSENT_KEY) != mode || (mode == "false" && active.isNotEmpty())) {
+                preferences.setPreference(SERVER_TERMINAL_CONSENT_KEY, "false")
                 val failures =
                     active.toList().mapNotNull { execution ->
                         runCatching { execution.cancel() }.exceptionOrNull()
                     }
                 if (failures.isNotEmpty()) {
-                    val failure = IllegalStateException("Could not stop all server terminal sandboxes.")
+                    val failure = IllegalStateException("Could not stop all server terminal executions.")
                     failures.forEach(failure::addSuppressed)
                     throw failure
                 }
+                preferences.setPreference(SERVER_TERMINAL_CONSENT_KEY, mode)
             }
         }
     }

@@ -15,17 +15,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import de.heckenmann.danny.protocol.TerminalConsentPort
@@ -44,30 +39,33 @@ class TerminalConsentControlTest {
     val compose = createComposeRule()
 
     @Test
-    fun `terminal switch stays off when the sandbox is unavailable`() {
-        val changes = mutableListOf<Boolean>()
+    fun `unavailable modes cannot be selected`() {
+        val changes = mutableListOf<String>()
         setModalContent { requester ->
-            TerminalConsentControl("server", "Server account", emptyList(), false, false, false, null, requester) {
+            TerminalConsentControl("server", TerminalConsentSnapshot(false, false, "Server account", emptyList()), false, null, requester) {
                 changes.add(it)
             }
         }
 
-        compose.onNodeWithContentDescription("Allow terminal on server").assertIsOff().assertIsNotEnabled()
-        compose.onNodeWithText("Terminal commands cannot be enabled on this server.").assertIsDisplayed()
+        compose.onNodeWithText("Access mode").assertIsNotEnabled()
+        compose.onNodeWithText("Disabled").assertIsDisplayed()
         compose.onNodeWithText("Enable terminal").assertDoesNotExist()
         compose.runOnIdle { assertEquals(emptyList(), changes) }
     }
 
     @Test
     fun `terminal activation requires fresh acceptance of the risks`() {
-        val changes = mutableListOf<Boolean>()
+        val changes = mutableListOf<String>()
         setModalContent { requester ->
-            TerminalConsentControl("server", "Server account", emptyList(), false, true, false, null, requester) {
+            TerminalConsentControl("server", TerminalConsentSnapshot(false, true, "Server account", emptyList()), false, null, requester) {
                 changes.add(it)
             }
         }
 
-        fun openDialog() = compose.onNodeWithContentDescription("Allow terminal on server").performClick()
+        fun openDialog() {
+            compose.onNodeWithText("Access mode").performClick()
+            compose.onNodeWithText("Sandboxed").performClick()
+        }
         val confirm = compose.onNodeWithText("Enable terminal")
         val acceptance = compose.onNodeWithText("I understand and accept the risks.")
 
@@ -81,7 +79,7 @@ class TerminalConsentControlTest {
         acceptance.performClick()
         confirm.performClick()
 
-        compose.runOnIdle { assertEquals(listOf(true), changes) }
+        compose.runOnIdle { assertEquals(listOf("Sandboxed"), changes) }
     }
 
     @Test
@@ -105,37 +103,36 @@ class TerminalConsentControlTest {
             TerminalConsentSettings("server", port, requester)
         }
 
-        val switch = compose.onNodeWithContentDescription("Allow terminal on server")
+        val dropdown = compose.onNodeWithText("Access mode")
 
-        fun waitForSwitch(state: ToggleableState) {
-            val matcher =
-                hasContentDescription("Allow terminal on server") and
-                    SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state) and isEnabled()
+        fun waitForMode(mode: String) {
             compose.waitUntil(timeoutMillis = 5_000) {
-                compose.onAllNodes(matcher).fetchSemanticsNodes().size == 1
+                compose.onAllNodes(hasText(mode) and isEnabled()).fetchSemanticsNodes().size == 1
             }
         }
 
         fun confirmEnable() {
-            switch.performClick()
+            dropdown.performClick()
+            compose.onNodeWithText("Sandboxed").performClick()
             compose.onNodeWithText("Project (read only)").assertIsDisplayed()
             compose.onNodeWithText("I understand and accept the risks.").performClick()
             compose.onNodeWithText("Enable terminal").performClick()
         }
 
-        waitForSwitch(ToggleableState.Off)
+        waitForMode("Disabled")
         confirmEnable()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText("Operation failed").fetchSemanticsNodes().isNotEmpty()
         }
-        waitForSwitch(ToggleableState.Off)
+        waitForMode("Disabled")
         assertEquals(listOf(true), changes.toList())
 
         confirmEnable()
-        waitForSwitch(ToggleableState.On)
+        waitForMode("Sandboxed")
         compose.onNodeWithText("Operation failed").assertDoesNotExist()
-        switch.performClick()
-        waitForSwitch(ToggleableState.Off)
+        dropdown.performClick()
+        compose.onNodeWithText("Disabled").performClick()
+        waitForMode("Disabled")
         compose.onNodeWithText("Enable terminal").assertDoesNotExist()
         assertEquals(listOf(true, true, false), changes.toList())
     }

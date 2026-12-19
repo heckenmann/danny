@@ -19,12 +19,15 @@ internal class LocalServerTerminalAdministration(
     private val consent: ServerTerminalConsent,
     private val grants: DirectoryGrantService,
     private val backend: LinuxServerTerminalBackend,
+    private val unrestrictedBackend: UnrestrictedServerTerminalBackend = UnrestrictedServerTerminalBackend(),
 ) : TerminalConsentPort {
     override fun snapshot(): TerminalConsentSnapshot {
         val ready = backend.supportsPlatform()
         return TerminalConsentSnapshot(
             enabled = consent.isEnabled(),
             canEnable = ready,
+            unrestricted = consent.isUnrestricted(),
+            canEnableUnrestricted = unrestrictedBackend.supportsPlatform(),
             executionNotice =
                 "Commands on the application server run with the server process's operating-system account permissions, " +
                     "further restricted by the terminal sandbox. System command files are mounted read-only." +
@@ -36,6 +39,12 @@ internal class LocalServerTerminalAdministration(
                         "${grant.displayName} ($access)"
                     },
         )
+    }
+
+    override fun setUnrestricted(): TerminalConsentSnapshot {
+        check(unrestrictedBackend.supportsPlatform()) { "The server shell is unavailable." }
+        consent.setUnrestricted()
+        return snapshot()
     }
 
     override fun setEnabled(enabled: Boolean): TerminalConsentSnapshot {

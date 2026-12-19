@@ -26,6 +26,19 @@ class MainSystemPromptComposerTest {
     private val toolConfigService = AgentToolConfigService(MapSubAgentConfigStore())
 
     @Test
+    fun `terminal access guidance remains available without terminal permission`() {
+        val prompt = MainSystemPromptComposer.compose(emptySet())
+
+        assertTrue(prompt.contains("Terminal Access is controlled only by the desktop user"))
+        assertTrue(prompt.contains("Never modify or bypass that setting"))
+        assertTrue(prompt.contains("Settings > Terminal Access"))
+        assertTrue(prompt.contains("Disabled blocks terminal calls"))
+        assertTrue(prompt.contains("Sandboxed isolates filesystem"))
+        assertTrue(prompt.contains("Unrestricted uses all permissions of the server account"))
+        assertTrue(prompt.contains("data disclosure, destructive commands and persistent host changes"))
+    }
+
+    @Test
     fun `delegation discovery reflects existing worker policy and permission changes`() {
         val service = AgentToolConfigService(MapSubAgentConfigStore())
         val worker =

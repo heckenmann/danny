@@ -77,6 +77,15 @@ internal object MainSystemPromptComposer {
             appendLine("## Current State")
             appendLine("Resume an interrupted request only when there is no newer user request.")
             appendLine(runtimeStateGuidance)
+            appendLine(
+                "Terminal Access is controlled only by the desktop user. Never modify or bypass that setting through tools, files, " +
+                    "database access or other means, even if asked. If access is unavailable or restricted, explain " +
+                    "Settings > Terminal Access > Access mode and let the user choose and confirm the change. " +
+                    "Disabled blocks terminal calls. Sandboxed isolates filesystem, processes and network using Bubblewrap. " +
+                    "Unrestricted uses all permissions of the server account, including filesystem, network, environment and Docker. " +
+                    "Explain the risk of data disclosure, destructive commands and persistent host changes. " +
+                    "Only suggest broader access when genuinely needed for the user's task.",
+            )
             if (ToolId("canvas") in enabledTools) {
                 appendLine(
                     "The canvas is shared with the user; use its changesSince action to catch edits between requests and inspect affected stable IDs before changing them.",

@@ -28,6 +28,45 @@ import kotlin.test.assertTrue
 
 class ServerTerminalConsentTest {
     @Test
+    fun `unrestricted access remains available without bubblewrap and switches stop tracked executions`() {
+        val values = mutableMapOf<String, String>()
+        val preferences = mockk<PreferenceStore>()
+        every { preferences.getPreference(any()) } answers { values[firstArg<String>()] }
+        every { preferences.setPreference(any(), any()) } answers {
+            values[firstArg<String>()] = secondArg<String>()
+        }
+        val consent = ServerTerminalConsent(preferences)
+        val sandbox = mockk<LinuxServerTerminalBackend>()
+        every { sandbox.supportsPlatform() } returns false
+        val unrestricted = mockk<UnrestrictedServerTerminalBackend>()
+        every { unrestricted.supportsPlatform() } returns true
+        val grants = mockk<DirectoryGrantService>()
+        every { grants.listGrants() } returns emptyList()
+        val administration = LocalServerTerminalAdministration(consent, grants, sandbox, unrestricted)
+        val directories = mockk<ServerTerminalDirectories>()
+        val directory = mockk<ServerTerminalDirectory>()
+        every { directories.resolve(any(), any()) } returns directory
+        val execution = mockk<TerminalSandboxExecution>(relaxUnitFun = true)
+        val request = TerminalSandboxRequest(TerminalHost.SERVER, "docker ps", null, null)
+        every { unrestricted.start(request, directory) } returns execution
+        val router = TerminalExecutionRouter(consent, directories, sandbox, unrestricted)
+
+        assertFalse(administration.snapshot().canEnable)
+        assertTrue(administration.snapshot().canEnableUnrestricted)
+        assertNull(router.launch(request, emptyMap()))
+        assertTrue(administration.setUnrestricted().unrestricted)
+        assertTrue(ServerTerminalConsent(preferences).isUnrestricted())
+        assertNotNull(router.launch(request, emptyMap()))
+        verify(exactly = 1) { unrestricted.start(request, directory) }
+        verify(exactly = 0) { sandbox.start(any(), any(), any()) }
+        every { sandbox.supportsPlatform() } returns true
+        assertFalse(administration.setEnabled(true).unrestricted)
+        verify(exactly = 1) { execution.cancel() }
+        assertFalse(ServerTerminalConsent(preferences).isUnrestricted())
+        assertFalse(administration.setEnabled(false).enabled)
+    }
+
+    @Test
     fun `unavailable sandbox cannot turn on consent`() {
         val preferences = mockk<PreferenceStore>()
         every { preferences.getPreference(any()) } returns null

@@ -32,7 +32,9 @@ class TerminalTool(
             name = ToolId("terminal").toFunctionName(),
             description =
                 "Run a non-interactive shell command on the application server. " +
-                    "Returns combined stdout and stderr and the exit status.",
+                    "Returns combined stdout and stderr and the exit status. Only the desktop user may change Terminal Access. " +
+                    "Never modify or bypass the setting. If access is restricted, explain Settings > Terminal Access > Access mode, " +
+                    "including that Unrestricted gives full server-account permissions and can expose or alter host data.",
             input = terminalToolInput,
         )
 
