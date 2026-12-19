@@ -128,6 +128,28 @@ class ImportedSkillCatalogTest {
             assertEquals(2L, Files.list(revisions).use { it.count() })
         }
 
+    @Test
+    fun `resources resolve only through an imported ID and follow the active revision`() =
+        withCatalog { catalog, _, _, imports ->
+            val resource = "references/note.txt"
+
+            fun entries(text: String): List<AgentSkillBundleEntry> =
+                importEntries(text) + AgentSkillBundleEntry(resource, text.encodeToByteArray())
+
+            val id = imports.importConfirmed("sample", entries("First"))
+            val workspace = WorkspaceFilePaths.workspaceRoot(serverDataRoot)
+            val first = requireNotNull(catalog.readActiveResource(id, resource, workspace).block())
+            assertEquals(1L, first.revision)
+            assertEquals("First", first.bytes.decodeToString())
+            assertNull(catalog.readActiveResource("native", resource, workspace).block())
+            assertFailsWith<IllegalArgumentException> { catalog.readActiveResource(id, "../note.txt", workspace).block() }
+
+            imports.importConfirmed("sample", entries("Second"), AgentSkillImportReplacement(id, 1))
+            val current = requireNotNull(catalog.readActiveResource(id, resource, workspace).block())
+            assertEquals(2L, current.revision)
+            assertEquals("Second", current.bytes.decodeToString())
+        }
+
     private fun importEntries(description: String): List<AgentSkillBundleEntry> =
         listOf(
             AgentSkillBundleEntry(

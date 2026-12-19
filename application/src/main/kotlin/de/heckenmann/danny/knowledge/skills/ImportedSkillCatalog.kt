@@ -8,6 +8,8 @@ package de.heckenmann.danny.knowledge.skills
 
 import org.springframework.r2dbc.core.DatabaseClient
 import reactor.core.publisher.Mono
+import reactor.core.scheduler.Schedulers
+import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
 
@@ -21,6 +23,17 @@ internal data class ImportedSkillReference(
     val name: String,
     val workspaceRelativePath: String,
     val revision: Long,
+)
+
+/**
+ * A resource from the active catalog revision, without a location on the host filesystem.
+ *
+ * @property revision Catalog revision used to resolve the resource.
+ * @property bytes Original resource contents.
+ */
+internal data class ImportedSkillResource(
+    val revision: Long,
+    val bytes: ByteArray,
 )
 
 /** Persists imported bundle references without storing a second copy of SKILL.md. */
@@ -68,6 +81,20 @@ internal class ImportedSkillCatalog(
                     revision = requireNotNull(row.get("revision", Long::class.javaObjectType)),
                 )
             }.one()
+
+    /** Reads within the active catalog revision for [id]; [workspace] is the trusted profile workspace. */
+    fun readActiveResource(
+        id: String,
+        relativePath: String,
+        workspace: Path,
+    ): Mono<ImportedSkillResource> =
+        find(id).flatMap { reference ->
+            Mono
+                .fromCallable {
+                    val bytes = AgentSkillBundleStorage(workspace).readResource(reference.workspaceRelativePath, relativePath)
+                    ImportedSkillResource(reference.revision, bytes)
+                }.subscribeOn(Schedulers.boundedElastic())
+        }
 
     /** Switches one import to a complete new revision only if its ID, name and version still match. */
     fun replace(
