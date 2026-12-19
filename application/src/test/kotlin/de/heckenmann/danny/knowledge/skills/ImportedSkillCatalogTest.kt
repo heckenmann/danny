@@ -150,6 +150,29 @@ class ImportedSkillCatalogTest {
             assertEquals("Second", current.bytes.decodeToString())
         }
 
+    @Test
+    fun `preview and confirmation are bound to identical snapshot contents and current revision`() =
+        withCatalog { _, _, store, imports ->
+            val originalEntries = importEntries("Original") + AgentSkillBundleEntry("empty-directory", null)
+            val original = validateAgentSkillBundle("sample", originalEntries)
+            val preview = imports.previewTransfer(original)
+            assertFalse(Files.exists(serverDataRoot.resolve("workspace")))
+            assertNull(preview.existingImport)
+            val modified = validateAgentSkillBundle("sample", importEntries("Modified"))
+            assertFailsWith<IllegalArgumentException> { imports.confirmTransfer(modified, preview.fingerprint, null) }
+            assertFalse(Files.exists(serverDataRoot.resolve("workspace")))
+
+            val reordered = validateAgentSkillBundle("sample", originalEntries.reversed())
+            val id = imports.confirmTransfer(reordered, preview.fingerprint, null)
+            val update = imports.previewTransfer(modified)
+            val target = requireNotNull(update.existingImport)
+            assertEquals(AgentSkillImportReplacement(id, 1), target)
+            assertFailsWith<IllegalArgumentException> { imports.confirmTransfer(modified, update.fingerprint, null) }
+            assertEquals(id, imports.confirmTransfer(modified, update.fingerprint, target))
+            assertFailsWith<IllegalArgumentException> { imports.confirmTransfer(modified, update.fingerprint, target) }
+            assertEquals(2L, store.getSkill(id)?.revision)
+        }
+
     private fun importEntries(description: String): List<AgentSkillBundleEntry> =
         listOf(
             AgentSkillBundleEntry(

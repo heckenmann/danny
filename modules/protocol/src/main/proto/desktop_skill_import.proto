@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package de.heckenmann.danny.protocol.v1;
+
+option java_multiple_files = true;
+option java_package = "de.heckenmann.danny.protocol.v1";
+
+// Each call sends one header followed by entries and their sequential data frames.
+// Preview does not persist data. Confirm must send the same snapshot with its preview fingerprint.
+service DesktopSkillImportService {
+  rpc Preview(stream LocalSkillImportFrame) returns (LocalSkillImportPreview);
+  rpc Confirm(stream LocalSkillImportFrame) returns (LocalSkillImportResult);
+}
+
+message LocalSkillImportFrame {
+  oneof part {
+    LocalSkillImportHeader header = 1;
+    LocalSkillImportEntry entry = 2;
+    bytes chunk = 3;
+  }
+}
+
+message LocalSkillImportHeader {
+  string directory_name = 1;
+  optional string preview_fingerprint = 2;
+  LocalSkillImportReplacement replacement = 3;
+}
+
+message LocalSkillImportEntry {
+  string relative_path = 1;
+  // Absent for a directory; zero for an empty file.
+  optional uint32 size_bytes = 2;
+}
+
+message LocalSkillImportReplacement {
+  string skill_id = 1;
+  int64 expected_revision = 2;
+}
+
+message LocalSkillImportPreview {
+  string name = 1;
+  string description = 2;
+  string fingerprint = 3;
+  uint32 entry_count = 4;
+  uint32 total_bytes = 5;
+  LocalSkillImportReplacement existing_import = 6;
+}
+
+message LocalSkillImportResult {
+  string skill_id = 1;
+}

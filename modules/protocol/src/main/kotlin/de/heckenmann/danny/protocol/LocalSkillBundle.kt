@@ -13,6 +13,7 @@ object LocalSkillBundleLimits {
     const val MAX_BUNDLE_BYTES = 16 * 1024 * 1024
     const val MAX_PATH_LENGTH = 240
     const val MAX_PATH_DEPTH = 16
+    const val MAX_CHUNK_BYTES = 64 * 1024
 }
 
 /**

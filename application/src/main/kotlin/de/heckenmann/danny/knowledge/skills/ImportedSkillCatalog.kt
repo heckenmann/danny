@@ -82,6 +82,18 @@ internal class ImportedSkillCatalog(
                 )
             }.one()
 
+    /** Returns the current replacement target without modifying the catalog. */
+    fun replacementFor(name: String): Mono<AgentSkillImportReplacement> =
+        databaseClient
+            .sql("SELECT id, revision FROM skills WHERE imported_bundle_name = :name")
+            .bind("name", name)
+            .map { row, _ ->
+                AgentSkillImportReplacement(
+                    requireNotNull(row.get("id", String::class.java)),
+                    requireNotNull(row.get("revision", Long::class.javaObjectType)),
+                )
+            }.one()
+
     /** Reads within the active catalog revision for [id]; [workspace] is the trusted profile workspace. */
     fun readActiveResource(
         id: String,
