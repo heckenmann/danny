@@ -1,23 +1,37 @@
 package de.heckenmann.danny.knowledge.skills
 
+import de.heckenmann.danny.knowledge.R2dbcSkillStore
+import de.heckenmann.danny.knowledge.SkillCreateResult
+import de.heckenmann.danny.knowledge.SkillDeleteResult
+import de.heckenmann.danny.knowledge.SkillUpdateResult
+import de.heckenmann.danny.workspace.WorkspaceFilePaths
 import io.r2dbc.spi.ConnectionFactories
 import org.h2.tools.RunScript
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.springframework.dao.DuplicateKeyException
+import org.springframework.r2dbc.connection.R2dbcTransactionManager
 import org.springframework.r2dbc.core.DatabaseClient
+import org.springframework.transaction.reactive.TransactionalOperator
+import java.nio.file.Files
+import java.nio.file.Path
 import java.sql.DriverManager
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Exercises the R2DBC catalog against a real H2 schema. */
 class ImportedSkillCatalogTest {
+    @TempDir
+    lateinit var serverDataRoot: Path
+
     @Test
     fun `replacement preserves the stable ID and rejects stale versions and a different name`() =
-        withCatalog { catalog, _ ->
+        withCatalog { catalog, _, _ ->
             val first = bundle("original")
             val id = requireNotNull(catalog.insert(first).block())
             assertEquals(ImportedSkillReference("sample", first.workspaceRelativePath, 1), catalog.find(id).block())
@@ -32,7 +46,7 @@ class ImportedSkillCatalogTest {
 
     @Test
     fun `duplicates preserve the original and native records cannot be replaced`() =
-        withCatalog { catalog, db ->
+        withCatalog { catalog, db, _ ->
             val first = bundle("original")
             val id = requireNotNull(catalog.insert(first).block())
             assertFailsWith<DuplicateKeyException> { catalog.insert(bundle("duplicate name")).block() }
@@ -50,6 +64,38 @@ class ImportedSkillCatalogTest {
             }
         }
 
+    @Test
+    fun `search finds metadata and reads load only the active SKILL file`() =
+        withCatalog { catalog, _, store ->
+            val native = assertIs<SkillCreateResult.Created>(store.createSkill("Note", "Keep this native text")).skill
+            assertEquals("Keep this native text", native.content)
+            assertEquals(native, store.getSkill(native.id))
+            assertEquals(native.id, store.searchSkills("native text", 25).single().id)
+            val workspace = WorkspaceFilePaths.workspaceRoot(serverDataRoot)
+            val storage = AgentSkillBundleStorage(workspace)
+            val bundle =
+                storage.store(
+                    "imported",
+                    listOf(
+                        AgentSkillBundleEntry(
+                            "SKILL.md",
+                            "---\nname: imported\ndescription: 100% metadata\n---\nPrivate instructions".encodeToByteArray(),
+                        ),
+                    ),
+                )
+            val id = requireNotNull(catalog.insert(bundle).block())
+            assertEquals(id, store.searchSkills("100%", 25).single().id)
+            assertEquals("100% metadata", store.searchSkills("metadata", 25).single().snippet)
+            assertTrue(store.searchSkills("Private instructions", 25).isEmpty())
+            assertEquals("Private instructions", store.getSkill(id)?.content)
+            assertEquals(1L, store.readSkill(id) { false }?.readCount)
+            assertIs<SkillUpdateResult.Conflict>(store.updateSkill(id, 1, "attempt", "replacement"))
+            assertIs<SkillDeleteResult.Conflict>(store.deleteSkill(id, 1))
+            Files.delete(workspace.resolve(bundle.workspaceRelativePath).resolve("SKILL.md"))
+            assertFailsWith<IllegalArgumentException> { store.readSkill(id) { false } }
+            assertEquals(1L, store.searchSkills("metadata", 25).single().readCount)
+        }
+
     private fun bundle(
         description: String,
         name: String = "sample",
@@ -59,7 +105,7 @@ class ImportedSkillCatalogTest {
             AgentSkillManifest(name, description, "Only ever stored in the bundle."),
         )
 
-    private fun withCatalog(test: (ImportedSkillCatalog, java.sql.Connection) -> Unit) {
+    private fun withCatalog(test: (ImportedSkillCatalog, java.sql.Connection, R2dbcSkillStore) -> Unit) {
         val database = "imported_skill_${UUID.randomUUID().toString().replace("-", "")}"
         DriverManager.getConnection("jdbc:h2:mem:$database").use { db ->
             listOf("V1__initial_h2_schema.sql", "V9__imported_skill_bundle_revisions.sql").forEach { file ->
@@ -73,8 +119,10 @@ class ImportedSkillCatalogTest {
                     """.trimIndent(),
                 )
             }
-            val client = DatabaseClient.create(ConnectionFactories.get("r2dbc:h2:mem:///$database"))
-            test(ImportedSkillCatalog(client), db)
+            val factory = ConnectionFactories.get("r2dbc:h2:mem:///$database")
+            val client = DatabaseClient.create(factory)
+            val store = R2dbcSkillStore(client, TransactionalOperator.create(R2dbcTransactionManager(factory)), serverDataRoot)
+            test(ImportedSkillCatalog(client), db, store)
         }
     }
 }

@@ -3,12 +3,17 @@ package de.heckenmann.danny.knowledge
 import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockList
 import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockNullable
 import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockRequired
+import de.heckenmann.danny.knowledge.skills.AgentSkillBundleStorage
+import de.heckenmann.danny.workspace.WorkspaceFilePaths
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.annotation.DependsOn
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Service
 import org.springframework.transaction.reactive.TransactionalOperator
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
+import reactor.core.scheduler.Schedulers
+import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.Instant
 import java.util.UUID
@@ -19,6 +24,7 @@ import java.util.UUID
 internal class R2dbcSkillStore(
     private val databaseClient: DatabaseClient,
     private val transactionOperator: TransactionalOperator,
+    @Qualifier("serverDataRoot") private val serverDataRoot: Path,
 ) : SkillStore {
     override fun createSkill(
         title: String,
@@ -86,25 +92,23 @@ internal class R2dbcSkillStore(
         validateQuery(query)
         val boundedLimit = limit.coerceIn(1, MAX_SEARCH_RESULTS)
         val statement =
-            if (query.isBlank()) {
-                databaseClient
-                    .sql(
-                        "SELECT id, title, content, created_at, updated_at, revision, read_count, last_read_at FROM skills ORDER BY updated_at DESC, id ASC LIMIT :limit",
-                    ).bind("limit", boundedLimit)
-            } else {
-                databaseClient
-                    .sql(
-                        "SELECT id, title, content, created_at, updated_at, revision, read_count, last_read_at FROM skills WHERE lower(title) LIKE :query ESCAPE '\\' OR lower(content) LIKE :query ESCAPE '\\' ORDER BY updated_at DESC, id ASC LIMIT :limit",
-                    ).bind("query", likePattern(query.trim()))
-                    .bind("limit", boundedLimit)
-            }
-        return statement
+            databaseClient
+                .sql(
+                    """
+                    SELECT id, title, CAST(COALESCE(imported_bundle_description, content) AS VARCHAR) AS content,
+                        created_at, updated_at, revision, read_count, last_read_at
+                    FROM skills
+                    ${if (query.isBlank()) "" else SEARCH_FILTER}
+                    ORDER BY updated_at DESC, id ASC LIMIT :limit
+                    """.trimIndent(),
+                ).bind("limit", boundedLimit)
+        return (if (query.isBlank()) statement else statement.bind("query", likePattern(query.trim())))
             .map { row, _ -> row.toSkillRecord() }
             .all()
             .map { skill -> skill.toSearchRecord(skill.content.takeCodePoints(MAX_SNIPPET_CODE_POINTS)) }
     }
 
-    override fun getSkillReactive(id: String): Mono<SkillRecord> = selectById(requireUuid(id))
+    override fun getSkillReactive(id: String): Mono<SkillRecord> = selectById(requireUuid(id), loadImported = true)
 
     override fun readSkillReactive(
         id: String,
@@ -125,7 +129,7 @@ internal class R2dbcSkillStore(
                         if (updated == 0L) {
                             Mono.empty()
                         } else {
-                            selectById(validId).flatMap { skill ->
+                            selectById(validId, loadImported = true).flatMap { skill ->
                                 check(!isCancelled()) { "Skill read was cancelled" }
                                 Mono.just(skill)
                             }
@@ -152,7 +156,7 @@ internal class R2dbcSkillStore(
                     UPDATE skills
                     SET title = :title, content = :content, content_fingerprint = :fingerprint,
                         updated_at = :updatedAt, revision = revision + 1
-                    WHERE id = :id AND revision = :expectedRevision
+                    WHERE id = :id AND revision = :expectedRevision AND imported_bundle_name IS NULL
                       AND NOT EXISTS (
                           SELECT 1 FROM skills duplicate
                           WHERE duplicate.content_fingerprint = :fingerprint AND duplicate.id <> :id
@@ -197,7 +201,7 @@ internal class R2dbcSkillStore(
                     } else {
                         val deletedAt = Instant.now()
                         databaseClient
-                            .sql("DELETE FROM skills WHERE id = :id AND revision = :expectedRevision")
+                            .sql("DELETE FROM skills WHERE id = :id AND revision = :expectedRevision AND imported_bundle_name IS NULL")
                             .bind("id", validId)
                             .bind("expectedRevision", expectedRevision)
                             .fetch()
@@ -227,17 +231,41 @@ internal class R2dbcSkillStore(
         )
     }
 
-    private fun selectById(id: String): Mono<SkillRecord> =
+    private fun selectById(
+        id: String,
+        loadImported: Boolean = false,
+    ): Mono<SkillRecord> =
         databaseClient
-            .sql("SELECT id, title, content, created_at, updated_at, revision, read_count, last_read_at FROM skills WHERE id = :id")
-            .bind("id", id)
-            .map { row, _ -> row.toSkillRecord() }
-            .one()
+            .sql(
+                """
+                SELECT id, title, CAST(content AS VARCHAR) AS content, created_at, updated_at, revision,
+                    read_count, last_read_at, imported_bundle_name, imported_bundle_path
+                FROM skills WHERE id = :id
+                """.trimIndent(),
+            ).bind("id", id)
+            .map { row, _ ->
+                Triple(
+                    row.toSkillRecord(),
+                    row.get("imported_bundle_name", String::class.java),
+                    row.get("imported_bundle_path", String::class.java),
+                )
+            }.one()
+            .flatMap { (skill, name, path) ->
+                if (!loadImported || name == null) {
+                    Mono.just(skill)
+                } else {
+                    Mono
+                        .fromCallable {
+                            val storage = AgentSkillBundleStorage(WorkspaceFilePaths.workspaceRoot(serverDataRoot))
+                            skill.copy(content = storage.readManifest(name, requireNotNull(path)).instructions)
+                        }.subscribeOn(Schedulers.boundedElastic())
+                }
+            }
 
     private fun findByFingerprint(fingerprint: String): Mono<SkillRecord> =
         databaseClient
             .sql(
-                "SELECT id, title, content, created_at, updated_at, revision, read_count, last_read_at FROM skills WHERE content_fingerprint = :fingerprint",
+                "SELECT id, title, CAST(content AS VARCHAR) AS content, created_at, updated_at, revision, read_count, last_read_at FROM skills WHERE content_fingerprint = :fingerprint",
             ).bind("fingerprint", fingerprint)
             .map { row, _ -> row.toSkillRecord() }
             .one()
@@ -283,6 +311,9 @@ internal class R2dbcSkillStore(
                 .replace("_", "\\_") + "%"
 
     private companion object {
+        const val SEARCH_FILTER =
+            "WHERE lower(title) LIKE :query ESCAPE '\\' OR lower(COALESCE(imported_bundle_description, content)) LIKE :query ESCAPE '\\'"
+
         const val MAX_TITLE_CODE_POINTS = 200
         const val MAX_CONTENT_CODE_POINTS = 120_000
         const val MAX_QUERY_CODE_POINTS = 500
