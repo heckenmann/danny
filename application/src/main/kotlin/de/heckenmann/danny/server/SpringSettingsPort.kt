@@ -1,6 +1,7 @@
 package de.heckenmann.danny.server
 
 import de.heckenmann.danny.agent.LLMProvider
+import de.heckenmann.danny.agent.conversation.ConversationModelSelection
 import de.heckenmann.danny.agent.provider.ProviderCatalogService
 import de.heckenmann.danny.agent.provider.ProviderConfiguration
 import de.heckenmann.danny.agent.provider.supportsCapability
@@ -14,6 +15,7 @@ import de.heckenmann.danny.server.settings.applySettingsSection
 import de.heckenmann.danny.server.validation.validateInterpolationSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.reactor.awaitSingle
+import kotlinx.coroutines.reactor.awaitSingleOrNull
 import org.springframework.stereotype.Component
 import de.heckenmann.danny.config.ThemeMode as ApplicationThemeMode
 
@@ -24,6 +26,7 @@ class SpringSettingsPort(
     private val providerCatalog: ProviderCatalogService,
     private val mainAgentMemoryStore: MainAgentLongTermMemoryStore,
     private val provider: LLMProvider,
+    private val conversationModelSelection: ConversationModelSelection,
 ) : SettingsPort {
     override fun snapshot(): SettingsSnapshot = config.toProtocol(providerCatalog)
 
@@ -57,7 +60,7 @@ class SpringSettingsPort(
             } catch (_: Exception) {
                 null
             }
-        providerCatalog.setActiveSelection(providerId, modelId)
+        conversationModelSelection.select(providerId, modelId).awaitSingleOrNull()
         contextLimit?.let { config.contextLength = it }
         config.saveFields(setOf(AppConfigBean.KEY_SESSION_CONTEXT_LENGTH))
     }

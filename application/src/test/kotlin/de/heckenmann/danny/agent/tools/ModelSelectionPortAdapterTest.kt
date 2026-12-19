@@ -9,6 +9,7 @@ import de.heckenmann.danny.agent.Message
 import de.heckenmann.danny.agent.ToolId
 import de.heckenmann.danny.agent.chat
 import de.heckenmann.danny.agent.config.AgentToolConfigService
+import de.heckenmann.danny.agent.conversation.ConversationModelSelection
 import de.heckenmann.danny.agent.provider.ModelStatus
 import de.heckenmann.danny.agent.provider.ProviderAdapter
 import de.heckenmann.danny.agent.provider.ProviderCatalogService
@@ -73,7 +74,8 @@ class ModelSelectionPortAdapterTest {
         catalog.replaceConfiguration(ProviderConfiguration(listOf(profile, profile.copy(id = "off", enabled = false)), "local", "old"))
         permissions = AgentToolConfigService(db.subAgentConfigStore, db.preferenceStore)
         manager = db.createAgentManager(provider)
-        adapter = ModelSelectionPortAdapter(catalog, manager, permissions, provider)
+        val selection = ConversationModelSelection(catalog, db.conversationStore, db.transactionalOperator)
+        adapter = ModelSelectionPortAdapter(catalog, manager, permissions, provider, selection)
     }
 
     @AfterEach
@@ -200,7 +202,10 @@ class ModelSelectionPortAdapterTest {
     @Test
     fun `refresh persists API metadata without changing selection or configured options`() {
         val discovered =
-            listOf(ProviderModelConfig("old"), ProviderModelConfig("fresh", capabilities = setOf("tools"), capabilitiesComplete = true))
+            listOf(
+                ProviderModelConfig("old"),
+                ProviderModelConfig("fresh", capabilities = setOf("tools"), capabilitiesComplete = true),
+            )
         every { provider.getModelConfigsReactive(profile) } returns Mono.just(discovered)
 
         val result = adapter.execute(ModelSelectionRequest("refreshModels", limit = 1), main).block()!!
