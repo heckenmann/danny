@@ -280,7 +280,7 @@ internal data class ConversationListPosition(
     val index: Int,
     /** Scroll offset of the first visible item in pixels. */
     val offset: Int,
-    /** Whether the list can scroll farther toward older conversation items. */
+    /** Whether the reverse-layout list can scroll back toward index zero, the newest end. */
     val canScrollBackward: Boolean,
 ) {
     /** Whether the viewport is positioned at the newest conversation end. */

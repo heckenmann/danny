@@ -56,9 +56,15 @@ internal data class CanvasImageTexture(
  * Decoded source textures cached by workspace-relative image path.
  */
 private data class CanvasImageCache(
-    /** Decoded source textures indexed by their workspace path. */
+    /**
+     * Decoded source textures by workspace path. A missing key has not been loaded;
+     * a cached null means reading or decoding failed and is not retried while retained.
+     */
     val sources: Map<String, CanvasImageTexture?> = emptyMap(),
-    /** Resized textures indexed by the requested placement. */
+    /**
+     * Resized textures by placement. A missing key has not been prepared;
+     * a cached null means no preview could be prepared and is not retried while retained.
+     */
     val textures: Map<CanvasImagePlacement, CanvasImageTexture?> = emptyMap(),
 )
 
