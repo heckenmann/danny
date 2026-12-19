@@ -85,4 +85,15 @@ class WorkspaceFilePathsTest {
         }
         assertEquals(false, Files.exists(root.resolve("skills")))
     }
+
+    @Test
+    fun `skill storage initialization refuses an existing linked parent`(
+        @TempDir root: Path,
+    ) {
+        val external = Files.createDirectory(root.resolve("external"))
+        assumeTrue(runCatching { Files.createSymbolicLink(root.resolve("skills"), external) }.isSuccess)
+
+        assertFailsWith<IllegalArgumentException> { WorkspaceSkillPaths.ensureRevisions(root) }
+        assertEquals(false, Files.exists(external.resolve(".revisions")))
+    }
 }

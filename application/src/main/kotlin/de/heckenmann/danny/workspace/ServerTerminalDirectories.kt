@@ -18,6 +18,7 @@ internal data class ServerTerminalDirectory(
     val root: Path,
     val workingDirectory: Path,
     val mode: DirectoryAccessMode,
+    val isManagedWorkspace: Boolean = false,
 ) {
     val identity: String = Files.readAttributes(root, "unix:dev,ino", LinkOption.NOFOLLOW_LINKS).let { "${it["dev"]}:${it["ino"]}" }
 }
@@ -51,6 +52,6 @@ internal class ServerTerminalDirectories(
         require(
             directory.startsWith(root) && Files.isDirectory(directory),
         ) { "Working directory is outside the authorized root or unavailable" }
-        return ServerTerminalDirectory(root, directory, grant?.mode ?: DirectoryAccessMode.READ_WRITE)
+        return ServerTerminalDirectory(root, directory, grant?.mode ?: DirectoryAccessMode.READ_WRITE, isManagedWorkspace = grant == null)
     }
 }

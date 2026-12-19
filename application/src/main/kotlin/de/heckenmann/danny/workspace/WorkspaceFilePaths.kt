@@ -128,7 +128,9 @@ internal object WorkspaceFilePaths {
     }
 
     private fun isSkillRevisionPath(relative: Path): Boolean =
-        relative.nameCount >= 2 && matchesSegment(relative, 0, "skills") && matchesSegment(relative, 1, ".revisions")
+        relative.nameCount >= 2 &&
+            matchesSegment(relative, 0, WorkspaceSkillPaths.SKILLS) &&
+            matchesSegment(relative, 1, WorkspaceSkillPaths.REVISIONS)
 
     private fun matchesSegment(
         path: Path,
@@ -148,7 +150,7 @@ internal object WorkspaceFilePaths {
         allowSkillParent: Boolean = true,
     ) {
         fun rejectReserved(relative: Path) {
-            val isSkillParent = relative.nameCount == 1 && matchesSegment(relative, 0, "skills")
+            val isSkillParent = relative.nameCount == 1 && matchesSegment(relative, 0, WorkspaceSkillPaths.SKILLS)
             require(!isSkillRevisionPath(relative) && (allowSkillParent || !isSkillParent)) {
                 "Managed skill revisions must be accessed through the Skills catalog."
             }

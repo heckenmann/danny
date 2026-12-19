@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.knowledge.skills
 
+import de.heckenmann.danny.workspace.WorkspaceSkillPaths
 import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
@@ -41,11 +42,7 @@ internal class AgentSkillBundleStorage(
         entries: List<AgentSkillBundleEntry>,
     ): StoredAgentSkillBundle {
         val bundle = validateAgentSkillBundle(directoryName, entries)
-        val root = workspace.toRealPath()
-        val skills = root.resolve("skills")
-        createManagedDirectory(skills)
-        val revisions = skills.resolve(".revisions")
-        createManagedDirectory(revisions)
+        val revisions = WorkspaceSkillPaths.ensureRevisions(workspace)
         val revision =
             if (supportsPosix(revisions)) {
                 Files.createDirectory(revisions.resolve("bundle-${UUID.randomUUID()}"), ownerDirectoryPermissions())
@@ -72,7 +69,7 @@ internal class AgentSkillBundleStorage(
             runCatching { deleteIncompleteRevision(revision) }.onFailure(failure::addSuppressed)
             throw failure
         }
-        return StoredAgentSkillBundle("skills/.revisions/${revision.fileName}", bundle.manifest)
+        return StoredAgentSkillBundle("${WorkspaceSkillPaths.RELATIVE_REVISIONS}/${revision.fileName}", bundle.manifest)
     }
 
     /** Reads one regular file from a catalog-selected revision without returning any host path. */
@@ -133,7 +130,12 @@ internal class AgentSkillBundleStorage(
 
     private fun managedRevisionParts(workspaceRelativePath: String): List<String> =
         agentSkillPathComponents(workspaceRelativePath).also { parts ->
-            require(parts.size == 3 && parts[0] == "skills" && parts[1] == ".revisions" && revisionName.matches(parts[2])) {
+            require(
+                parts.size == 3 &&
+                    parts[0] == WorkspaceSkillPaths.SKILLS &&
+                    parts[1] == WorkspaceSkillPaths.REVISIONS &&
+                    revisionName.matches(parts[2]),
+            ) {
                 "Invalid managed skill revision."
             }
         }
