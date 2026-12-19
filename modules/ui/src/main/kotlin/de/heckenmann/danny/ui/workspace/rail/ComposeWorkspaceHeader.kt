@@ -6,10 +6,10 @@
 
 package de.heckenmann.danny.ui.workspace.rail
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -18,9 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import de.heckenmann.danny.protocol.ProjectMetadata
+import de.heckenmann.danny.AppIdentity
 import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
@@ -54,25 +55,16 @@ internal fun ComposeWorkspaceHeader(
     ) {
         Row(
             modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ComposeWorkspaceBrand()
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = ProjectMetadata.DISPLAY_NAME,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = inFlight.lastAgentChange?.let { "Last agent update · $it" } ?: "Compose Multiplatform workspace",
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            ComposeBrandingSvg(
+                asset = "danny-wordmark.svg",
+                contentDescription = AppIdentity.DISPLAY_NAME,
+                modifier = Modifier.size(width = 136.dp, height = 50.dp),
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                contentScale = ContentScale.FillBounds,
+            )
         }
         ModelCapabilityWarningBadges(warnings = capabilityWarnings)
         InFlightIndicator(state = inFlight, onStopAll = onStopAll)

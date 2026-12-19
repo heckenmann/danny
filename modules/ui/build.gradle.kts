@@ -94,8 +94,22 @@ ktlint {
 
 val generatedBranding = rootProject.tasks.named<GenerateBranding>("generateBranding")
 tasks.processResources {
+    from(rootProject.layout.projectDirectory.files("branding/danny.svg", "branding/danny-wordmark.svg")) {
+        into("icons")
+    }
     from(rootProject.layout.projectDirectory.file("branding/danny.svg")) {
         into("icons")
+        rename { "danny-mark.svg" }
+        filter { line: String ->
+            if (line.trimStart().startsWith("<rect ")) {
+                ""
+            } else {
+                line.replace(
+                    """viewBox="0 0 512 512"""",
+                    """width="370" height="320" viewBox="60 90 370 320"""",
+                )
+            }
+        }
     }
 }
 sourceSets.named("main") {
