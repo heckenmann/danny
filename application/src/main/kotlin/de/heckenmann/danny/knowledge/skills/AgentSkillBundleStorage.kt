@@ -1,11 +1,13 @@
 package de.heckenmann.danny.knowledge.skills
 
+import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.UUID
 
 /**
  * Snapshot persisted by the bundle store. The catalog will reference this revision, not the original folder.
@@ -40,9 +42,9 @@ internal class AgentSkillBundleStorage(
         createManagedDirectory(revisions)
         val revision =
             if (supportsPosix(revisions)) {
-                Files.createTempDirectory(revisions, "bundle-", ownerDirectoryPermissions())
+                Files.createDirectory(revisions.resolve("bundle-${UUID.randomUUID()}"), ownerDirectoryPermissions())
             } else {
-                Files.createTempDirectory(revisions, "bundle-")
+                Files.createDirectory(revisions.resolve("bundle-${UUID.randomUUID()}"))
             }
         try {
             bundle.entries.forEach { entry ->
@@ -66,6 +68,50 @@ internal class AgentSkillBundleStorage(
         }
         return StoredAgentSkillBundle("skills/.revisions/${revision.fileName}", bundle.manifest)
     }
+
+    /** Reads one regular file from a catalog-selected revision without returning any host path. */
+    fun readResource(
+        workspaceRelativePath: String,
+        relativePath: String,
+    ): ByteArray {
+        val revisionPath =
+            agentSkillPathComponents(workspaceRelativePath).also { parts ->
+                require(parts.size == 3 && parts[0] == "skills" && parts[1] == ".revisions" && revisionName.matches(parts[2])) {
+                    "Invalid managed skill revision."
+                }
+            }
+        val components = agentSkillPathComponents(relativePath)
+
+        return try {
+            val root = workspace.toRealPath()
+            val parent =
+                (revisionPath + components.dropLast(1)).fold(root) { path, segment ->
+                    val child = path.resolve(segment)
+                    require(Files.isDirectory(child, LinkOption.NOFOLLOW_LINKS) && child.toRealPath() == child) {
+                        "Skill resource directory is unavailable."
+                    }
+                    child
+                }
+            val file = parent.resolve(components.last())
+            require(Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && file.toRealPath() == file) {
+                "Skill resource must be a regular file in this revision."
+            }
+            val bytes =
+                Files.newInputStream(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS).use { input ->
+                    input.readNBytes(MAX_READ_BYTES + 1)
+                }
+            require(bytes.size <= MAX_READ_BYTES) { "Skill resource exceeds the 4 MiB read limit." }
+            bytes
+        } catch (_: IOException) {
+            throw IllegalArgumentException("Skill resource is unavailable.")
+        }
+    }
+
+    /** Reads authoritative instructions from the revision instead of any stored search metadata. */
+    fun readManifest(
+        directoryName: String,
+        workspaceRelativePath: String,
+    ): AgentSkillManifest = parseAgentSkillManifest(directoryName, readResource(workspaceRelativePath, "SKILL.md"))
 
     private fun createManagedDirectory(path: Path) {
         try {
@@ -91,3 +137,6 @@ internal class AgentSkillBundleStorage(
 
     private fun ownerDirectoryPermissions() = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))
 }
+
+private const val MAX_READ_BYTES = 4 * 1024 * 1024
+private val revisionName = Regex("bundle-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")

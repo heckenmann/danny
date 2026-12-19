@@ -60,4 +60,36 @@ class AgentSkillBundleStorageTest {
         assertFailsWith<IllegalArgumentException> { AgentSkillBundleStorage(workspace).store("sample", listOf(manifest)) }
         assertEquals(0L, Files.list(outside).use { it.count() })
     }
+
+    @Test
+    fun `reads only regular files in the chosen revision after reopening storage`() {
+        val manifest = AgentSkillBundleEntry("SKILL.md", "---\nname: sample\ndescription: Example\n---\nInstructions".encodeToByteArray())
+        val storage = AgentSkillBundleStorage(workspace)
+        val first = storage.store("sample", listOf(manifest, AgentSkillBundleEntry("references/a.txt", byteArrayOf(12))))
+        val second = storage.store("sample", listOf(manifest, AgentSkillBundleEntry("references/b.txt", byteArrayOf(42))))
+        val reopened = AgentSkillBundleStorage(workspace)
+
+        assertEquals("Instructions", reopened.readManifest("sample", first.workspaceRelativePath).instructions)
+        assertContentEquals(byteArrayOf(12), reopened.readResource(first.workspaceRelativePath, "references/a.txt"))
+        assertFailsWith<IllegalArgumentException> { reopened.readResource(first.workspaceRelativePath, "references/b.txt") }
+        val sibling = second.workspaceRelativePath.substringAfterLast('/')
+        assertFailsWith<IllegalArgumentException> { reopened.readResource(first.workspaceRelativePath, "../$sibling/references/b.txt") }
+        assertFailsWith<IllegalArgumentException> { reopened.readResource("skills/.revisions", "SKILL.md") }
+    }
+
+    @Test
+    fun `rejects linked children and files that became oversized`() {
+        val manifest = AgentSkillBundleEntry("SKILL.md", "---\nname: sample\ndescription: Example\n---\nInstructions".encodeToByteArray())
+        val storage = AgentSkillBundleStorage(workspace)
+        val stored = storage.store("sample", listOf(manifest))
+        val root = workspace.resolve(stored.workspaceRelativePath)
+        Files.write(root.resolve("large.txt"), ByteArray(4 * 1024 * 1024 + 1))
+        assertFailsWith<IllegalArgumentException> { storage.readResource(stored.workspaceRelativePath, "large.txt") }
+        val outside = Files.createDirectory(workspace.resolve("outside"))
+        Files.write(outside.resolve("private.txt"), byteArrayOf(42))
+        assumeTrue(runCatching { Files.createSymbolicLink(root.resolve("linked-dir"), outside) }.isSuccess)
+        Files.createSymbolicLink(root.resolve("linked-file"), outside.resolve("private.txt"))
+        assertFailsWith<IllegalArgumentException> { storage.readResource(stored.workspaceRelativePath, "linked-dir/private.txt") }
+        assertFailsWith<IllegalArgumentException> { storage.readResource(stored.workspaceRelativePath, "linked-file") }
+    }
 }
