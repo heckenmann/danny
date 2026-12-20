@@ -46,6 +46,22 @@ data class ToolSkillSearchResult(
     val lastReadAt: String?,
 )
 
+/** Text from a single imported resource and the active revision that supplied it. */
+data class ToolSkillResource(
+    /** Catalog revision used to resolve the resource. */
+    val revision: Long,
+    /** Bounded UTF-8 data, never executed by the tool. */
+    val text: String,
+)
+
+/** Vision result for an image in a particular imported revision. */
+data class ToolSkillImageAnalysis(
+    /** Catalog revision that supplied the image. */
+    val revision: Long,
+    /** Model and text returned by the configured vision capability. */
+    val analysis: ToolImageAnalysis,
+)
+
 /** Complete skill Markdown returned by a successful model read. */
 @Serializable
 data class ToolSkillDocument(
@@ -120,6 +136,27 @@ sealed interface ToolSkillDeleteResult {
 
 /** Server-owned skill capability used by the model-facing skills tool. */
 interface SkillToolPort {
+    /** Imports a new bundle from the active workspace, never replacing an existing entry. */
+    fun importBundle(
+        sourcePath: String,
+        requireAccess: () -> Unit,
+        isCancelled: () -> Boolean,
+    ): String = error("Workspace skill import is unavailable.")
+
+    /** Reads one bounded text resource by imported skill ID and bundle-relative path. */
+    fun readResource(
+        id: String,
+        relativePath: String,
+    ): ToolSkillResource? = null
+
+    /** Sends an explicitly requested imported image to the configured vision model. */
+    fun analyzeImageResource(
+        id: String,
+        relativePath: String,
+        prompt: String,
+        agentId: String?,
+    ): ToolSkillImageAnalysis? = null
+
     /** Creates a skill or returns metadata for an exact duplicate. */
     fun create(
         title: String,
