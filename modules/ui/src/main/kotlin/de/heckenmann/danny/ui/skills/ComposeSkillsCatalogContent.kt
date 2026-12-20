@@ -30,13 +30,14 @@ internal fun SkillsCatalogContent(
     onSearch: () -> Unit,
     onCreate: () -> Unit,
     onSelect: (String) -> Unit,
+    onImport: (() -> Unit)? = null,
 ) {
     val listScrollState = rememberScrollState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val toolbarHeight = maxHeight * 0.62f
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ScrollableColumn("Skill search controls scrollbar", Modifier.heightIn(max = toolbarHeight)) {
-                SkillsToolbar(query, onQueryChanged, onSearch, onCreate)
+                SkillsToolbar(query, onQueryChanged, onSearch, onCreate, onImport)
             }
             SkillsCatalogList(
                 skills = skills,

@@ -55,6 +55,24 @@ class ComposeSkillsComponentsTest {
     }
 
     @Test
+    fun `imported skills do not expose native edit and delete controls`() {
+        val document =
+            SkillDocument(
+                SkillSearchResult("skill-1", "Imported", "excerpt", "2026-01-01", 1, 0, null, imported = true),
+                "Imported skill instructions",
+            )
+        composeTestRule.setContent {
+            MaterialTheme {
+                SkillDetail(document, {}, {}, {}, {})
+            }
+        }
+        composeTestRule.onNodeWithText("Edit skill").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Delete skill").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Copy Markdown").assertExists()
+        composeTestRule.onNodeWithText("To update, import the skill folder again.").assertExists()
+    }
+
+    @Test
     fun `skill detail omits optional last-read metadata`() {
         val document =
             SkillDocument(
@@ -137,6 +155,18 @@ class ComposeSkillsComponentsTest {
     }
 
     @Test
+    fun `skills toolbar exposes folder import when supported`() {
+        var imports = 0
+        composeTestRule.setContent {
+            MaterialTheme {
+                SkillsToolbar("", {}, {}, {}, onImport = { imports++ })
+            }
+        }
+        composeTestRule.onNodeWithContentDescription("Import skill folder").performClick()
+        assertEquals(1, imports)
+    }
+
+    @Test
     fun `skills toolbar invokes search refresh and create actions`() {
         var searches = 0
         var creates = 0
@@ -145,6 +175,7 @@ class ComposeSkillsComponentsTest {
                 SkillsToolbar("", {}, { searches++ }, { creates++ })
             }
         }
+        composeTestRule.onNodeWithContentDescription("Import skill folder").assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription("Search skills").performClick()
         composeTestRule.onNodeWithContentDescription("Refresh skills").performClick()
         composeTestRule.onNodeWithContentDescription("Create skill").performClick()

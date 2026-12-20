@@ -66,6 +66,7 @@ internal fun WindowBody(
         "skills" ->
             SkillsPanel(
                 skillPort = panelServices.skills,
+                localSkillImport = panelServices.localSkillImport,
                 activityPort = panelServices.activity,
                 modalRequester = panelServices.modalRequester,
             )

@@ -87,6 +87,7 @@ fun DannyComposeApp(
                 onUpdateStateChanged = { updateState.value = it },
                 mainAgentMemory = deps.applicationPort.mainAgentMemory,
                 skills = deps.applicationPort.skills,
+                localSkillImport = deps.applicationPort.localSkillImport,
                 agents = deps.applicationPort.agents,
                 providers = deps.applicationPort.providers,
                 activity = deps.applicationPort.activity,
