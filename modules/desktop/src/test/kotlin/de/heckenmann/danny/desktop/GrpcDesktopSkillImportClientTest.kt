@@ -50,7 +50,7 @@ class GrpcDesktopSkillImportClientTest {
             assertFalse(previewFrames.first().header.hasPreviewFingerprint())
             assertFalse(previewFrames[1].entry.hasSizeBytes())
             assertTrue(previewFrames[2].entry.hasSizeBytes())
-            assertEquals(0L, previewFrames[2].entry.sizeBytes)
+            assertEquals(0, previewFrames[2].entry.sizeBytes)
             assertEquals("preview-fingerprint", confirmFrames.first().header.previewFingerprint)
             assertEquals(
                 7L,
