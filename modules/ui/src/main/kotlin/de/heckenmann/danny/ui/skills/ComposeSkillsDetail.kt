@@ -36,7 +36,8 @@ internal fun SkillDetail(
     ModalDialogLayout(
         body = {
             Text(
-                "Revision ${document.summary.revision} · ${document.summary.readCount} model reads" +
+                (if (document.summary.imported) "Imported folder · " else "") +
+                    "Revision ${document.summary.revision} · ${document.summary.readCount} model reads" +
                     (document.summary.lastReadAt?.let { " · last read $it" } ?: ""),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -49,8 +50,12 @@ internal fun SkillDetail(
         },
         footer = {
             modalSecondaryButton("Copy Markdown", icon = Icons.Filled.ContentCopy, onClick = onCopy)
-            modalSecondaryButton("Edit skill", icon = Icons.Filled.Edit, onClick = onEdit)
-            modalSecondaryButton("Delete skill", icon = Icons.Filled.Delete, onClick = onDelete)
+            if (document.summary.imported) {
+                Text("To update, import the skill folder again.")
+            } else {
+                modalSecondaryButton("Edit skill", icon = Icons.Filled.Edit, onClick = onEdit)
+                modalSecondaryButton("Delete skill", icon = Icons.Filled.Delete, onClick = onDelete)
+            }
             modalPrimaryButton("Close", icon = Icons.Filled.Close, onClick = onDismiss)
         },
     )

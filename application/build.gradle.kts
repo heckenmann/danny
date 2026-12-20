@@ -36,6 +36,7 @@ dependencies {
     implementation(platform(libs.protobuf.bom))
     implementation(platform(libs.coroutines.bom))
     implementation(libs.spring.boot.starter)
+    implementation(libs.snakeyaml)
     implementation(libs.spring.boot.starter.restclient)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.grpc.inprocess)

@@ -50,6 +50,9 @@ interface ApplicationPort {
     /** Searchable reusable Markdown skills. */
     val skills: SkillPort
 
+    /** Desktop-only local bundle import, if supported by this application transport. */
+    val localSkillImport: LocalSkillImportPort? get() = null
+
     /** Workspace file commands. */
     val workspaceFiles: WorkspaceFilePort
 

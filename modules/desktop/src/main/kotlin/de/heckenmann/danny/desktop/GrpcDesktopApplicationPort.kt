@@ -24,6 +24,7 @@ internal class GrpcDesktopApplicationPort(
     override val applicationInformation = runtime
     override val mainAgentMemory = reference
     override val skills = reference
+    override val localSkillImport = GrpcDesktopSkillImportClient(channel)
     override val openSourceLicenses = reference
     override val activity = GrpcDesktopActivityClient(channel)
     override val settings = GrpcDesktopSettingsClient(channel)

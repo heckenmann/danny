@@ -8,13 +8,10 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
-import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
 import kotlin.io.path.fileSize
-import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
-import kotlin.streams.asSequence
 
 /** Synchronizes managed workspace files with persisted metadata. */
 internal class WorkspaceFileSyncOperations(
@@ -50,8 +47,8 @@ internal class WorkspaceFileSyncOperations(
     }
 
     private fun discoverFiles(root: Path): Map<String, Path> =
-        Files.walk(root).use { stream ->
-            stream.asSequence().filter { it.isRegularFile() }.associateBy { WorkspaceFilePaths.relativePath(it, root) }
+        buildMap {
+            WorkspaceFilePaths.visitUnmanagedEntries(root, file = { put(WorkspaceFilePaths.relativePath(it, root), it) })
         }
 
     private fun hasChanged(

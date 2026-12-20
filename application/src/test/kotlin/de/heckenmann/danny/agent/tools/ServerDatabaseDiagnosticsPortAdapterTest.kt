@@ -24,7 +24,7 @@ class ServerDatabaseDiagnosticsPortAdapterTest {
 
             assertTrue(result.reachable)
             assertTrue(result.schemaHistoryAvailable)
-            assertEquals("8", result.currentSchemaVersion)
+            assertEquals("9", result.currentSchemaVersion)
             assertEquals(0, result.failedMigrationCount)
         }
     }
