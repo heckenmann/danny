@@ -10,6 +10,9 @@ repositories {
 }
 
 dependencies {
+    implementation(libs.archunit)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
     implementation("dev.detekt:dev.detekt.gradle.plugin:${libs.versions.detekt.get()}")
 }
 
@@ -25,4 +28,8 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget(buildLogicJvmTarget))
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

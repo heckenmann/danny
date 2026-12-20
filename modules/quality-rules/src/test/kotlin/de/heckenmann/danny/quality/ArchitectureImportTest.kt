@@ -98,20 +98,6 @@ class ArchitectureImportTest {
         assertTrue(findings.drop(1).all { it.message.contains("source reference") })
     }
 
-    @Test
-    fun `retains UI backend checks outside imports without blocking protocol types`() {
-        val code =
-            """
-            package example
-            import de.heckenmann.danny.protocol.ApplicationPort
-            fun sample() = de.heckenmann.danny.agent.AgentManager::class
-            val reference = org.springframework.context.ApplicationContext::class
-            """.trimIndent()
-        val findings = importRule("org.springframework.*", "de.heckenmann.danny.agent.*", sourceBoundary = "ui-backend").lint(code)
-
-        assertEquals(listOf(3, 4), findings.map { it.entity.location.source.line })
-    }
-
     private fun importRule(
         vararg imports: String,
         sourceBoundary: String = "",

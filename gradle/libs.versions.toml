@@ -1,5 +1,6 @@
 [versions]
 detekt = "2.0.0-alpha.8"
+archunit = "1.5.1"
 danny = "1.0.0"
 java-toolchain = "27"
 java-bytecode = "24"
@@ -45,6 +46,7 @@ commons-csv = "1.14.1"
 xz = "1.13"
 
 [libraries]
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
 detekt-psi-utils = { module = "dev.detekt:detekt-psi-utils", version.ref = "detekt" }
 detekt-rules-style = { module = "dev.detekt:detekt-rules-style", version.ref = "detekt" }
@@ -96,6 +98,7 @@ logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "lo
 logback-core = { module = "ch.qos.logback:logback-core", version.ref = "logback" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
 compose-material-icons = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose-material-icons" }
