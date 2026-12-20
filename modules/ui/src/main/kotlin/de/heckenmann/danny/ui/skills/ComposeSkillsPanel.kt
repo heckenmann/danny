@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
 import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.LocalSkillImportPort
 import de.heckenmann.danny.protocol.SkillCreateResult
 import de.heckenmann.danny.protocol.SkillDeleteResult
 import de.heckenmann.danny.protocol.SkillDocument
@@ -43,6 +44,7 @@ internal fun SkillsPanel(
     skillPort: SkillPort,
     activityPort: ActivityPort,
     modalRequester: ComposeModalRequester,
+    localSkillImport: LocalSkillImportPort? = null,
 ) {
     var query by remember { mutableStateOf("") }
     var skills by remember { mutableStateOf(emptyList<SkillSearchResult>()) }
@@ -305,5 +307,21 @@ internal fun SkillsPanel(
             openEditor()
         },
         onSelect = selectSkill,
+        onImport = rememberSkillsPanelImport(localSkillImport, modalRequester, { status = it }, ::refresh, selectSkill),
     )
 }
+
+@Composable
+private fun rememberSkillsPanelImport(
+    importPort: LocalSkillImportPort?,
+    modalRequester: ComposeModalRequester,
+    onStatus: (String) -> Unit,
+    refresh: () -> Unit,
+    selectSkill: (String) -> Unit,
+): (() -> Unit)? =
+    importPort?.let { port ->
+        rememberLocalSkillImport(port, modalRequester, onStatus = onStatus) { id ->
+            refresh()
+            selectSkill(id)
+        }
+    }

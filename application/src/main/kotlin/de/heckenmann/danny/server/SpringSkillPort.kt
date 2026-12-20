@@ -68,7 +68,7 @@ class SpringSkillPort(
 private fun SkillRecord.toDocument(): SkillDocument = SkillDocument(toSearchResult(), content)
 
 private fun SkillRecord.toSearchResult(): SkillSearchResult =
-    SkillSearchResult(id, title, content.take(320), updatedAt.toString(), revision, readCount, lastReadAt?.toString())
+    SkillSearchResult(id, title, content.take(320), updatedAt.toString(), revision, readCount, lastReadAt?.toString(), imported)
 
 private fun SkillSearchRecord.toProtocol(): SkillSearchResult =
-    SkillSearchResult(id, title, snippet, updatedAt.toString(), revision, readCount, lastReadAt?.toString())
+    SkillSearchResult(id, title, snippet, updatedAt.toString(), revision, readCount, lastReadAt?.toString(), imported)

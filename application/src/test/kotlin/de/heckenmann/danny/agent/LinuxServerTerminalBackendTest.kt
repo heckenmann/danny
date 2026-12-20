@@ -11,6 +11,7 @@ import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
 import de.heckenmann.danny.workspace.ServerTerminalDirectory
+import de.heckenmann.danny.workspace.WorkspaceSkillPaths
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.junit.jupiter.api.io.TempDir
 import java.net.InetAddress
@@ -143,6 +144,30 @@ class LinuxServerTerminalBackendTest {
             val output = execution.output.bufferedReader().use { it.readText() }
             assertEquals(1, execution.awaitExit(), output)
             assertContains(output, "The authorized terminal directory changed")
+        } finally {
+            execution.cancel()
+        }
+    }
+
+    @Test
+    fun `managed workspace terminal does not expose skill revisions`() {
+        val root = Files.createDirectory(temporaryDirectory.resolve("workspace")).toRealPath()
+        val managed = WorkspaceSkillPaths.ensureRevisions(root)
+        val manifest = Files.writeString(managed.resolve("catalog-sample"), "catalog-owned")
+        val request =
+            TerminalSandboxRequest(
+                TerminalHost.SERVER,
+                "test ! -e skills/.revisions/catalog-sample && printf ordinary > skills/user-note",
+                null,
+                null,
+            )
+        val directory = ServerTerminalDirectory(root, root, DirectoryAccessMode.READ_WRITE, isManagedWorkspace = true)
+        val execution = assertNotNull(backend().start(request, directory, emptyMap()))
+        try {
+            val output = execution.output.bufferedReader().use { it.readText() }
+            assertEquals(0, execution.awaitExit(), output)
+            assertEquals("ordinary", Files.readString(root.resolve("skills/user-note")))
+            assertEquals("catalog-owned", Files.readString(manifest))
         } finally {
             execution.cancel()
         }

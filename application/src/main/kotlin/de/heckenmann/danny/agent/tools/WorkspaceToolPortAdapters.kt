@@ -11,7 +11,6 @@ import de.heckenmann.danny.agent.ChatRequestContext
 import de.heckenmann.danny.agent.LLMProvider
 import de.heckenmann.danny.agent.Message
 import de.heckenmann.danny.agent.ModelSelection
-import de.heckenmann.danny.agent.provider.ModelCapability
 import de.heckenmann.danny.agent.tools.api.ToolDownloadRequest
 import de.heckenmann.danny.agent.tools.api.ToolExtractedText
 import de.heckenmann.danny.agent.tools.api.ToolFileAnalysis
@@ -58,6 +57,8 @@ class WorkspaceFileToolPortAdapter(
     private val downloads: WorkspaceDownloadService? = null,
     @param:Lazy private val agents: AgentManager? = null,
 ) : WorkspaceFileToolPort {
+    private val managedImages = ProviderManagedImageAnalysis(llmProvider, agents)
+
     override fun list(): List<ToolWorkspaceFile> = files.listFiles().map(::toToolFile)
 
     override fun listDirectories(): List<String> = files.listDirectories()
@@ -181,29 +182,12 @@ class WorkspaceFileToolPortAdapter(
     override fun analyzeImage(
         file: ToolWorkspaceFile,
         prompt: String,
-    ): ToolImageAnalysis {
-        val bytes = files.imageBytes(requireRecord(file))
-        // This synchronous compatibility port is invoked on boundedElastic by ToolRegistry;
-        // the provider operation itself remains natively reactive.
-        val response =
-            llmProvider
-                .getObject()
-                .visionReactive(Base64.getDecoder().decode(bytes.base64), prompt)
-                .block()
-                ?: error("Vision provider returned no response")
-        return ToolImageAnalysis(response.model, response.message.content)
-    }
+    ): ToolImageAnalysis = analyzeImage(file, prompt, null)
 
     override fun analyzeImageReactive(
         file: ToolWorkspaceFile,
         prompt: String,
-    ): Mono<ToolImageAnalysis> {
-        val bytes = files.imageBytes(requireRecord(file))
-        return llmProvider
-            .getObject()
-            .visionReactive(Base64.getDecoder().decode(bytes.base64), prompt)
-            .map { response -> ToolImageAnalysis(response.model, response.message.content) }
-    }
+    ): Mono<ToolImageAnalysis> = analyzeImageReactive(file, prompt, null)
 
     override fun analyzeImage(
         file: ToolWorkspaceFile,
@@ -218,28 +202,8 @@ class WorkspaceFileToolPortAdapter(
         prompt: String,
         agentId: String?,
     ): Mono<ToolImageAnalysis> {
-        if (agentId == null) return analyzeImageReactive(file, prompt)
-        val agent =
-            agents?.getSubAgent(agentId)
-                ?: error("Expert '$agentId' is not available for image analysis")
-        val selection =
-            try {
-                agent.config.modelSelection(ModelCapability.VISION)
-            } catch (failure: IllegalArgumentException) {
-                error(
-                    "Expert '${agent.name}' is not configured for vision analysis. " +
-                        "Enable the VISION capability and assign a vision model in Expert settings.",
-                )
-            }
         val bytes = files.imageBytes(requireRecord(file))
-        return llmProvider
-            .getObject()
-            .visionReactive(
-                Base64.getDecoder().decode(bytes.base64),
-                prompt,
-                selection,
-                useTaskDefault = agent.config.capabilityModels[ModelCapability.VISION].isNullOrBlank(),
-            ).map { response -> ToolImageAnalysis(response.model, response.message.content) }
+        return managedImages.analyze(Base64.getDecoder().decode(bytes.base64), prompt, agentId)
     }
 
     override fun detectMimeType(file: ToolWorkspaceFile): ToolMimeType =

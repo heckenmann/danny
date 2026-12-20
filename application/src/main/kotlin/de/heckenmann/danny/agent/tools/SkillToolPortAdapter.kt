@@ -10,6 +10,8 @@ import de.heckenmann.danny.agent.tools.api.SkillToolPort
 import de.heckenmann.danny.agent.tools.api.ToolSkillCreateResult
 import de.heckenmann.danny.agent.tools.api.ToolSkillDeleteResult
 import de.heckenmann.danny.agent.tools.api.ToolSkillDocument
+import de.heckenmann.danny.agent.tools.api.ToolSkillImageAnalysis
+import de.heckenmann.danny.agent.tools.api.ToolSkillResource
 import de.heckenmann.danny.agent.tools.api.ToolSkillSearchResult
 import de.heckenmann.danny.agent.tools.api.ToolSkillSummary
 import de.heckenmann.danny.agent.tools.api.ToolSkillUpdateResult
@@ -19,13 +21,40 @@ import de.heckenmann.danny.knowledge.SkillRecord
 import de.heckenmann.danny.knowledge.SkillSearchRecord
 import de.heckenmann.danny.knowledge.SkillStore
 import de.heckenmann.danny.knowledge.SkillUpdateResult
+import de.heckenmann.danny.knowledge.skills.AgentSkillImportService
 import org.springframework.stereotype.Component
 
 /** Adapts application-owned skill persistence to the provider-neutral tool contract. */
 @Component
-class SkillToolPortAdapter(
+internal class SkillToolPortAdapter(
     private val store: SkillStore,
+    private val imports: AgentSkillImportService? = null,
+    private val images: ManagedImageAnalysis? = null,
 ) : SkillToolPort {
+    override fun importBundle(
+        sourcePath: String,
+        requireAccess: () -> Unit,
+        isCancelled: () -> Boolean,
+    ): String = checkNotNull(imports).importFromWorkspace(sourcePath, requireAccess, isCancelled)
+
+    override fun readResource(
+        id: String,
+        relativePath: String,
+    ): ToolSkillResource? =
+        checkNotNull(imports).readTextResource(id, relativePath)?.let { (revision, text) -> ToolSkillResource(revision, text) }
+
+    override fun analyzeImageResource(
+        id: String,
+        relativePath: String,
+        prompt: String,
+        agentId: String?,
+    ): ToolSkillImageAnalysis? {
+        val resource = checkNotNull(imports).readImageResource(id, relativePath) ?: return null
+        val vision = checkNotNull(images) { "Skill image analysis is unavailable." }
+        val analysis = checkNotNull(vision.analyze(resource.bytes, prompt, agentId).block()) { "Vision provider returned no response." }
+        return ToolSkillImageAnalysis(resource.revision, analysis)
+    }
+
     override fun create(
         title: String,
         content: String,

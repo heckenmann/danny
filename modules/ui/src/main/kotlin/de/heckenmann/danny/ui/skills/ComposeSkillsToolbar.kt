@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.OutlinedTextField
@@ -28,6 +29,7 @@ internal fun SkillsToolbar(
     onQueryChanged: (String) -> Unit,
     onSearch: () -> Unit,
     onCreate: () -> Unit,
+    onImport: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val compact = maxWidth < 340.dp
@@ -48,6 +50,7 @@ internal fun SkillsToolbar(
             ActionIconButton(Icons.Filled.Search, "Search skills", onSearch)
             ActionIconButton(Icons.Filled.Refresh, "Refresh skills", onSearch)
             ActionIconButton(Icons.Filled.Add, "Create skill", onCreate)
+            if (onImport != null) ActionIconButton(Icons.Filled.FolderOpen, "Import skill folder", onImport)
         }
     }
 }

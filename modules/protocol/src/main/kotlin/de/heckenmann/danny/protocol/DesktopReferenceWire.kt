@@ -32,9 +32,10 @@ fun SkillSearchResult.toWire(): SkillSummary =
         .setUpdatedAt(updatedAt)
         .setRevision(revision)
         .setReadCount(readCount)
+        .setImported(imported)
         .apply { this@toWire.lastReadAt?.let { lastReadAt = it } }
         .build()
 
 /** Reconstructs the skill summary used by the desktop. */
 fun SkillSummary.toSearchResult(): SkillSearchResult =
-    SkillSearchResult(id, title, snippet, updatedAt, revision, readCount, lastReadAt.takeIf { hasLastReadAt() })
+    SkillSearchResult(id, title, snippet, updatedAt, revision, readCount, lastReadAt.takeIf { hasLastReadAt() }, imported)

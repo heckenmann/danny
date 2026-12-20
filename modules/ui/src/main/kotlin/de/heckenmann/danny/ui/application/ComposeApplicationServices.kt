@@ -73,6 +73,7 @@ fun restoreWorkspaceWindows(
  * @property onOpenSettings Navigates to a selected settings destination.
  * @property serverTerminalConsent Optional port for server terminal permission prompts.
  * @property certificates Optional port for reviewing provider TLS certificates.
+ * @property localSkillImport Native-folder preview and confirmed import port, or null when the host does not support local imports.
  */
 data class ComposePanelServices(
     val settings: de.heckenmann.danny.protocol.SettingsPort,
@@ -103,6 +104,7 @@ data class ComposePanelServices(
     val onOpenSettings: (SettingsDestination) -> Unit,
     val serverTerminalConsent: de.heckenmann.danny.protocol.TerminalConsentPort? = null,
     val certificates: de.heckenmann.danny.protocol.CertificateTrustPort? = null,
+    val localSkillImport: de.heckenmann.danny.protocol.LocalSkillImportPort? = null,
 )
 
 /**
