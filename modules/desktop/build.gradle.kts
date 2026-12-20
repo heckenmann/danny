@@ -1,6 +1,14 @@
 import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.gradle.DesktopAppImagePackaging
 import de.heckenmann.danny.gradle.GenerateBranding
 import de.heckenmann.danny.gradle.PrepareRuntimeLegalMaterials
+import de.heckenmann.danny.gradle.auditHash
+import de.heckenmann.danny.gradle.registerDistributionArtifactInventory
+import de.heckenmann.danny.gradle.registerDistributionLegalResources
+import de.heckenmann.danny.gradle.registerLinuxDesktopEntryVerification
+import de.heckenmann.danny.gradle.registerNativeDistributionIconVerification
+import de.heckenmann.danny.gradle.registerNativeLauncherVerification
+import de.heckenmann.danny.gradle.registerReleaseSourceMaterials
 import de.heckenmann.danny.gradle.verifyJarProjectLegalMaterials
 import de.heckenmann.danny.gradle.verifyNativeProjectLegalMaterials
 import de.heckenmann.danny.gradle.verifyPackagedRuntimeLegalMaterials
@@ -11,15 +19,12 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import java.io.IOException
-import java.io.OutputStream
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.UnknownHostException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
-import java.security.DigestInputStream
-import java.security.MessageDigest
 import java.util.concurrent.Callable
 import java.util.jar.JarFile
 
@@ -31,6 +36,7 @@ plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.spring.boot)
     jacoco
+    id("danny.desktop-packaging")
 }
 
 // Keep the installed package and executable names stable across display name changes.
@@ -255,27 +261,17 @@ val prepareAppImageRuntimeSourceMaterials =
         }
     }
 
-tasks.register<Sync>("prepareLibrarySourceMaterials") {
-    group = "distribution"
-    description = "Collects partial source evidence for selected runtime libraries; does not approve redistribution."
-    dependsOn(prepareAppImageRuntimeSourceMaterials, prepareLiberationFontSourceMaterial)
-    from(runtimeSourceMaterials) { into("archives") }
-    from(appImageRuntimeSourceFiles) { into("archives/appimage-runtime") }
-    from(liberationFontSourceArchiveFile) { into("archives/liberation-fonts") }
-    from(rootProject.layout.projectDirectory.dir("docs/licensing/third-party")) { into("legal") }
-    from(rootProject.layout.projectDirectory.file("docs/licensing/source-delivery.md"))
-    into(librarySourceMaterialsDirectory)
-    duplicatesStrategy = DuplicatesStrategy.FAIL
-}
-
-tasks.register<Sync>("prepareReleaseSourceMaterials") {
-    group = "distribution"
-    description = "Adds the supplemental pinned Zulu source package once for the release review archive."
-    dependsOn("prepareLibrarySourceMaterials", prepareZuluSourcePackage)
-    from(librarySourceMaterialsDirectory)
-    from(zuluSourcePackageFile) { into("archives/zulu-jdk") }
-    into(releaseSourceMaterialsDirectory)
-}
+registerReleaseSourceMaterials(
+    runtimeSourceMaterials = runtimeSourceMaterials,
+    appImageRuntimeSourceFiles = appImageRuntimeSourceFiles,
+    liberationFontSourceArchiveFile = liberationFontSourceArchiveFile,
+    zuluSourcePackageFile = zuluSourcePackageFile,
+    librarySourceMaterialsDirectory = librarySourceMaterialsDirectory,
+    releaseSourceMaterialsDirectory = releaseSourceMaterialsDirectory,
+    prepareAppImageRuntimeSourceMaterials = prepareAppImageRuntimeSourceMaterials,
+    prepareLiberationFontSourceMaterial = prepareLiberationFontSourceMaterial,
+    prepareZuluSourcePackage = prepareZuluSourcePackage,
+)
 
 val generateDesktopDispatcherProbeClasspath =
     tasks.register<WriteProperties>("generateDesktopDispatcherProbeClasspath") {
@@ -376,16 +372,7 @@ val prepareRuntimeLegalMaterials =
         outputDirectory.set(layout.buildDirectory.dir("generated/runtime-legal-resources"))
     }
 
-val prepareDistributionLegalResources =
-    tasks.register<Sync>("prepareDistributionLegalResources") {
-        group = "distribution"
-        description = "Combines runtime and curated third-party legal texts before native signing."
-        into(layout.buildDirectory.dir("generated/distribution-legal-resources"))
-        from(prepareRuntimeLegalMaterials)
-        from(rootProject.layout.projectDirectory.dir("docs/licensing/third-party")) {
-            into("common/legal/third-party")
-        }
-    }
+val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
 
 compose.desktop {
     application {
@@ -501,19 +488,6 @@ val prepareLinuxPackagingResources =
     }
 val linuxPackageOutput =
     layout.buildDirectory.dir("compose/binaries/main/packages")
-val appImageDirectory =
-    layout.buildDirectory.dir("appimage/$nativeAppName.AppDir")
-val appImageToolVersion = "1.9.1"
-val appImageTool =
-    layout.buildDirectory.file("appimage/tools/appimagetool-$appImageToolVersion-x86_64.AppImage")
-val appImageOutput =
-    linuxPackageOutput.map { output -> output.file("$APP_NAME-${project.version}-x86_64.AppImage") }
-val appImageToolDownloadUrl =
-    "https://github.com/AppImage/appimagetool/releases/download/$appImageToolVersion/appimagetool-x86_64.AppImage"
-val appImageToolSha256 = "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
-val appImageRuntimeSourceCommit = "dd6cebedcbddde9c82f89b011e8e1d40b6e43868"
-val appImageRuntime =
-    layout.buildDirectory.file("appimage/tools/runtime-${appImageRuntimeSourceCommit.take(8)}-x86_64")
 val developmentLinuxDesktopEntry =
     layout.buildDirectory.file("compose/desktop-integration/danny-development.desktop")
 
@@ -640,123 +614,7 @@ val desktopBootJar =
         from(rootProject.file("docs/licensing/third-party")) { into("META-INF/danny/legal/third-party") }
     }
 
-tasks.register("generateDistributionArtifactInventory") {
-    group = "reporting"
-    description = "Maps packaged JAR names to resolved desktop runtime artifacts."
-    dependsOn("verifyNativeDistributionLauncher")
-    val report = layout.buildDirectory.file("reports/dependency-license/packaged-artifacts.csv")
-    doLast {
-        val runtimeArtifacts =
-            configurations
-                .getByName("runtimeClasspath")
-                .incoming.artifacts.artifacts
-                .filter { artifact -> artifact.file.isFile && artifact.file.extension == "jar" }
-        val artifactsByPackagingHash =
-            runtimeArtifacts.groupBy { artifact -> auditPackagingHash(artifact.file) }
-        val projectJar =
-            tasks
-                .named<org.gradle.jvm.tasks.Jar>("jar")
-                .get()
-                .archiveFile
-                .get()
-                .asFile
-        val bundledJdkJar = desktopJavaHome.resolve("lib/jrt-fs.jar")
-        val packageRoot =
-            layout.buildDirectory
-                .dir("compose/binaries/main/app")
-                .get()
-                .asFile
-        val rows =
-            packageRoot
-                .walkTopDown()
-                .filter { file -> file.isFile && file.extension == "jar" }
-                .map { file ->
-                    val packagingHash = file.name.removeSuffix(".jar").substringAfterLast('-')
-                    val artifacts =
-                        artifactsByPackagingHash[packagingHash].orEmpty().filter { artifact ->
-                            file.name == "${artifact.file.name.removeSuffix(".jar")}-$packagingHash.jar"
-                        }
-                    val transformedArtifactCandidates =
-                        if (artifacts.isEmpty()) {
-                            // Compose removes the host-native entry from platform JARs, changing their content hash.
-                            runtimeArtifacts.filter { candidate ->
-                                val packagedPrefix = "${candidate.file.name.removeSuffix(".jar")}-"
-                                val packagedSuffix = file.name.removePrefix(packagedPrefix).removeSuffix(".jar")
-                                file.name.startsWith(packagedPrefix) && packagedSuffix.matches(Regex("[0-9a-f]{1,32}"))
-                            }
-                        } else {
-                            emptyList()
-                        }
-                    val artifact = (artifacts.ifEmpty { transformedArtifactCandidates }).singleOrNull()
-                    val component = artifact?.id?.componentIdentifier
-                    val packagedPrefix = "${projectJar.nameWithoutExtension}-"
-                    val packagedSuffix = file.name.removePrefix(packagedPrefix).removeSuffix(".jar")
-                    val isProjectJar =
-                        file.name.startsWith(packagedPrefix) && packagedSuffix.matches(Regex("[0-9a-f]{1,32}"))
-                    val isBundledJdkJar =
-                        file.name == "jrt-fs.jar" && file.invariantSeparatorsPath.contains("/runtime/")
-                    val resolvedFile =
-                        artifact?.file
-                            ?: when {
-                                isProjectJar -> projectJar
-                                isBundledJdkJar -> bundledJdkJar
-                                else -> null
-                            }
-                    val coordinate =
-                        if (component is ModuleComponentIdentifier) {
-                            "${component.group}:${component.module}:${component.version}"
-                        } else if (artifact != null) {
-                            component?.displayName ?: "UNMATCHED"
-                        } else if (isProjectJar) {
-                            "project ':desktop'"
-                        } else if (isBundledJdkJar) {
-                            "bundled-jdk:$desktopJavaVersion:jrt-fs"
-                        } else {
-                            if (artifacts.size > 1 || transformedArtifactCandidates.size > 1) "AMBIGUOUS" else "UNMATCHED"
-                        }
-                    val sourceHash = resolvedFile?.takeIf(File::isFile)?.let { auditHash(it, "SHA-256") }.orEmpty()
-                    val packageHash = auditHash(file, "SHA-256")
-                    "${file.relativeTo(
-                        packageRoot,
-                    ).invariantSeparatorsPath},$coordinate,${resolvedFile?.name.orEmpty()},$sourceHash,$packageHash"
-                }.sorted()
-                .toList()
-        val unresolvedArtifacts = rows.filter { row -> ",UNMATCHED," in row || ",AMBIGUOUS," in row }
-        check(unresolvedArtifacts.isEmpty()) {
-            "Unable to map packaged JARs to unique resolved runtime artifacts:\n${unresolvedArtifacts.joinToString("\n")}"
-        }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                (
-                    listOf(
-                        "packagePath,coordinate,resolvedFile,resolvedArtifactSha256,packageSha256",
-                    ) + rows
-                ).joinToString("\n", postfix = "\n"),
-            )
-        }
-    }
-}
-
-// Compose encodes each MD5 byte without zero-padding when naming packaged JARs.
-private fun auditPackagingHash(file: File): String =
-    auditDigest(file, "MD5").joinToString(separator = "") { byte -> (byte.toInt() and 0xff).toString(16) }
-
-private fun auditHash(
-    file: File,
-    algorithm: String,
-): String = auditDigest(file, algorithm).joinToString(separator = "") { byte -> "%02x".format(byte.toInt() and 0xff) }
-
-private fun auditDigest(
-    file: File,
-    algorithm: String,
-): ByteArray {
-    val digest = MessageDigest.getInstance(algorithm)
-    DigestInputStream(file.inputStream(), digest).use { input ->
-        input.transferTo(OutputStream.nullOutputStream())
-    }
-    return digest.digest()
-}
+registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion)
 
 val stageReleaseJar =
     tasks.register<Copy>("stageReleaseJar") {
@@ -768,135 +626,19 @@ val stageReleaseJar =
         rename { "$APP_NAME-${project.version}.jar" }
     }
 
-val downloadAppImageTool =
-    tasks.register("downloadAppImageTool") {
-        group = "distribution"
-        description = "Downloads the official appimagetool used to create the portable Linux package."
-        outputs.file(appImageTool)
-        onlyIf {
-            System.getProperty("os.name", "").contains("linux", ignoreCase = true) &&
-                System.getProperty("os.arch", "").equals("amd64", ignoreCase = true)
-        }
-        doLast {
-            val target = appImageTool.get().asFile
-            downloadVerifiedFile(appImageToolDownloadUrl, target, appImageToolSha256)
-            check(target.setExecutable(true)) { "Could not make appimagetool executable: $target" }
-        }
-    }
-
-val buildAppImageRuntime =
-    tasks.register<Exec>("buildAppImageRuntime") {
-        group = "distribution"
-        description = "Builds the AppImage Type 2 runtime embedded in the portable Linux package from retained sources."
-        dependsOn(prepareAppImageRuntimeSourceMaterials)
-        val sourceArchive = appImageRuntimeSourceDirectory.get().file("type2-runtime-dd6cebed.tar.gz")
-        val buildScript = rootProject.layout.projectDirectory.file("scripts/verify-appimage-runtime-build.sh")
-        inputs.file(sourceArchive)
-        inputs.file(buildScript)
-        outputs.file(appImageRuntime)
-        onlyIf {
-            System.getProperty("os.name", "").contains("linux", ignoreCase = true) &&
-                System.getProperty("os.arch", "").equals("amd64", ignoreCase = true)
-        }
-        doFirst {
-            commandLine(
-                "bash",
-                buildScript.asFile,
-                sourceArchive.asFile,
-                appImageRuntime.get().asFile,
-            )
-        }
-    }
-
-val prepareAppImage =
-    tasks.register("prepareAppImage") {
-        group = "distribution"
-        description = "Prepares the portable $APP_NAME AppDir from the native application image."
-        dependsOn("createDistributable", generatedBranding)
-        dependsOn(prepareLinuxPackagingResources)
-        val desktopEntry = linuxJpackageResources.file("de.heckenmann.$APP_NAME.desktop")
-        val appRun = linuxJpackageResources.file("AppRun")
-        inputs.dir(linuxApplicationImage)
-        inputs.file(desktopEntry)
-        inputs.file(appRun)
-        inputs.file(generatedUiIcon)
-        outputs.dir(appImageDirectory)
-        onlyIf {
-            System.getProperty("os.name", "").contains("linux", ignoreCase = true) &&
-                System.getProperty("os.arch", "").equals("amd64", ignoreCase = true)
-        }
-        doLast {
-            val appDir = appImageDirectory.get().asFile
-            delete(appDir)
-            copy {
-                from(linuxApplicationImage)
-                into(appDir.resolve("usr/lib/danny"))
-            }
-            copy {
-                from(desktopEntry)
-                into(appDir)
-                filter { line -> line.replace("APPLICATION_VERSION", project.version.toString()) }
-            }
-            copy {
-                from(appRun)
-                from(generatedUiIcon)
-                into(appDir)
-                rename("danny.png", "de.heckenmann.$APP_NAME.png")
-            }
-            val appRunTarget = appDir.resolve("AppRun")
-            check(appRunTarget.setExecutable(true)) { "Could not make AppRun executable: $appRunTarget" }
-        }
-    }
-
-val packageAppImage =
-    tasks.register<Exec>("packageAppImage") {
-        group = "distribution"
-        description = "Packages $APP_NAME as a portable Linux AppImage."
-        dependsOn(downloadAppImageTool, buildAppImageRuntime, prepareAppImage)
-        inputs.dir(appImageDirectory)
-        inputs.file(appImageTool)
-        inputs.file(appImageRuntime)
-        outputs.file(appImageOutput)
-        onlyIf {
-            System.getProperty("os.name", "").contains("linux", ignoreCase = true) &&
-                System.getProperty("os.arch", "").equals("amd64", ignoreCase = true)
-        }
-        environment("APPIMAGE_EXTRACT_AND_RUN", "1")
-        environment("ARCH", "x86_64")
-        doFirst {
-            commandLine(
-                appImageTool.get().asFile,
-                "--runtime-file",
-                appImageRuntime.get().asFile,
-                appImageDirectory.get().asFile,
-                appImageOutput.get().asFile,
-            )
-        }
-    }
-
-tasks.register<Exec>("verifyAppImageRuntimeInPackage") {
-    group = "verification"
-    description = "Verifies the AppImage embeds the runtime built from retained source materials."
-    dependsOn(packageAppImage)
-    dependsOn(":release-tools:installDist")
-    val verificationScript = rootProject.layout.projectDirectory.file("scripts/release-tools.sh")
-    inputs.file(appImageRuntime)
-    inputs.file(appImageOutput)
-    inputs.file(verificationScript)
-    onlyIf {
-        System.getProperty("os.name", "").contains("linux", ignoreCase = true) &&
-            System.getProperty("os.arch", "").equals("amd64", ignoreCase = true)
-    }
-    doFirst {
-        commandLine(
-            "bash",
-            verificationScript.asFile,
-            "verify-appimage-runtime",
-            appImageRuntime.get().asFile,
-            appImageOutput.get().asFile,
-        )
-    }
-}
+extensions.getByType<DesktopAppImagePackaging>().register(
+    appName = APP_NAME,
+    nativeAppName = nativeAppName,
+    linuxApplicationImage = linuxApplicationImage,
+    linuxPackageOutput = linuxPackageOutput,
+    linuxJpackageResources = linuxJpackageResources,
+    prepareLinuxPackagingResources = prepareLinuxPackagingResources,
+    generatedBranding = generatedBranding,
+    generatedUiIcon = generatedUiIcon,
+    appImageRuntimeSourceDirectory = appImageRuntimeSourceDirectory,
+    prepareAppImageRuntimeSourceMaterials = prepareAppImageRuntimeSourceMaterials,
+    downloadVerifiedFile = ::downloadVerifiedFile,
+)
 
 private fun downloadVerifiedFile(
     url: String,
@@ -1012,127 +754,24 @@ runNativeApplication.configure {
 }
 
 val verifyNativeDistributionIcons =
-    tasks.register("verifyNativeDistributionIcons") {
-        group = "verification"
-        description = "Verifies that every native distribution has its required platform icon."
-        dependsOn(generatedBranding)
-        inputs.files(generatedMacOsIcon, generatedWindowsIcon, generatedUiIcon)
-        doLast {
-            verifyIconFile(generatedMacOsIcon.get().asFile, byteArrayOf(0x69, 0x63, 0x6e, 0x73))
-            verifyIconFile(generatedWindowsIcon.get().asFile, byteArrayOf(0, 0, 1, 0))
-            verifyIconFile(
-                generatedUiIcon.get().asFile,
-                byteArrayOf(137.toByte(), 80, 78, 71, 13, 10, 26, 10),
-            )
-        }
-    }
-
-private fun verifyIconFile(
-    icon: File,
-    signature: ByteArray,
-) {
-    check(icon.isFile && icon.length() >= signature.size) { "Native distribution icon is missing or incomplete: $icon" }
-    check(icon.inputStream().use { input -> input.readNBytes(signature.size).contentEquals(signature) }) {
-        "Native distribution icon has an unexpected file format: $icon"
-    }
-}
+    registerNativeDistributionIconVerification(generatedBranding, generatedMacOsIcon, generatedWindowsIcon, generatedUiIcon)
 
 val verifyNativeDistributionLauncher =
-    tasks.register("verifyNativeDistributionLauncher") {
-        group = "verification"
-        description = "Verifies the current platform distribution contains a native $APP_NAME launcher."
-        dependsOn("createDistributable")
-        doLast {
-            val distributionDirectory =
-                layout.buildDirectory
-                    .dir("compose/binaries/main/app")
-                    .get()
-                    .asFile
-            val appName = nativeAppName
-            val osName = System.getProperty("os.name", "")
-            val launcher =
-                when {
-                    osName.equals("Mac OS X", ignoreCase = true) ->
-                        distributionDirectory.resolve("$appName.app/Contents/MacOS/$appName")
-                    osName.startsWith("Windows", ignoreCase = true) -> distributionDirectory.resolve("$appName/$appName.exe")
-                    else -> distributionDirectory.resolve("$appName/bin/$appName")
-                }
-            check(launcher.isFile && launcher.canExecute()) { "Native distribution launcher is missing or not executable: $launcher" }
-            if (osName.equals("Mac OS X", ignoreCase = true)) {
-                val launcherConfig = distributionDirectory.resolve("$appName.app/Contents/app/$appName.cfg")
-                check(launcherConfig.isFile && "-Xdock:name=$APP_NAME" in launcherConfig.readText()) {
-                    "Native macOS launcher must use $APP_NAME as its Dock name."
-                }
-            }
-            val runtimeHome =
-                when {
-                    osName.equals("Mac OS X", ignoreCase = true) ->
-                        distributionDirectory.resolve("$appName.app/Contents/runtime/Contents/Home")
-                    osName.startsWith("Windows", ignoreCase = true) -> distributionDirectory.resolve("$appName/runtime")
-                    else -> distributionDirectory.resolve("$appName/lib/runtime")
-                }
-            val keytool = runtimeHome.resolve("bin/${if (osName.startsWith("Windows", ignoreCase = true)) "keytool.exe" else "keytool"}")
-            check(keytool.isFile && keytool.canExecute()) { "Native distribution keytool is missing or not executable: $keytool" }
-            val runtimeVersion =
-                runtimeHome
-                    .resolve("release")
-                    .readLines()
-                    .first { it.startsWith("JAVA_VERSION=") }
-                    .substringAfter('=')
-                    .trim('"')
-            check(JavaVersion.toVersion(runtimeVersion).majorVersion == desktopJavaVersion.toString()) {
-                "Native distribution runtime $runtimeVersion does not match project toolchain $desktopJavaVersion."
-            }
-            val resources =
-                when {
-                    osName.equals("Mac OS X", ignoreCase = true) -> distributionDirectory.resolve("$appName.app/Contents/app/resources")
-                    osName.startsWith("Windows", ignoreCase = true) -> distributionDirectory.resolve("$appName/app/resources")
-                    else -> distributionDirectory.resolve("$appName/lib/app/resources")
-                }
-            val expectedModules =
-                project
-                    .file("packaging/runtime-modules.txt")
-                    .readLines()
-                    .filter(String::isNotBlank)
-                    .toSet()
-            val provenance =
-                verifyPackagedRuntimeLegalMaterials(
-                    resources,
-                    runtimeHome,
-                    desktopJavaHome,
-                    rootProject.file("LICENSE"),
-                    expectedModules,
-                )
-            verifyNativeProjectLegalMaterials(resources, rootProject.projectDir)
-            layout.buildDirectory.file("reports/dependency-license/runtime-provenance.properties").get().asFile.apply {
-                parentFile.mkdirs()
-                writeText(provenance.entries.joinToString("\n", postfix = "\n") { (key, value) -> "$key=$value" })
-            }
-        }
-    }
+    registerNativeLauncherVerification(
+        displayName = APP_NAME,
+        nativeAppName = nativeAppName,
+        desktopJavaVersion = desktopJavaVersion,
+        desktopJavaHome = desktopJavaHome,
+        verifyPackagedRuntimeLegalMaterials = ::verifyPackagedRuntimeLegalMaterials,
+        verifyNativeProjectLegalMaterials = ::verifyNativeProjectLegalMaterials,
+    )
 
 tasks.matching { it.name in setOf("packageDmg", "packageMsi", "packageLinuxDeb", "packageLinuxRpm", "packageAppImage") }.configureEach {
     dependsOn(verifyNativeDistributionLauncher)
 }
 
 val verifyLinuxDesktopEntry =
-    tasks.register("verifyLinuxDesktopEntry") {
-        group = "verification"
-        description = "Verifies the $APP_NAME desktop label and compatible Linux launcher identity."
-        dependsOn(prepareLinuxPackagingResources)
-        val desktopEntry = linuxJpackageResources.file("$nativeAppName.desktop")
-        inputs.file(desktopEntry)
-        doLast {
-            val entry = desktopEntry.asFile.readText()
-            check("Name=$APP_NAME" in entry.lineSequence()) { "Linux desktop entry must display $APP_NAME." }
-            check("Exec=APPLICATION_LAUNCHER" in entry) { "Linux desktop entry must use jpackage's native launcher." }
-            check("Icon=APPLICATION_ICON" in entry) { "Linux desktop entry must use jpackage's application icon." }
-            check("StartupNotify=true" in entry) { "Linux desktop entry must enable startup notification." }
-            check("StartupWMClass=de-heckenmann-danny-desktop-DesktopMain" in entry) {
-                "Linux desktop entry must match the X11 class created by DesktopMain."
-            }
-        }
-    }
+    registerLinuxDesktopEntryVerification(APP_NAME, nativeAppName, linuxJpackageResources, prepareLinuxPackagingResources)
 
 springBoot {
     mainClass.set("de.heckenmann.danny.desktop.DesktopMain")
