@@ -68,15 +68,12 @@ internal class ArchitectureImport(
 private fun sourceBoundaryPattern(policy: String): Regex? =
     when (policy) {
         "" -> null
-        "ui-backend" -> uiBackendReference
         "reactor" -> reactorReference
         "autonomous-reactor" -> autonomousReactorReference
         "desktop-api" -> desktopApiReference
         else -> error("Unknown architecture source boundary '$policy'.")
     }
 
-private val uiBackendReference =
-    Regex("""org\.springframework|de\.heckenmann\.danny\.(agent|config|error|knowledge|server|todo|workspace)""")
 private val reactorReference = Regex("""\breactor\.""")
 private val autonomousReactorReference = Regex("""kotlinx\.coroutines|\bsuspend\s+fun\b|\.block(?:Required)?\s*\(|\brunBlocking\b""")
 private val desktopApiReference =
