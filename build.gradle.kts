@@ -19,6 +19,7 @@ plugins {
     id("danny.test-conventions") apply false
     alias(libs.plugins.license.report)
     id("danny.detekt-conventions")
+    id("danny.architecture")
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.kotlin.spring) apply false
@@ -282,7 +283,6 @@ val desktopApiImports =
         listOf(":application", ":ui", ":provider-standard", ":providers", ":provider-openai-codex", ":tool-standard", ":tools"),
         listOf("main", "test"),
     )
-val uiBackendImports = registerImportPolicy("UiBackend", "ui-backend-imports", listOf(":ui"))
 val reactorBoundaryImports = registerImportPolicy("ReactorBoundary", "reactor-imports", listOf(":ui", ":protocol"))
 val desktopSpringImports =
     registerImportPolicy(
@@ -296,7 +296,7 @@ val architectureCheck =
     tasks.register("architectureCheck") {
         group = "verification"
         description = "Checks module dependencies and UI-facing implementation boundaries."
-        dependsOn("verifyModuleDependencies", "verifyReactorBoundaries", ":application:desktopApiUsageCheck")
+        dependsOn("verifyCompiledArchitecture", "verifyReactorBoundaries", ":application:desktopApiUsageCheck")
         dependsOn(desktopApiImports, desktopSpringImports)
     }
 
@@ -478,74 +478,8 @@ tasks.register("copyAllDependencies") {
     dependsOn(":application:copyAllDependencies")
 }
 
-tasks.register("verifyModuleDependencies") {
-    group = "verification"
-    description = "Verifies the directed dependency graph between Danny modules."
-    dependsOn(uiBackendImports, desktopGrpcSources)
-    doLast {
-        val moduleDependencies =
-            setOf(
-                ":application",
-                ":ui",
-                ":protocol",
-                ":desktop",
-                ":agent-core",
-                ":model-core",
-                ":provider-core",
-                ":provider-standard",
-                ":provider-openai-codex",
-                ":provider-codex-direct",
-                ":providers",
-                ":tool-standard",
-                ":tool-javascript",
-                ":tools",
-                ":task-core",
-                ":release-tools",
-                ":quality-rules",
-            ).associateWith { modulePath ->
-                project(modulePath)
-                    .configurations
-                    .filter { configuration -> !configuration.name.contains("test", ignoreCase = true) }
-                    .flatMap { configuration ->
-                        configuration.dependencies
-                            .withType(org.gradle.api.artifacts.ProjectDependency::class.java)
-                            // The checker plug-in runs in Detekt, not on the Kotlin compilation or runtime classpaths.
-                            .filterNot { configuration.name == "detektPlugins" && it.path == ":quality-rules" }
-                            .map { it.path }
-                    }.toSet()
-            }
-        val expectedDependencies =
-            mapOf(
-                ":application" to setOf(":providers", ":tools", ":protocol"),
-                ":ui" to setOf(":protocol"),
-                ":protocol" to setOf(":task-core", ":model-core"),
-                ":model-core" to emptySet(),
-                ":task-core" to emptySet(),
-                ":release-tools" to emptySet(),
-                ":quality-rules" to emptySet(),
-                ":desktop" to setOf(":ui", ":application", ":protocol"),
-                ":agent-core" to emptySet(),
-                ":provider-core" to setOf(":agent-core", ":model-core"),
-                ":provider-standard" to setOf(":agent-core", ":provider-core"),
-                ":provider-openai-codex" to setOf(":agent-core", ":provider-core"),
-                ":provider-codex-direct" to setOf(":provider-core", ":provider-standard"),
-                ":providers" to setOf(":provider-standard", ":provider-openai-codex", ":provider-codex-direct"),
-                ":tool-standard" to setOf(":task-core", ":model-core"),
-                ":tool-javascript" to setOf(":agent-core", ":tool-standard"),
-                ":tools" to setOf(":tool-standard", ":tool-javascript"),
-            )
-        val violations =
-            expectedDependencies.flatMap { (modulePath, expected) ->
-                val actual = moduleDependencies.getValue(modulePath)
-                buildList {
-                    if (!actual.containsAll(expected)) add("$modulePath missing ${expected - actual}")
-                    if (!expected.containsAll(actual)) add("$modulePath has forbidden dependencies ${actual - expected}")
-                }
-            }
-        check(violations.isEmpty()) {
-            "Module dependency graph violation:\n${violations.joinToString("\n")}"
-        }
-    }
+tasks.named("verifyModuleDependencies") {
+    dependsOn(desktopGrpcSources)
 }
 
 tasks.register("verifyAutonomousReactorContracts") {
