@@ -1,0 +1,134 @@
+name: Composer CI timing
+
+on:
+  push:
+    branches:
+      - codex/verify-636-composer-timing
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: "27.0.1.0.3+1"
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+  NO_AT_BRIDGE: "1"
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out test inputs
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          lfs: true
+          persist-credentials: false
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+      - name: Read Gradle wrapper version
+        id: wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.wrapper.outputs.version }}
+          cache-read-only: true
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version "${{ steps.wrapper.outputs.version }}"
+      - name: Validate generated Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6.5.0
+      - name: Measure full Gradle gate on one runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          d=modules/ui/src/test/kotlin/de/heckenmann/danny/ui/conversation/input
+          output="$RUNNER_TEMP/ci636"
+          mkdir -p "$output"
+          command=(env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4 --console=plain --info --profile)
+          tasks=(ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest)
+          for phase in before-1 after-1 after-2 before-2; do
+            case "$phase" in
+              before-*)
+                git restore --source=HEAD~2 --worktree -- "$d"
+                ;;
+              after-*)
+                git restore --source=HEAD --worktree -- "$d"
+                ;;
+            esac
+
+            for cache in cold-ui warm; do
+              log="$output/$phase-$cache.log"
+              extra=()
+              if [[ "$cache" == cold-ui ]]; then
+                extra=(:ui:test --rerun)
+              fi
+              (
+                while true; do
+                  ps -eo rss,args | awk '/[G]radleWorkerMain/ { total+=$1; if ($1>max) max=$1 } END {print total+0,max+0}'
+                  sleep 1
+                done
+              ) > "$log.memory" &
+              sampler=$!
+              SECONDS=0
+              result=0
+              "${command[@]}" "${extra[@]}" "${tasks[@]}" > "$log" 2>&1 || result=$?
+              elapsed=$SECONDS
+              kill "$sampler" 2>/dev/null || true
+              wait "$sampler" 2>/dev/null || true
+              printf '%s %s: %ss (exit %s)\n' "$phase" "$cache" "$elapsed" "$result" | tee -a "$output/summary.txt"
+              awk '{if($1>total)total=$1; if($2>max)max=$2} END {printf "Peak sampled Gradle test-worker RSS: total %d KiB; individual %d KiB\n",total,max}' "$log.memory" | tee -a "$output/summary.txt"
+              test "$result" -eq 0 || { tail -100 "$log"; exit "$result"; }
+              python3 - "$log" <<'PY' | tee -a "$output/summary.txt"
+          from pathlib import Path
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+
+          profiles = sorted(Path("build/reports/profile").glob("profile-*.html"))
+          if profiles:
+              profile = profiles[-1].read_text()
+              rows = re.findall(r"<td>(:ui:test|:release-tools:test|:release-tools:releaseIntegrationTest)</td>\s*<td[^>]*>([^<]+)", profile)
+              for task, elapsed in rows:
+                  print(f"{task} execution: {elapsed}")
+
+          active = False
+          workers = 0
+          for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
+              if line.startswith("Tasks to be executed:"):
+                  continue
+              if line.startswith("> Task :ui:test ") or line == "> Task :ui:test":
+                  active = True
+                  print(line)
+              if line.startswith("Starting process 'Gradle Test Executor"):
+                  workers += 1
+              if re.match(r"Finished generating test XML results .*", line):
+                  print(line)
+          print(f"Test workers launched across the invocation: {workers}")
+          if not active:
+              raise SystemExit("Missing UI test task in Gradle log")
+          for path in sorted(Path("modules/ui/build/test-results/test").glob("TEST-*.xml")):
+              suite = ET.parse(path).getroot()
+              if suite.attrib["name"].split(".")[-1] in {"ConversationEscapeTest", "ConversationInputPlacementTest", "ComposerEscapeKeyTest"} and ".ui." in suite.attrib["name"]:
+                  for case in suite.findall("testcase"):
+                      print(f"{suite.attrib['name'].split('.')[-1]}: {case.attrib['name']} = {case.attrib['time']}s")
+          PY
+            done
+          done
+      - name: Upload timing evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: composer-ci-timing
+          path: |
+            ${{ runner.temp }}/ci636
+            build/reports/profile
+          if-no-files-found: warn
