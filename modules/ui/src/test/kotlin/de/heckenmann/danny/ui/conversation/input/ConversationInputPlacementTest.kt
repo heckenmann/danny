@@ -119,6 +119,10 @@ class ConversationInputPlacementTest {
                     }
                     return emptyList()
                 }
+
+                override fun updatePreferences(preferences: ConversationPreferences) {
+                    assertEquals(ConversationInputPlacement.FIXED, preferences.inputPlacement)
+                }
             }
         val fixture = ComposerPanelTestPorts()
         val inFlight = InFlightStateHolder()
