@@ -1,0 +1,11 @@
+config:
+  validation: true
+  warningsAsErrors: true
+
+danny-source-policy:
+  active: true
+  ForbiddenSuppress:
+    active: true
+    severity: error
+    policy: effective-lines
+    maximumEffectiveLines: 300

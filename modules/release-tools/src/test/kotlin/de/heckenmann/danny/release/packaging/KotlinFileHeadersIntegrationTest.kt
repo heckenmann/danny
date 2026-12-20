@@ -13,9 +13,8 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertContains
-import kotlin.test.assertFalse
 
-/** Runs the production header gate on an independent directory, without Git change metadata. */
+/** Verifies the production Detekt header-input selection on an independent directory without Git metadata. */
 @Tag("release-integration")
 class KotlinFileHeadersIntegrationTest {
     @TempDir
@@ -29,22 +28,20 @@ class KotlinFileHeadersIntegrationTest {
         write(
             "build.gradle.kts",
             """
-            import de.heckenmann.danny.gradle.VerifyKotlinFileHeaders
-            import de.heckenmann.danny.gradle.effectiveKotlinLoc
+            import de.heckenmann.danny.gradle.handwrittenKotlinFiles
             buildscript { dependencies { classpath(files("$logic")) } }
             plugins { base }
-            val verifyHeaders = tasks.register<VerifyKotlinFileHeaders>("verifyKotlinFileHeaders") {
-                repositoryRoot.set(layout.projectDirectory)
-            }
-            val verifyLoc = tasks.register("verifyEffectiveLoc") {
+            val verifyHeaders = tasks.register("verifyHeaderInputs") {
                 doLast {
-                    val header = listOf("/*", " * License metadata", " */", "")
-                    val code = List(300) { "val example = 1" }
-                    check(effectiveKotlinLoc(header + code) == 300)
-                    check(effectiveKotlinLoc(header + code + "/* open" + " */ val extra = 1") == 301)
+                    val root = layout.projectDirectory
+                    val actual = root.handwrittenKotlinFiles().files
+                        .map { it.relativeTo(root.asFile).invariantSeparatorsPath }.toSet()
+                    val expected = setOf("app/src/TopLevel.kt", "gradle/branding/Annotated.kt", "legacy/src/build/Missing.kt")
+                    check(actual == expected) { "Unexpected header inputs: " + actual }
+                    println("Header input selection verified")
                 }
             }
-            tasks.named("check") { dependsOn(verifyHeaders, verifyLoc) }
+            tasks.named("check") { dependsOn(verifyHeaders) }
             """.trimIndent(),
         )
         write("app/src/TopLevel.kt", "$header\npackage fixture\nfun answer() = 42\n")
@@ -55,23 +52,8 @@ class KotlinFileHeadersIntegrationTest {
         write("docs/third-party/Vendored.kt", "/* Original vendor notice */\n")
         write("module/vendor/Foreign.kt", "/* Original vendor notice */\n")
         write("module/src/Script.kts", "println(\"not a .kt source\")\n")
-        runner().build()
-
         write("legacy/src/build/Missing.kt", "package fixture\n")
-        write("module/src/MissingField.kt", header.lineSequence().filterNot { "Identifier" in it }.joinToString("\n"))
-        write("module/src/OldUrl.kt", header.replace("/danny", "/visual-agent"))
-        write("module/src/Misplaced.kt", "package fixture\n$header\n")
-        write("module/src/Duplicate.kt", "$header\n$header\npackage fixture\n")
-
-        val output = runner().buildAndFail().output
-        assertContains(output, "legacy/src/build/Missing.kt: line 1")
-        assertContains(output, "module/src/MissingField.kt: line 3")
-        assertContains(output, "module/src/OldUrl.kt: line 4")
-        assertContains(output, "module/src/Misplaced.kt: line 1")
-        assertContains(output, "module/src/Duplicate.kt: duplicate SPDX header")
-        listOf("Generated.kt", "AlsoGenerated.kt", "GeneratedAccessor.kt", "Vendored.kt", "Foreign.kt", "Script.kts").forEach {
-            assertFalse(output.contains(it))
-        }
+        assertContains(runner().build().output, "Header input selection verified")
     }
 
     private fun runner(): GradleRunner =

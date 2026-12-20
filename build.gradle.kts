@@ -3,7 +3,7 @@ import com.github.jk1.license.render.ExtendedJsonReportRenderer
 import com.github.jk1.license.render.InventoryHtmlReportRenderer
 import com.github.jk1.license.render.ReportRenderer
 import de.heckenmann.danny.gradle.GenerateBranding
-import de.heckenmann.danny.gradle.VerifyKotlinFileHeaders
+import de.heckenmann.danny.gradle.handwrittenKotlinFiles
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -341,22 +341,21 @@ fun registerImportPolicy(
     reports.checkstyle.required.set(true)
 }
 
-val architectureImportChecks =
-    listOf(
-        registerImportPolicy(
-            "DesktopApi",
-            "desktop-api-imports",
-            listOf(":application", ":ui", ":providers", ":provider-openai-codex", ":tools"),
-            listOf("main", "test"),
-        ),
-        registerImportPolicy("UiBackend", "ui-backend-imports", listOf(":ui")),
-        registerImportPolicy("ReactorBoundary", "reactor-imports", listOf(":ui", ":protocol")),
-        registerImportPolicy(
-            "DesktopSpring",
-            "desktop-spring-imports",
-            listOf(":desktop"),
-            excludeFile = "DesktopRuntimeBootstrap.kt",
-        ),
+val desktopApiImports =
+    registerImportPolicy(
+        "DesktopApi",
+        "desktop-api-imports",
+        listOf(":application", ":ui", ":providers", ":provider-openai-codex", ":tools"),
+        listOf("main", "test"),
+    )
+val uiBackendImports = registerImportPolicy("UiBackend", "ui-backend-imports", listOf(":ui"))
+val reactorBoundaryImports = registerImportPolicy("ReactorBoundary", "reactor-imports", listOf(":ui", ":protocol"))
+val desktopSpringImports =
+    registerImportPolicy(
+        "DesktopSpring",
+        "desktop-spring-imports",
+        listOf(":desktop"),
+        excludeFile = "DesktopRuntimeBootstrap.kt",
     )
 
 val architectureCheck =
@@ -364,14 +363,48 @@ val architectureCheck =
         group = "verification"
         description = "Checks module dependencies and UI-facing implementation boundaries."
         dependsOn("verifyModuleDependencies", "verifyReactorBoundaries", ":application:desktopApiUsageCheck")
-        dependsOn(architectureImportChecks)
+        dependsOn(desktopApiImports, desktopSpringImports)
+    }
+
+fun registerSourcePolicy(
+    name: String,
+    policyFile: String,
+    sources: () -> Any,
+) = tasks.register<Detekt>(name) {
+    group = "verification"
+    description = "Checks the $policyFile Kotlin source policy."
+    setSource(sources())
+    config.setFrom(layout.projectDirectory.file("config/detekt/$policyFile.yml"))
+    basePath.set(layout.projectDirectory.asFile.absolutePath)
+    reports.checkstyle.required.set(true)
+}
+
+val kotlinHeaderPolicy =
+    registerSourcePolicy("detektKotlinFileHeaders", "kotlin-file-headers") {
+        layout.projectDirectory.handwrittenKotlinFiles()
     }
 
 val verifyKotlinFileHeaders =
-    tasks.register<VerifyKotlinFileHeaders>("verifyKotlinFileHeaders") {
+    tasks.register("verifyKotlinFileHeaders") {
         group = "verification"
         description = "Checks SPDX headers in all handwritten Kotlin sources."
-        repositoryRoot.set(layout.projectDirectory)
+        dependsOn(kotlinHeaderPolicy)
+    }
+
+val effectiveKotlinLengthPolicy =
+    registerSourcePolicy("detektEffectiveKotlinFileLength", "effective-kotlin-lines") {
+        val mainProjects = listOf(":application", ":ui", ":providers", ":provider-openai-codex", ":tools", ":task-core", ":release-tools")
+        val testProjects = mainProjects - ":task-core"
+        mainProjects.map { project(it).fileTree("src/main/kotlin") { include("**/*.kt") } } +
+            testProjects.map { project(it).fileTree("src/test/kotlin") { include("**/*.kt") } }
+    }
+
+val autonomousReactorSourcePolicy =
+    registerSourcePolicy("detektAutonomousReactorSources", "autonomous-reactor-sources") {
+        val base = file("application/src/main/kotlin/de/heckenmann/danny")
+        listOf(fileTree(base.resolve("orchestration")) { include("**/*.kt") }) +
+            listOf("SubAgent.kt", "TodoToolCompletion.kt", "SubAgentJobScheduler.kt", "SubAgentExecutionControl.kt")
+                .map { base.resolve("agent/$it") }
     }
 
 val sourceQualityCheck =
@@ -460,6 +493,9 @@ subprojects {
         extensions.configure<DetektExtension> {
             toolVersion = rootProject.libs.versions.detekt.get()
             config.setFrom(unusedCodeDetektConfig)
+            if (project.path == ":application") {
+                config.from(rootProject.layout.projectDirectory.file("config/detekt/autonomous-reactor-calls.yml"))
+            }
             basePath.set(rootProject.layout.projectDirectory.asFile)
         }
         // The root Detekt task already handles syntax-only checks.
@@ -649,6 +685,7 @@ tasks.register("copyAllDependencies") {
 tasks.register("verifyModuleDependencies") {
     group = "verification"
     description = "Verifies the directed dependency graph between Danny modules."
+    dependsOn(uiBackendImports)
     doLast {
         val moduleDependencies =
             setOf(
@@ -709,17 +746,6 @@ tasks.register("verifyModuleDependencies") {
                     if (!expected.containsAll(actual)) add("$modulePath has forbidden dependencies ${actual - expected}")
                 }
             }
-        val forbiddenUiImports =
-            Regex("(?:org\\.springframework|de\\.heckenmann\\.danny\\.(agent|config|error|knowledge|server|todo|workspace))")
-        val uiSourceViolations =
-            fileTree(project(":ui").projectDir.resolve("src/main"))
-                .matching { include("**/*.kt") }
-                .files
-                .flatMap { source ->
-                    source.readLines().mapIndexedNotNull { index, line ->
-                        if (forbiddenUiImports.containsMatchIn(line)) "$source:${index + 1}: $line" else null
-                    }
-                }
         val desktopSourceViolations =
             fileTree(project(":desktop").projectDir.resolve("src/main"))
                 .matching { include("**/*.kt") }
@@ -735,15 +761,11 @@ tasks.register("verifyModuleDependencies") {
                         }
                     }
                 }
-        check(violations.isEmpty() && uiSourceViolations.isEmpty() && desktopSourceViolations.isEmpty()) {
+        check(violations.isEmpty() && desktopSourceViolations.isEmpty()) {
             buildString {
                 if (violations.isNotEmpty()) {
                     appendLine("Module dependency graph violation:")
                     appendLine(violations.joinToString("\n"))
-                }
-                if (uiSourceViolations.isNotEmpty()) {
-                    appendLine("UI source must use protocol-owned types only:")
-                    appendLine(uiSourceViolations.joinToString("\n"))
                 }
                 if (desktopSourceViolations.isNotEmpty()) {
                     appendLine("Desktop transport boundary violation:")
@@ -757,27 +779,11 @@ tasks.register("verifyModuleDependencies") {
 tasks.register("verifyAutonomousReactorContracts") {
     group = "verification"
     description = "Keeps autonomous server execution Reactor-native."
-    doLast {
-        val base = file("application/src/main/kotlin/de/heckenmann/danny")
-        val sources =
-            fileTree(base.resolve("orchestration")).matching { include("**/*.kt") }.files +
-                listOf("SubAgent.kt", "TodoToolCompletion.kt", "SubAgentJobScheduler.kt", "SubAgentExecutionControl.kt")
-                    .map { base.resolve("agent/$it") }
-        val forbidden = Regex("kotlinx\\.coroutines|\\bsuspend\\s+fun\\b|\\.block(?:Required)?\\s*\\(|\\brunBlocking\\b")
-        val violations =
-            sources.flatMap { source ->
-                source.readLines().mapIndexedNotNull { index, line ->
-                    if (forbidden.containsMatchIn(line)) "$source:${index + 1}: $line" else null
-                }
-            }
-        check(violations.isEmpty()) {
-            "Autonomous server execution must retain Reactor contracts:\n" + violations.joinToString("\n")
-        }
-    }
+    dependsOn(autonomousReactorSourcePolicy, ":application:detektMain")
 }
 
 tasks.register("verifyReactorBoundaries") {
-    dependsOn("verifyAutonomousReactorContracts")
+    dependsOn("verifyAutonomousReactorContracts", reactorBoundaryImports)
     group = "verification"
     description = "Prevents Project Reactor from leaking into UI-facing modules."
     dependsOn(
@@ -811,27 +817,6 @@ tasks.register("verifyReactorBoundaries") {
             }
         },
     )
-    doLast {
-        val sourceViolations =
-            clientModules.flatMap { modulePath ->
-                fileTree(project(modulePath).projectDir.resolve("src/main"))
-                    .matching { include("**/*.kt") }
-                    .files
-                    .flatMap { source ->
-                        source.readLines().mapIndexedNotNull { index, line ->
-                            if (Regex("\\breactor\\.").containsMatchIn(line)) "$source:${index + 1}: $line" else null
-                        }
-                    }
-            }
-        check(sourceViolations.isEmpty()) {
-            buildString {
-                if (sourceViolations.isNotEmpty()) {
-                    appendLine("UI-facing source must not import Project Reactor:")
-                    appendLine(sourceViolations.joinToString("\n"))
-                }
-            }
-        }
-    }
 }
 
 tasks.register("verifyCentralizedVersions") {

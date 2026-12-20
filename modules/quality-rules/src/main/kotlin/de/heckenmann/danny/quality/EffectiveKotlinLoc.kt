@@ -4,10 +4,10 @@
  * Repository: https://github.com/heckenmann/danny
  */
 
-package de.heckenmann.danny.gradle
+package de.heckenmann.danny.quality
 
 /** Counts source lines for the per-file limit, excluding blank and comment-only lines. */
-fun effectiveKotlinLoc(lines: List<String>): Int {
+internal fun effectiveKotlinLoc(lines: List<String>): Int {
     var inBlockComment = false
     var count = 0
     lines.forEach { line ->

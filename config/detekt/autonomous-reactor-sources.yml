@@ -1,0 +1,12 @@
+config:
+  validation: true
+  warningsAsErrors: true
+
+danny-architecture:
+  active: true
+  ForbiddenSuppress:
+    active: true
+    severity: error
+    sourceBoundary: autonomous-reactor
+    forbiddenImports:
+      - 'kotlinx.coroutines.*'
