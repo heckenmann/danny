@@ -146,7 +146,6 @@ class SmokeWorkflowContractTest {
         listOf(
             "languageVersion.set(JavaLanguageVersion.of(desktopJavaVersion))",
             "jvmToolchain(desktopJavaVersion)",
-            "majorVersion == desktopJavaVersion.toString()",
         ).forEach {
             assertTrue(desktop.contains(it))
         }
@@ -155,6 +154,10 @@ class SmokeWorkflowContractTest {
                 "val desktopJavaVersion\\s*=\\s*libs\\s*\\.versions\\s*\\.java\\s*\\.toolchain\\s*\\.get\\(\\)\\s*\\.toInt\\(\\)",
             ).containsMatchIn(desktop),
         )
+        assertTrue(desktop.contains("desktopJavaVersion = desktopJavaVersion"))
+        val nativeVerification =
+            read("build-logic/src/main/kotlin/de/heckenmann/danny/gradle/DesktopNativeVerification.kt")
+        assertTrue(nativeVerification.contains("majorVersion == desktopJavaVersion.toString()"))
         assertFalse(desktop.contains("installerVersions"))
         val builds =
             listOf(repository.resolve("application/build.gradle.kts")) +
