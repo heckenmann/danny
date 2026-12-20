@@ -19,6 +19,7 @@ internal class ServerTerminalDirectory(
     val workingDirectory: Path,
     val mode: DirectoryAccessMode,
     captureIdentity: Boolean = true,
+    val isManagedWorkspace: Boolean = false,
 ) {
     val identity: String? =
         if (captureIdentity) {
@@ -65,6 +66,12 @@ internal class ServerTerminalDirectories(
         require(
             directory.startsWith(root) && Files.isDirectory(directory),
         ) { "Working directory is outside the authorized root or unavailable" }
-        return ServerTerminalDirectory(root, directory, grant?.mode ?: DirectoryAccessMode.READ_WRITE, captureIdentity)
+        return ServerTerminalDirectory(
+            root,
+            directory,
+            grant?.mode ?: DirectoryAccessMode.READ_WRITE,
+            captureIdentity,
+            isManagedWorkspace = grant == null,
+        )
     }
 }

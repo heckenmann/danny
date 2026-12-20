@@ -6,9 +6,13 @@
 
 package de.heckenmann.danny.workspace
 
+import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -90,7 +94,81 @@ internal object WorkspaceFilePaths {
         val root = workspaceRoot.toAbsolutePath().normalize()
         val resolved = root.resolve(normalizeRelativePath(relativePath)).normalize()
         require(resolved.startsWith(root)) { "Path escapes workspace root" }
+        requireUnmanagedSkillPath(resolved, root)
         return resolved
+    }
+
+    /** Walks ordinary workspace entries without descending into private skill revisions or following links. */
+    fun visitUnmanagedEntries(
+        root: Path,
+        directory: (Path) -> Unit = {},
+        file: (Path) -> Unit = {},
+    ) {
+        Files.walkFileTree(
+            root,
+            object : SimpleFileVisitor<Path>() {
+                override fun preVisitDirectory(
+                    dir: Path,
+                    attrs: BasicFileAttributes,
+                ): FileVisitResult {
+                    if (isSkillRevisionPath(root.relativize(dir))) return FileVisitResult.SKIP_SUBTREE
+                    if (dir != root) directory(dir)
+                    return FileVisitResult.CONTINUE
+                }
+
+                override fun visitFile(
+                    path: Path,
+                    attrs: BasicFileAttributes,
+                ): FileVisitResult {
+                    if (attrs.isRegularFile && !isSkillRevisionPath(root.relativize(path))) file(path)
+                    return FileVisitResult.CONTINUE
+                }
+            },
+        )
+    }
+
+    private fun isSkillRevisionPath(relative: Path): Boolean =
+        relative.nameCount >= 2 &&
+            matchesSegment(relative, 0, WorkspaceSkillPaths.SKILLS) &&
+            matchesSegment(relative, 1, WorkspaceSkillPaths.REVISIONS)
+
+    private fun matchesSegment(
+        path: Path,
+        index: Int,
+        name: String,
+    ): Boolean =
+        path
+            .getName(index)
+            .toString()
+            .trimEnd(' ', '.')
+            .equals(name, ignoreCase = true)
+
+    /** Protects skill revisions from generic workspace paths, including aliases to existing parents. */
+    fun requireUnmanagedSkillPath(
+        target: Path,
+        root: Path,
+        allowSkillParent: Boolean = true,
+    ) {
+        fun rejectReserved(relative: Path) {
+            val isSkillParent = relative.nameCount == 1 && matchesSegment(relative, 0, WorkspaceSkillPaths.SKILLS)
+            require(!isSkillRevisionPath(relative) && (allowSkillParent || !isSkillParent)) {
+                "Managed skill revisions must be accessed through the Skills catalog."
+            }
+        }
+        rejectReserved(root.relativize(target))
+        if (!Files.isDirectory(root)) return
+        val canonicalRoot = root.toRealPath()
+        val existing = generateSequence(target) { it.parent }.first { Files.exists(it, NOFOLLOW_LINKS) }
+        val canonicalExisting =
+            try {
+                existing.toRealPath()
+            } catch (_: NoSuchFileException) {
+                // A dangling alias is handled by the actual open or create operation.
+                return
+            }
+        if (canonicalExisting.startsWith(canonicalRoot)) {
+            rejectReserved(canonicalRoot.relativize(canonicalExisting.resolve(existing.relativize(target))))
+        }
     }
 
     /** Returns a path relative to the managed workspace root. */

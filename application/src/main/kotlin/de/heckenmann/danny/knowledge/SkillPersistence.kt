@@ -28,6 +28,8 @@ data class SkillRecord(
     val readCount: Long,
     /** Time of the most recent model read, or null when never read. */
     val lastReadAt: Instant?,
+    /** True when this skill is backed by an imported, read-only bundle. */
+    val imported: Boolean = false,
 )
 
 /** Bounded indexed result for a skill search. */
@@ -46,6 +48,8 @@ data class SkillSearchRecord(
     val readCount: Long,
     /** Most recent model-read time, or null when never read. */
     val lastReadAt: Instant?,
+    /** True when this skill is backed by an imported, read-only bundle. */
+    val imported: Boolean = false,
 )
 
 /** Outcome of creating a skill. */

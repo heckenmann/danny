@@ -14,16 +14,9 @@ import kotlin.streams.asSequence
 
 /** Lists workspace-relative directories independently from file metadata operations. */
 internal fun listWorkspaceDirectories(root: Path): List<String> =
-    Files
-        .walk(root)
-        .use { paths ->
-            paths
-                .asSequence()
-                .filter { it != root && Files.isDirectory(it) }
-                .map { WorkspaceFilePaths.relativePath(it, root) }
-                .sorted()
-                .toList()
-        }
+    buildList {
+        WorkspaceFilePaths.visitUnmanagedEntries(root, directory = { add(WorkspaceFilePaths.relativePath(it, root)) })
+    }.sorted()
 
 /** Result of deleting one managed workspace directory. */
 data class WorkspaceDirectoryDeletion(
@@ -48,7 +41,7 @@ internal fun deleteWorkspaceDirectory(
     val relativePath = WorkspaceFilePaths.normalizeRelativePath(requestedPath).trim('/')
     require(relativePath.isNotBlank()) { "The workspace root cannot be deleted" }
     val directory = WorkspaceFilePaths.resolveWorkspacePath(relativePath, root)
-    require(directory.startsWith(root.toAbsolutePath().normalize())) { "Workspace directory escapes the workspace" }
+    WorkspaceFilePaths.requireUnmanagedSkillPath(directory, root.toAbsolutePath().normalize(), allowSkillParent = false)
     require(Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
         "Workspace directory does not exist: $relativePath"
     }

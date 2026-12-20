@@ -54,6 +54,8 @@ data class SkillSearchResult(
     val readCount: Long,
     /** Timestamp of the most recent recorded read, if any. */
     val lastReadAt: String?,
+    /** Imported bundle instructions cannot be edited or deleted as a native note. */
+    val imported: Boolean = false,
 )
 
 /** Complete Markdown document shown in the skill detail view. */

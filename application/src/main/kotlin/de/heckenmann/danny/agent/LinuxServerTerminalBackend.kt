@@ -11,6 +11,7 @@ import de.heckenmann.danny.agent.tools.TerminalSandboxRequest
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
 import de.heckenmann.danny.workspace.ServerTerminalDirectory
+import de.heckenmann.danny.workspace.WorkspaceSkillPaths
 import org.springframework.stereotype.Component
 import java.io.IOException
 import java.nio.file.Files
@@ -33,6 +34,14 @@ internal class LinuxServerTerminalBackend(
                 listOf("--ro-bind", source.toString(), target.toString())
             }
         val workspace = "/workspace"
+        val workspaceMask =
+            if (directory.isManagedWorkspace) {
+                WorkspaceSkillPaths.ensureRevisions(directory.root)
+                val target = "$workspace/${WorkspaceSkillPaths.RELATIVE_REVISIONS}"
+                listOf("--perms", "000", "--tmpfs", target, "--remount-ro", target)
+            } else {
+                emptyList()
+            }
         val workingDirectory = Path.of(workspace).resolve(directory.root.relativize(directory.workingDirectory)).toString()
         val command =
             listOf(
@@ -68,6 +77,8 @@ internal class LinuxServerTerminalBackend(
                     if (directory.mode == DirectoryAccessMode.READ_WRITE) "--bind-fd" else "--ro-bind-fd",
                     "9",
                     workspace,
+                ) + workspaceMask +
+                listOf(
                     "--chdir",
                     workingDirectory,
                     "--seccomp",

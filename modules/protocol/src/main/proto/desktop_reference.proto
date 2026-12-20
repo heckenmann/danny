@@ -69,6 +69,7 @@ message SkillSummary {
   int64 revision = 5;
   int64 read_count = 6;
   optional string last_read_at = 7;
+  bool imported = 8;
 }
 message DeletedSkill {
   string id = 1;

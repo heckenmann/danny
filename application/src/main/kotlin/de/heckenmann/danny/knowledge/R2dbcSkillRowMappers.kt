@@ -20,11 +20,12 @@ internal fun Row.toSkillRecord(): SkillRecord =
         revision = R2dbcPersistenceSupport.long(this, "revision") ?: 1L,
         readCount = R2dbcPersistenceSupport.long(this, "read_count") ?: 0L,
         lastReadAt = R2dbcPersistenceSupport.instant(this, "last_read_at"),
+        imported = get("imported_bundle_name", String::class.java) != null,
     )
 
 /** Converts a skill into the bounded search projection. */
 internal fun SkillRecord.toSearchRecord(snippet: String): SkillSearchRecord =
-    SkillSearchRecord(id, title, snippet.takeCodePoints(320), updatedAt, revision, readCount, lastReadAt)
+    SkillSearchRecord(id, title, snippet.takeCodePoints(320), updatedAt, revision, readCount, lastReadAt, imported)
 
 internal fun String.takeCodePoints(maximum: Int): String =
     if (codePointCount(0, length) <= maximum) this else substring(0, offsetByCodePoints(0, maximum))
