@@ -135,8 +135,9 @@ class SkillsTool(
         agentId: String?,
     ): ToolResult {
         require(prompt.isNotBlank() && prompt.length <= 4000) { "imagePrompt must contain 1 to 4000 characters." }
-        val image = skills.analyzeImageResource(id, path, prompt, agentId)
-            ?: return failure("skills", "NOT_FOUND: Imported skill image was not found.")
+        val image =
+            skills.analyzeImageResource(id, path, prompt, agentId)
+                ?: return failure("skills", "NOT_FOUND: Imported skill image was not found.")
         val data =
             buildJsonObject {
                 put("action", "readResource")
