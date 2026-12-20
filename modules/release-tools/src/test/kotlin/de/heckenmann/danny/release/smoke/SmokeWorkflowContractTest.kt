@@ -183,7 +183,9 @@ class SmokeWorkflowContractTest {
             }
         }
         val build = read("build.gradle.kts")
-        assertTrue(build.contains("options.release.set(javaBytecodeVersion)"))
-        assertTrue(build.contains("dependsOn(verifyJavaToolchains)"))
+        val jvmVerification = read("build-logic/src/main/kotlin/danny.jvm-verification.gradle.kts")
+        assertTrue(build.contains("id(\"danny.jvm-verification\")"))
+        assertTrue(jvmVerification.contains("options.release.set(javaBytecodeVersion)"))
+        assertTrue(build.contains("dependsOn(\"verifyJavaToolchains\")"))
     }
 }

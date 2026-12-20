@@ -23,6 +23,15 @@ test before replacing an enforcement mechanism.
 Platform-specific packaging stays separate; the ordinary module checks retain
 their existing distribution metadata checks.
 
+## Shared build conventions
+
+Root toolchain verification, test coverage aggregation, KtLint verification, and the
+shared Detekt setup live in `build-logic`. The JVM plugin configures the shared Java
+release and checks the configured JDK, actual compiler and test launcher. The coverage
+plugin runs the existing module tests once and gives the report and the blocking
+80% line check the same filtered classes. The module-level `danny.test-conventions`
+plugin continues to own headless test defaults.
+
 ## Architecture import and reference checks
 
 Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
