@@ -73,19 +73,6 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
 
-      - name: Audit Gradle entry points on the conventions branch
-        if: github.event_name == 'pull_request' && github.head_ref == 'codex/gradle-conventions-540' && github.event.pull_request.head.repo.full_name == github.repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew tasks --all --no-daemon
-          env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew build --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
-          if ./gradlew check --dry-run --configuration-cache --no-daemon; then
-            echo 'Configuration-cache dry run passed; task execution is not proven.'
-          else
-            echo 'Configuration-cache dry run did not pass; see the report above.'
-          fi
-
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
         uses: actions/upload-artifact@v7

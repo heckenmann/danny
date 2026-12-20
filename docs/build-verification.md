@@ -62,6 +62,21 @@ the configuration cache is supported. Preserve the verification commands in
 `.github/workflows/test.yml` and the inventory matrix in
 `.github/workflows/license-inventory.yml`.
 
+### Verification evidence
+
+The conventions candidate passed `tasks --all`, `build`, `ktlintCheck check test`,
+`verifyPackages`, both release-tool test suites and all four license inventory
+jobs in [GitHub Actions](https://github.com/heckenmann/danny/actions/runs/50599500175).
+A diagnostic `check --dry-run --configuration-cache` found 49 problems across
+test tasks, Kotlin compiler compatibility checks, and existing application
+metadata and source-policy checks. Configuration cache remains off; enabling
+it is a separate change and must not weaken these checks.
+
+The observed Gradle verification took 6m26s before and 8m50s after, with the
+same counts of executed and cached tasks in those runs. Both runs already had
+up-to-date build logic at the start of verification. These independent CI
+samples do not isolate configuration time or establish a performance trend.
+
 ## Architecture import and reference checks
 
 Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
