@@ -37,16 +37,26 @@ plugin continues to own headless test defaults.
 Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
 architecture tasks retain the previous source policy for references outside reported imports,
 including fully qualified names. The explicit dependency graph, Reactor classpaths and
-server execution restrictions, and desktop gRPC boundary are checked separately. The desktop
-API check also scans the same Java, properties, Markdown and root build scripts as before.
+server execution restrictions are checked separately. The desktop gRPC source rule runs
+through Detekt; \`verifyModuleDependencies\` still checks the Gradle graph and invokes the
+transport rule. The desktop API check also scans the same Java, properties, Markdown and root
+build scripts as before.
 
 ## Kotlin source policies
 
-The 300-effective-line limit runs in Detekt with the previous source roots and counting algorithm.
+The Desktop API and 300-effective-line checks include the implementation source roots
+mapped to \`:provider-standard\` and \`:tool-standard\`, not only their aggregators.
+The 300-effective-line limit uses the existing counting algorithm.
 The `locAndPackageSizeCheck` entry point remains available. The autonomous Reactor gate combines
 the existing scoped source checks with Detekt's type-resolved `ForbiddenMethodCall` in the
 application's production analysis. Tests, other modules, and non-autonomous application code do not
 gain this typed rule.
+
+## Centralized Gradle versions
+
+\`verifyCentralizedVersions\` runs the Detekt source policy on the same module
+\`build.gradle.kts\` scripts, rejecting inline plugin, dependency, and project versions.
+It does not replace Gradle's checks of resolved versions, dependencies, or toolchains.
 
 ## Kotlin file headers
 

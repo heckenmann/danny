@@ -78,6 +78,42 @@ class SourcePolicyTest {
     }
 
     @Test
+    fun `keeps the existing line-local Desktop gRPC boundary`() {
+        val rule = SourcePolicy(TestConfig("policy" to "desktop-grpc"))
+        val source =
+            """
+            package fixture
+            class Direct : ApplicationPort by delegate
+            val bean = context.getBean<ApplicationPort>()
+            val other = context.getBean(ApplicationPort::class.java)
+            val client: ApplicationPort = grpcClient()
+            """.trimIndent()
+
+        assertEquals(listOf(2, 3, 4), rule.lint(source).map { it.entity.location.source.line })
+    }
+
+    @Test
+    fun `reports each inline version category and permits catalog aliases`() {
+        val rule = SourcePolicy(TestConfig("policy" to "centralized-versions"))
+        val source =
+            """
+            plugins { id("example") version "1.2.3" }
+            dependencies { implementation("example:library:1.2.3") }
+            version = "1.2.3"
+            dependencies { implementation("example:another:1.2.3") }
+            """.trimIndent()
+        val catalog =
+            """
+            plugins { alias(libs.plugins.example) }
+            dependencies { implementation(libs.example.library) }
+            version = rootProject.version
+            """.trimIndent()
+
+        assertEquals(listOf(1, 2, 3), rule.lint(source).map { it.entity.location.source.line })
+        assertTrue(rule.lint(catalog).isEmpty())
+    }
+
+    @Test
     fun `retains autonomous Reactor restrictions on suspend and blocking constructs`() {
         val sample =
             """

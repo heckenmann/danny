@@ -279,7 +279,7 @@ val desktopApiImports =
     registerImportPolicy(
         "DesktopApi",
         "desktop-api-imports",
-        listOf(":application", ":ui", ":providers", ":provider-openai-codex", ":tools"),
+        listOf(":application", ":ui", ":provider-standard", ":providers", ":provider-openai-codex", ":tool-standard", ":tools"),
         listOf("main", "test"),
     )
 val uiBackendImports = registerImportPolicy("UiBackend", "ui-backend-imports", listOf(":ui"))
@@ -327,7 +327,18 @@ val verifyKotlinFileHeaders =
 
 val effectiveKotlinLengthPolicy =
     registerSourcePolicy("detektEffectiveKotlinFileLength", "effective-kotlin-lines") {
-        val mainProjects = listOf(":application", ":ui", ":providers", ":provider-openai-codex", ":tools", ":task-core", ":release-tools")
+        val mainProjects =
+            listOf(
+                ":application",
+                ":ui",
+                ":provider-standard",
+                ":providers",
+                ":provider-openai-codex",
+                ":tool-standard",
+                ":tools",
+                ":task-core",
+                ":release-tools",
+            )
         val testProjects = mainProjects - ":task-core"
         mainProjects.map { project(it).fileTree("src/main/kotlin") { include("**/*.kt") } } +
             testProjects.map { project(it).fileTree("src/test/kotlin") { include("**/*.kt") } }
@@ -339,6 +350,35 @@ val autonomousReactorSourcePolicy =
         listOf(fileTree(base.resolve("orchestration")) { include("**/*.kt") }) +
             listOf("SubAgent.kt", "TodoToolCompletion.kt", "SubAgentJobScheduler.kt", "SubAgentExecutionControl.kt")
                 .map { base.resolve("agent/$it") }
+    }
+
+val desktopGrpcSources =
+    registerSourcePolicy("detektDesktopGrpcSources", "desktop-grpc-sources") {
+        project(":desktop").fileTree("src/main") { include("**/*.kt") }
+    }
+
+val centralizedVersionSources =
+    registerSourcePolicy("detektCentralizedVersions", "centralized-versions") {
+        listOf(
+            "application/build.gradle.kts",
+            "modules/ui/build.gradle.kts",
+            "modules/protocol/build.gradle.kts",
+            "modules/desktop/build.gradle.kts",
+            "modules/agent-core/build.gradle.kts",
+            "modules/model-core/build.gradle.kts",
+            "modules/release-tools/build.gradle.kts",
+            "modules/provider-core/build.gradle.kts",
+            "modules/providers/build.gradle.kts",
+            "modules/provider-openai-codex/build.gradle.kts",
+            "modules/provider-codex-direct/build.gradle.kts",
+            "modules/providers-bundle/build.gradle.kts",
+            "modules/tools/build.gradle.kts",
+            "modules/tool-javascript/build.gradle.kts",
+            "modules/tools-bundle/build.gradle.kts",
+        ).map(rootProject.projectDir::resolve).also { scripts ->
+            val missing = scripts.filterNot { it.isFile }
+            check(missing.isEmpty()) { "Missing module scripts for the centralized version check: $missing" }
+        }
     }
 
 val sourceQualityCheck =
@@ -441,7 +481,7 @@ tasks.register("copyAllDependencies") {
 tasks.register("verifyModuleDependencies") {
     group = "verification"
     description = "Verifies the directed dependency graph between Danny modules."
-    dependsOn(uiBackendImports)
+    dependsOn(uiBackendImports, desktopGrpcSources)
     doLast {
         val moduleDependencies =
             setOf(
@@ -502,32 +542,8 @@ tasks.register("verifyModuleDependencies") {
                     if (!expected.containsAll(actual)) add("$modulePath has forbidden dependencies ${actual - expected}")
                 }
             }
-        val desktopSourceViolations =
-            fileTree(project(":desktop").projectDir.resolve("src/main"))
-                .matching { include("**/*.kt") }
-                .files
-                .flatMap { source ->
-                    source.readLines().mapIndexedNotNull { index, line ->
-                        val value = line.trim()
-                        val directPort = Regex("\\bApplicationPort\\s+by\\b|\\.getBean[<(].*\\bApplicationPort\\b")
-                        if (directPort.containsMatchIn(value)) {
-                            "$source:${index + 1}: desktop presentation must use the gRPC client"
-                        } else {
-                            null
-                        }
-                    }
-                }
-        check(violations.isEmpty() && desktopSourceViolations.isEmpty()) {
-            buildString {
-                if (violations.isNotEmpty()) {
-                    appendLine("Module dependency graph violation:")
-                    appendLine(violations.joinToString("\n"))
-                }
-                if (desktopSourceViolations.isNotEmpty()) {
-                    appendLine("Desktop transport boundary violation:")
-                    appendLine(desktopSourceViolations.joinToString("\n"))
-                }
-            }
+        check(violations.isEmpty()) {
+            "Module dependency graph violation:\n${violations.joinToString("\n")}"
         }
     }
 }
@@ -578,40 +594,7 @@ tasks.register("verifyReactorBoundaries") {
 tasks.register("verifyCentralizedVersions") {
     group = "verification"
     description = "Prevents inline dependency and plugin versions in main-build module scripts."
-    val moduleBuildFiles =
-        listOf(
-            "application/build.gradle.kts",
-            "modules/ui/build.gradle.kts",
-            "modules/protocol/build.gradle.kts",
-            "modules/desktop/build.gradle.kts",
-            "modules/agent-core/build.gradle.kts",
-            "modules/model-core/build.gradle.kts",
-            "modules/release-tools/build.gradle.kts",
-            "modules/provider-core/build.gradle.kts",
-            "modules/providers/build.gradle.kts",
-            "modules/provider-openai-codex/build.gradle.kts",
-            "modules/provider-codex-direct/build.gradle.kts",
-            "modules/providers-bundle/build.gradle.kts",
-            "modules/tools/build.gradle.kts",
-            "modules/tool-javascript/build.gradle.kts",
-            "modules/tools-bundle/build.gradle.kts",
-        ).map(rootProject.projectDir::resolve)
-    inputs.files(moduleBuildFiles)
-    doLast {
-        val pluginVersion = Regex("""(?:kotlin|id)\([^)]*\)\s+version\s+\"""")
-        val dependencyVersion = Regex("""\"[\w.-]+:[\w.-]+:[^\"${'$'}]+\"""")
-        val projectVersion = Regex("""^\s*version\s*=\s*\"""", RegexOption.MULTILINE)
-        val violations =
-            moduleBuildFiles.flatMap { buildFile ->
-                val content = buildFile.readText()
-                buildList {
-                    if (pluginVersion.containsMatchIn(content)) add("$buildFile contains an inline plugin version")
-                    if (dependencyVersion.containsMatchIn(content)) add("$buildFile contains an inline dependency version")
-                    if (projectVersion.containsMatchIn(content)) add("$buildFile contains an inline project version")
-                }
-            }
-        check(violations.isEmpty()) { "Centralized version check failed:\n${violations.joinToString("\n")}" }
-    }
+    dependsOn(centralizedVersionSources)
 }
 
 apply(from = "gradle/test-signatures.gradle.kts")
