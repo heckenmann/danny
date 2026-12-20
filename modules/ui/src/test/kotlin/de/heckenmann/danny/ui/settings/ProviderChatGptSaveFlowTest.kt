@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import de.heckenmann.danny.protocol.DirectProviderAuthMode
 import de.heckenmann.danny.protocol.ProtocolOperationException
 import de.heckenmann.danny.protocol.ProviderAdapter
@@ -85,6 +86,24 @@ class ProviderChatGptSaveFlowTest {
         clickSignIn()
         assertEquals(listOf(local, original, signedIn), stored.get())
         coVerify(exactly = 1) { port.beginDirectSignIn(assigned) }
+    }
+
+    @Test
+    fun `creating a provider selects the new draft and shows guided save without changing the active model`() {
+        render()
+        compose.onNodeWithContentDescription("Add provider").performClick()
+        compose.onNodeWithText("Name").performTextReplacement("New ChatGPT provider")
+        compose.onNodeWithText("OPENAI COMPATIBLE").performClick()
+        compose.onNodeWithText("CODEX DIRECT").performClick()
+        compose.onNodeWithText("OpenAI API key — Platform billing").performClick()
+        compose.onNodeWithText("ChatGPT OAuth — eligible plan usage").performClick()
+        compose.onNodeWithText("Create provider").performClick()
+        awaitText("Step 1 of 2:", substring = true)
+        compose.onNodeWithText("Save provider settings").performClick()
+        awaitText("Step 2 of 2:", substring = true)
+        compose.onNodeWithContentDescription("Continue with ChatGPT").assertExists()
+        assertEquals(local.id, state.persisted.providerId)
+        assertEquals("New ChatGPT provider", stored.get().single { it.id == state.draft.providerId }.name)
     }
 
     @Test
