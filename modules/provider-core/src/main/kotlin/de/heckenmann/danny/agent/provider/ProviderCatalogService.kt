@@ -194,8 +194,8 @@ class ProviderCatalogService(
         val saved =
             mutate { current ->
                 val baseline = current.copy(providers = expectedProfiles).withAuthoritativeCredentials(current).providers
-                check(baseline.associateBy(ProviderProfile::id) == current.providers.associateBy(ProviderProfile::id)) {
-                    "Provider configuration changed elsewhere. Reload before saving."
+                if (baseline.associateBy(ProviderProfile::id) != current.providers.associateBy(ProviderProfile::id)) {
+                    throw ProviderCatalogConflictException()
                 }
                 val existingIds = current.providers.map(ProviderProfile::id).toSet()
                 val reservedIds = (existingIds + drafts.map(ProviderProfile::id)).toMutableSet()
@@ -657,3 +657,6 @@ class ProviderCatalogService(
             )
     }
 }
+
+/** The settings editor's baseline no longer matches the persisted provider catalog. */
+class ProviderCatalogConflictException : IllegalStateException("Provider configuration changed elsewhere. Reload before saving.")

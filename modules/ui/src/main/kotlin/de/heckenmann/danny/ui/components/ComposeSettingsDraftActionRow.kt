@@ -31,9 +31,10 @@ internal fun settingsDraftActionRow(
     canSave: Boolean = true,
     onReset: () -> Unit,
     onSave: () -> Unit,
+    saveActionLabel: String = "Save changes",
 ) {
     val resetLabel = "Reset changes"
-    val saveLabel = if (saving) "Saving..." else "Save changes"
+    val saveLabel = if (saving) "Saving..." else saveActionLabel
     val resetEnabled = hasUnsavedChanges && !saving
     val saveEnabled = resetEnabled && canSave
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -43,7 +44,7 @@ internal fun settingsDraftActionRow(
             with(LocalDensity.current) {
                 (
                     textMeasurer.measure(resetLabel, style, maxLines = 1).size.width +
-                        textMeasurer.measure("Save changes", style, maxLines = 1).size.width
+                        textMeasurer.measure(saveActionLabel, style, maxLines = 1).size.width
                 ).toDp()
             }
         val padding = ButtonDefaults.ContentPadding

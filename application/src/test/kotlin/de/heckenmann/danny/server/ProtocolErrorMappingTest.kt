@@ -6,10 +6,12 @@
 
 package de.heckenmann.danny.server
 
+import de.heckenmann.danny.agent.provider.ProviderCatalogConflictException
 import de.heckenmann.danny.error.CanvasOperationException
 import de.heckenmann.danny.protocol.ProtocolErrorCategory
 import de.heckenmann.danny.protocol.ProtocolOperationException
 import de.heckenmann.danny.protocol.fromDesktopRpcFailure
+import de.heckenmann.danny.protocol.providerCatalogConflictError
 import de.heckenmann.danny.protocol.toDesktopRpcFailure
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
@@ -59,6 +61,14 @@ class ProtocolErrorMappingTest {
         assertEquals(ProtocolErrorCategory.CANVAS, protocol.error.category)
         assertEquals(protocol.error, restored.error)
         assertSame(failure, protocol.cause)
+    }
+
+    @Test
+    fun `provider baseline conflict preserves safe recovery information over grpc`() {
+        val mapped = ProviderCatalogConflictException().toProtocolOperationException()
+        val restored = assertIs<ProtocolOperationException>(mapped.toDesktopRpcFailure().fromDesktopRpcFailure())
+
+        assertEquals(providerCatalogConflictError, restored.error)
     }
 
     @Test
