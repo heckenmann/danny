@@ -23,21 +23,85 @@ test before replacing an enforcement mechanism.
 Platform-specific packaging stays separate; the ordinary module checks retain
 their existing distribution metadata checks.
 
+## Shared build conventions
+
+Root toolchain verification, test coverage aggregation, KtLint verification, and the
+shared Detekt setup live in `build-logic`. The JVM plugin configures the shared Java
+release and checks the configured JDK, actual compiler and test launcher. The coverage
+plugin runs the existing module tests once and gives the report and the blocking
+80% line check the same filtered classes. The module-level `danny.test-conventions`
+plugin continues to own headless test defaults.
+
+### Build configuration ownership and audit
+
+Settings owns module registration, plugin resolution and release-version setup;
+the version catalog owns toolchain, bytecode, dependency and plugin pins. Each
+module still owns its plugins, dependency declarations and source sets. Root
+`check`, `build` and `verifyPackages` remain the project entry points.
+
+| Responsibility before extraction | Owner after extraction | Stable contract |
+| --- | --- | --- |
+| Root JVM toolchain and verification wiring | `danny.jvm-verification` | Shared Java release; compiler and test-launcher verification |
+| Root test aggregation and coverage configuration | `danny.coverage-aggregation` | Existing 17 test modules, four output exclusions, 80% line threshold |
+| Root lint aggregation and compiler guard | `danny.ktlint-verification` | `ktlintCheck`, `verifyKtlintCompilerCompatibility` |
+| Repeated Detekt version configuration | `danny.detekt-conventions` | Catalog version, existing task names and analysis scopes |
+| Platform-specific package tasks | Desktop module | Existing `verifyPackages` delegation, Compose and jpackage entry points |
+| Version output, root branding and cross-project inventory | Root build | Existing task names and report paths; no duplicate plugin or inventory |
+
+Keep project-wide lifecycle orchestration in the root. Preserve the existing
+settings-level version check and typed branding task rather than moving them
+into new wrappers. Native packaging and the architecture/source policy remain
+separate work; this extraction does not relax either.
+
+Task configuration in the new plugins uses lazy registrations and task
+providers. The existing reporting tasks intentionally resolve classpaths
+during task execution, not configuration. They still capture Gradle project
+state in their task actions, and the inventory workflow explicitly disables
+the configuration cache; do not treat successful ordinary CI as evidence that
+the configuration cache is supported. Preserve the verification commands in
+`.github/workflows/test.yml` and the inventory matrix in
+`.github/workflows/license-inventory.yml`.
+
+### Verification evidence
+
+The conventions candidate passed `tasks --all`, `build`, `ktlintCheck check test`,
+`verifyPackages`, both release-tool test suites and all four license inventory
+jobs in [GitHub Actions](https://github.com/heckenmann/danny/actions/runs/50599500175).
+A diagnostic `check --dry-run --configuration-cache` found 49 problems across
+test tasks, Kotlin compiler compatibility checks, and existing application
+metadata and source-policy checks. Configuration cache remains off; enabling
+it is a separate change and must not weaken these checks.
+
+The observed Gradle verification took 6m26s before and 8m50s after, with the
+same counts of executed and cached tasks in those runs. Both runs already had
+up-to-date build logic at the start of verification. These independent CI
+samples do not isolate configuration time or establish a performance trend.
+
 ## Architecture import and reference checks
 
 Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
 architecture tasks retain the previous source policy for references outside reported imports,
 including fully qualified names. The explicit dependency graph, Reactor classpaths and
-server execution restrictions, and desktop gRPC boundary are checked separately. The desktop
-API check also scans the same Java, properties, Markdown and root build scripts as before.
+server execution restrictions are checked separately. The desktop gRPC source rule runs
+through Detekt; \`verifyModuleDependencies\` still checks the Gradle graph and invokes the
+transport rule. The desktop API check also scans the same Java, properties, Markdown and root
+build scripts as before.
 
 ## Kotlin source policies
 
-The 300-effective-line limit runs in Detekt with the previous source roots and counting algorithm.
+The Desktop API and 300-effective-line checks include the implementation source roots
+mapped to \`:provider-standard\` and \`:tool-standard\`, not only their aggregators.
+The 300-effective-line limit uses the existing counting algorithm.
 The `locAndPackageSizeCheck` entry point remains available. The autonomous Reactor gate combines
 the existing scoped source checks with Detekt's type-resolved `ForbiddenMethodCall` in the
 application's production analysis. Tests, other modules, and non-autonomous application code do not
 gain this typed rule.
+
+## Centralized Gradle versions
+
+\`verifyCentralizedVersions\` runs the Detekt source policy on the same module
+\`build.gradle.kts\` scripts, rejecting inline plugin, dependency, and project versions.
+It does not replace Gradle's checks of resolved versions, dependencies, or toolchains.
 
 ## Kotlin file headers
 

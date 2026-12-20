@@ -9,6 +9,10 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    implementation("dev.detekt:dev.detekt.gradle.plugin:${libs.versions.detekt.get()}")
+}
+
 // Match the project bytecode target while Gradle runs the build on its supported JDK.
 val buildLogicJvmTarget = libs.versions.java.bytecode.get()
 

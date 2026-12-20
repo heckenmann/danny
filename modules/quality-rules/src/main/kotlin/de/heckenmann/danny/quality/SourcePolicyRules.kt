@@ -37,7 +37,25 @@ internal class SourcePolicy(
         when (policy) {
             "effective-lines" -> checkEffectiveLines(root)
             "spdx-header" -> checkHeader(root)
+            "desktop-grpc" -> checkDesktopGrpc(root)
+            "centralized-versions" -> checkCentralizedVersions(root)
             else -> error("Unknown Kotlin source policy '$policy'.")
+        }
+    }
+
+    private fun checkDesktopGrpc(root: KtFile) {
+        sourceLines.findAll(root.text).forEach { line ->
+            val match = directApplicationPort.find(line.value) ?: return@forEach
+            val start = line.range.first + match.range.first
+            val end = line.range.first + match.range.last
+            report(Finding(sourceEntity(root, start..end), "Desktop presentation must use the gRPC client."))
+        }
+    }
+
+    private fun checkCentralizedVersions(root: KtFile) {
+        inlineVersionPatterns.forEach { (message, pattern) ->
+            val match = pattern.find(root.text) ?: return@forEach
+            report(Finding(sourceEntity(root, match.range), message))
         }
     }
 
@@ -91,4 +109,15 @@ private val expectedHeader =
         " * SPDX-License-Identifier: MIT",
         " * Repository: https://github.com/heckenmann/danny",
         " */",
+    )
+
+// Preserve the legacy line-local transport scan and one finding per version category.
+private val sourceLines = Regex("""[^\r\n]+""")
+private val directApplicationPort = Regex("""\bApplicationPort\s+by\b|\.getBean[<(].*\bApplicationPort\b""")
+private val inlineVersionPatterns =
+    listOf(
+        "Use the version catalog instead of an inline plugin version." to Regex("""(?:kotlin|id)\([^)]*\)\s+version\s+\""""),
+        "Use the version catalog instead of an inline dependency version." to Regex("""\"[\w.-]+:[\w.-]+:[^\"${'$'}]+\""""),
+        "Use the centralized project version instead of an inline project version." to
+            Regex("""^\s*version\s*=\s*\"""", RegexOption.MULTILINE),
     )

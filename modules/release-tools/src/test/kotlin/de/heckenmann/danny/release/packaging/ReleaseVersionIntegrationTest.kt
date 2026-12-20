@@ -64,27 +64,40 @@ class ReleaseVersionIntegrationTest {
 
     @Test
     fun `actual toolchain guard accepts JDK27 with release24 and rejects divergent releases`() {
-        val build = Files.readString(repository.resolve("build.gradle.kts"))
-        val guard = build.substringAfter("val verifyJavaToolchains =").substringBefore("\nlicenseReport {")
-        for (release in listOf(24, 25)) {
-            val project = Files.createTempDirectory(root, "toolchain-")
-            write(project, "settings.gradle.kts", "rootProject.name = \"toolchain-guard-fixture\"\n")
-            write(project, "gradle/libs.versions.toml", "[versions]\njava-toolchain = \"27\"\n")
-            write(
-                project,
-                "build.gradle.kts",
-                """
-                import org.gradle.api.tasks.testing.Test
-                plugins { java }
-                val javaBytecodeVersion = 24
-                java { toolchain { languageVersion.set(JavaLanguageVersion.of(27)) } }
-                tasks.withType<JavaCompile>().configureEach { options.release.set($release) }
-                val verifyJavaToolchains = $guard
-                """.trimIndent(),
-            )
-            val runner = fixtureGradle(project, listOf("verifyJavaToolchains"))
-            if (release == 24) runner.build() else assertTrue(runner.buildAndFail().output.contains("has a different bytecode release"))
-        }
+        val project = Files.createTempDirectory(root, "toolchain-")
+        val convention = "build-logic/src/main/kotlin/danny.jvm-verification.gradle.kts"
+        write(project, convention, Files.readString(repository.resolve(convention)))
+        write(project, "build-logic/settings.gradle.kts", "rootProject.name = \"fixture-build-logic\"\n")
+        write(
+            project,
+            "build-logic/build.gradle.kts",
+            """
+            plugins { `kotlin-dsl` }
+            repositories { gradlePluginPortal(); mavenCentral() }
+            """.trimIndent(),
+        )
+        write(
+            project,
+            "settings.gradle.kts",
+            """
+            pluginManagement { includeBuild("build-logic") }
+            rootProject.name = "toolchain-guard-fixture"
+            """.trimIndent(),
+        )
+        write(project, "gradle/libs.versions.toml", "[versions]\njava-toolchain = \"27\"\njava-bytecode = \"24\"\n")
+        write(
+            project,
+            "build.gradle.kts",
+            """
+            plugins { id("danny.jvm-verification") }
+            tasks.withType<JavaCompile>().configureEach {
+                providers.gradleProperty("fixtureRelease").orNull?.let { options.release.set(it.toInt()) }
+            }
+            """.trimIndent(),
+        )
+        fixtureGradle(project, listOf("verifyJavaToolchains")).build()
+        val failure = fixtureGradle(project, listOf("verifyJavaToolchains", "-PfixtureRelease=25")).buildAndFail()
+        assertTrue(failure.output.contains("has a different bytecode release"), failure.output)
     }
 
     private fun versionFixture(): Path {
