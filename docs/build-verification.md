@@ -32,6 +32,36 @@ plugin runs the existing module tests once and gives the report and the blocking
 80% line check the same filtered classes. The module-level `danny.test-conventions`
 plugin continues to own headless test defaults.
 
+### Build configuration ownership and audit
+
+Settings owns module registration, plugin resolution and release-version setup;
+the version catalog owns toolchain, bytecode, dependency and plugin pins. Each
+module still owns its plugins, dependency declarations and source sets. Root
+`check`, `build` and `verifyPackages` remain the project entry points.
+
+| Responsibility before extraction | Owner after extraction | Stable contract |
+| --- | --- | --- |
+| Root JVM toolchain and verification wiring | `danny.jvm-verification` | Shared Java release; compiler and test-launcher verification |
+| Root test aggregation and coverage configuration | `danny.coverage-aggregation` | Existing 17 test modules, four output exclusions, 80% line threshold |
+| Root lint aggregation and compiler guard | `danny.ktlint-verification` | `ktlintCheck`, `verifyKtlintCompilerCompatibility` |
+| Repeated Detekt version configuration | `danny.detekt-conventions` | Catalog version, existing task names and analysis scopes |
+| Platform-specific package tasks | Desktop module | Existing `verifyPackages` delegation, Compose and jpackage entry points |
+| Version output, root branding and cross-project inventory | Root build | Existing task names and report paths; no duplicate plugin or inventory |
+
+Keep project-wide lifecycle orchestration in the root. Preserve the existing
+settings-level version check and typed branding task rather than moving them
+into new wrappers. Native packaging and the architecture/source policy remain
+separate work; this extraction does not relax either.
+
+Task configuration in the new plugins uses lazy registrations and task
+providers. The existing reporting tasks intentionally resolve classpaths
+during task execution, not configuration. They still capture Gradle project
+state in their task actions, and the inventory workflow explicitly disables
+the configuration cache; do not treat successful ordinary CI as evidence that
+the configuration cache is supported. Preserve the verification commands in
+`.github/workflows/test.yml` and the inventory matrix in
+`.github/workflows/license-inventory.yml`.
+
 ## Architecture import and reference checks
 
 Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
