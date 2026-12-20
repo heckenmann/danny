@@ -17,15 +17,15 @@ import kotlin.test.assertTrue
 /** Verifies client-local Danny server bookmark persistence and validation. */
 class DesktopServerBookmarkStoreTest {
     @Test
-    fun `legacy bookmark names preserve the remote selection`() {
+    fun `bookmark state preserves the remote selection`() {
         val id = UUID.randomUUID().toString()
         val state =
             Json.decodeFromString<DesktopServerBookmarkState>(
                 """
                 {
-                  "lastSelectedVisualAgentServerId": "$id",
-                  "visualAgentServerBookmarks": [
-                    {"id":"$id","name":"Home","visualAgentServerEndpoint":"grpcs://server.example:7443"}
+                  "lastSelectedDannyServerId": "$id",
+                  "dannyServerBookmarks": [
+                    {"id":"$id","name":"Home","dannyServerEndpoint":"grpcs://server.example:7443"}
                   ]
                 }
                 """.trimIndent(),

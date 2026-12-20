@@ -31,6 +31,20 @@ $env:JAVA_TOOL_OPTIONS = "-Ddanny.startup.auto-start-local=true -Duser.home=`"$p
 
 try {
     if ($Kind -eq "msi") {
+        $installer = New-Object -ComObject WindowsInstaller.Installer
+        $database = $installer.OpenDatabase($artifactPath, 0)
+        $view = $database.OpenView("SELECT ``Value`` FROM ``Property`` WHERE ``Property`` = 'UpgradeCode'")
+        $view.Execute()
+        $record = $view.Fetch()
+        $upgradeCode = $record.StringData(1)
+        $view.Close()
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($record)
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($view)
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($database)
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)
+        if ($upgradeCode -ne "{ECA41903-84D6-4670-9E60-6C152F28C8A1}") {
+            throw "MSI upgrade identity does not match Danny: $upgradeCode"
+        }
         $env:JAVA_HOME = ""
         $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
         if (Get-Command java.exe -ErrorAction SilentlyContinue) { throw "Native MSI smoke must run without a system Java executable" }

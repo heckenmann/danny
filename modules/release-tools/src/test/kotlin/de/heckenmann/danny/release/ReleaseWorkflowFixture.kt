@@ -65,7 +65,7 @@ internal class ReleaseWorkflowFixture(
     fun preparePublishedRecovery() {
         val artifacts =
             buildJsonArray {
-                (ReleaseAssets.requiredNames.sorted() + "release-verification-tools").forEachIndexed { index, file ->
+                (ReleaseAssets.canonicalNames.sorted() + "release-verification-tools").forEachIndexed { index, file ->
                     val id = index + 1
                     val name = if (file == "release-verification-tools") file else file.substringBeforeLast('.')
                     ZipOutputStream(Files.newOutputStream(root.resolve("$id.zip"))).use { zip ->

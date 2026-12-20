@@ -7,7 +7,6 @@
 package de.heckenmann.danny.protocol
 
 import de.heckenmann.danny.branding.APP_NAME
-import de.heckenmann.danny.branding.LEGACY_APP_NAME
 
 /** Canonical public identity and links for the project. */
 object ProjectMetadata {
@@ -16,14 +15,13 @@ object ProjectMetadata {
 
     /** Stable directory identifiers, independent of future display name changes. */
     const val PROFILE_NAME = APP_NAME
-    const val LEGACY_PROFILE_NAME = LEGACY_APP_NAME
     const val PROFILE_VENDOR = "de.heckenmann"
 
     /** Repository owner name shown in project information. */
     const val PROJECT_OWNER: String = "heckenmann"
 
-    /** Stable GitHub repository slug retained after the display-name change. */
-    const val REPOSITORY_NAME: String = "visual-agent"
+    /** GitHub repository slug. */
+    const val REPOSITORY_NAME: String = "danny"
 
     /** Public profile for the repository owner. */
     const val OWNER_URL: String = "https://github.com/$PROJECT_OWNER"

@@ -14,8 +14,9 @@ map, then edit it on the canvas and track the next steps in your task list.
 [Latest release and all downloads](https://github.com/heckenmann/danny/releases/latest)
 
 If a direct link below is unavailable, open the latest release above and
-choose your installer under **Assets**. Older releases use Danny’s former
-name, **Visual Agent**. All installers listed below include Java.
+choose your installer under **Assets**. All installers listed below include Java.
+If you install this release alongside an earlier installation, follow the
+[manual data migration steps](docs/releases.md#moving-data-from-an-earlier-installation).
 
 | Your computer | Download | How to install |
 | --- | --- | --- |

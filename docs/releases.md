@@ -15,9 +15,9 @@
    to succeed. All jobs check out the event commit. Gradle takes the application
    version from the tag without modifying the catalog.
 4. Open the draft in **Releases**. A new draft is titled after the tag, such as `v0.1.2`.
-   Verify its tag, notes, prerelease flag, and twelve
-   files: six native packages, four platform-specific JARs, `danny-legal.zip`,
-   and `danny-corresponding-sources.zip`. Add or edit release notes as needed.
+   Verify its tag, notes, prerelease flag, and twelve files: six native packages,
+   four platform-specific JARs, `danny-legal.zip`, and `danny-corresponding-sources.zip`.
+   Add or edit release notes as needed.
 5. Click **Publish release**. No second workflow or local asset upload is needed.
 
 ## Publish a New Tag from the GitHub UI
@@ -39,8 +39,16 @@ update or deletion. Reruns validate the same original event. All quality gates, 
 generation and ten platform smoke tests must succeed before the attachment job starts.
 Only the attachment job receives `contents: write`; build and smoke jobs have read access.
 Its downloads use the current `GITHUB_RUN_ID`, never a different candidate run.
-After upload, it reads GitHub's asset metadata back and verifies all twelve files'
+All packages and launchers use the Danny name and identifiers. After upload, the
+workflow reads GitHub's asset metadata back and verifies all twelve files'
 uploaded state, byte sizes, and SHA-256 digests against the local build files.
+
+## Moving Data from an Earlier Installation
+
+Install and launch Danny to create a fresh profile. Earlier databases, provider
+settings, and remote server bookmarks are not imported; configure those again in
+Danny. Copy workspace files you still need into Danny's workspace, and keep the
+earlier profile as a separate backup.
 
 SemVer prerelease suffixes such as `-beta.1` create prereleases; `+build.7` alone
 does not. Existing releases with conflicting prerelease classification are rejected

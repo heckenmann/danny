@@ -7,12 +7,10 @@
 package de.heckenmann.danny.desktop
 
 import de.heckenmann.danny.branding.APP_NAME
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNames
 import java.nio.charset.StandardCharsets
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
@@ -24,29 +22,24 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.util.UUID
 
 /** One client-local bookmark for a remote Danny application server. */
-@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DesktopServerBookmark(
     /** Stable bookmark identifier used to persist the selected server. */
     val id: String,
     /** User-facing label shown in the server list. */
     val name: String,
-    /** Legacy remote address retained in client-local settings. */
-    @JsonNames("visualAgentServerEndpoint")
+    /** Remote address retained in client-local settings. */
     val dannyServerEndpoint: String,
 )
 
 /** Versioned bootstrap state stored before the desktop contacts a Danny server. */
-@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DesktopServerBookmarkState(
     /** Schema version used to validate the saved bookmark file. */
     val version: Int = CURRENT_BOOKMARK_VERSION,
     /** Saved remote bookmarks retained across desktop restarts. */
-    @JsonNames("visualAgentServerBookmarks")
     val dannyServerBookmarks: List<DesktopServerBookmark> = emptyList(),
     /** Selected bookmark ID, or the built-in local server ID. */
-    @JsonNames("lastSelectedVisualAgentServerId")
     val lastSelectedDannyServerId: String = LOCAL_SERVER_ID,
 )
 
@@ -80,8 +73,8 @@ class DesktopServerBookmarkStore(
             prettyPrint = true
         },
 ) {
-    /** Creates the production store with the current config location and legacy migration source. */
-    constructor() : this(ClientConfigPathResolver.bookmarkFile(), ClientConfigPathResolver.legacyBookmarkFile())
+    /** Creates the production store with the current config location. */
+    constructor() : this(ClientConfigPathResolver.bookmarkFile())
 
     /** Loads bookmarks without creating a file for a first-time user. */
     fun load(): DesktopServerBookmarkLoadResult {

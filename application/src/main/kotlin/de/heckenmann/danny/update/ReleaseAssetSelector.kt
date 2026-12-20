@@ -26,7 +26,7 @@ internal object ReleaseAssetSelector {
         val assetsByName = assets.associateBy(GitHubReleaseAsset::name)
         val matching =
             expectedSuffixes.mapNotNull { suffix ->
-                assetsByName["danny-$suffix"] ?: assetsByName["visual-agent-$suffix"]
+                assetsByName["danny-$suffix"]
             }
         return ReleaseAssetSelection(matching.singleOrNull(), matching)
     }

@@ -14,26 +14,23 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** Verifies that a migrated profile and its retained source stay outside grants and terminal mounts. */
+/** Verifies that the Danny profile stays outside grants and terminal mounts. */
 class DannyProtectedDirectoryPolicyTest {
     @TempDir
     lateinit var temp: Path
 
     @Test
-    fun `denies legacy and current profiles but allows an unrelated project`() {
+    fun `denies the current profile but allows an unrelated project`() {
         val profiles = Files.createDirectory(temp.resolve("profiles")).toRealPath()
-        val legacy = profiles.resolve("${ProjectMetadata.LEGACY_PROFILE_NAME}")
         val current = profiles.resolve(ProjectMetadata.PROFILE_NAME)
-        val policy = DannyProtectedDirectoryPolicy(current.resolve("server"), setOf(legacy, current))
-        val legacyServer = Files.createDirectories(legacy.resolve("server"))
-        val legacyCredentials = Files.createDirectory(legacyServer.resolve("credentials"))
+        val policy = DannyProtectedDirectoryPolicy(current.resolve("server"), setOf(current))
         val currentServer = Files.createDirectories(current.resolve("server"))
         val project = Files.createDirectory(temp.resolve("project")).toRealPath()
 
-        listOf(profiles, legacy, legacyServer, legacyCredentials, current, currentServer).forEach {
+        listOf(profiles, current, currentServer).forEach {
             assertFailsWith<IllegalArgumentException> { policy.requireGrantable(it) }
         }
         policy.requireGrantable(project)
-        assertEquals(mapOf(project to project), policy.terminalRuntimeSources(listOf(legacyServer, currentServer, project)))
+        assertEquals(mapOf(project to project), policy.terminalRuntimeSources(listOf(currentServer, project)))
     }
 }

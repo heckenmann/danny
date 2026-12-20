@@ -128,7 +128,6 @@ class ConversationMediaResolver(
                 resolveWorkspaceId(normalized.substring(ConversationImageSources.WORKSPACE_ID_PREFIX.length))
             normalized.startsWith(ConversationImageSources.SERVER_FILE_PREFIX, ignoreCase = true) ->
                 resolveWorkspace(normalized.substring(ConversationImageSources.SERVER_FILE_PREFIX.length))
-            normalized.startsWith("visual-agent-file:", ignoreCase = true) -> resolveGrantedFile(normalized.substringAfter(':'))
             normalized.startsWith(ConversationImageSources.GRANTED_FILE_PREFIX, ignoreCase = true) ->
                 resolveGrantedFile(normalized.substring(ConversationImageSources.GRANTED_FILE_PREFIX.length))
             normalized.startsWith(ConversationImageSources.WORKSPACE_PREFIX, ignoreCase = true) ->

@@ -96,7 +96,7 @@ Issue #546 isolates the collector and bundle builder in the Gradle-built
 model. A separate scripting host or compiler installation adds no needed capability.
 
 The migration plan and comparison evidence are recorded in
-[issue #546](https://github.com/heckenmann/visual-agent/issues/546); lasting commands
+[issue #546](https://github.com/heckenmann/danny/issues/546); lasting commands
 and boundaries are documented in the [module architecture](../gradle-module-architecture.md#release-tooling).
 The tooling reuses
 Apache-2.0 [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)

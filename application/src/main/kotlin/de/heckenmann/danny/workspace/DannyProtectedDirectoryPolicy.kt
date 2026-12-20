@@ -18,7 +18,7 @@ import java.nio.file.Path
 /**
  * Rejects directory grants that would expose Danny's own configuration or data.
  *
- * Neither the current profile nor the retained legacy profile may overlap a granted root.
+ * The current profile may not overlap a granted root.
  */
 @Service
 class DannyProtectedDirectoryPolicy
@@ -26,7 +26,7 @@ class DannyProtectedDirectoryPolicy
         private val serverDataRoot: Path,
         private val defaultProfileRoots: Set<Path>,
     ) {
-        /** Uses the active data root and both default profile locations in production. */
+        /** Uses the active data root and default profile locations in production. */
         @Autowired
         constructor(
             @Qualifier("serverDataRoot") serverDataRoot: Path,

@@ -65,7 +65,7 @@ current_attempt="$(gh api "repos/$GH_REPO/actions/runs/$source_run_id" --jq .run
 [[ "$attempt" == "$current_attempt" ]] || { echo 'Source run was restarted during recovery.' >&2; exit 1; }
 asset_suffixes=(linux-deb linux-rpm linux-appimage linux-x64-jar macos-arm64-jar macos-x64-jar windows-x64-jar macos-arm64 macos-x64 windows legal corresponding-sources)
 asset_prefix=""
-for candidate in danny visual-agent; do
+for candidate in danny; do
   if jq -e --arg prefix "$candidate" --args '
     [.[] | .artifacts[] | select(.expired == false) | .name] as $names |
     all($ARGS.positional[]; (($prefix + "-" + .) as $expected | ($names | map(select(. == $expected)) | length) == 1))

@@ -56,10 +56,10 @@ fun main(args: Array<String>) {
         val directory = requireNotNull(paths["assets"]) { "Missing required option: --assets" }
         if ("--uploaded" in options) {
             ReleaseAssets.verifyUploaded(directory, Json.parseToJsonElement(System.`in`.bufferedReader().readText()))
-            println("All twelve uploaded assets match the build.")
+            println("All uploaded assets match the build.")
         } else {
             ReleaseAssets.verify(directory)
-            println("All ten packages and both recipient legal/source archives are present and readable.")
+            println("All packages and both recipient legal/source archives are present and readable.")
         }
     } catch (error: Exception) {
         System.err.println("Release asset check: ${error.message}")

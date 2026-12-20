@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.application
 import de.heckenmann.danny.AppIdentity
-import de.heckenmann.danny.config.DannyProfileMigrationFailure
 import de.heckenmann.danny.protocol.LayoutPosition
 import de.heckenmann.danny.protocol.LayoutSize
 import de.heckenmann.danny.protocol.LayoutWindowState
@@ -87,10 +86,8 @@ private fun ComposeStartupHost(
         try {
             val legacyDecision =
                 withContext(Dispatchers.IO) {
-                    ClientConfigPathResolver.migrateDefaultConfig()
                     legacyProfile.inspect(
-                        System.getProperty(DesktopServerEndpointSelector.REMOTE_ENDPOINT_PROPERTY)
-                            ?: System.getProperty("visualagent.server.remote-endpoint"),
+                        System.getProperty(DesktopServerEndpointSelector.REMOTE_ENDPOINT_PROPERTY),
                     )
                 }
             when (legacyDecision) {
@@ -130,15 +127,8 @@ private fun ComposeStartupHost(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            val profileFailure = DannyProfileMigrationFailure.from(failure)
             val migrationFailure = failure.databaseMigrationFailure()
-            if (profileFailure != null) {
-                logger.warn(
-                    "Profile migration failed: reason={}, causeType={}",
-                    profileFailure.kind,
-                    profileFailure.cause?.javaClass?.simpleName,
-                )
-            } else if (migrationFailure == null) {
+            if (migrationFailure == null) {
                 logger.error("Could not start the desktop application", failure)
             } else {
                 logger.error(
@@ -151,7 +141,7 @@ private fun ComposeStartupHost(
             withContext(Dispatchers.IO + NonCancellable) {
                 runCatching { runtime.stop() }.onFailure { logger.error("Could not stop the desktop runtime", it) }
             }
-            startupStatus = StartupStatus.failed(profileFailure?.userMessage() ?: migrationFailure?.userMessage())
+            startupStatus = StartupStatus.failed(migrationFailure?.userMessage())
         }
     }
 

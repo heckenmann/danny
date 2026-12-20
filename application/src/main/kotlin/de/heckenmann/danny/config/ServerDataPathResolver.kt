@@ -10,17 +10,14 @@ import de.heckenmann.danny.protocol.ProjectMetadata
 import net.harawata.appdirs.AppDirs
 import net.harawata.appdirs.AppDirsFactory
 import org.springframework.core.env.Environment
-import java.nio.file.Files
 import java.nio.file.Path
 
 /** Resolves the server-owned data root before the Spring persistence context starts. */
 internal object ServerDataPathResolver {
     private const val SERVER_DIRECTORY = "server"
-    internal const val LEGACY_DATABASE_FILE = "visual-agent.db"
     internal const val DATABASE_FILE = "danny.db"
 
-    private fun Environment.databaseOverride(): String? =
-        (getProperty("danny.db.path") ?: getProperty("visual-agent.db.path"))?.trim()?.takeIf(String::isNotEmpty)
+    private fun Environment.databaseOverride(): String? = getProperty("danny.db.path")?.trim()?.takeIf(String::isNotEmpty)
 
     /** Returns the server database path selected by explicit overrides or the platform default. */
     fun databasePath(
@@ -31,10 +28,7 @@ internal object ServerDataPathResolver {
             .databaseOverride()
             ?.let { return validateExplicitDatabasePath(it) }
         val root = serverDataRoot(environment, appDirs)
-        val legacy = root.resolve("$LEGACY_DATABASE_FILE.mv.db")
-        val current = root.resolve("$DATABASE_FILE.mv.db")
-        val file = if (Files.exists(legacy) && Files.notExists(current)) LEGACY_DATABASE_FILE else DATABASE_FILE
-        return root.resolve(file).normalize().toString()
+        return root.resolve(DATABASE_FILE).normalize().toString()
     }
 
     /**
@@ -51,7 +45,8 @@ internal object ServerDataPathResolver {
         environment
             .databaseOverride()
             ?.let { return dataRootForDatabasePath(it) }
-        return (environment.getProperty("danny.server.data-root") ?: environment.getProperty("visual-agent.server.data-root"))
+        return environment
+            .getProperty("danny.server.data-root")
             ?.trim()
             ?.takeIf(String::isNotEmpty)
             ?.let { configuredRoot ->
@@ -61,29 +56,19 @@ internal object ServerDataPathResolver {
                     }
                 }
             }
-            ?: migrateDefaultServerDataRoot(appDirs)
+            ?: serverDataRoot(appDirs.getUserDataDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
     }
 
     /** Returns the platform-specific, per-user root for server-owned durable data. */
     fun defaultServerDataRoot(appDirs: AppDirs = AppDirsFactory.getInstance()): Path =
         serverDataRoot(appDirs.getUserDataDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
 
-    /** Resolves both default profile locations so retained backups remain private after migration. */
+    /** Resolves default profile locations so application data remains private. */
     fun protectedDefaultProfileRoots(appDirs: AppDirs = AppDirsFactory.getInstance()): Set<Path> =
-        listOf(ProjectMetadata.PROFILE_NAME, ProjectMetadata.LEGACY_PROFILE_NAME)
-            .flatMap { name ->
-                listOf(
-                    Path.of(appDirs.getUserDataDir(name, null, ProjectMetadata.PROFILE_VENDOR)),
-                    Path.of(appDirs.getUserConfigDir(name, null, ProjectMetadata.PROFILE_VENDOR)),
-                )
-            }.toSet()
-
-    private fun migrateDefaultServerDataRoot(appDirs: AppDirs): Path {
-        val legacyRoot = serverDataRoot(appDirs.getUserDataDir(ProjectMetadata.LEGACY_PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR))
-        val targetRoot = defaultServerDataRoot(appDirs)
-        DannyProfileDirectoryMigration().migrate(legacyRoot, targetRoot)
-        return targetRoot
-    }
+        setOf(
+            Path.of(appDirs.getUserDataDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR)),
+            Path.of(appDirs.getUserConfigDir(ProjectMetadata.PROFILE_NAME, null, ProjectMetadata.PROFILE_VENDOR)),
+        )
 
     /** Adds the server namespace to an already resolved platform user-data directory. */
     internal fun serverDataRoot(userDataDirectory: String): Path =
@@ -93,7 +78,7 @@ internal object ServerDataPathResolver {
             .toAbsolutePath()
             .normalize()
 
-    /** Resolves a server data root from a legacy database path during the transition. */
+    /** Resolves a server data root from an explicit database path. */
     internal fun dataRootForDatabasePath(databasePath: String): Path {
         val path =
             databasePath

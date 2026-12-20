@@ -98,8 +98,9 @@ class PosixSmokeTest {
     fun `native launchers come from package metadata and ambiguous inventories fail`() {
         executable("apt-get", "echo \"${'$'}*\" >> \"${'$'}FIXTURE_ROOT/package-calls\"")
         executable("dnf", "echo \"${'$'}*\" >> \"${'$'}FIXTURE_ROOT/package-calls\"")
+        executable("dpkg-deb", "echo danny")
         executable("dpkg-query", "printf '%s\\n' \"${'$'}FIXTURE_INVENTORY\"")
-        executable("rpm", "printf '%s\\n' \"${'$'}FIXTURE_INVENTORY\"")
+        executable("rpm", "if [[ ${'$'}1 == -qp ]]; then echo danny; else printf '%s\\n' \"${'$'}FIXTURE_INVENTORY\"; fi")
         listOf("deb", "rpm").forEach { kind ->
             val result =
                 function(

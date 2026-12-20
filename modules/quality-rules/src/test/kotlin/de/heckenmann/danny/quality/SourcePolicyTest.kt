@@ -51,7 +51,7 @@ class SourcePolicyTest {
     fun `reports missing fields and obsolete repository URLs at the exact lines`() {
         val rule = SourcePolicy(TestConfig("policy" to "spdx-header"))
         val noLicense = header.lineSequence().filterNot { "Identifier" in it }.joinToString("\n")
-        val obsolete = header.replace("/danny", "/visual-agent")
+        val obsolete = header.replace("/danny", "/legacy-repository")
         assertEquals(
             3,
             rule
