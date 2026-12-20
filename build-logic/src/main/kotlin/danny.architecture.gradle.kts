@@ -32,7 +32,7 @@ val verifyCompiledArchitecture =
         group = "verification"
         description = "Checks compiled production dependencies between Danny layers."
         dependsOn("verifyModuleDependencies")
-        dependsOn(gradle.includedBuild("danny-build-logic").task(":test"))
+        dependsOn(gradle.includedBuild("build-logic").task(":test"))
     }
 
 gradle.projectsEvaluated {

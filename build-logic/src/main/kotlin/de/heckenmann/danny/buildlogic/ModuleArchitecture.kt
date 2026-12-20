@@ -35,6 +35,15 @@ internal val expectedModuleDependencies =
         ":tools" to setOf(":tool-standard", ":tool-javascript"),
     )
 
+private const val SHARED_BRANDING_CLASS = "de.heckenmann.danny.branding.ProductNameKt"
+private val brandingOwners = setOf(":model-core", ":release-tools")
+
+/** Only ProductName.kt is deliberately shared; retain both independent module owners. */
+internal fun classOwnershipAllowed(
+    className: String,
+    owners: Set<String>,
+): Boolean = owners.size == 1 || className == SHARED_BRANDING_CLASS && owners == brandingOwners
+
 private val legacyUiBackendPackages =
     listOf("agent", "config", "error", "knowledge", "server", "todo", "workspace").map { "de.heckenmann.danny.$it" }
 
@@ -67,7 +76,7 @@ private fun packageContains(
  * package names. Both the project model and compiled boundary can then catch independently.
  */
 internal fun verifyCompiledDependencies(classDirectories: Map<String, Set<File>>): List<String> {
-    val owners = mutableMapOf<String, String>()
+    val owners = mutableMapOf<String, MutableSet<String>>()
     val roots =
         classDirectories.flatMap { (module, directories) ->
             directories.filter(File::isDirectory).onEach { directory ->
@@ -78,8 +87,11 @@ internal fun verifyCompiledDependencies(classDirectories: Map<String, Set<File>>
                             .invariantSeparatorsPath
                             .removeSuffix(".class")
                             .replace('/', '.')
-                    val previous = owners.putIfAbsent(name, module)
-                    check(previous == null || previous == module) { "Class $name is produced by both $previous and $module." }
+                    val producers = owners.getOrPut(name, ::linkedSetOf)
+                    producers.add(module)
+                    check(classOwnershipAllowed(name, producers)) {
+                        "Class $name is produced by multiple modules: $producers."
+                    }
                 }
             }
         }
@@ -94,25 +106,26 @@ internal fun verifyCompiledDependencies(classDirectories: Map<String, Set<File>>
 /** Applies module edges and the UI's existing external/backend namespace restrictions. */
 internal fun compiledDependencyViolations(
     classes: JavaClasses,
-    owners: Map<String, String>,
+    owners: Map<String, Set<String>>,
 ): List<String> {
     val allowed = expectedModuleDependencies.keys.associateWith(::reachableModules)
     return classes
         .flatMap { source ->
-            val owner = owners[source.name] ?: return@flatMap emptyList()
-            source.directDependenciesFromSelf.mapNotNull { dependency ->
-                val target = dependency.targetClass
-                val targetOwner = owners[target.name]
-                val forbiddenProject = targetOwner != null && targetOwner !in allowed.getValue(owner)
-                val forbiddenUiNamespace =
-                    owner == ":ui" &&
-                        (
-                            packageContains("org.springframework", target.name) ||
-                                legacyUiBackendPackages.any { packageContains(it, target.name) }
-                        )
-                if (!forbiddenProject && !forbiddenUiNamespace) return@mapNotNull null
-                val location = targetOwner?.let { " ($it)" }.orEmpty()
-                "$owner must not link to ${target.name}$location: ${dependency.description}"
+            owners[source.name].orEmpty().flatMap { owner ->
+                source.directDependenciesFromSelf.mapNotNull { dependency ->
+                    val target = dependency.targetClass
+                    val targetOwners = owners[target.name]
+                    val forbiddenProject = targetOwners != null && targetOwners.none { it in allowed.getValue(owner) }
+                    val forbiddenUiNamespace =
+                        owner == ":ui" &&
+                            (
+                                packageContains("org.springframework", target.name) ||
+                                    legacyUiBackendPackages.any { packageContains(it, target.name) }
+                            )
+                    if (!forbiddenProject && !forbiddenUiNamespace) return@mapNotNull null
+                    val location = targetOwners?.let { " (${it.sorted().joinToString()})" }.orEmpty()
+                    "$owner must not link to ${target.name}$location: ${dependency.description}"
+                }
             }
         }.distinct()
         .sorted()

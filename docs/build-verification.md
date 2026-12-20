@@ -88,8 +88,9 @@ providers and tools). UI still cannot link to Spring or backend packages.
 The compiled check intentionally does not reject unused imports, comments or
 plain strings: they are not JVM links. Regression tests run through the same
 architecture gate. Keep the module graph and fixtures in sync when adding a
-layer.
-
+layer. `ProductName.kt` is deliberately compiled into both `:model-core` and
+`:release-tools`; it keeps both owning modules in the analysis. All other
+classes still require a unique owner.
 
 Scoped Detekt import policies report Kotlin imports through `ForbiddenImport`. The same
 architecture tasks retain the previous source policy for references outside reported imports,

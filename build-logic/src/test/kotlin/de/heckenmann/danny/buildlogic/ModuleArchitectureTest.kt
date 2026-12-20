@@ -8,10 +8,21 @@ package de.heckenmann.danny.buildlogic
 
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 internal class ModuleArchitectureTest {
+    @Test
+    fun `only the two intended branding owners can share a compiled class`() {
+        val branding = "de.heckenmann.danny.branding.ProductNameKt"
+        val owners = setOf(":model-core", ":release-tools")
+
+        assertTrue(classOwnershipAllowed(branding, owners))
+        assertFalse(classOwnershipAllowed(branding, owners + ":ui"))
+        assertFalse(classOwnershipAllowed("de.heckenmann.danny.Other", owners))
+    }
+
     @Test
     fun `the Gradle graph rejects added forbidden edges and missing expected edges`() {
         val altered = expectedModuleDependencies + (":ui" to setOf(":application"))
@@ -70,7 +81,7 @@ internal class ModuleArchitectureTest {
     private fun violations(vararg ownership: Pair<Class<*>, String>): List<String> =
         compiledDependencyViolations(
             ClassFileImporter().importClasses(ownership.map { it.first }),
-            ownership.associate { it.first.name to it.second },
+            ownership.associate { it.first.name to setOf(it.second) },
         )
 
     private open class Backend
