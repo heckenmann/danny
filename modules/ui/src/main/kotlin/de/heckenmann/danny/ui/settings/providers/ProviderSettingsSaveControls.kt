@@ -99,9 +99,10 @@ private suspend fun reviewProviderChanges(
         val edited = state.draft.providers.associateBy { it.id }
         val latest = current.associateBy { it.id }
         val ids = latest.keys + baseline.keys + edited.keys
-        val conflicting = ids.any { id ->
-            edited[id] != baseline[id] && latest[id] != baseline[id] && edited[id] != latest[id]
-        }
+        val conflicting =
+            ids.any { id ->
+                edited[id] != baseline[id] && latest[id] != baseline[id] && edited[id] != latest[id]
+            }
         if (conflicting) {
             state.status = "The same provider changed elsewhere. Your edits are still here. Review them before resetting and reapplying."
         } else {
