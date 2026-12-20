@@ -136,10 +136,10 @@ class ComposeProviderSettingsOverlayTest {
         compose.runOnIdle {
             state.draft = state.draft.copy(providers = submitted, providerId = second.id, modelId = second.defaultModel)
         }
-        compose.onNodeWithText("Save the provider before signing in to ChatGPT.").assertExists()
-        compose.onNodeWithText("Save changes").performClick()
-        compose.waitUntil { runCatching { compose.onNodeWithText("Saved provider settings").assertExists() }.isSuccess }
-        compose.onNodeWithText("Save the provider before signing in to ChatGPT.").assertDoesNotExist()
+        compose.onNodeWithText("Step 1 of 2:", substring = true).assertExists()
+        compose.onNodeWithText("Save provider settings").performClick()
+        compose.waitUntil { runCatching { compose.onNodeWithText("Step 2 of 2:", substring = true).assertExists() }.isSuccess }
+        compose.onNodeWithText("Step 1 of 2:", substring = true).assertDoesNotExist()
         compose.onNodeWithContentDescription("Continue with ChatGPT").assertExists()
         compose.runOnIdle {
             assertEquals(savedSecond.id, state.draft.providerId)

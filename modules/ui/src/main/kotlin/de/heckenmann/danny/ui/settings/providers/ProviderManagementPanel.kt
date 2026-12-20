@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.DirectProviderAuthMode
+import de.heckenmann.danny.protocol.ProviderAdapter
 import de.heckenmann.danny.protocol.ProviderPort
 import de.heckenmann.danny.protocol.ProviderProfile
 import de.heckenmann.danny.protocol.SettingsPort
@@ -66,6 +67,7 @@ internal class ProviderManagementState {
     var generation = 0
     val modelOptions = mutableStateMapOf<String, String>()
     var optionsDirty by mutableStateOf(false)
+    var saveConflict by mutableStateOf(false)
     val form = mutableStateOf(ProviderProfileFormState())
 }
 
@@ -81,6 +83,8 @@ internal fun ProviderManagementPanel(
     val scope = rememberCoroutineScope()
     val draft = state.draft
     val selected = draft.providers.firstOrNull { it.id == draft.providerId }
+    val savedProfile = state.persisted.providers.firstOrNull { it.id == draft.providerId }
+    val setupNeedsSave = selected?.usesChatGptSignIn() == true && savedProfile?.usesChatGptSignIn() != true
     val dirty =
         state.loaded &&
             (draft.providers != state.persisted.providers || state.optionsDirty)
@@ -107,6 +111,7 @@ internal fun ProviderManagementPanel(
                 state.loaded = true
                 state.modelOptions.clear()
                 state.optionsDirty = false
+                state.saveConflict = false
                 state.status = "Provider settings loaded"
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -216,13 +221,14 @@ internal fun ProviderManagementPanel(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (state.persisted.providers.any { it.id == profile.id }) {
-                            DirectAuthorizationControls(profile, port) { id, reference ->
+                        if (setupNeedsSave) {
+                            Text("Step 1 of 2: Save the provider settings. Then continue with ChatGPT in your browser.")
+                        } else if (profile.usesChatGptSignIn() && savedProfile != null) {
+                            DirectAuthorizationControls(savedProfile, port) { id, reference ->
                                 state.draft = state.draft.withDirectCredentialReference(id, reference)
                                 state.persisted = state.persisted.withDirectCredentialReference(id, reference)
                             }
-                        } else if (profile.directAuthMode == DirectProviderAuthMode.CHATGPT_OAUTH) {
-                            Text("Save the provider before signing in to ChatGPT.")
+                            if (dirty) Text("Provider edits are not saved.")
                         }
                         ProviderModelCatalog(
                             draft,
@@ -268,6 +274,9 @@ internal fun ProviderManagementPanel(
                 }
             }
         }
-        ProviderSettingsSaveControls(port, state, dirty, ::reload, onSaved)
+        ProviderSettingsSaveControls(port, state, dirty, setupNeedsSave, ::reload, onSaved)
     }
 }
+
+private fun ProviderProfile.usesChatGptSignIn(): Boolean =
+    adapter == ProviderAdapter.CODEX_DIRECT && directAuthMode == DirectProviderAuthMode.CHATGPT_OAUTH

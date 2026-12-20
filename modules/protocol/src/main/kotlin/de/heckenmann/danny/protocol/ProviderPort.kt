@@ -245,3 +245,12 @@ data class ModelDetails(
     val capabilitiesOverridden: Boolean = false,
     val capabilityOverrides: Map<String, Boolean> = emptyMap(),
 )
+
+/** The submitted provider catalog baseline no longer matches the persisted state. */
+val providerCatalogConflictError =
+    UserFacingError(
+        ProtocolErrorCategory.PROVIDER,
+        "Provider settings changed elsewhere",
+        "Review the latest settings before saving. Your pending edits were not saved.",
+        retryable = true,
+    )
