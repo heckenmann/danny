@@ -7,18 +7,18 @@ import de.heckenmann.danny.gradle.handwrittenKotlinFiles
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
-import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.testing.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 plugins {
     base
-    java
-    jacoco
+    id("danny.jvm-verification")
+    id("danny.coverage-aggregation")
+    id("danny.ktlint-verification")
     id("danny.test-conventions") apply false
     alias(libs.plugins.license.report)
-    alias(libs.plugins.detekt)
+    id("danny.detekt-conventions")
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.kotlin.spring) apply false
@@ -26,7 +26,7 @@ plugins {
 }
 
 // Check the selected Kotlin source sets once from the root check lifecycle.
-detekt {
+extensions.configure<DetektExtension> {
     toolVersion = libs.versions.detekt.get()
     source.setFrom(
         subprojects.map { module ->
@@ -63,72 +63,6 @@ project(":quality-rules") {
         )
     }
 }
-
-// Use one JDK for build/test/runtime while keeping Java and Kotlin API/bytecode targets aligned.
-val javaBytecodeVersion =
-    libs.versions.java.bytecode
-        .get()
-        .toInt()
-java {
-    toolchain {
-        languageVersion.set(
-            JavaLanguageVersion.of(
-                libs.versions.java.toolchain
-                    .get()
-                    .toInt(),
-            ),
-        )
-    }
-}
-allprojects {
-    tasks.withType<JavaCompile>().configureEach {
-        options.release.set(javaBytecodeVersion)
-    }
-}
-
-val verifyJavaToolchains =
-    tasks.register("verifyJavaToolchains") {
-        group = "verification"
-        description = "Verifies one configured JDK for compilation/tests and the shared Java bytecode release."
-        doLast {
-            val expectedJdk =
-                libs.versions.java.toolchain
-                    .get()
-                    .toInt()
-            allprojects.forEach { target ->
-                target.extensions.findByType<JavaPluginExtension>()?.let { java ->
-                    check(
-                        java.toolchain.languageVersion
-                            .get()
-                            .asInt() == expectedJdk,
-                    ) {
-                        "${target.path} must use the shared JDK $expectedJdk toolchain"
-                    }
-                }
-                target.tasks.withType<JavaCompile>().forEach { compile ->
-                    check(compile.options.release.get() == javaBytecodeVersion) { "${compile.path} has a different bytecode release" }
-                    check(
-                        compile.javaCompiler
-                            .get()
-                            .metadata.languageVersion
-                            .asInt() == expectedJdk,
-                    ) {
-                        "${compile.path} must compile with JDK $expectedJdk"
-                    }
-                }
-                target.tasks.withType<Test>().forEach { test ->
-                    check(
-                        test.javaLauncher
-                            .get()
-                            .metadata.languageVersion
-                            .asInt() == expectedJdk,
-                    ) {
-                        "${test.path} must run with JDK $expectedJdk"
-                    }
-                }
-            }
-        }
-    }
 
 licenseReport {
     projects = (listOf(project) + subprojects).toTypedArray()
@@ -463,7 +397,7 @@ val buildConsistencyCheck =
     tasks.register("buildConsistencyCheck") {
         group = "verification"
         description = "Checks generated branding, centralized versions, and compiler/toolchain compatibility."
-        dependsOn(verifyJavaToolchains)
+        dependsOn("verifyJavaToolchains")
         dependsOn(
             verifyGeneratedBranding,
             "verifyCentralizedVersions",
@@ -501,85 +435,11 @@ tasks.named("check") {
     )
 }
 
-val verificationModules =
-    listOf(
-        ":application",
-        ":ui",
-        ":protocol",
-        ":desktop",
-        ":agent-core",
-        ":model-core",
-        ":provider-core",
-        ":provider-standard",
-        ":provider-openai-codex",
-        ":provider-codex-direct",
-        ":providers",
-        ":tool-standard",
-        ":tool-javascript",
-        ":tools",
-        ":task-core",
-        ":release-tools",
-        ":quality-rules",
-    )
 val clientModules = listOf(":ui", ":protocol")
-
-val unusedCodeDetektConfig = layout.projectDirectory.file("config/detekt/unused-code.yml")
 
 subprojects {
     pluginManager.apply("danny.test-conventions")
-    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
-        pluginManager.apply("dev.detekt")
-        dependencies.add("detektPlugins", rootProject.project(":quality-rules"))
-        extensions.configure<DetektExtension> {
-            toolVersion = rootProject.libs.versions.detekt.get()
-            config.setFrom(unusedCodeDetektConfig)
-            if (project.path == ":application") {
-                config.from(rootProject.layout.projectDirectory.file("config/detekt/autonomous-reactor-calls.yml"))
-            }
-            basePath.set(rootProject.layout.projectDirectory.asFile)
-        }
-        // The root Detekt task already handles syntax-only checks.
-        tasks.withType<Detekt>().configureEach {
-            if (name == "detekt") enabled = false
-            if (name == "detektMain") exclude("**/generated/**")
-        }
-        // The Kotlin JVM plugin gives detektMain each module's compile classpath.
-        val productionDetektTask = "${project.path}:detektMain"
-        sourceQualityCheck.configure { dependsOn(productionDetektTask) }
-        tasks.named("check") {
-            dependsOn("detektMain")
-        }
-    }
-}
-
-tasks.register("verifyKtlintCompilerCompatibility") {
-    group = "verification"
-    description = "Ensures KtLint resolves the compiler version it was built against."
-    dependsOn(
-        verificationModules.mapNotNull { modulePath ->
-            val moduleProject = project(modulePath)
-            val ktlintConfiguration = moduleProject.configurations.findByName("ktlint") ?: return@mapNotNull null
-            moduleProject.tasks.register("verifyKtlintCompilerCompatibility") {
-                group = "verification"
-                description = "Ensures this module resolves the expected KtLint compiler version."
-                doLast {
-                    val compilerVersion =
-                        ktlintConfiguration.incoming.resolutionResult.allComponents
-                            .mapNotNull { component -> component.moduleVersion }
-                            .firstOrNull { module ->
-                                module.group == "org.jetbrains.kotlin" &&
-                                    module.name == "kotlin-compiler-embeddable"
-                            }?.version
-                    val expectedVersion =
-                        rootProject.libs.versions.ktlint.kotlin
-                            .get()
-                    check(compilerVersion == expectedVersion) {
-                        "$modulePath resolved ${compilerVersion ?: "no compiler"}, expected $expectedVersion"
-                    }
-                }
-            }
-        },
-    )
+    pluginManager.apply("danny.detekt-conventions")
 }
 
 tasks.named("build") {
@@ -611,110 +471,6 @@ tasks.register("verifyPackages") {
         ":desktop:verifyExecutableJar",
         ":desktop:verifyMacOsNativeDnsResolverAbsent",
         ":desktop:verifyNativeDistributionLauncher",
-    )
-}
-
-gradle.projectsEvaluated {
-    val moduleProjects =
-        listOf(
-            ":application",
-            ":ui",
-            ":protocol",
-            ":desktop",
-            ":agent-core",
-            ":model-core",
-            ":provider-core",
-            ":provider-standard",
-            ":provider-openai-codex",
-            ":provider-codex-direct",
-            ":providers",
-            ":tool-standard",
-            ":tool-javascript",
-            ":tools",
-            ":task-core",
-            ":release-tools",
-            ":quality-rules",
-        )
-    val moduleMainSourceSets =
-        moduleProjects.map { modulePath ->
-            project(modulePath).extensions.getByType<SourceSetContainer>().getByName("main")
-        }
-    val moduleTestExecutionData =
-        moduleProjects.map { modulePath ->
-            project(modulePath).layout.buildDirectory.file("jacoco/test.exec")
-        }
-    tasks.named<Test>("test") {
-        dependsOn(moduleProjects.map { modulePath -> "$modulePath:test" })
-        // Native module test tasks execute every suite once and preserve their classpaths.
-        finalizedBy(tasks.jacocoTestReport)
-    }
-    // Give reporting and verification exactly the same filtered class files.
-    val coveredClassFiles =
-        files(
-            moduleMainSourceSets.map { sourceSet ->
-                sourceSet.output.classesDirs.map { classesDir ->
-                    fileTree(classesDir) {
-                        // Protobuf generates transport implementation classes; coverage belongs
-                        // to the handwritten protocol adapters, not generated builders/accessors.
-                        exclude("de/heckenmann/danny/protocol/v1/**")
-                        // Branding constants are compiled into standalone modules from one source file.
-                        exclude("de/heckenmann/danny/branding/ProductNameKt.class")
-                        // Remote transfer adapters require live HTTP/FTP/SSH endpoints; their
-                        // bounded service orchestration and validation are covered by unit tests.
-                        exclude("de/heckenmann/danny/workspace/WorkspaceDownloadTransport*")
-                        exclude("de/heckenmann/danny/workspace/WorkspaceScpTransport*")
-                    }
-                }
-            },
-        )
-    tasks.jacocoTestReport {
-        dependsOn(tasks.test)
-        executionData(moduleTestExecutionData)
-        classDirectories.setFrom(coveredClassFiles)
-        reports {
-            xml.required.set(true)
-            html.required.set(true)
-        }
-    }
-    tasks.jacocoTestCoverageVerification {
-        dependsOn(tasks.test)
-        executionData(moduleTestExecutionData)
-        classDirectories.setFrom(coveredClassFiles)
-        violationRules {
-            rule {
-                limit {
-                    counter = "LINE"
-                    value = "COVEREDRATIO"
-                    minimum = "0.80".toBigDecimal()
-                }
-            }
-        }
-    }
-}
-
-tasks.named("check") {
-    dependsOn(tasks.jacocoTestCoverageVerification)
-}
-
-tasks.register("ktlintCheck") {
-    group = "verification"
-    description = "Checks Kotlin formatting across modules."
-    dependsOn(
-        ":application:ktlintCheck",
-        ":ui:ktlintCheck",
-        ":protocol:ktlintCheck",
-        ":desktop:ktlintCheck",
-        ":agent-core:ktlintCheck",
-        ":model-core:ktlintCheck",
-        ":provider-core:ktlintCheck",
-        ":provider-standard:ktlintCheck",
-        ":provider-openai-codex:ktlintCheck",
-        ":provider-codex-direct:ktlintCheck",
-        ":tool-standard:ktlintCheck",
-        ":tool-javascript:ktlintCheck",
-        ":task-core:ktlintCheck",
-        ":release-tools:ktlintCheck",
-        ":quality-rules:ktlintCheck",
     )
 }
 
