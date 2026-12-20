@@ -91,7 +91,7 @@ class ReleaseWorkflowTest {
     }
 
     @Test
-    fun `new draft contains twelve files and retry reuses it`() {
+    fun `new draft contains canonical files and retry reuses it`() {
         for (attempt in listOf("1", "2")) {
             val result = fixture.run(overrides = arrayOf("GITHUB_RUN_ATTEMPT" to attempt))
             assertEquals(0, result.first, result.second)

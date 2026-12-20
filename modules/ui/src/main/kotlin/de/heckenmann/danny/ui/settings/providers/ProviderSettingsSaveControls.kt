@@ -68,12 +68,7 @@ internal fun ProviderSettingsSaveControls(
                         )
                     state.modelOptions.clear()
                     state.optionsDirty = false
-                    state.status =
-                        if (setupNeedsSave) {
-                            "Step 2 of 2: Provider settings saved. Continue with ChatGPT to connect your account."
-                        } else {
-                            "Saved provider settings"
-                        }
+                    state.status = "Saved provider settings"
                     onSaved()
                 } catch (cancelled: CancellationException) {
                     throw cancelled

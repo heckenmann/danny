@@ -135,6 +135,10 @@ smoke_macos_command() {
     shopt -s nullglob
     local bundles=("$smoke_work/mounted/"*.app)
     [[ ${#bundles[@]} -gt 0 ]] || { smoke_fail "The DMG did not contain a .app bundle"; return 1; }
+    [[ ${#bundles[@]} == 1 && $(basename "${bundles[0]}") == 'Danny.app' ]] || { smoke_fail "Unexpected macOS installation name"; return 1; }
+    [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${bundles[0]}/Contents/Info.plist") == 'de.heckenmann.danny' ]] || {
+        smoke_fail "The macOS bundle identifier does not match Danny"; return 1;
+    }
     for path in "${bundles[0]}/Contents/MacOS/"*; do
         if [[ -f $path && -x $path ]]; then smoke_command+=("$path"); fi
     done

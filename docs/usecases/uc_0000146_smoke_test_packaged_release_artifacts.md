@@ -38,7 +38,7 @@ is the published-state guard, the maintainer can dispatch
 **Recover verified assets for published release** with the source run ID. That
 Action accepts only the original completed tag-push run after all build, legal/source
 material, and smoke jobs passed. It downloads only that run's files, appends missing
-assets without replacing mismatched files, verifies all twelve uploads, and leaves
+assets without replacing mismatched files, verifies all required uploads, and leaves
 the published release metadata unchanged. It performs no local upload.
 
 ## Result

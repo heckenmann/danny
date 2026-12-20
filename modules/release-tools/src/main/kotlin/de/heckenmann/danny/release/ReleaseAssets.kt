@@ -18,10 +18,10 @@ import java.util.zip.CRC32
 import java.util.zip.ZipFile
 import kotlin.io.path.name
 
-/** Stateless checks for the twelve recipient release files and their uploaded metadata. */
+/** Stateless checks for recipient release files, legacy package aliases and uploaded metadata. */
 object ReleaseAssets {
-    /** Exact local recipient asset names. Unrelated remote assets remain permitted. */
-    val requiredNames: Set<String> =
+    /** Canonical package and legal archive names produced by the release matrix. */
+    val canonicalNames: Set<String> =
         setOf(
             "danny-linux-deb.deb",
             "danny-linux-rpm.rpm",
@@ -36,6 +36,9 @@ object ReleaseAssets {
             "danny-legal.zip",
             "danny-corresponding-sources.zip",
         )
+
+    /** Exact local recipient names produced by the current Danny release matrix. */
+    val requiredNames: Set<String> = canonicalNames
 
     /** Rejects missing, additional, empty, linked, corrupt, and review-only local assets. */
     fun verify(directory: Path) {

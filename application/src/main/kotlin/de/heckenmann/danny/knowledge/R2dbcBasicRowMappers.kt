@@ -31,11 +31,7 @@ internal fun Row.toWorkspaceFileRecord(): WorkspaceFileRecord =
         id = R2dbcPersistenceSupport.requiredText(this, "id"),
         relativePath = R2dbcPersistenceSupport.requiredText(this, "relative_path"),
         originalName = R2dbcPersistenceSupport.requiredText(this, "original_name"),
-        mimeType =
-            when (val mime = R2dbcPersistenceSupport.requiredText(this, "mime_type")) {
-                "application/vnd.visual-agent.canvas+xml" -> de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
-                else -> mime
-            },
+        mimeType = R2dbcPersistenceSupport.requiredText(this, "mime_type"),
         sizeBytes = R2dbcPersistenceSupport.long(this, "size_bytes") ?: 0L,
         sha256 = R2dbcPersistenceSupport.requiredText(this, "sha256"),
         extractedText = R2dbcPersistenceSupport.text(this, "extracted_text"),

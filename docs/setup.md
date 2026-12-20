@@ -53,7 +53,7 @@ See the [JetBrains Compose Hot Reload MCP documentation](https://github.com/JetB
 
 ## Supported Operating Systems and Release Packages
 
-[v0.1.1](https://github.com/heckenmann/visual-agent/releases/tag/v0.1.1) is available
+[v0.1.1](https://github.com/heckenmann/danny/releases/tag/v0.1.1) is available
 with ten application packages and two legal/source archives (verified November 15,
 2026). See the [README download table](../README.md#download-and-run). Publication
 is not a determination that the distribution audit's open findings are resolved.

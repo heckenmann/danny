@@ -150,7 +150,13 @@ internal fun ProviderManagementPanel(
                 state.editing = null
             },
             onSave = {
-                state.draft = state.draft.upsert(it)
+                val updated = state.draft.upsert(it)
+                state.draft =
+                    if (state.creating) {
+                        updated.copy(providerId = it.id, modelId = it.defaultModel)
+                    } else {
+                        updated
+                    }
                 state.creating = false
                 state.editing = null
             },
@@ -224,6 +230,9 @@ internal fun ProviderManagementPanel(
                         if (setupNeedsSave) {
                             Text("Step 1 of 2: Save the provider settings. Then continue with ChatGPT in your browser.")
                         } else if (profile.usesChatGptSignIn() && savedProfile != null) {
+                            if (savedProfile.credentialReference == null) {
+                                Text("Step 2 of 2: Provider settings saved. Continue with ChatGPT to connect your account.")
+                            }
                             DirectAuthorizationControls(savedProfile, port) { id, reference ->
                                 state.draft = state.draft.withDirectCredentialReference(id, reference)
                                 state.persisted = state.persisted.withDirectCredentialReference(id, reference)

@@ -15,7 +15,7 @@ while creating its new tag in GitHub and let the build attach the files.
 
 1. The attachment job checks that the remote tag still resolves to the exact build commit.
 2. It downloads the ten packages and two recipient archives from this same run.
-3. It rejects missing, empty, extra, linked, corrupt or review-only recipient files.
+3. It rejects missing, empty, extra, symbolic-linked, corrupt or review-only recipient files.
 4. It creates a draft if no release exists, or reuses the matching draft or published release without changing the existing title or notes. Prerelease flags must match the SemVer prerelease suffix; build metadata alone does not indicate a prerelease.
 5. It adds only missing verified files and preserves matching existing files and unrelated assets. Conflicting files stop attachment without being replaced.
 6. It reads all pages of uploaded asset metadata and compares the twelve files' states, sizes, and SHA-256 digests with the build. Missing, partial, duplicate or changed uploads fail the job.

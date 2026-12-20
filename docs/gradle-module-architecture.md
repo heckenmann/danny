@@ -53,7 +53,7 @@ decodes compressed source TARs and does not enter the CLI runtime. Versions are
 pinned in the catalog; collection-library decisions are recorded in
 [UC 0000157](usecases/uc_0000157_retain_third_party_notices.md#tooling-design).
 Migration planning and comparison evidence are maintained in
-[issue #546](https://github.com/heckenmann/visual-agent/issues/546).
+[issue #546](https://github.com/heckenmann/danny/issues/546).
 
 ## Current module graph
 

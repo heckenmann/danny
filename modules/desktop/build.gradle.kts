@@ -39,7 +39,7 @@ plugins {
     id("danny.desktop-packaging")
 }
 
-// Keep the installed package and executable names stable across display name changes.
+// Package and launcher names follow the product name. Upgrade compatibility is declared separately.
 val nativeAppName = APP_NAME
 
 // Keep relative application data paths stable when the Compose task is invoked from this module.
@@ -423,6 +423,7 @@ compose.desktop {
             }
             windows {
                 iconFile.set(generatedWindowsIcon)
+                upgradeUuid = "ECA41903-84D6-4670-9E60-6C152F28C8A1"
             }
             linux {
                 iconFile.set(generatedUiIcon)
@@ -503,11 +504,9 @@ val runNativeApplication =
         environment(
             "DANNY_DB_PATH",
             System.getProperty("danny.db.path")
-                ?: System.getProperty("visual-agent.db.path")
                 ?: rootProject
-                    .file(
-                        if (rootProject.file("data/visual-agent.db.mv.db").exists()) "data/visual-agent.db" else "data/danny.db",
-                    ).absolutePath,
+                    .file("data/danny.db")
+                    .absolutePath,
         )
         doFirst {
             val distributionDirectory =
