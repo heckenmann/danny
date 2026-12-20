@@ -21,7 +21,7 @@ jobs:
       - name: Check out test inputs
         uses: actions/checkout@v7
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           lfs: true
           persist-credentials: false
       - name: Set up Java
@@ -58,7 +58,7 @@ jobs:
           for phase in before-1 after-1 after-2 before-2; do
             case "$phase" in
               before-*)
-                git restore --source=HEAD~2 --worktree -- "$d"
+                git restore --source=332e633f73de1b6201619287f6ad394316b901d4 --worktree -- "$d"
                 ;;
               after-*)
                 git restore --source=HEAD --worktree -- "$d"
@@ -87,40 +87,27 @@ jobs:
               printf '%s %s: %ss (exit %s)\n' "$phase" "$cache" "$elapsed" "$result" | tee -a "$output/summary.txt"
               awk '{if($1>total)total=$1; if($2>max)max=$2} END {printf "Peak sampled Gradle test-worker RSS: total %d KiB; individual %d KiB\n",total,max}' "$log.memory" | tee -a "$output/summary.txt"
               test "$result" -eq 0 || { tail -100 "$log"; exit "$result"; }
-              python3 - "$log" <<'PY' | tee -a "$output/summary.txt"
-          from pathlib import Path
-          import re
-          import sys
-          import xml.etree.ElementTree as ET
-
-          profiles = sorted(Path("build/reports/profile").glob("profile-*.html"))
-          if profiles:
-              profile = profiles[-1].read_text()
-              rows = re.findall(r"<td>(:ui:test|:release-tools:test|:release-tools:releaseIntegrationTest)</td>\s*<td[^>]*>([^<]+)", profile)
-              for task, elapsed in rows:
-                  print(f"{task} execution: {elapsed}")
-
-          active = False
-          workers = 0
-          for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
-              if line.startswith("Tasks to be executed:"):
-                  continue
-              if line.startswith("> Task :ui:test ") or line == "> Task :ui:test":
-                  active = True
-                  print(line)
-              if line.startswith("Starting process 'Gradle Test Executor"):
-                  workers += 1
-              if re.match(r"Finished generating test XML results .*", line):
-                  print(line)
-          print(f"Test workers launched across the invocation: {workers}")
-          if not active:
-              raise SystemExit("Missing UI test task in Gradle log")
-          for path in sorted(Path("modules/ui/build/test-results/test").glob("TEST-*.xml")):
-              suite = ET.parse(path).getroot()
-              if suite.attrib["name"].split(".")[-1] in {"ConversationEscapeTest", "ConversationInputPlacementTest", "ComposerEscapeKeyTest"} and ".ui." in suite.attrib["name"]:
-                  for case in suite.findall("testcase"):
-                      print(f"{suite.attrib['name'].split('.')[-1]}: {case.attrib['name']} = {case.attrib['time']}s")
-          PY
+              {
+                profile="$(find build/reports/profile -name 'profile-*.html' -type f | LC_ALL=C sort | tail -1)"
+                if [[ -n "$profile" ]]; then
+                  awk '
+                    /<td>:(ui:test|release-tools:(test|releaseIntegrationTest))<\/td>/ {
+                      row=$0; sub(/^.*<td>/, "", row); sub(/<\/td>.*/, "", row);
+                      getline; elapsed=$0; sub(/^.*<td[^>]*>/, "", elapsed); sub(/<\/td>.*/, "", elapsed);
+                      print row " execution: " elapsed
+                    }
+                  ' "$profile"
+                fi
+                grep -E '^> Task :ui:test( |$)' "$log"
+                awk '/^Starting process .Gradle Test Executor/{workers++} END{print "Test workers launched: " workers+0}' "$log"
+                shopt -s nullglob
+                for xml in modules/ui/build/test-results/test/TEST-*ConversationEscapeTest.xml \
+                           modules/ui/build/test-results/test/TEST-*ConversationInputPlacementTest.xml \
+                           modules/ui/build/test-results/test/TEST-*ComposerEscapeKeyTest.xml; do
+                  printf '%s\n' "$(basename "$xml")"
+                  sed -n '/<testcase /p' "$xml"
+                done
+              } | tee -a "$output/summary.txt"
             done
           done
       - name: Upload timing evidence
