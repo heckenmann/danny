@@ -8,8 +8,10 @@ package de.heckenmann.danny.protocol
 
 /** Desktop-only operations for a snapshot selected through the native folder picker. */
 interface LocalSkillImportPort {
+    /** Validates the selected bundle and describes any existing import without saving. */
     suspend fun preview(bundle: LocalSkillBundle): LocalSkillPreview
 
+    /** Imports the previewed snapshot, returning its stable catalog ID. */
     suspend fun confirm(
         bundle: LocalSkillBundle,
         fingerprint: String,

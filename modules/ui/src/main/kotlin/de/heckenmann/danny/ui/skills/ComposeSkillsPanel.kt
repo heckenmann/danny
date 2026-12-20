@@ -291,16 +291,6 @@ internal fun SkillsPanel(
     }
     ToolEventRefreshEffect(activityPort, setOf("skills"), onRefresh = ::refresh)
 
-    val onImport =
-        if (localSkillImport == null) {
-            null
-        } else {
-            rememberLocalSkillImport(localSkillImport, modalRequester, onStatus = { status = it }) { id ->
-                refresh()
-                selectSkill(id)
-            }
-        }
-
     SkillsCatalogContent(
         query = query,
         skills = skills,
@@ -317,6 +307,21 @@ internal fun SkillsPanel(
             openEditor()
         },
         onSelect = selectSkill,
-        onImport = onImport,
+        onImport = rememberSkillsPanelImport(localSkillImport, modalRequester, { status = it }, ::refresh, selectSkill),
     )
 }
+
+@Composable
+private fun rememberSkillsPanelImport(
+    importPort: LocalSkillImportPort?,
+    modalRequester: ComposeModalRequester,
+    onStatus: (String) -> Unit,
+    refresh: () -> Unit,
+    selectSkill: (String) -> Unit,
+): (() -> Unit)? =
+    importPort?.let { port ->
+        rememberLocalSkillImport(port, modalRequester, onStatus = onStatus) { id ->
+            refresh()
+            selectSkill(id)
+        }
+    }

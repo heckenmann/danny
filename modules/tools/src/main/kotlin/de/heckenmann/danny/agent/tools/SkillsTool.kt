@@ -77,18 +77,23 @@ class SkillsTool(
                         "Unsupported action '$action'. Use create, search, get, update, delete, importBundle, or readResource.",
                     )
             }
-        }.getOrElse { error ->
-            if (cancellation?.isCancelled == true || error is InterruptedException) {
-                failure("skills", "TOOL_CANCELLED: Skill operation was cancelled.")
-            } else {
-                val detail = error.message.orEmpty()
-                when {
-                    detail.startsWith("TOOL_ACCESS:") || detail.startsWith("TASK_SCOPE_") -> failure("skills", detail)
-                    action in setOf("importbundle", "readresource") && error !is IllegalArgumentException ->
-                        failure("skills", "Skill bundle operation failed.")
-                    else -> failure("skills", "TOOL_ARGUMENTS: ${error.message ?: "Invalid skills tool arguments."}")
-                }
-            }
+        }.getOrElse { error -> operationFailure(action, cancellation, error) }
+    }
+
+    private fun operationFailure(
+        action: String,
+        cancellation: ToolCancellationToken?,
+        error: Throwable,
+    ): ToolResult {
+        if (cancellation?.isCancelled == true || error is InterruptedException) {
+            return failure("skills", "TOOL_CANCELLED: Skill operation was cancelled.")
+        }
+        val detail = error.message.orEmpty()
+        return when {
+            detail.startsWith("TOOL_ACCESS:") || detail.startsWith("TASK_SCOPE_") -> failure("skills", detail)
+            action in setOf("importbundle", "readresource") && error !is IllegalArgumentException ->
+                failure("skills", "Skill bundle operation failed.")
+            else -> failure("skills", "TOOL_ARGUMENTS: ${error.message ?: "Invalid skills tool arguments."}")
         }
     }
 
