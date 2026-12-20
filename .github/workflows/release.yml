@@ -2,9 +2,7 @@ name: Build and prepare desktop release
 
 on:
   push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
+    branches: [codex/verify-711-packaging-baseline]
 
 concurrency:
   group: desktop-release-${{ github.ref }}
@@ -17,7 +15,7 @@ env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false
   ZULU_JDK_VERSION: "27.0.1.0.3+1"
   # Every Gradle invocation, including matrix packaging jobs, resolves the same candidate version.
-  ORG_GRADLE_PROJECT_releaseTag: ${{ github.event_name == 'push' && github.ref_name || '' }}
+  ORG_GRADLE_PROJECT_releaseTag: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
 
 jobs:
   verify:
@@ -35,7 +33,7 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Validate release tag and source
-        if: github.event_name == 'push'
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -70,7 +68,7 @@ jobs:
         uses: gradle/actions/wrapper-validation@v6.5.0
 
       - name: Resolve Gradle version from candidate tag
-        if: github.event_name == 'push'
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -535,65 +533,3 @@ jobs:
         run: |
           ./scripts/test-windows-smoke-processes.ps1
           ./scripts/smoke-release-windows.ps1 -Kind "${{ matrix.kind }}" -Artifact "artifact/danny-windows${{ matrix.kind == 'jar' && '-x64-jar.jar' || '.msi' }}"
-
-  draft:
-    name: Attach verified assets to draft release
-    if: github.event_name == 'push'
-    needs: [verify, package, legal-materials, smoke-linux-native, smoke-linux-jar, smoke-macos, smoke-windows]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      actions: read
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: ${{ github.ref_name }}
-      SOURCE_COMMIT: ${{ github.sha }}
-    steps:
-      - name: Check out exact release source
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Revalidate release tag and source
-        run: bash scripts/verify-release-ref.sh
-
-      - name: Set up verification Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: zulu
-          java-version: ${{ env.ZULU_JDK_VERSION }}
-
-      - name: Download this run's release verification CLI
-        uses: actions/download-artifact@v8
-        with:
-          name: release-verification-tools
-          path: modules/release-tools/build/install/release-tools/
-
-      - name: Restore verification launcher permissions
-        run: chmod +x modules/release-tools/build/install/release-tools/bin/release-tools
-
-      - name: Download this run's recipient assets
-        run: |
-          set -euo pipefail
-          mkdir release-assets
-          for artifact in \
-            danny-linux-deb \
-            danny-linux-rpm \
-            danny-linux-appimage \
-            danny-linux-x64-jar \
-            danny-macos-arm64-jar \
-            danny-macos-x64-jar \
-            danny-windows-x64-jar \
-            danny-macos-arm64 \
-            danny-macos-x64 \
-            danny-windows \
-            danny-legal \
-            danny-corresponding-sources; do
-            gh run download "$GITHUB_RUN_ID" --repo "$GH_REPO" --name "$artifact" --dir release-assets
-          done
-
-      - name: Prepare draft and attach verified assets
-        run: bash scripts/attach-release-draft.sh release-assets
