@@ -20,6 +20,7 @@ import java.util.Base64
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** Covers image handoff through the model tool without a provider network call. */
@@ -56,16 +57,19 @@ class SkillImageReadTest {
                     Mono.just(ToolImageAnalysis("vision-test", "A small diagram."))
                 }
             val tool = SkillsTool(SkillToolPortAdapter(store, imports, vision))
+
             fun analyze(path: String) =
                 tool.execute(
                     """{"action":"readResource","id":"$id","resourcePath":"$path","imagePrompt":"Describe the diagram"}""",
                     mapOf("agentId" to "expert-test"),
                 )
+
             val response = analyze("assets/diagram.png")
             assertTrue(response.success, response.error)
-            assertEquals("A small diagram.", response.data?.jsonObject?.get("content")?.jsonPrimitive?.content)
-            assertEquals("vision-test", response.data?.jsonObject?.get("model")?.jsonPrimitive?.content)
-            assertFalse(response.data?.jsonObject?.containsKey("base64") == true)
+            val data = assertNotNull(response.data).jsonObject
+            assertEquals("A small diagram.", data.getValue("content").jsonPrimitive.content)
+            assertEquals("vision-test", data.getValue("model").jsonPrimitive.content)
+            assertFalse(data.containsKey("base64"))
             assertFalse(analyze("../diagram.png").success)
             assertFalse(analyze("assets/not-image.png").success)
             assertEquals(1, calls)
