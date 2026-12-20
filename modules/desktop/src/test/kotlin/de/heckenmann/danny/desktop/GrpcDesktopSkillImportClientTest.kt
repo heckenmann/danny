@@ -19,12 +19,12 @@ import io.grpc.inprocess.InProcessChannelBuilder
 import io.grpc.inprocess.InProcessServerBuilder
 import io.grpc.stub.StreamObserver
 import kotlinx.coroutines.runBlocking
-import org.junit.jupiter.api.Assertions.assertArrayEquals
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
+import org.junit.Test
 import java.util.concurrent.TimeUnit
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class GrpcDesktopSkillImportClientTest {
     @Test
@@ -50,7 +50,7 @@ class GrpcDesktopSkillImportClientTest {
             assertFalse(previewFrames.first().header.hasPreviewFingerprint())
             assertFalse(previewFrames[1].entry.hasSizeBytes())
             assertTrue(previewFrames[2].entry.hasSizeBytes())
-            assertEquals(0, previewFrames[2].entry.sizeBytes)
+            assertEquals(0L, previewFrames[2].entry.sizeBytes)
             assertEquals("preview-fingerprint", confirmFrames.first().header.previewFingerprint)
             assertEquals(
                 7L,
@@ -60,7 +60,7 @@ class GrpcDesktopSkillImportClientTest {
             )
             val chunks = confirmFrames.drop(4).map { it.chunk.toByteArray() }
             assertEquals(listOf(65536, 65536, 19), chunks.map(ByteArray::size))
-            assertArrayEquals(bytes, chunks.reduce(ByteArray::plus))
+            assertContentEquals(bytes, chunks.reduce(ByteArray::plus))
         }
     }
 
