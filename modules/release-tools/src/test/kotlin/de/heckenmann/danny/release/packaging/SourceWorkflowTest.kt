@@ -48,6 +48,12 @@ class SourceWorkflowTest {
         val workflow = Files.readString(repository.resolve(".github/workflows/release.yml"))
         val script = Files.readString(repository.resolve("scripts/verify-appimage-runtime-build.sh"))
         val desktop = Files.readString(repository.resolve("modules/desktop/build.gradle.kts"))
+        val packaging =
+            Files.readString(
+                repository.resolve("build-logic/src/main/kotlin/de/heckenmann/danny/gradle/DesktopAppImagePackaging.kt"),
+            )
+        assertTrue(desktop.contains("danny.desktop-packaging"))
+        assertTrue(desktop.contains("getByType<DesktopAppImagePackaging>().register("))
         val verifier =
             Files.readString(
                 repository.resolve("modules/release-tools/src/main/kotlin/de/heckenmann/danny/release/AppImageRuntime.kt"),
@@ -59,7 +65,7 @@ class SourceWorkflowTest {
             "dependsOn(packageAppImage)",
             "verify-appimage-runtime",
         )) {
-            assertTrue(desktop.contains(text))
+            assertTrue(packaging.contains(text))
         }
         assertTrue(verifier.contains(".digest_md5"))
         assertTrue(verifier.contains("runtime differs outside appimagetool's MD5 section"))
