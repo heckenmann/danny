@@ -24,27 +24,21 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import de.heckenmann.danny.protocol.ActivityPort
-import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.CancellationToken
 import de.heckenmann.danny.protocol.ConversationInputPlacement
-import de.heckenmann.danny.protocol.ConversationPort
 import de.heckenmann.danny.protocol.ConversationPreferences
 import de.heckenmann.danny.protocol.ConversationStreamRequest
-import de.heckenmann.danny.protocol.ConversationSuggestionPort
-import de.heckenmann.danny.protocol.SettingsPort
-import de.heckenmann.danny.protocol.SettingsSnapshot
-import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.ConversationStreamResult
+import de.heckenmann.danny.protocol.ConversationStreamUpdate
 import de.heckenmann.danny.ui.conversation.*
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import de.heckenmann.danny.ui.status.InFlightStateHolder
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import de.heckenmann.danny.protocol.ConversationMessage as Message
@@ -60,37 +54,38 @@ class ConversationInputPlacementTest {
         val releaseInterpolation = CompletableDeferred<String>()
         val sent = CompletableDeferred<String>()
         val conversation =
-            mockk<ConversationPort>(relaxed = true) {
-                every { preferences() } returns ConversationPreferences()
-                coEvery { currentHistory() } returns emptyList()
-                coEvery { interpolate(any(), any()) } coAnswers {
-                    interpolatedDraft.complete(firstArg())
-                    releaseInterpolation.await()
+            object : ComposerConversationTestPort() {
+                override suspend fun interpolate(
+                    draft: String,
+                    token: CancellationToken,
+                ): String {
+                    interpolatedDraft.complete(draft)
+                    return releaseInterpolation.await()
                 }
-                coEvery { stream(any(), any(), any()) } coAnswers {
-                    sent.complete(firstArg<ConversationStreamRequest>().content)
-                    mockk(relaxed = true)
+
+                override suspend fun stream(
+                    request: ConversationStreamRequest,
+                    token: CancellationToken,
+                    onChunk: (ConversationStreamUpdate) -> Unit,
+                ): ConversationStreamResult {
+                    sent.complete(request.content)
+                    return ConversationStreamResult(
+                        Message(role = "assistant", content = "Response", id = request.assistantEntryId),
+                    )
                 }
             }
-        val settings =
-            mockk<SettingsPort>(relaxed = true) {
-                coEvery { snapshotAsync() } returns
-                    SettingsSnapshot(automaticPromptInterpolation = true, followUpSuggestionsEnabled = false)
-            }
-        val activityPort = mockk<ActivityPort>(relaxed = true)
-        val todoPort = mockk<TodoPort>(relaxed = true)
-        val suggestionPort = mockk<ConversationSuggestionPort>(relaxed = true)
+        val fixture = ComposerPanelTestPorts(interpolationEnabled = true)
         val inFlight = InFlightStateHolder()
         composeTestRule.setContent {
             MaterialTheme {
                 ConversationPanel(
                     modalRequester = ComposeModalRequester { },
                     inFlight = inFlight,
-                    activityPort = activityPort,
-                    todoPort = todoPort,
+                    activityPort = fixture.activity,
+                    todoPort = fixture.todos,
                     conversationPort = conversation,
-                    suggestionPort = suggestionPort,
-                    settingsPort = settings,
+                    suggestionPort = fixture.suggestions,
+                    settingsPort = fixture.settings,
                 )
             }
         }
@@ -114,22 +109,18 @@ class ConversationInputPlacementTest {
     @Test
     fun `empty prompt appears above the composer after retrying startup history`() {
         val failHistoryLoad = CompletableDeferred<Unit>()
+        val firstLoad = AtomicBoolean(true)
         val conversationPort =
-            mockk<ConversationPort>(relaxed = true) {
-                every { preferences() } returns ConversationPreferences()
-                coEvery { currentHistory() } coAnswers {
-                    failHistoryLoad.await()
-                    error("History temporarily unavailable")
-                } andThen emptyList()
-                coEvery { latest() } returns ConversationHistoryPage(emptyList(), 0, false)
+            object : ComposerConversationTestPort() {
+                override suspend fun currentHistory(): List<Message> {
+                    if (firstLoad.getAndSet(false)) {
+                        failHistoryLoad.await()
+                        error("History temporarily unavailable")
+                    }
+                    return emptyList()
+                }
             }
-        val settingsPort =
-            mockk<SettingsPort>(relaxed = true) {
-                coEvery { snapshotAsync() } returns SettingsSnapshot(followUpSuggestionsEnabled = false)
-            }
-        val activityPort = mockk<ActivityPort>(relaxed = true)
-        val todoPort = mockk<TodoPort>(relaxed = true)
-        val suggestionPort = mockk<ConversationSuggestionPort>(relaxed = true)
+        val fixture = ComposerPanelTestPorts()
         val inFlight = InFlightStateHolder()
         composeTestRule.setContent {
             MaterialTheme {
@@ -137,11 +128,11 @@ class ConversationInputPlacementTest {
                     ConversationPanel(
                         modalRequester = ComposeModalRequester { },
                         inFlight = inFlight,
-                        activityPort = activityPort,
-                        todoPort = todoPort,
+                        activityPort = fixture.activity,
+                        todoPort = fixture.todos,
                         conversationPort = conversationPort,
-                        suggestionPort = suggestionPort,
-                        settingsPort = settingsPort,
+                        suggestionPort = fixture.suggestions,
+                        settingsPort = fixture.settings,
                     )
                 }
             }
@@ -185,22 +176,17 @@ class ConversationInputPlacementTest {
         val persistedPlacements = Channel<ConversationPreferences>(Channel.UNLIMITED)
         val finishHistoryLoad = CompletableDeferred<Unit>()
         val conversationPort =
-            mockk<ConversationPort>(relaxed = true) {
-                every { preferences() } returns ConversationPreferences()
-                every { updatePreferences(any()) } answers { persistedPlacements.trySend(firstArg()) }
-                coEvery { currentHistory() } coAnswers {
+            object : ComposerConversationTestPort(history) {
+                override suspend fun currentHistory(): List<Message> {
                     finishHistoryLoad.await()
-                    history
+                    return history
                 }
-                coEvery { latest() } returns ConversationHistoryPage(history, 0, false)
+
+                override fun updatePreferences(preferences: ConversationPreferences) {
+                    check(persistedPlacements.trySend(preferences).isSuccess)
+                }
             }
-        val settingsPort =
-            mockk<SettingsPort>(relaxed = true) {
-                coEvery { snapshotAsync() } returns SettingsSnapshot(followUpSuggestionsEnabled = false)
-            }
-        val activityPort = mockk<ActivityPort>(relaxed = true)
-        val todoPort = mockk<TodoPort>(relaxed = true)
-        val suggestionPort = mockk<ConversationSuggestionPort>(relaxed = true)
+        val fixture = ComposerPanelTestPorts()
         val inFlight = InFlightStateHolder()
         lateinit var listState: LazyListState
 
@@ -210,11 +196,11 @@ class ConversationInputPlacementTest {
                     ConversationPanel(
                         modalRequester = ComposeModalRequester { },
                         inFlight = inFlight,
-                        activityPort = activityPort,
-                        todoPort = todoPort,
+                        activityPort = fixture.activity,
+                        todoPort = fixture.todos,
                         conversationPort = conversationPort,
-                        suggestionPort = suggestionPort,
-                        settingsPort = settingsPort,
+                        suggestionPort = fixture.suggestions,
+                        settingsPort = fixture.settings,
                         onScrollStateObserved = { _, observed -> listState = observed },
                         modelSelector = { androidx.compose.material3.Text("Composer model selector") },
                     )

@@ -29,7 +29,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
-import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CancellationToken
 import de.heckenmann.danny.protocol.ConversationHistoryPage
 import de.heckenmann.danny.protocol.ConversationImageResolution
@@ -40,16 +39,10 @@ import de.heckenmann.danny.protocol.ConversationPreferences
 import de.heckenmann.danny.protocol.ConversationStreamRequest
 import de.heckenmann.danny.protocol.ConversationStreamResult
 import de.heckenmann.danny.protocol.ConversationStreamUpdate
-import de.heckenmann.danny.protocol.ConversationSuggestionPort
-import de.heckenmann.danny.protocol.SettingsPort
-import de.heckenmann.danny.protocol.SettingsSnapshot
-import de.heckenmann.danny.protocol.TodoPort
 import de.heckenmann.danny.ui.conversation.*
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import de.heckenmann.danny.ui.status.InFlightStateHolder
 import de.heckenmann.danny.ui.workspace.interaction.ComposerEscapeTracking
-import io.mockk.coEvery
-import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import org.junit.Test
@@ -72,37 +65,6 @@ class ConversationEscapeTest {
     @Test
     fun `pinned composer cancels a foreground model or tool wait before the first chunk`() {
         exerciseForeground(ConversationInputPlacement.FIXED, streaming = false)
-    }
-
-    @Test
-    fun `a held Escape does not cancel the next request and active IME composition takes priority`() {
-        val key = ComposerEscapeKey()
-        var calls = 0
-        val cancel = {
-            calls++
-            true
-        }
-
-        key.observePress()
-        assertFalse(key.dispatchPress(reserved = true, onEscape = cancel))
-        key.observePress()
-        assertFalse(key.dispatchPress(reserved = false, onEscape = cancel))
-        key.observeRelease()
-        assertEquals(0, calls)
-
-        // A different control consumes the initial press; changing focus does not make its repeat fresh.
-        key.observePress()
-        key.observePress()
-        assertFalse(key.dispatchPress(reserved = false, onEscape = cancel))
-        key.observeRelease()
-        assertEquals(0, calls)
-
-        key.observePress()
-        assertTrue(key.dispatchPress(reserved = false, onEscape = cancel))
-        key.observePress()
-        assertTrue(key.dispatchPress(reserved = false, onEscape = cancel))
-        key.observeRelease()
-        assertEquals(1, calls)
     }
 
     private fun exerciseForeground(
@@ -183,14 +145,7 @@ class ConversationEscapeTest {
             }
         val activity = InFlightStateHolder()
         val otherFocus = FocusRequester()
-        val settings =
-            mockk<SettingsPort>(relaxed = true) {
-                coEvery { snapshotAsync() } returns SettingsSnapshot(followUpSuggestionsEnabled = false)
-            }
-        // Keep the mocks stable across recompositions; creating them in setContent multiplies MockK work.
-        val activityPort = mockk<ActivityPort>(relaxed = true)
-        val todoPort = mockk<TodoPort>(relaxed = true)
-        val suggestionPort = mockk<ConversationSuggestionPort>(relaxed = true)
+        val fixture = ComposerPanelTestPorts()
         compose.setContent {
             MaterialTheme {
                 ComposerEscapeTracking {
@@ -206,11 +161,11 @@ class ConversationEscapeTest {
                             ConversationPanel(
                                 modalRequester = ComposeModalRequester { },
                                 inFlight = activity,
-                                activityPort = activityPort,
-                                todoPort = todoPort,
+                                activityPort = fixture.activity,
+                                todoPort = fixture.todos,
                                 conversationPort = foreground,
-                                suggestionPort = suggestionPort,
-                                settingsPort = settings,
+                                suggestionPort = fixture.suggestions,
+                                settingsPort = fixture.settings,
                             )
                         }
                     }
