@@ -104,6 +104,8 @@ val requiredSourceModules =
         "ch.qos.logback:logback-classic",
         "net.java.dev.jna:jna",
         "org.jetbrains.skiko:skiko-awt",
+        "org.jetbrains.skiko:skiko-platform-awt",
+        "org.jetbrains.skiko:skiko-ganesh-awt",
         "org.graalvm.js:js-language",
         "jakarta.annotation:jakarta.annotation-api",
     )

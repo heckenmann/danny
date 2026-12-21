@@ -49,7 +49,9 @@ downloaded bytes, not a legal determination of completeness.
 | Logback Core 1.6.10 | [logback-core-1.6.10-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-core/1.6.10/logback-core-1.6.10-sources.jar) | `436523c549ff8bbd4e2e210bd3b262d7fd349d61797beb85e3628c8fbf77430e` |
 | Logback Classic 1.6.10 | [logback-classic-1.6.10-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-classic/1.6.10/logback-classic-1.6.10-sources.jar) | `2d12d021915dc33d4c781cb53855541cb0561afcec337c1bc66b43313464c392` |
 | JNA 5.19.1 | [jna-5.19.1-sources.jar](https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.19.1/jna-5.19.1-sources.jar) | `0136f719ddd91d92d2368aa2c59a0c436810ac0b9c29024044383758b0e99786` |
-| Skiko AWT 0.156.1 | [skiko-awt-0.156.1-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-awt/0.156.1/skiko-awt-0.156.1-sources.jar) | `17663952ac7f541f74a8afc1a0f510add74739602a3276771701829eaa2290c5` |
+| Skiko AWT 0.158.0 | [skiko-awt-0.158.0-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-awt/0.158.0/skiko-awt-0.158.0-sources.jar) | `ae28b2c31d5c0b07dfdf7eb9a544530231bf341eb005177491d8beac4244d1fb` |
+| Skiko Platform AWT 0.158.0 | [skiko-platform-awt-0.158.0-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-platform-awt/0.158.0/skiko-platform-awt-0.158.0-sources.jar) | `3d42b12fc6824278040fb19e156fc1875363e3b290a5808d55874e23e9ccc8cc` |
+| Skiko Ganesh AWT 0.158.0 | [skiko-ganesh-awt-0.158.0-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-ganesh-awt/0.158.0/skiko-ganesh-awt-0.158.0-sources.jar) | `109e1924c57efb7419994eab1b8f64f06e5d10be6047e7cfe408627143323818` |
 | GraalJS language 25.6.5.1 | [js-language-25.6.5.1-sources.jar](https://repo.maven.apache.org/maven2/org/graalvm/js/js-language/25.6.5.1/js-language-25.6.5.1-sources.jar) | `6e42539c01a3eaa2f16709532f916dc851283af2632b2d69e1a87b1c2f34044f` |
 | Jakarta Annotations API 3.0.0 | [jakarta.annotation-api-3.0.0-sources.jar](https://repo.maven.apache.org/maven2/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0-sources.jar) | `142dfd2343429df2aac3e1cfacfacc21c8393112c0e0280d3628648d9b612470` |
 
@@ -158,8 +160,15 @@ the MIT metadata discrepancy, and final package hashes.
 
 ### Skiko Native Renderer and Windows ANGLE Runtime
 
-Compose 1.13.0 resolves Skiko 0.156.1. The published wrapper source archive
-above does not include the native Skia/ANGLE source trees. The pinned
+The Skiko 0.158.0 candidate uses separate AWT, Ganesh, and platform wrappers.
+The platform wrapper supplies the desktop dispatcher expected by Compose 1.13.0.
+Its initialization loads the matching Ganesh and platform native libraries for
+the host operating system and architecture.
+Their source archives do not include the native Skia/ANGLE source trees. The
+[Skiko 0.158.0 build](https://github.com/JetBrains/skiko/blob/f2830afd64db573a9d257ff01390df9ac00a4699/skiko/gradle.properties)
+pins Skia `m158-d136e95b7c`; the Maven artifact hashes are recorded separately.
+Actual package contents and support for each native backend still require
+verification. The observations for 0.156.1 below are historical. The pinned
 [Skiko 0.156.1 build](https://github.com/JetBrains/skiko/blob/16bca5bed16bb926b6ae62c0a3fd937a7a159690/skiko/build.gradle.kts)
 uses Skia `m156-6416302ae5`. The Windows ANGLE Maven artifact is byte-for-byte
 identical to version 0.150.2; the other native runtime artifacts differ and

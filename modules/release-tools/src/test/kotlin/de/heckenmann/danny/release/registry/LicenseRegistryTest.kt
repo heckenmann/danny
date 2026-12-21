@@ -153,7 +153,7 @@ class LicenseRegistryTest {
         )) {
             assertTrue(font.text("reviewNotes").contains(text))
         }
-        assertEquals(127, fixture.components.size)
+        assertEquals(142, fixture.components.size)
         assertEquals("liberation-fonts-2.1.5/LICENSE", font.text("licenseMaterialPath"))
         assertTrue(
             Files.readString(fixture.path.parent.resolve(font.text("licenseMaterialPath"))).contains("SIL OPEN FONT LICENSE Version 1.1"),

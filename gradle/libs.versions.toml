@@ -12,7 +12,7 @@ spring-boot = "4.2.1"
 spring-ai = "2.1.1"
 spring-integration = "7.2.1"
 compose = "1.13.0"
-skiko = "0.150.2"
+skiko = "0.158.0"
 compose-material3 = "1.13.0"
 compose-material-icons = "1.7.3"
 color-picker = "2.0.0"
@@ -52,6 +52,8 @@ detekt-psi-utils = { module = "dev.detekt:detekt-psi-utils", version.ref = "dete
 detekt-rules-style = { module = "dev.detekt:detekt-rules-style", version.ref = "detekt" }
 detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 skiko = { module = "org.jetbrains.skiko:skiko", version.ref = "skiko" }
+skiko-platform-awt = { module = "org.jetbrains.skiko:skiko-platform-awt", version.ref = "skiko" }
+skiko-ganesh-awt = { module = "org.jetbrains.skiko:skiko-ganesh-awt", version.ref = "skiko" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
