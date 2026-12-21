@@ -52,6 +52,7 @@ detekt-psi-utils = { module = "dev.detekt:detekt-psi-utils", version.ref = "dete
 detekt-rules-style = { module = "dev.detekt:detekt-rules-style", version.ref = "detekt" }
 detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 skiko = { module = "org.jetbrains.skiko:skiko", version.ref = "skiko" }
+skiko-platform-awt = { module = "org.jetbrains.skiko:skiko-platform-awt", version.ref = "skiko" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

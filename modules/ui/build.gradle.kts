@@ -23,6 +23,8 @@ repositories {
 dependencies {
     implementation(project(":protocol"))
     implementation(compose.desktop.currentOs)
+    // Skiko 0.158 moved the desktop dispatcher and view implementation into this module.
+    runtimeOnly(libs.skiko.platform.awt)
     implementation(libs.compose.components.resources)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)

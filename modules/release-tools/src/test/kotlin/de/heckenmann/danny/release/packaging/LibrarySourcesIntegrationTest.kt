@@ -35,7 +35,8 @@ class LibrarySourcesIntegrationTest {
             Regex("\\[([^\\]]+-sources\\.jar)\\].*?`([0-9a-f]{64})`")
                 .findAll(document)
                 .associate { it.groupValues[1] to it.groupValues[2] }
-        assertEquals(7, expected.size)
+        assertEquals(8, expected.size)
+        assertTrue(expected.keys.any { it.startsWith("skiko-platform-awt-") })
         assertTrue("jakarta.annotation-api-3.0.0-sources.jar" in expected)
         val archives = Files.list(output.resolve("archives")).use { paths -> paths.filter(Files::isRegularFile).toList() }
         assertEquals(expected, archives.associate { it.fileName.toString() to noticeSha256(it) })
