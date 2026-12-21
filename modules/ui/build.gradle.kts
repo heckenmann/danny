@@ -20,11 +20,34 @@ repositories {
     mavenCentral()
 }
 
+// Compose currentOs chooses the base Skiko runtime. Skiko 0.158 publishes the additional native pieces separately.
+val skikoHostOs =
+    providers.systemProperty("os.name").map { name ->
+        when {
+            name.startsWith("Windows", ignoreCase = true) -> "windows"
+            name.startsWith("Mac", ignoreCase = true) -> "macos"
+            name.startsWith("Linux", ignoreCase = true) -> "linux"
+            else -> error("Unsupported Skiko desktop operating system: " + name)
+        }
+    }
+val skikoHostArch =
+    providers.systemProperty("os.arch").map { arch ->
+        when (arch.lowercase()) {
+            "amd64", "x86_64" -> "x64"
+            "aarch64", "arm64" -> "arm64"
+            else -> error("Unsupported Skiko desktop architecture: " + arch)
+        }
+    }
+
 dependencies {
     implementation(project(":protocol"))
     implementation(compose.desktop.currentOs)
     // Skiko 0.158 moved the desktop dispatcher and view implementation into this module.
     runtimeOnly(libs.skiko.platform.awt)
+    runtimeOnly(libs.skiko.ganesh.awt)
+    val skikoRuntimeSuffix = skikoHostOs.get() + "-" + skikoHostArch.get() + ":" + libs.versions.skiko.get()
+    runtimeOnly("org.jetbrains.skiko:skiko-platform-awt-runtime-" + skikoRuntimeSuffix)
+    runtimeOnly("org.jetbrains.skiko:skiko-ganesh-awt-runtime-" + skikoRuntimeSuffix)
     implementation(libs.compose.components.resources)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)

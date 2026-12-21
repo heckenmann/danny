@@ -46,17 +46,18 @@ downloaded bytes, not a legal determination of completeness.
 | Component | Source archive | SHA-256 |
 | --- | --- | --- |
 | H2 2.5.252 | [h2-2.5.252-sources.jar](https://repo.maven.apache.org/maven2/com/h2database/h2/2.5.252/h2-2.5.252-sources.jar) | `ff3d277f962df614283d0a754949eea1e4685ed645f603a590f19c5dbbdb83b3` |
-| Logback Core 1.6.8 | [logback-core-1.6.8-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-core/1.6.8/logback-core-1.6.8-sources.jar) | `5aa4ddb2f9c5e6f286864c68d8ed2aee367d52c5215824adae5c406b0c1fc275` |
-| Logback Classic 1.6.8 | [logback-classic-1.6.8-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-classic/1.6.8/logback-classic-1.6.8-sources.jar) | `9ee86c547394ce6b8c9250f3cac52e5fb75cf69c238036030277cc7a2c5bd360` |
+| Logback Core 1.6.10 | [logback-core-1.6.10-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-core/1.6.10/logback-core-1.6.10-sources.jar) | `436523c549ff8bbd4e2e210bd3b262d7fd349d61797beb85e3628c8fbf77430e` |
+| Logback Classic 1.6.10 | [logback-classic-1.6.10-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-classic/1.6.10/logback-classic-1.6.10-sources.jar) | `2d12d021915dc33d4c781cb53855541cb0561afcec337c1bc66b43313464c392` |
 | JNA 5.19.1 | [jna-5.19.1-sources.jar](https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.19.1/jna-5.19.1-sources.jar) | `0136f719ddd91d92d2368aa2c59a0c436810ac0b9c29024044383758b0e99786` |
 | Skiko AWT 0.158.0 | [skiko-awt-0.158.0-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-awt/0.158.0/skiko-awt-0.158.0-sources.jar) | `ae28b2c31d5c0b07dfdf7eb9a544530231bf341eb005177491d8beac4244d1fb` |
 | Skiko Platform AWT 0.158.0 | [skiko-platform-awt-0.158.0-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-platform-awt/0.158.0/skiko-platform-awt-0.158.0-sources.jar) | `3d42b12fc6824278040fb19e156fc1875363e3b290a5808d55874e23e9ccc8cc` |
+| Skiko Ganesh AWT 0.158.0 | [skiko-ganesh-awt-0.158.0-sources.jar](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-ganesh-awt/0.158.0/skiko-ganesh-awt-0.158.0-sources.jar) | `109e1924c57efb7419994eab1b8f64f06e5d10be6047e7cfe408627143323818` |
 | GraalJS language 25.6.5.1 | [js-language-25.6.5.1-sources.jar](https://repo.maven.apache.org/maven2/org/graalvm/js/js-language/25.6.5.1/js-language-25.6.5.1-sources.jar) | `6e42539c01a3eaa2f16709532f916dc851283af2632b2d69e1a87b1c2f34044f` |
 | Jakarta Annotations API 3.0.0 | [jakarta.annotation-api-3.0.0-sources.jar](https://repo.maven.apache.org/maven2/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0-sources.jar) | `142dfd2343429df2aac3e1cfacfacc21c8393112c0e0280d3628648d9b612470` |
 
-The selected Logback sources follow the runtime's 1.6.8 update. The version-specific
-1.6.8 notice and pinned upstream license are retained separately; historical 1.6.6
-materials and artifact mappings remain unchanged in `third-party/sources.json`.
+The selected Logback sources follow the runtime's 1.6.10 update. The version-specific
+1.6.10 notice and pinned upstream license are retained separately; historical 1.6.6, 1.6.7, and
+1.6.8 materials and artifact mappings remain unchanged in `third-party/sources.json`.
 
 The Jakarta Annotations source archive is selected from the packaged runtime
 dependency graph and included in the generated corresponding-source materials.
@@ -159,8 +160,10 @@ the MIT metadata discrepancy, and final package hashes.
 
 ### Skiko Native Renderer and Windows ANGLE Runtime
 
-The Skiko 0.158.0 candidate uses separate AWT rendering and platform wrappers.
-The latter supplies the desktop dispatcher expected by Compose 1.13.0.
+The Skiko 0.158.0 candidate uses separate AWT, Ganesh, and platform wrappers.
+The platform wrapper supplies the desktop dispatcher expected by Compose 1.13.0.
+Its initialization loads the matching Ganesh and platform native libraries for
+the host operating system and architecture.
 Their source archives do not include the native Skia/ANGLE source trees. The
 [Skiko 0.158.0 build](https://github.com/JetBrains/skiko/blob/f2830afd64db573a9d257ff01390df9ac00a4699/skiko/gradle.properties)
 pins Skia `m158-d136e95b7c`; the Maven artifact hashes are recorded separately.
@@ -530,7 +533,7 @@ metadata inventory; its reports are not a substitute for source delivery.
 - Logback's proposed option is EPL-2.0. Section 3.1(a) requires the Program to
   be made available as Source Code and requires a statement explaining how
   recipients can obtain it. A version-specific `SOURCE-AVAILABILITY.txt` now
-  links both Logback 1.6.8 source JARs from Maven Central and gives their verified
+  links both Logback 1.6.10 source JARs from Maven Central and gives their verified
   hashes; the exact-version source JARs are also retained in generated local
   source materials. The URLs, included notice and full EPL text still require
   final recipient-route review. Review section 3.1(b)'s binary-distribution

@@ -49,6 +49,18 @@
     },
     {
       "sourceArtifacts": {
+        "ch.qos.logback:logback-classic:1.6.10": "52ea65abeb5bdab25bb73cc61c23d3feb43ea07dfc5e4624cfb5b5d1a35cbd97",
+        "ch.qos.logback:logback-core:1.6.10": "9660e4e3d62e0f10624c1e0ed441870d3af656a95e2a69adf6a96ee011151957"
+      },
+      "proposedLicense": "EPL-2.0",
+      "upstreamCommit": "0ef8eed60c1db1cd4ff4389ced4f940177c8d10d",
+      "materialPaths": ["logback-1.6.10/LICENSE.txt", "logback-1.6.10/EPL-2.0.txt", "logback-1.6.10/SOURCE-AVAILABILITY.txt"],
+      "reviewStatus": "unreviewed",
+      "reviewNotes": "The exact logback-classic and logback-core 1.6.10 source JARs follow the selected runtime versions and are retained in the corresponding-sources candidate. The pinned upstream license is byte-identical to the retained 1.6.8 license; historical evidence remains unchanged. The candidate archive is not yet a reviewed final asset.",
+      "remaining": ["Confirm both exact source JARs, the EPL-2.0 text, and the source-availability statement are present in the final hash-reviewed recipient materials"]
+    },
+    {
+      "sourceArtifacts": {
         "net.java.dev.jna:jna:5.19.1": "4fb141dd8ef6b0585ffceea4bc49602fbc6312fa977e2c488794ea3e6aafecae",
         "net.java.dev.jna:jna-platform:5.19.1": "3b3864f5b449e9c3c24b16861524b622b086563f44e0cd8384c8efc5a6052f82"
       },
@@ -111,16 +123,31 @@
     {
       "sourceArtifacts": {
         "org.jetbrains.skiko:skiko-awt:0.158.0": "724b38b41eaf586527bed1ea48d46dd6905eba6631f4fd81d1c2c707e4936c64",
-        "org.jetbrains.skiko:skiko-platform-awt:0.158.0": "d86058eb2582d969f401a44d51926081b0097c2c0a0593e9a18f405cac9564b8"
+        "org.jetbrains.skiko:skiko-platform-awt:0.158.0": "d86058eb2582d969f401a44d51926081b0097c2c0a0593e9a18f405cac9564b8",
+        "org.jetbrains.skiko:skiko-ganesh-awt:0.158.0": "e753ef9daefb4c7892791442e9279ef9a47814b9875b0633c15308b6f0618006"
       },
       "proposedLicense": "Apache-2.0",
       "upstreamCommit": "f2830afd64db573a9d257ff01390df9ac00a4699",
       "materialPaths": ["skiko-0.150.2/LICENSE", "skiko-0.150.2/NOTICE"],
       "reviewStatus": "unreviewed",
-      "reviewNotes": "The LICENSE and NOTICE from the exact Skiko v0.158.0 upstream commit match the retained v0.150.2 copies byte for byte. This record covers both JVM wrappers; it does not verify the updated native Skiko runtime artifacts.",
+      "reviewNotes": "The LICENSE and NOTICE from the exact Skiko v0.158.0 upstream commit match the retained v0.150.2 copies byte for byte. This record covers all three JVM wrappers; it does not verify the updated native Skiko runtime artifacts.",
       "remaining": [
         "Verify the wrapper JAR and required material against every final package. Track the native Skia and ANGLE payloads separately."
       ]
+    },
+    {
+      "sourceArtifacts": {
+        "org.jetbrains.skiko:skiko-platform-awt-runtime-linux-x64:0.158.0": "88938aee0627780118a5ca12f35c6b5c09a4f11c9700cf8389c5dfe7d1eb1c6b",
+        "org.jetbrains.skiko:skiko-platform-awt-runtime-macos-arm64:0.158.0": "4e3dac223edb2e30a5baf69d98004f123e29e6116b7efe0102d220ad8cc7d563",
+        "org.jetbrains.skiko:skiko-platform-awt-runtime-macos-x64:0.158.0": "598fb03a774c6b7f645613da3d8c8eab3ab4674f6b060730d17e0d174507e4cb",
+        "org.jetbrains.skiko:skiko-platform-awt-runtime-windows-x64:0.158.0": "a6fa4c16a1ab3a03965321dca215f165d8121b00038774550ed5824b70d8bc57"
+      },
+      "proposedLicense": "Apache-2.0",
+      "upstreamCommit": "f2830afd64db573a9d257ff01390df9ac00a4699",
+      "materialPaths": ["skiko-0.150.2/LICENSE", "skiko-0.150.2/NOTICE"],
+      "reviewStatus": "unreviewed",
+      "reviewNotes": "These exact Skiko 0.158.0 platform runtime artifacts contain the native AWT integration. Both original upstream files match the retained copies byte for byte.",
+      "remaining": ["Verify platform integration bytes and all applicable notices in each final package"]
     },
     {
       "sourceArtifacts": {
@@ -195,6 +222,32 @@
       ],
       "reviewStatus": "unreviewed",
       "reviewNotes": "Skiko v0.158.0 pins this Skia release. The upstream Skia LICENSE is byte-identical to the retained license. The pinned revisions for the retained attribution set are unchanged from m156. Other DEPS revisions, including optional graphics backends, changed; the actual linked contents must be mapped separately.",
+      "remaining": [
+        "Map each exact native payload and required notices into its final platform release packages.",
+        "Review actual compiled dependencies, including optional targets changed in Skia DEPS, and determine applicable source delivery obligations before clearance."
+      ]
+    },
+    {
+      "sourceArtifacts": {
+        "org.jetbrains.skiko:skiko-ganesh-awt-runtime-linux-x64:0.158.0": "a01a404502a42a37e8e79c7885b564919da2e80327d0ce4d7c4afdef65827766",
+        "org.jetbrains.skiko:skiko-ganesh-awt-runtime-macos-arm64:0.158.0": "3dcb1602be83f4b84691c858135d8aabe043894f9f375773ce92cd8e6a48e6bb",
+        "org.jetbrains.skiko:skiko-ganesh-awt-runtime-macos-x64:0.158.0": "e72f084866d87f9e2bfddbff4a3da170ee5b3f2726150073e2601507f8bf6bc8",
+        "org.jetbrains.skiko:skiko-ganesh-awt-runtime-windows-x64:0.158.0": "be64204459ebe5e19689180a27f07081a63f1cbd69e22cb657098d50aab647d1"
+      },
+      "proposedLicense": "BSD-3-Clause",
+      "upstreamCommit": "d136e95b7cbca1335fedb8c374e9cdc5c1d6adf4",
+      "materialPaths": [
+        "skia-m150-a3f509bf52/LICENSE", "skia-m150-a3f509bf52/ATTRIBUTIONS.txt",
+        "expat-6154446f/COPYING", "harfbuzz-9cb1fee5/COPYING",
+        "d3d12allocator-169895d5/LICENSE.txt", "libwebp-845d5476/COPYING", "libwebp-845d5476/PATENTS",
+        "libpng-d5515b5b/LICENSE", "libjpeg-turbo-e14cbfaa/LICENSE.md", "libjpeg-turbo-e14cbfaa/README.ijg",
+        "zlib-646b7f56/LICENSE", "icu-d578f2e8/LICENSE", "freetype-264b5fbf/LICENSE.TXT",
+        "freetype-264b5fbf/FTL.TXT", "freetype-264b5fbf/bdf-README", "freetype-264b5fbf/pcf-README",
+        "dng-sdk-dbe0a676/LICENSE", "dng-sdk-dbe0a676/DNG-PATENT-NOTICE.txt",
+        "piex-bb217acd/LICENSE", "piex-bb217acd/NOTICE", "wuffs-e3f919cc/LICENSE"
+      ],
+      "reviewStatus": "unreviewed",
+      "reviewNotes": "The separate Ganesh native runtimes for Skiko v0.158.0 use this Skia release. The upstream Skia LICENSE is byte-identical to the retained license. The pinned revisions for the retained attribution set are unchanged from m156. Other DEPS revisions, including optional graphics backends, changed; the actual linked contents must be mapped separately.",
       "remaining": [
         "Map each exact native payload and required notices into its final platform release packages.",
         "Review actual compiled dependencies, including optional targets changed in Skia DEPS, and determine applicable source delivery obligations before clearance."
@@ -1232,6 +1285,21 @@
     {
       "path": "logback-1.6.8/SOURCE-AVAILABILITY.txt",
       "sha256": "bf01748444015d80278319ab9d7273af2a9dc671e1b232f67e05862649bce270",
+      "url": "https://logback.qos.ch/license.html"
+    },
+    {
+      "path": "logback-1.6.10/LICENSE.txt",
+      "sha256": "f1eedf4f2cb9e901d6ae549a06d0c20dcde0136d37e38b50adaf51d4673f66d2",
+      "url": "https://raw.githubusercontent.com/qos-ch/logback/0ef8eed60c1db1cd4ff4389ced4f940177c8d10d/LICENSE.txt"
+    },
+    {
+      "path": "logback-1.6.10/EPL-2.0.txt",
+      "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+      "url": "https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.txt"
+    },
+    {
+      "path": "logback-1.6.10/SOURCE-AVAILABILITY.txt",
+      "sha256": "63b976c7a2f90fa666543b304e49d707aa2f574deefb08b5ce04b4ab30c2b846",
       "url": "https://logback.qos.ch/license.html"
     },
     {
