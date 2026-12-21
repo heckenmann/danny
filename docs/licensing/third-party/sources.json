@@ -49,6 +49,18 @@
     },
     {
       "sourceArtifacts": {
+        "ch.qos.logback:logback-classic:1.6.10": "52ea65abeb5bdab25bb73cc61c23d3feb43ea07dfc5e4624cfb5b5d1a35cbd97",
+        "ch.qos.logback:logback-core:1.6.10": "9660e4e3d62e0f10624c1e0ed441870d3af656a95e2a69adf6a96ee011151957"
+      },
+      "proposedLicense": "EPL-2.0",
+      "upstreamCommit": "0ef8eed60c1db1cd4ff4389ced4f940177c8d10d",
+      "materialPaths": ["logback-1.6.10/LICENSE.txt", "logback-1.6.10/EPL-2.0.txt", "logback-1.6.10/SOURCE-AVAILABILITY.txt"],
+      "reviewStatus": "unreviewed",
+      "reviewNotes": "The exact logback-classic and logback-core 1.6.10 source JARs follow the selected runtime versions and are retained in the corresponding-sources candidate. The pinned upstream license is byte-identical to the retained 1.6.8 license; historical evidence remains unchanged. The candidate archive is not yet a reviewed final asset.",
+      "remaining": ["Confirm both exact source JARs, the EPL-2.0 text, and the source-availability statement are present in the final hash-reviewed recipient materials"]
+    },
+    {
+      "sourceArtifacts": {
         "net.java.dev.jna:jna:5.19.1": "4fb141dd8ef6b0585ffceea4bc49602fbc6312fa977e2c488794ea3e6aafecae",
         "net.java.dev.jna:jna-platform:5.19.1": "3b3864f5b449e9c3c24b16861524b622b086563f44e0cd8384c8efc5a6052f82"
       },
@@ -1192,6 +1204,21 @@
     {
       "path": "logback-1.6.8/SOURCE-AVAILABILITY.txt",
       "sha256": "bf01748444015d80278319ab9d7273af2a9dc671e1b232f67e05862649bce270",
+      "url": "https://logback.qos.ch/license.html"
+    },
+    {
+      "path": "logback-1.6.10/LICENSE.txt",
+      "sha256": "f1eedf4f2cb9e901d6ae549a06d0c20dcde0136d37e38b50adaf51d4673f66d2",
+      "url": "https://raw.githubusercontent.com/qos-ch/logback/0ef8eed60c1db1cd4ff4389ced4f940177c8d10d/LICENSE.txt"
+    },
+    {
+      "path": "logback-1.6.10/EPL-2.0.txt",
+      "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+      "url": "https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.txt"
+    },
+    {
+      "path": "logback-1.6.10/SOURCE-AVAILABILITY.txt",
+      "sha256": "63b976c7a2f90fa666543b304e49d707aa2f574deefb08b5ce04b4ab30c2b846",
       "url": "https://logback.qos.ch/license.html"
     },
     {

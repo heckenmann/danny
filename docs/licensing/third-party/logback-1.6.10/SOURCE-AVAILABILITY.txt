@@ -1,0 +1,17 @@
+Logback 1.6.10 source availability
+
+This distribution includes Logback Classic and Logback Core 1.6.10. The upstream
+project offers Logback under either EPL-2.0 or LGPL-2.1; this distribution
+selects EPL-2.0. The exact-version source archives are available from Maven
+Central:
+
+Logback Classic:
+https://repo.maven.apache.org/maven2/ch/qos/logback/logback-classic/1.6.10/logback-classic-1.6.10-sources.jar
+SHA-256: 2d12d021915dc33d4c781cb53855541cb0561afcec337c1bc66b43313464c392
+
+Logback Core:
+https://repo.maven.apache.org/maven2/ch/qos/logback/logback-core/1.6.10/logback-core-1.6.10-sources.jar
+SHA-256: 436523c549ff8bbd4e2e210bd3b262d7fd349d61797beb85e3628c8fbf77430e
+
+The source archive bytes were resolved and verified for these exact artifact
+versions. The original EPL-2.0 text is included alongside this notice.
