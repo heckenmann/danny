@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.spring.ai.openai)
     runtimeOnly(libs.r2dbc.h2)
     implementation(libs.appdirs)
+    implementation(libs.jnr.posix)
 
     // Kotlinx Coroutines
     implementation(libs.coroutines.core)
