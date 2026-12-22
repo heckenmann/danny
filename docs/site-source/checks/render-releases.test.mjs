@@ -34,25 +34,30 @@ async function render(t, metadata) {
     return readFile(html, 'utf8');
 }
 
-test('renders release links without JavaScript and reserves recommendation targets for latest stable', async t => {
+test('renders only the latest stable release and never falls back to an older installer', async t => {
     const html = await render(t, JSON.stringify([
         version('v0.1.8', 'danny-windows.msi'),
-        version('v0.1.9'),
+        version('v0.1.9', 'danny-linux-appimage.AppImage'),
         { ...version('v0.2.0'), prerelease: true },
     ]));
-    assert.match(html, /<th scope="col">Windows<\/th><th scope="col">macOS<\/th><th scope="col">Linux<\/th>/);
-    assert.match(html, /v0\.1\.9 release notes<\/a> \(latest stable\)/);
-    assert.match(html, /id="latest-windows" tabindex="-1">Not available<\/td>/);
-    assert.equal(html.match(/id="latest-windows"/g).length, 1);
-    assert.ok(html.includes(releaseRoot + 'download/v0.1.8/danny-windows.msi'));
-    assert.doesNotMatch(html, /v0\.2\.0|generated-release-table/);
+    assert.match(html, /Danny v0\.1\.9<\/h3>/);
+    assert.ok(html.includes(releaseRoot + 'download/v0.1.9/danny-linux-appimage.AppImage'));
+    assert.match(html, /id="latest-linux"/);
+    assert.doesNotMatch(html, /v0\.1\.8|v0\.2\.0|id="latest-windows"|<table|generated-release-card/);
+});
+
+test('latest release without installers still shows its notes without a broken control', async t => {
+    const html = await render(t, JSON.stringify([version('v0.1.9')]));
+    assert.match(html, /No desktop installer was published/);
+    assert.match(html, /v0\.1\.9">Release notes/);
+    assert.doesNotMatch(html, /class="platform-chooser"/);
 });
 
 test('missing or malformed public catalog keeps the release-page link usable', async t => {
     for (const metadata of [undefined, '{invalid']) {
         const html = await render(t, metadata);
-        assert.match(html, /id="recommended-download" href="#downloads"/);
+        assert.match(html, /View latest release on GitHub/);
         assert.ok(html.includes(`href="${releaseRoot.slice(0, -1)}"`));
-        assert.doesNotMatch(html, /class="release-table"|generated-release-table/);
+        assert.doesNotMatch(html, /class="release-card"|generated-release-card/);
     }
 });
