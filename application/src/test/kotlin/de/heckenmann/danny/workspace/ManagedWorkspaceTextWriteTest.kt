@@ -7,8 +7,10 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.protocol.TextFileWriteIntent
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.readText
 import kotlin.test.assertEquals
@@ -21,10 +23,26 @@ class ManagedWorkspaceTextWriteTest {
     lateinit var root: Path
 
     @Test
+    fun `Windows replacement retains identity of a legacy backslash metadata record`() {
+        assumeTrue(File.separatorChar == '\\')
+        val store = FakeWorkspaceFileStore()
+        val service = WorkspaceFileService(store, root.resolve("data/danny.db").toString())
+        val record = service.createText("reports/legacy.txt", "original", 1024)
+        store.saveWorkspaceFile(record.copy(relativePath = record.relativePath.replace('/', File.separatorChar)))
+        assertEquals(record.id, service.requireFile(null, "reports/legacy.txt").id)
+        val intent = TextFileWriteIntent.Replace(textContentDigest("original".encodeToByteArray()))
+        val saved = service.replaceTextAtRevision("reports/legacy.txt", "replacement", 1024, intent)
+        assertEquals(record.id, saved.id)
+        assertEquals("reports/legacy.txt", saved.relativePath)
+        assertEquals(listOf(saved), service.listFiles())
+    }
+
+    @Test
     fun `managed replace rejects stale revision and never creates missing parents`() =
         withDatabasePath(root.resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
             val record = service.createText("reports/result.txt", "original", 1024)
+            assertEquals("reports/result.txt", record.relativePath)
             val revision = TextFileWriteIntent.Replace(textContentDigest("original".encodeToByteArray()))
             val saved = service.replaceTextAtRevision(record.relativePath, "modified", 1024, revision)
             assertEquals(record.id, saved.id)

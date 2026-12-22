@@ -7,6 +7,8 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import java.io.File
 import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
@@ -32,4 +34,14 @@ internal fun recordForExistingFile(
         importedAt = now,
         updatedAt = now,
     )
+}
+
+/** Reads a canonical record first, then an older Windows record with native path separators. */
+internal fun WorkspaceFileStore.findByWorkspacePath(relativePath: String): WorkspaceFileRecord? {
+    val canonical = WorkspaceFilePaths.normalizeRelativePath(relativePath)
+    return getWorkspaceFileByPath(canonical) ?: if (File.separatorChar == '\\' && '/' in canonical) {
+        getWorkspaceFileByPath(canonical.replace('/', File.separatorChar))
+    } else {
+        null
+    }
 }

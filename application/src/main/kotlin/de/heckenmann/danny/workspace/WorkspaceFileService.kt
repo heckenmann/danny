@@ -185,7 +185,7 @@ class WorkspaceFileService
         ): WorkspaceFileRecord {
             val now = Instant.now()
             val relativePath = WorkspaceFilePaths.relativePath(destination, workspaceRoot())
-            val existing = store.getWorkspaceFileByPath(WorkspaceFilePaths.normalizeRelativePath(relativePath))
+            val existing = store.findByWorkspacePath(relativePath)
             val record =
                 WorkspaceFileRecord(
                     id = existing?.id ?: UUID.randomUUID().toString(),
@@ -225,7 +225,7 @@ class WorkspaceFileService
             path: String?,
         ): WorkspaceFileRecord =
             id?.let(store::getWorkspaceFile)
-                ?: path?.let { store.getWorkspaceFileByPath(WorkspaceFilePaths.normalizeRelativePath(it)) }
+                ?: path?.let(store::findByWorkspacePath)
                 ?: throw de.heckenmann.danny.error.WorkspaceFileException(
                     summary = "File not found",
                     detail = "The requested workspace file was not found. Import the file or check the path.",
