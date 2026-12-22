@@ -6,26 +6,42 @@
 
 package de.heckenmann.danny.ui.files
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
@@ -95,11 +111,48 @@ internal fun WorkspaceDirectoryRow(
     directory: WorkspaceDirectoryEntry,
     activeDownloads: Int,
     onOpen: () -> Unit,
+    selected: Boolean = false,
+    onSelect: () -> Unit = {},
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        ActionIconButton(icon = Icons.Filled.Folder, description = "Open folder ${directory.name}", onClick = onOpen)
-        TextButton(onClick = onOpen) {
-            Text(directory.name + if (activeDownloads > 0) " · $activeDownloads active" else "")
+    val colors = MaterialTheme.colorScheme
+    val isSelected = selected
+    val background = if (selected) colors.secondaryContainer else colors.surface
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).background(background),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .semantics { this.selected = isSelected }
+                    .onPreviewKeyEvent { event ->
+                        if (event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
+                            onOpen()
+                            true
+                        } else {
+                            false
+                        }
+                    }.combinedClickable(onClick = onSelect, onDoubleClick = onOpen)
+                    .padding(start = 8.dp, end = 4.dp),
+        ) {
+            Icon(Icons.Filled.Folder, contentDescription = null, tint = colors.onSurfaceVariant)
+            Text(
+                directory.name,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (activeDownloads > 0) {
+                Text("$activeDownloads active", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            }
+        }
+        IconButton(onClick = onOpen) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Open folder ${directory.name}")
         }
     }
 }
@@ -132,10 +185,10 @@ internal fun WorkspaceDownloadRow(
                     progress = { (download.downloadedBytes.toFloat() / total).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("${download.downloadedBytes} / $total bytes")
+                Text("${formatWorkspaceFileSize(download.downloadedBytes)} / ${formatWorkspaceFileSize(total)}")
             } else {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                Text("${download.downloadedBytes} bytes")
+                Text("${formatWorkspaceFileSize(download.downloadedBytes)}")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (download.state == WorkspaceDownloadState.PAUSED) {

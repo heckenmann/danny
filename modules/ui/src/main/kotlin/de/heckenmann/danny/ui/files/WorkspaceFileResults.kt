@@ -6,13 +6,24 @@
 
 package de.heckenmann.danny.ui.files
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.ui.components.PanelEmptyState
-import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.components.VerticalScrollViewport
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 
 /** Renders the filtered folder contents and delegates each row action to the browser panel. */
@@ -33,42 +44,57 @@ internal fun WorkspaceFileResults(
     onSaveAs: ((WorkspaceFile) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val currentDownloads = downloads.filter { it.relativePath.substringBeforeLast('/', "") == currentDirectory }
-    ScrollableColumn("Workspace files scrollbar", modifier) {
-        if (listing.directories.isEmpty() && visibleFiles.isEmpty() && currentDownloads.isEmpty()) {
-            PanelEmptyState(
-                title = "No matching files",
-                body = "Import a file, sync the workspace directory, or change the current filter.",
-            )
-        } else {
-            listing.directories.forEach { directory ->
-                WorkspaceDirectoryRow(
-                    directory = directory,
-                    activeDownloads = downloads.count { it.relativePath.substringBeforeLast('/', "") == directory.relativePath },
-                    onOpen = { onOpenDirectory(directory.relativePath) },
-                )
-            }
-            currentDownloads.forEach { download ->
-                WorkspaceDownloadRow(
-                    download = download,
-                    controlsEnabled = downloadControls.isEnabled(download.id),
-                    onPause = { downloadControls.run(download.id, "pause") { workspaceFileService.pauseDownload(download.id) } },
-                    onResume = { downloadControls.run(download.id, "resume") { workspaceFileService.resumeDownload(download.id) } },
-                    onCancel = { downloadControls.run(download.id, "cancel") { workspaceFileService.cancelDownload(download.id) } },
-                )
-            }
-            visibleFiles.forEach { file ->
-                WorkspaceFileRow(
-                    file = file,
-                    workspaceFileService = workspaceFileService,
-                    openCanvas = { onOpenCanvas(file) },
-                    importSvg = { onImportSvg(file) },
-                    modalRequester = modalRequester,
-                    refresh = refresh,
-                    setStatus = setStatus,
-                    locked = downloads.any { it.relativePath == file.relativePath },
-                    saveAs = onSaveAs?.let { callback -> { callback(file) } },
-                )
+    val downloadPaths = downloads.map { it.relativePath.replace('\\', '/') }.toSet()
+    val downloadsByDirectory = downloads.groupBy { it.relativePath.replace('\\', '/').substringBeforeLast('/', "") }
+    val currentDownloads = downloadsByDirectory[currentDirectory].orEmpty()
+    key(currentDirectory) {
+        val state = rememberLazyListState()
+        var selectedKey by remember { mutableStateOf<String?>(null) }
+        VerticalScrollViewport(rememberScrollbarAdapter(state), "Workspace files scrollbar", modifier) {
+            LazyColumn(Modifier.fillMaxSize().testTag("workspace-file-results"), state = state) {
+                if (listing.directories.isEmpty() && visibleFiles.isEmpty() && currentDownloads.isEmpty()) {
+                    item(key = "empty") {
+                        PanelEmptyState(
+                            title = if (listing.files.isEmpty()) "This folder is empty" else "No matching files",
+                            body = "Import a file, sync the workspace directory, or change the current filter.",
+                        )
+                    }
+                }
+                items(listing.directories, key = { "directory:${it.relativePath}" }) { directory ->
+                    val rowKey = "directory:${directory.relativePath}"
+                    WorkspaceDirectoryRow(
+                        directory = directory,
+                        activeDownloads = downloadsByDirectory[directory.relativePath].orEmpty().size,
+                        onOpen = { onOpenDirectory(directory.relativePath) },
+                        selected = selectedKey == rowKey,
+                        onSelect = { selectedKey = rowKey },
+                    )
+                }
+                items(currentDownloads, key = { "download:${it.id}" }) { download ->
+                    WorkspaceDownloadRow(
+                        download = download,
+                        controlsEnabled = downloadControls.isEnabled(download.id),
+                        onPause = { downloadControls.run(download.id, "pause") { workspaceFileService.pauseDownload(download.id) } },
+                        onResume = { downloadControls.run(download.id, "resume") { workspaceFileService.resumeDownload(download.id) } },
+                        onCancel = { downloadControls.run(download.id, "cancel") { workspaceFileService.cancelDownload(download.id) } },
+                    )
+                }
+                items(visibleFiles, key = { "file:${it.id}" }) { file ->
+                    val rowKey = "file:${file.id}"
+                    WorkspaceFileRow(
+                        file = file,
+                        workspaceFileService = workspaceFileService,
+                        openCanvas = { onOpenCanvas(file) },
+                        importSvg = { onImportSvg(file) },
+                        modalRequester = modalRequester,
+                        refresh = refresh,
+                        setStatus = setStatus,
+                        locked = file.relativePath.replace('\\', '/') in downloadPaths,
+                        saveAs = onSaveAs?.let { callback -> { callback(file) } },
+                        selected = selectedKey == rowKey,
+                        onSelect = { selectedKey = rowKey },
+                    )
+                }
             }
         }
     }

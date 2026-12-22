@@ -18,8 +18,6 @@ internal data class WorkspaceBrowserSnapshot(
     val directories: List<String>,
     /** Active workspace downloads shown by the browser. */
     val downloads: List<WorkspaceDownload>,
-    /** Workspace root label displayed to the user. */
-    val root: String,
 )
 
 /** Filters workspace records by free-text query and file category. */
