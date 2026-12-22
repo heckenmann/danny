@@ -26,6 +26,16 @@ class ToolRegistryTest {
     private var timeoutSeconds = 60
 
     @Test
+    fun `write conflict tells providers to refresh rather than repeat a stale write`() {
+        val result = ToolResult("workspace:file", false, "", "WRITE_CONFLICT: document changed")
+        val error = requireNotNull(ToolResultNormalization.envelope(result).error)
+        assertEquals("WRITE_CONFLICT", error.code.name)
+        assertEquals("document changed", error.message)
+        assertContains(error.remediation, "revision")
+        assertFalse(error.retryable)
+    }
+
+    @Test
     fun `registry returns only enabled registered tools`() {
         val registry = registry(FakeTool("file:read"), FakeTool("terminal"))
 

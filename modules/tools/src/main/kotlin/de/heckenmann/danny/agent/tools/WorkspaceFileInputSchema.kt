@@ -65,6 +65,16 @@ private class WorkspaceFileInput(
     val pattern: String?,
     @ToolInputField(description = "Required for writeText.")
     val content: String?,
+    @ToolInputField(
+        description = "Write intent; createOnly never overwrites.",
+        choices = ["createOnly", "replace"],
+        defaultValue = "createOnly",
+    )
+    val writeIntent: String?,
+    @ToolInputField(description = "Required only for replace. Use the revision from readText with includeRevision.")
+    val expectedRevision: String?,
+    @ToolInputField(description = "Return complete bounded text and its revision for a later conditional write.", defaultValue = "false")
+    val includeRevision: Boolean?,
     @ToolInputField(description = "Required for edit; must occur exactly once.")
     val oldText: String?,
     @ToolInputField(description = "Replacement for edit; may be empty.")

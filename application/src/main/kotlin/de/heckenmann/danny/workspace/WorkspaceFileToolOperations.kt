@@ -7,6 +7,7 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import java.nio.file.FileSystems
 import java.nio.file.Path
 
@@ -69,11 +70,17 @@ internal fun WorkspaceFileService.replaceText(
 ): WorkspaceFileRecord {
     require(oldText.isNotEmpty()) { "oldText must not be empty" }
     val record = requireFile(null, path)
-    val current = readText(record)
+    val observed = rangeSource(record.id).openFileRead().use { it.readEditableText(MAX_EDITABLE_WORKSPACE_BYTES) }
+    val current = observed.text
     val firstIndex = current.indexOf(oldText)
     require(firstIndex >= 0) { "oldText not found" }
     require(current.indexOf(oldText, firstIndex + oldText.length) < 0) { "oldText must occur exactly once" }
-    return writeText(record.relativePath, current.replaceRange(firstIndex, firstIndex + oldText.length, newText))
+    return replaceTextAtRevision(
+        record.relativePath,
+        current.replaceRange(firstIndex, firstIndex + oldText.length, newText),
+        MAX_EDITABLE_WORKSPACE_BYTES,
+        TextFileWriteIntent.Replace(observed.sha256),
+    )
 }
 
 private fun normalizedToolPath(path: String): String {
@@ -90,3 +97,5 @@ private const val MAX_GLOB_MATCHES = 500
 private const val MAX_SEARCH_FILES = 1_000
 private const val MAX_TEXT_MATCHES = 200
 private const val MAX_SNIPPET_LENGTH = 240
+
+private const val MAX_EDITABLE_WORKSPACE_BYTES = 256 * 1024

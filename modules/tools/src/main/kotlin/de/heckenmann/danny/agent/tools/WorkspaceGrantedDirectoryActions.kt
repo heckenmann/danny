@@ -11,6 +11,7 @@ import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.agent.tools.api.ToolTextWriteIntent
 import de.heckenmann.danny.branding.APP_NAME
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -65,6 +66,18 @@ internal class WorkspaceGrantedDirectoryActions(
         path: String,
         pattern: String,
     ) = entriesJson(directories.glob(rootId, path, pattern))
+
+    fun readEditableText(
+        rootId: String,
+        path: String,
+    ) = directories.readEditableText(rootId, path)
+
+    fun publishText(
+        rootId: String,
+        path: String,
+        content: String,
+        intent: ToolTextWriteIntent,
+    ): String = directories.publishText(rootId, path, content, intent)
 
     fun writeText(
         rootId: String,

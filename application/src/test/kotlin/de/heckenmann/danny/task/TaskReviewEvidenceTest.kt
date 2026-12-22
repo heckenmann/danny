@@ -93,7 +93,7 @@ class TaskReviewEvidenceTest {
                     assertEquals(if (eligible) TaskCheckState.PASSED else TaskCheckState.NOT_CHECKED, reviewed.observations.single().state)
                     assertEquals(eligible, service.canAccept(todo, reviewed))
                     if (eligible) {
-                        workspace.writeText(record.relativePath, "Changed before review")
+                        Files.writeString(workspace.resolveManagedPath(record.relativePath), "Changed before review")
                         val changed =
                             reviewTaskContract(
                                 provider,

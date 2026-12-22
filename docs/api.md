@@ -346,8 +346,10 @@ Supported actions:
 - `deleteDirectory`: requires `path`; deletes an empty managed directory. Add `recursive:true` explicitly to delete nested files and directories, including their persisted metadata. The workspace root cannot be deleted.
 - `sync`: reconciles workspace files on disk with persisted metadata and reports added, updated, and removed records.
 - `hash`: requires `id` or `path`; computes the current SHA-256 hash from file bytes.
-- `readText`: requires an ID/path in the managed workspace or an opaque root ID plus relative path; reads bounded UTF-8 text content.
-- `writeText` and `edit`: create/update text through the same owner-side authorization boundary; edit requires exactly one old-text occurrence.
+- `readText`: requires a managed ID/path or an opaque root ID plus relative path. Set `includeRevision:true` to receive complete UTF-8 content and its matching `revision` (up to 256 KiB), or an error instead of a partial snapshot.
+- `writeText`: creates only by default. To intentionally replace a file, use `writeIntent:"replace"` and the `expectedRevision` returned by a complete read. A missing, stale, or competing destination returns a nonretryable `WRITE_CONFLICT`; reread before retrying or choose a new path. Read-only grants cannot write. If the original cannot safely be restored, the conflict identifies its retained copy relative to the containing directory. Replacement fails without writing when the original access controls cannot be verified or preserved.
+- `edit`: requires exactly one old-text occurrence. It uses a complete bounded read and the same conditional publication, preserving unrelated text rather than editing a truncated preview.
+- JavaScript `workspace.write` creates files only. Use `workspace_file` with an explicit replacement precondition for updates.
 - `mime`: detects a content-derived MIME type from bounded bytes through the selected root.
 - `extractPdfText`: requires `id` or `path`; extracts bounded PDF text and caches it.
 - `renderPdfPage`: requires `id` or `path` and optional `page`; renders extracted page text into a generated PNG preview under the managed workspace.

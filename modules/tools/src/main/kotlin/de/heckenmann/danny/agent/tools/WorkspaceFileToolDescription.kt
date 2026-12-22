@@ -32,13 +32,15 @@ internal fun workspaceFileToolHelp(): String =
         "The workspace root cannot be deleted.\n" +
         "- hash: {\"action\":\"hash\",\"id\":\"...\"}. SHA-256 hash.\n" +
         "- readText: {\"action\":\"readText\",\"id\":\"...\"} for a managed file, or " +
-        "{\"action\":\"readText\",\"rootId\":\"...\",\"path\":\"notes.md\"} for any listed root.\n" +
+        "{\"action\":\"readText\",\"rootId\":\"...\",\"path\":\"notes.md\"} for any listed root. " +
+        "Set includeRevision=true to read complete editable text and its matching revision.\n" +
         "- mime: {\"action\":\"mime\",\"id\":\"...\"} for a managed file, or " +
         "{\"action\":\"mime\",\"rootId\":\"...\",\"path\":\"notes.md\"} for a granted root. " +
         "Detects content type from bounded bytes; do not trust file extensions.\n" +
         "- writeText: {\"action\":\"writeText\",\"rootId\":\"workspace|...\",\"path\":\"notes.md\", " +
         "\"content\":\"...\"}. " +
-        "Writes text through the selected root's capability; a read-only grant is rejected.\n" +
+        "Defaults to createOnly; never overwrites an existing file. For intentional replacement set writeIntent=replace and " +
+        "expectedRevision from a complete read. A conflict requires rereading; read-only grants are rejected.\n" +
         "- edit: {\"action\":\"edit\",\"rootId\":\"workspace|...\",\"path\":\"notes.md\", " +
         "\"oldText\":\"exact old text\",\"newText\":\"replacement\"}. oldText must occur exactly once.\n" +
         "- copy: {\"action\":\"copy\",\"sourceRootId\":\"...\",\"sourcePath\":\"report.md\", " +

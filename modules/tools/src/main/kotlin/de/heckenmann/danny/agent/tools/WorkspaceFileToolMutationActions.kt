@@ -88,12 +88,13 @@ internal class WorkspaceFileToolMutationActions(
         val path = input.requiredString("path")
         requireNotSkillDocument(path)
         val content = input.requiredString("content")
+        val intent = textWriteIntent(input)
         return if (rootId != null &&
             rootId != WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID
         ) {
-            success(TOOL_ID, buildJsonObject { put("path", directories.writeText(rootId, path, content)) }.toString())
+            success(TOOL_ID, buildJsonObject { put("path", directories.publishText(rootId, path, content, intent)) }.toString())
         } else {
-            success(TOOL_ID, workspaceFileJson(workspaceFiles.writeText(path, content)).toString())
+            success(TOOL_ID, workspaceFileJson(workspaceFiles.publishText(path, content, intent)).toString())
         }
     }
 

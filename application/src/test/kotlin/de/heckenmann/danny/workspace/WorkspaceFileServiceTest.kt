@@ -65,24 +65,6 @@ class WorkspaceFileServiceTest {
         }
 
     @Test
-    fun `recording a generated file updates existing metadata instead of inserting a duplicate`() =
-        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
-            val store = FakeWorkspaceFileStore()
-            val service = WorkspaceFileService(store, dbPath)
-            val writer = WorkspaceJavaScriptWriter(service)
-
-            val first = writer.write("reports/result.md", "old")
-            val second = writer.write("reports/result.md", "new content")
-
-            assertEquals(first.relativePath, second.relativePath)
-            assertEquals(1, service.listFiles().size)
-            assertEquals(first.relativePath, service.listFiles().single().relativePath)
-            assertEquals("new content", service.resolveManagedPath(first.relativePath).readText())
-            assertEquals(11L, service.listFiles().single().sizeBytes)
-            assertEquals(first.mimeType, second.mimeType)
-        }
-
-    @Test
     fun `copy and move retain managed workspace metadata`() =
         withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)

@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets
 class WorkspaceJavaScriptWriter(
     private val workspaceFiles: WorkspaceFileService,
 ) : JavaScriptWorkspaceWriter {
-    /** Writes a generated text file through the managed workspace boundary. */
+    /** Creates a generated text file; intentional replacement uses the workspace file tool. */
     override fun write(
         relativePath: String,
         content: String,

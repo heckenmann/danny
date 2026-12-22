@@ -86,6 +86,13 @@ interface ClientDirectoryFileAccess {
         content: String,
     ): String
 
+    /** Publishes text after the filesystem owner checks the explicit destination precondition. */
+    fun publishText(
+        relativePath: String,
+        content: String,
+        intent: TextFileWriteIntent,
+    ): String = throw UnsupportedOperationException("Conditional client text writes are unavailable")
+
     /** Creates a client-relative directory after capability-side authorization. */
     fun createDirectory(relativePath: String): String
 
