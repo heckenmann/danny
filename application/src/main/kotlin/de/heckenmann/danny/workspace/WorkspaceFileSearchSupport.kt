@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.agent.tools.api.ManagedDirectoryScope
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import kotlin.io.path.extension
 import kotlin.io.path.readText
@@ -14,12 +15,15 @@ import kotlin.io.path.readText
 fun WorkspaceFileService.searchFiles(
     query: String,
     mimeType: String? = null,
+    path: String = "",
 ): WorkspaceSearchResult {
     val normalized = query.trim().lowercase()
     require(normalized.isNotBlank()) { "Search query must not be blank" }
+    val scope = ManagedDirectoryScope.parse(path)
     val matches =
         listFiles()
             .asSequence()
+            .filter { scope.contains(it.relativePath) }
             .filter { mimeType == null || it.mimeType.equals(mimeType, ignoreCase = true) }
             .mapNotNull { searchRecord(it, normalized) }
             .take(MAX_SEARCH_RESULTS)

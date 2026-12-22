@@ -67,4 +67,6 @@ internal fun workspaceFileToolHelp(): String =
         "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
         "Search files and directories; entryType and mimeType are optional.\n" +
         "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
+        "For managed list, glob, grep, and search, use a relative directory; one trailing slash is optional. " +
+        "Use an empty path for the workspace root. Native separators are normalized to slash-separated paths.\n" +
         "Use id or path to identify files."
