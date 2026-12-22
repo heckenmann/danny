@@ -316,7 +316,8 @@ class DirectoryGrantService(
         relativePath: String,
     ): Path = serverAuthorization.transferTarget(grantId, relativePath)
 
-    private fun requireGrant(id: String): DirectoryGrant =
+    /** Reloads a current persisted grant by opaque identifier. */
+    internal fun requireGrant(id: String): DirectoryGrant =
         requireNotNull(store.getDirectoryGrant(id)) { "Unknown or revoked directory grant" }.toDomain()
 
     /** Loads and validates a live server-owned directory grant. */
@@ -329,12 +330,15 @@ class DirectoryGrantService(
             require(isAvailable(it)) { "Granted directory is unavailable" }
         }
 
-    private fun clientAccess(grant: DirectoryGrant): ClientDirectoryFileAccess {
+    /** Resolves the exact filesystem-owner capability for an authorized client grant. */
+    internal fun clientAccess(grant: DirectoryGrant): ClientDirectoryFileAccess {
         val owner = requireNotNull(grant.ownerClientId)
         val localRoot = grant.canonicalRoot ?: return clientCapabilities.requireAccess(grant.id, owner)
         require(owner == clientCapabilities.desktopClientId) { "ACCESS_DENIED: directory belongs to another client" }
         val root = pathPolicy.inspectServerDirectory(localRoot, protectedDirectories)
         require(root == Path.of(localRoot)) { "The granted root has changed" }
-        return LocalClientDirectoryFileAccess(root, grant.mode)
+        return LocalClientDirectoryFileAccess(root, grant.mode) {
+            runCatching { requireGrant(grant.id) == grant }.getOrDefault(false)
+        }
     }
 }

@@ -20,6 +20,7 @@ internal fun workspaceFileToolHelp(): String =
         "Each root has an opaque id; do not infer native paths.\n" +
         "- list: {\"action\":\"list\",\"rootId\":\"workspace|...\",\"path\":\"\"}. Lists entries in a root. " +
         "Use a grant id returned by listRoots for client- or server-origin directories.\n" +
+        workspaceDirectoryHelp() +
         "- createDirectory: {\"action\":\"createDirectory\",\"parentDirectory\":\"projects\", " +
         "\"name\":\"demo\"} for the managed workspace, " +
         "or {\"action\":\"createDirectory\",\"rootId\":\"...\",\"path\":\"projects/demo\"} for a read-write granted root.\n" +
@@ -53,7 +54,16 @@ internal fun workspaceFileToolHelp(): String =
         "\"pattern\":\"**/*.md\"}. Finds up to 500 regular files; the pattern is relative to path.\n" +
         "- grep: {\"action\":\"grep\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\", " +
         "\"query\":\"text\"}. Searches up to 1,000 bounded text files and returns matching lines.\n" +
-        "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
+        workspaceFileMediaHelp() +
+        "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
+        "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
+        "Search files and directories; entryType and mimeType are optional.\n" +
+        "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
+        "Use id or path to identify files."
+
+/** Describes media actions without changing the order of the workspace reference. */
+private fun workspaceFileMediaHelp(): String =
+    "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
         "- renderPdfPage: {\"action\":\"renderPdfPage\",\"id\":\"...\",\"page\":1}. Render PDF page as image.\n" +
         "- imageInfo: {\"action\":\"imageInfo\",\"id\":\"...\"}. Image dimensions and type.\n" +
         "- imageBytes: {\"action\":\"imageBytes\",\"id\":\"...\"}. Base64-encoded image bytes.\n" +
@@ -64,9 +74,14 @@ internal fun workspaceFileToolHelp(): String =
         "Requires a provider/model supporting files; unsupported providers fail without fallback. Audio/video are unsupported.\n" +
         "For an image in the conversation, use `![alt text](workspace:<path>)` for the managed workspace or " +
         "`![alt text](danny-file://<rootId>/<path>)` for a granted root. " +
-        "Do not invent paths or paste imageBytes base64 into a response.\n" +
-        "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
-        "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
-        "Search files and directories; entryType and mimeType are optional.\n" +
-        "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
-        "Use id or path to identify files."
+        "Do not invent paths or paste imageBytes base64 into a response.\n"
+
+private fun workspaceDirectoryHelp(): String =
+    "For managed list, glob, grep, and search, use a relative directory; one trailing slash is optional. " +
+        "Use an empty path for the workspace root. Native separators are normalized to slash-separated paths.\n" +
+        "For granted roots only, set includeAttributes to true for owner, group, supported mode and explicit capability flags.\n" +
+        "- stat: {\"action\":\"stat\",\"rootId\":\"...\",\"path\":\"scripts/start.sh\"}. Inspect one grant-relative entry.\n" +
+        "- setPermissions: {\"action\":\"setPermissions\",\"rootId\":\"...\",\"path\":\"scripts/start.sh\",\"mode\":\"0755\"}. " +
+        "Changes only standard POSIX permission bits of one entry in a read-write grant.\n" +
+        "- setOwner: {\"action\":\"setOwner\",\"rootId\":\"...\",\"path\":\"data/output.txt\",\"owner\":\"service-user\"}. " +
+        "Changes one owner only where permitted. Never use a terminal fallback. Attributes or mutations may be unsupported.\n"

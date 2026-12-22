@@ -56,6 +56,24 @@ interface ClientDirectoryFileAccess {
     /** Lists an authorized client-relative directory. */
     fun list(relativePath: String): List<ClientDirectoryEntry>
 
+    /** Reads ownership and standard permissions for a single client-relative entry. */
+    fun stat(relativePath: String): DirectoryFileAttributes = error("UNSUPPORTED: directory attributes are unavailable")
+
+    /** Reads attributes for the bounded direct children of an authorized directory. */
+    fun listAttributes(relativePath: String): List<DirectoryFileAttributes> = error("UNSUPPORTED: directory attributes are unavailable")
+
+    /** Changes standard permission bits of one entry in a read-write grant. */
+    fun setPermissions(
+        relativePath: String,
+        mode: String,
+    ): DirectoryFileAttributes = error("UNSUPPORTED: permission changes are unavailable")
+
+    /** Changes the filesystem owner of one entry in a read-write grant. */
+    fun setOwner(
+        relativePath: String,
+        owner: String,
+    ): DirectoryFileAttributes = error("UNSUPPORTED: ownership changes are unavailable")
+
     /** Reads bounded UTF-8 text from an authorized client-relative file. */
     fun readText(relativePath: String): String
 

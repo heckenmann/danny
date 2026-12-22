@@ -1,0 +1,91 @@
+.downloads { scroll-margin-block-start: 1.5rem; }
+.release-card {
+  --card-padding: clamp(1.05rem, 3vw, 2rem);
+  max-width: 38rem;
+  padding: var(--card-padding);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, #261e34, var(--panel) 54%);
+}
+.release-card [hidden] { display: none; }
+.release-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+  margin-bottom: 1.15rem;
+}
+.release-card-header h3 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+.stable-release-label {
+  border-radius: 99px;
+  padding: .15rem .65rem;
+  background: #3b2b58;
+  color: #eadbff;
+  font-size: .8rem;
+  font-weight: 650;
+}
+.platform-chooser { min-inline-size: 0; border: 0; margin: 0 0 1.1rem; padding: 0; }
+.platform-chooser legend { color: var(--muted); font-size: .875rem; margin-bottom: .35rem; padding: 0; }
+.platform-options, .installer-options { display: flex; flex-wrap: wrap; gap: .45rem; }
+.platform-choice { position: relative; display: inline-flex; cursor: pointer; min-width: 0; }
+.platform-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.platform-choice span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem clamp(.52rem, 3vw, 1.1rem);
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  font-weight: 650;
+}
+.platform-choice input:checked + span { background: #3b2b58; border-color: var(--accent); color: #f1e7ff; }
+.platform-choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.installer-panel { margin-block: 0 .85rem; scroll-margin-block-start: 1.5rem; }
+.installer-panel + .installer-panel:not([hidden]) { margin-top: 1rem; }
+.installer-panel h4, .installer-panel p { margin: 0 0 .4rem; }
+.installer-panel p, .platform-placeholder { color: var(--muted); font-size: .9rem; }
+.installer-link {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 54px;
+  max-width: 100%;
+  padding: .55rem .95rem;
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  line-height: 1.35;
+}
+.installer-link span { font-size: .8rem; color: var(--muted); }
+.installer-primary { background: var(--accent); border-color: var(--accent); color: #251539; }
+.installer-primary span { color: #392454; }
+.installer-primary:hover { background: #e4d4ff; color: #251539; }
+.other-packages { margin-top: .5rem; }
+.other-packages summary { cursor: pointer; width: fit-content; min-height: 44px; align-content: center; }
+.release-notes { display: inline-block; padding-block: .45rem; }
+@media (max-width: 30rem) {
+  .installer-options { flex-direction: column; }
+  .installer-link { width: 100%; }
+}
+.downloads > .section-heading, .downloads > p, .release-card {
+  max-width: 38rem;
+  margin-inline: auto;
+}
+@media (forced-colors: active) {
+  .release-card, .stable-release-label { background: Canvas; color: CanvasText; }
+  .stable-release-label { border: 1px solid CanvasText; }
+  .platform-choice input:checked + span { background: Highlight; color: HighlightText; border-color: Highlight; }
+  .platform-choice input:focus-visible + span { outline-color: Highlight; }
+  .installer-link, .installer-link span { color: LinkText; }
+  .installer-primary, .installer-primary:hover, .installer-primary span {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+}
+.platform-chooser:not([hidden]) ~ .installer-panel h4 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
