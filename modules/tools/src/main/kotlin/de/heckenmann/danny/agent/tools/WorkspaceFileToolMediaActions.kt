@@ -21,7 +21,7 @@ internal class WorkspaceFileToolMediaActions(
 ) {
     fun workspaceEntries(path: String) =
         buildJsonObject {
-            val directory = path.trim('/')
+            val directory = path
             put(
                 "entries",
                 buildJsonArray {
