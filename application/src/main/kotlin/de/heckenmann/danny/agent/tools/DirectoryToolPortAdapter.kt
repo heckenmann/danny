@@ -7,11 +7,14 @@
 package de.heckenmann.danny.agent.tools
 
 import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ToolDirectoryAttributes
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.protocol.DirectoryFileAttributes
 import de.heckenmann.danny.protocol.FileReference
+import de.heckenmann.danny.workspace.DirectoryGrantAttributeOperations
 import de.heckenmann.danny.workspace.DirectoryGrantService
 import de.heckenmann.danny.workspace.UnifiedFileService
 import de.heckenmann.danny.workspace.WorkspaceMimeTypeDetector
@@ -24,6 +27,8 @@ class DirectoryToolPortAdapter(
     private val files: UnifiedFileService,
     private val mimeDetector: WorkspaceMimeTypeDetector,
 ) : DirectoryToolPort {
+    private val attributes = DirectoryGrantAttributeOperations(grants)
+
     override fun listGrants(): List<ToolDirectoryGrant> =
         grants.listGrants().map { ToolDirectoryGrant(it.id, it.displayName, it.origin.name, it.mode.name, grants.isAvailable(it)) }
 
@@ -31,6 +36,28 @@ class DirectoryToolPortAdapter(
         grantId: String,
         path: String,
     ): List<ToolDirectoryEntry> = files.list(FileReference(grantId, path)).map { ToolDirectoryEntry(it.path, it.directory, it.sizeBytes) }
+
+    override fun stat(
+        grantId: String,
+        path: String,
+    ): ToolDirectoryAttributes = attributes.stat(grantId, path).toToolAttributes()
+
+    override fun listAttributes(
+        grantId: String,
+        path: String,
+    ): List<ToolDirectoryAttributes> = attributes.list(grantId, path).map { it.toToolAttributes() }
+
+    override fun setPermissions(
+        grantId: String,
+        path: String,
+        mode: String,
+    ): ToolDirectoryAttributes = attributes.setPermissions(grantId, path, mode).toToolAttributes()
+
+    override fun setOwner(
+        grantId: String,
+        path: String,
+        owner: String,
+    ): ToolDirectoryAttributes = attributes.setOwner(grantId, path, owner).toToolAttributes()
 
     override fun readText(
         grantId: String,
@@ -94,6 +121,9 @@ class DirectoryToolPortAdapter(
         targetGrantId: String,
         targetPath: String,
     ): String = grants.move(sourceGrantId, sourcePath, targetGrantId, targetPath)
+
+    private fun DirectoryFileAttributes.toToolAttributes() =
+        ToolDirectoryAttributes(path, directory, sizeBytes, owner, group, mode, permissions, ownerSupported, posixPermissionsSupported)
 
     private companion object {
         const val MAX_MIME_DETECTION_BYTES = 1024 * 1024L

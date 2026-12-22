@@ -1,0 +1,15 @@
+/* Contain horizontal scrolling to the release list on narrow screens. */
+.release-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.release-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.release-table table { width: 100%; min-width: 39rem; border-collapse: collapse; }
+.release-table th, .release-table td { text-align: left; vertical-align: top; padding: .75rem 1rem; }
+.release-table thead { border-bottom: 1px solid var(--border); }
+.release-table tbody tr + tr { border-top: 1px solid var(--border); }
+.release-table ul { margin: 0; padding: 0; list-style: none; }
+.release-table a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); text-decoration: underline; }
+.release-table td:target { background: var(--panel); }
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

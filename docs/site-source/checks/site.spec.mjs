@@ -157,7 +157,7 @@ test('keyboard navigation, skip link and reduced motion', async ({ page }) => {
     await expect(page.getByRole('main')).toBeFocused();
 
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'Download Danny' })).toBeFocused();
+    await expect(page.locator('#recommended-download')).toBeFocused();
     const details = page.locator('.more-panels');
     const summary = details.locator('summary');
     await summary.focus();
@@ -174,15 +174,15 @@ test('high-contrast mode retains the brand and navigation', async ({ page }) => 
     await page.goto('/danny/');
     await expect(page.locator('.navigation .brand-name')).toBeVisible();
     await expect(page.locator('.hero-art')).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Download Danny' })).toBeVisible();
+    await expect(page.locator('#recommended-download')).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(accessibilityTags).analyze()).violations).toEqual([]);
 });
 
 test('metadata, sitemap and social image use the configured canonical URL', async ({ page, request }) => {
     await page.goto('http://127.0.0.1:4174/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'Download Danny' })).toHaveAttribute(
-        'href', 'https://github.com/heckenmann/danny/releases/latest'
+    await expect(page.locator('#recommended-download')).toHaveAttribute(
+        'href', /^(?:#downloads|#latest-(?:windows|macos|linux)|https:\/\/github\.com\/heckenmann\/danny\/releases\/download\/)/
     );
     await assertLocalLinks(page, request, '/');
 
@@ -222,6 +222,76 @@ test('legal pages are reachable and accessible at both hosting paths', async ({ 
     }
 });
 
+test('download section remains reachable on a narrow phone with JavaScript disabled', async ({ browser }) => {
+    const page = await browser.newPage({
+        baseURL: 'http://127.0.0.1:4173', javaScriptEnabled: false, viewport: { width: 320, height: 800 },
+    });
+    try {
+        await page.goto('/danny/');
+        await page.getByRole('link', { name: 'Download Danny', exact: true }).click();
+        await expect(page).toHaveURL(/#downloads$/);
+        await expect(page.getByRole('link', { name: 'Browse all releases on GitHub' })).toBeVisible();
+        const table = page.getByRole('region', { name: 'Release downloads' });
+        if (await table.count()) {
+            await table.focus();
+            await expect(table).toBeFocused();
+            expect(await table.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    } finally {
+        await page.close();
+    }
+});
+
+test('download button recommends only a compatible installer or platform choices', async ({ browser }) => {
+    const scenarios = [
+        { platform: 'Windows', architecture: 'x86', bitness: '64', system: 'windows', label: 'Windows', suffix: 'windows.msi' },
+        { platform: 'macOS', architecture: 'arm', bitness: '64', system: 'macos', label: 'macOS', suffix: 'macos-arm64.dmg' },
+        { platform: 'macOS', architecture: 'x86', bitness: '64', system: 'macos', label: 'macOS', suffix: 'macos-x64.dmg' },
+        { platform: 'macOS', architecture: '', bitness: '', system: 'macos', label: 'macOS' },
+        { platform: 'Linux', architecture: 'x86', bitness: '64', system: 'linux', label: 'Linux' },
+        { platform: 'Android', mobile: true },
+    ];
+    for (const scenario of scenarios) {
+        const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173' });
+        try {
+            // Supply deterministic local browser hints; do not make user-specific requests.
+            await page.addInitScript(hints => {
+                Object.defineProperty(navigator, 'userAgentData', {
+                    configurable: true,
+                    value: {
+                        platform: hints.platform,
+                        mobile: Boolean(hints.mobile),
+                        getHighEntropyValues: async () => ({ architecture: hints.architecture, bitness: hints.bitness }),
+                    },
+                });
+            }, scenario);
+            await page.goto('/danny/');
+            const button = page.locator('#recommended-download');
+            const choices = page.locator('#latest-' + (scenario.system || 'none') + ' a');
+            const available = scenario.system && await choices.count() > 0;
+            if (available) {
+                // The platform's current published link is the authoritative destination.
+                const direct = scenario.suffix
+                    ? page.locator('#latest-' + scenario.system + ' a[href$="-' + scenario.suffix + '"]').first()
+                    : null;
+                if (direct && await direct.count()) {
+                    await expect(button).toHaveAttribute('href', await direct.getAttribute('href'));
+                    await expect(button).toContainText('Download for ' + scenario.label);
+                } else {
+                    await expect(button).toHaveAttribute('href', '#latest-' + scenario.system);
+                    await expect(button).toContainText('Choose a ' + scenario.label + ' download');
+                }
+            } else {
+                await expect(button).toHaveAttribute('href', '#downloads');
+                await expect(button).toContainText('Download Danny');
+            }
+        } finally {
+            await page.close();
+        }
+    }
+});
+
 test('website visits do not initiate external requests or client-side storage', async ({ page, context }) => {
     const externalRequests = [];
     page.on('request', request => {
@@ -238,4 +308,45 @@ test('website visits do not initiate external requests or client-side storage', 
     }
     expect(await context.cookies()).toEqual([]);
     expect(externalRequests).toEqual([]);
+});
+
+test('ultrawide viewports do not enlarge the hero or site navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/danny/');
+    const layout = () => page.evaluate(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const hero = rect('.hero');
+        const navigation = rect('.navigation');
+        const content = rect('.hero-content');
+        return {
+            heroWidth: hero.width,
+            heroHeight: hero.height,
+            heroCenterError: Math.abs(hero.left + hero.width / 2 - innerWidth / 2),
+            navWidth: navigation.width,
+            navHeight: navigation.height,
+            contentWidth: content.width,
+            titleSize: getComputedStyle(document.querySelector('#headline')).fontSize,
+        };
+    });
+    const desktop = await layout();
+    expect(desktop.heroWidth).toBeLessThanOrEqual(1536);
+    expect(desktop.heroHeight).toBeLessThanOrEqual(640);
+    expect(desktop.navWidth).toBeLessThanOrEqual(1440);
+    for (const width of [2560, 3840, 5120]) {
+        await page.setViewportSize({ width, height: 1440 });
+        const wide = await layout();
+        expect(wide.heroCenterError).toBeLessThan(1);
+        expect(wide).toEqual({ ...desktop, heroCenterError: wide.heroCenterError });
+    }
+});
+
+test('landing page reflows at the CSS viewport of 200% zoom', async ({ page }) => {
+    // At 200% browser zoom, a 1280px window has a 640 CSS pixel layout viewport.
+    await page.setViewportSize({ width: 640, height: 450 });
+    await page.goto('/danny/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.hero .button.primary')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(640);
+    await page.getByRole('link', { name: 'Explore the workspace' }).click();
+    await expect(page).toHaveURL(/#panels$/);
 });

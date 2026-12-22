@@ -10,6 +10,7 @@ import de.heckenmann.danny.protocol.ClientDirectoryEntry
 import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
 import de.heckenmann.danny.protocol.ClientDirectoryMatch
 import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryFileAttributes
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystems
 import java.nio.file.Files
@@ -21,7 +22,10 @@ import java.nio.file.StandardOpenOption
 internal class LocalClientDirectoryFileAccess(
     private val root: Path,
     private val mode: DirectoryAccessMode,
+    attributeAuthorization: () -> Boolean = { true },
 ) : ClientDirectoryFileAccess {
+    private val attributes = DirectoryEntryAttributeAccess(root, mode) { isAvailable() && attributeAuthorization() }
+
     override fun isAvailable(): Boolean =
         runCatching {
             root.toRealPath() == root &&
@@ -46,6 +50,20 @@ internal class LocalClientDirectoryFileAccess(
                 .sortedBy(ClientDirectoryEntry::path)
         }
     }
+
+    override fun stat(relativePath: String): DirectoryFileAttributes = attributes.stat(relativePath)
+
+    override fun listAttributes(relativePath: String): List<DirectoryFileAttributes> = attributes.list(relativePath)
+
+    override fun setPermissions(
+        relativePath: String,
+        mode: String,
+    ): DirectoryFileAttributes = attributes.setPermissions(relativePath, mode)
+
+    override fun setOwner(
+        relativePath: String,
+        owner: String,
+    ): DirectoryFileAttributes = attributes.setOwner(relativePath, owner)
 
     override fun readText(relativePath: String): String {
         val file = existing(relativePath, requireDirectory = false)
