@@ -25,6 +25,8 @@
   <meta name="twitter:image:alt" content="Danny wordmark and app symbol in a starry violet workspace.">
   <link rel="icon" href="../../branding/danny.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="download-table.css">
+  <script type="module" src="download-button.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -35,7 +37,7 @@
         <a class="nav-workspace" href="#panels">Workspace</a>
         <a class="nav-providers" href="#providers">Providers</a>
         <a class="nav-github" href="https://github.com/heckenmann/danny">GitHub ↗</a>
-        <a class="nav-download" href="https://github.com/heckenmann/danny/releases/latest">Download ↓</a>
+        <a class="nav-download" href="#downloads">Download ↓</a>
       </div>
     </nav>
   </header>
@@ -43,17 +45,25 @@
     <section class="hero" aria-labelledby="headline">
       <picture class="hero-art">
         <source media="(max-width: 760px)" srcset="assets/hero-compact-900.webp 900w, assets/hero-compact.webp 1800w, assets/hero-compact-3600.webp 3600w" sizes="100vw" width="1800" height="1495">
-        <img src="assets/hero-1920.webp" srcset="assets/hero-960.webp 960w, assets/hero-1920.webp 1920w, assets/hero-3840.webp 3840w, assets/hero-5120.webp 5120w, assets/hero-10240.webp 10240w" sizes="(min-width: 2100px) 2600px, (max-width: 1186px) 1186px, 100vw" width="5120" height="2160" alt="" fetchpriority="high">
+        <img src="assets/hero-1920.webp" srcset="assets/hero-960.webp 960w, assets/hero-1920.webp 1920w, assets/hero-3840.webp 3840w, assets/hero-5120.webp 5120w, assets/hero-10240.webp 10240w" sizes="(min-width: 96rem) 96rem, 100vw" width="5120" height="2160" alt="" fetchpriority="high">
       </picture>
       <div class="wrap hero-content">
         <h1 id="headline">An AI workspace<br>for your desktop.</h1>
         <p>Turn ideas into plans. Bring conversations, drawings, files and AI specialists together in one workspace and keep your next steps in view.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/heckenmann/danny/releases/latest">Download Danny <span aria-hidden="true">↓</span></a>
+          <a class="button primary" id="recommended-download" href="#downloads"><span>Download Danny</span> <span aria-hidden="true">↓</span></a>
           <a class="button secondary" href="#panels">Explore the workspace</a>
         </div>
         <p class="platform-note">Windows · macOS · Linux</p>
       </div>
+    </section>
+    <section class="wrap section downloads" id="downloads" aria-labelledby="download-title">
+      <div class="section-heading">
+        <h2 id="download-title">Download Danny</h2>
+        <p>Choose an installer for your operating system and architecture.</p>
+      </div>
+      <!-- generated-release-table -->
+      <p><a class="text-link" href="https://github.com/heckenmann/danny/releases">Browse all releases on GitHub ↗</a></p>
     </section>
     <section class="wrap section" id="panels">
       <div class="section-heading">
