@@ -7,6 +7,7 @@
 package de.heckenmann.danny.agent.tools
 
 import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ManagedDirectoryScope
 import de.heckenmann.danny.agent.tools.api.ToolDefinition
 import de.heckenmann.danny.agent.tools.api.ToolId
 import de.heckenmann.danny.agent.tools.api.ToolResult
@@ -128,8 +129,8 @@ class WorkspaceFileTool(
         if (rootId != null && rootId != WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
             return success(TOOL_ID, grantedDirectories.entriesJson(rootId, path).toString())
         }
-        if (rootId == WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
-            return success(TOOL_ID, mediaActions.workspaceEntries(path).toString())
+        if (rootId == WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID || path.isNotEmpty()) {
+            return success(TOOL_ID, mediaActions.workspaceEntries(ManagedDirectoryScope.parse(path).path).toString())
         }
         return listWorkspace()
     }
@@ -173,11 +174,12 @@ class WorkspaceFileTool(
             require(mimeType == null) { "mimeType is not supported for granted-directory search" }
             return success(TOOL_ID, grantedDirectories.searchJson(rootId, query, path).toString())
         }
-        val result = workspaceFiles.search(query, mimeType)
+        val scope = ManagedDirectoryScope.parse(path)
+        val result = workspaceFiles.search(query, mimeType, scope.path)
         val directories =
             workspaceFiles
                 .listDirectories()
-                .filter { it.contains(query, ignoreCase = true) }
+                .filter { scope.contains(it) && it.contains(query, ignoreCase = true) }
         return success(
             TOOL_ID,
             buildJsonObject {
