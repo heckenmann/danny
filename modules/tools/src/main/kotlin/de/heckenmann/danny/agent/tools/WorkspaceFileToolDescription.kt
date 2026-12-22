@@ -20,6 +20,7 @@ internal fun workspaceFileToolHelp(): String =
         "Each root has an opaque id; do not infer native paths.\n" +
         "- list: {\"action\":\"list\",\"rootId\":\"workspace|...\",\"path\":\"\"}. Lists entries in a root. " +
         "Use a grant id returned by listRoots for client- or server-origin directories.\n" +
+        workspaceGrantedAttributeHelp() +
         "- createDirectory: {\"action\":\"createDirectory\",\"parentDirectory\":\"projects\", " +
         "\"name\":\"demo\"} for the managed workspace, " +
         "or {\"action\":\"createDirectory\",\"rootId\":\"...\",\"path\":\"projects/demo\"} for a read-write granted root.\n" +
@@ -68,3 +69,11 @@ internal fun workspaceFileToolHelp(): String =
         "Search files and directories; entryType and mimeType are optional.\n" +
         "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
         "Use id or path to identify files."
+
+private fun workspaceGrantedAttributeHelp(): String =
+    "For granted roots only, set includeAttributes to true for owner, group, supported mode and explicit capability flags.\n" +
+        "- stat: {\"action\":\"stat\",\"rootId\":\"...\",\"path\":\"scripts/start.sh\"}. Inspect one grant-relative entry.\n" +
+        "- setPermissions: {\"action\":\"setPermissions\",\"rootId\":\"...\",\"path\":\"scripts/start.sh\",\"mode\":\"0755\"}. " +
+        "Changes only standard POSIX permission bits of one entry in a read-write grant.\n" +
+        "- setOwner: {\"action\":\"setOwner\",\"rootId\":\"...\",\"path\":\"data/output.txt\",\"owner\":\"service-user\"}. " +
+        "Changes one owner only where permitted. Never use a terminal fallback. Attributes or mutations may be unsupported.\n"
