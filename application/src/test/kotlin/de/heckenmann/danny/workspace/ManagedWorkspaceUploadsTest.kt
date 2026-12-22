@@ -21,11 +21,13 @@ class ManagedWorkspaceUploadsTest {
 
     @Test
     fun `verified content is handed to the requested internal import and staging is removed on close`() {
-        val workspace = Files.createDirectory(root.resolve("workspace"))
+        // The staging lease intentionally resolves aliases such as macOS /var before publication.
+        val canonicalRoot = root.toRealPath()
+        val workspace = Files.createDirectory(canonicalRoot.resolve("workspace"))
         ManagedWorkspaceUploads(root) { directory, name, partial ->
             assertEquals("imports", directory)
             assertEquals("note.txt", name)
-            assertEquals(root, partial.parent.parent)
+            assertEquals(canonicalRoot, partial.parent.parent)
             assertTrue(!partial.startsWith(workspace))
             Files.readString(partial)
         }.use { uploads ->
@@ -33,7 +35,7 @@ class ManagedWorkspaceUploadsTest {
             assertEquals(3L, uploads.append("owner", id, 0, "abc".encodeToByteArray()))
             assertEquals("abc", uploads.finish("owner", id, null))
         }
-        assertEquals(listOf(workspace), Files.list(root).use { it.toList() })
+        assertEquals(listOf(workspace), Files.list(canonicalRoot).use { it.toList() })
     }
 
     @Test

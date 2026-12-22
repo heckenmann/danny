@@ -8,6 +8,7 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.protocol.MAX_INLINE_WORKSPACE_PAYLOAD_BYTES
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.ByteBuffer
@@ -28,7 +29,7 @@ class VerifiedWorkspaceImportTest {
 
     @Test
     fun `verified upload bypasses only the whole file byte limit and still sanitizes names`() {
-        val root = Files.createDirectory(directory.resolve("workspace"))
+        val root = Files.createDirectory(directory.resolve("workspace")).toRealPath()
         val partial = directory.resolve("upload.part")
         val end = MAX_INLINE_WORKSPACE_PAYLOAD_BYTES + 10
         FileChannel.open(partial, CREATE_NEW, WRITE, SPARSE).use {
@@ -47,7 +48,7 @@ class VerifiedWorkspaceImportTest {
 
     @Test
     fun `verified upload cannot publish into private skill catalog directories`() {
-        val root = Files.createDirectory(directory.resolve("workspace"))
+        val root = Files.createDirectory(directory.resolve("workspace")).toRealPath()
         val partial = Files.writeString(directory.resolve("upload.part"), "verified")
         val events = mutableListOf<String?>()
         assertFailsWith<IllegalArgumentException> {
@@ -59,8 +60,8 @@ class VerifiedWorkspaceImportTest {
 
     @Test
     fun `local file import above 50 MiB is streamed through private staging`() {
-        val root = Files.createDirectory(directory.resolve("workspace"))
-        val source = directory.resolve("source.bin")
+        val root = Files.createDirectory(directory.resolve("workspace")).toRealPath()
+        val source = directory.toRealPath().resolve("source.bin")
         val end = MAX_INLINE_WORKSPACE_PAYLOAD_BYTES + 123
         FileChannel.open(source, CREATE_NEW, WRITE, SPARSE).use {
             it.write(ByteBuffer.wrap(byteArrayOf(42)), end)
@@ -75,7 +76,19 @@ class VerifiedWorkspaceImportTest {
                 ByteBuffer.allocate(1).also { buffer -> assertEquals(1, it.read(buffer, end)) }.get(0)
             },
         )
-        assertEquals(setOf(root, source), Files.list(directory).use { it.toList().toSet() })
+        assertEquals(setOf(root, source), Files.list(directory.toRealPath()).use { it.toList().toSet() })
+    }
+
+    @Test
+    fun `production import canonicalizes an aliased data-root ancestor`() {
+        val real = Files.createDirectory(directory.resolve("profile")).toRealPath()
+        val alias = directory.resolve("profile-alias")
+        assumeTrue(runCatching { Files.createSymbolicLink(alias, real) }.isSuccess)
+        val service = WorkspaceFileService(FakeWorkspaceFileStore(), alias.toAbsolutePath())
+        val source = Files.writeString(directory.resolve("fixture.txt"), "canonical workspace")
+        val imported = service.importFile(source.toFile())
+        assertEquals(real.resolve("workspace").toRealPath(), service.workspaceRoot())
+        assertEquals("canonical workspace", Files.readString(service.workspaceRoot().resolve(imported.relativePath)))
     }
 
     private fun importOperations(
@@ -83,6 +96,7 @@ class VerifiedWorkspaceImportTest {
         events: MutableList<String?>,
     ): WorkspaceFileImportOperations =
         WorkspaceFileImportOperations(
+            // Match WorkspaceFilePaths.workspaceRoot, which returns an absolute real path.
             workspaceRoot = { root },
             dataRoot = { directory },
             resolveDirectory = { root.resolve(it).also { target -> WorkspaceFileDirectories.ensure(target, root) } },
