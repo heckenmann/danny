@@ -10,8 +10,11 @@ import de.heckenmann.danny.error.WorkspaceFileException
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.protocol.MAX_CANVAS_PREVIEW_SOURCE_BYTES
 import de.heckenmann.danny.protocol.MAX_INLINE_WORKSPACE_PAYLOAD_BYTES
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
 import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceEditorSaveResult
+import de.heckenmann.danny.protocol.WorkspaceEditorText
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceFileRead
@@ -22,6 +25,7 @@ import de.heckenmann.danny.workspace.ManagedWorkspaceUploadService
 import de.heckenmann.danny.workspace.WorkspaceDownloadService
 import de.heckenmann.danny.workspace.WorkspaceFileActivityEventBus
 import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.WorkspaceTextEditorService
 import de.heckenmann.danny.workspace.rangeSource
 import de.heckenmann.danny.workspace.readWorkspacePreviewBytes
 import org.springframework.stereotype.Component
@@ -37,6 +41,7 @@ class SpringWorkspaceFilePort(
     private val workspaceDownloadService: WorkspaceDownloadService,
     private val workspaceActivityEvents: WorkspaceFileActivityEventBus,
     private val workspaceUploadService: ManagedWorkspaceUploadService,
+    private val textEditor: WorkspaceTextEditorService = WorkspaceTextEditorService(workspaceFileService),
 ) : WorkspaceFilePort {
     private val rangeReads = FileRangeReadSessions()
 
@@ -128,6 +133,28 @@ class SpringWorkspaceFilePort(
                 throw WorkspaceFileException("Source file changed", "Reopen the workspace file before retrying.", retryable = true)
             } catch (_: IOException) {
                 throw WorkspaceFileException("Could not read the file", "Check that the file is still in the workspace.", retryable = true)
+            }
+        }
+
+    override fun readEditorText(fileId: String): WorkspaceEditorText =
+        fileRangeBoundary {
+            val result = textEditor.read(fileId)
+            WorkspaceEditorText(result.format, result.text, result.revision)
+        }
+
+    override fun saveEditorText(
+        fileId: String,
+        text: String,
+        expectedRevision: String,
+    ): WorkspaceEditorSaveResult =
+        fileRangeBoundary {
+            try {
+                val revision = TextFileWriteIntent.Replace(expectedRevision)
+                val saved = textEditor.save(fileId, text, revision)
+                WorkspaceEditorSaveResult.Saved(saved.toProtocol())
+            } catch (failure: IllegalArgumentException) {
+                if (failure.message?.startsWith("WRITE_CONFLICT:") != true) throw failure
+                WorkspaceEditorSaveResult.Conflict
             }
         }
 

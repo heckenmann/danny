@@ -28,6 +28,29 @@ internal class R2dbcWorkspaceFileStore(
         saveWorkspaceFileReactive(record).blockCompletion()
     }
 
+    override fun updateWorkspaceFileContent(
+        expected: WorkspaceFileRecord,
+        updated: WorkspaceFileRecord,
+    ): Boolean =
+        databaseClient
+            .sql(
+                """
+                UPDATE workspace_files
+                SET size_bytes = :sizeBytes, sha256 = :sha256, extracted_text = NULL, updated_at = :updatedAt
+                WHERE id = :id AND relative_path = :relativePath AND sha256 = :oldSha256 AND updated_at = :oldUpdatedAt
+                """.trimIndent(),
+            ).bind("sizeBytes", updated.sizeBytes)
+            .bind("sha256", updated.sha256)
+            .bind("updatedAt", updated.updatedAt.toString())
+            .bind("id", expected.id)
+            .bind("relativePath", expected.relativePath)
+            .bind("oldSha256", expected.sha256)
+            .bind("oldUpdatedAt", expected.updatedAt.toString())
+            .fetch()
+            .rowsUpdated()
+            .map { it == 1L }
+            .blockRequired()
+
     override fun listWorkspaceFiles(): List<WorkspaceFileRecord> = listWorkspaceFilesReactive().blockList()
 
     override fun getWorkspaceFile(id: String): WorkspaceFileRecord? = getWorkspaceFileReactive(id).blockNullable()

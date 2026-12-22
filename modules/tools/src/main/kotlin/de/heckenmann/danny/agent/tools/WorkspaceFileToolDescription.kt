@@ -23,6 +23,7 @@ internal fun workspaceFileToolHelp(): String =
         "- createDirectory: {\"action\":\"createDirectory\",\"parentDirectory\":\"projects\", " +
         "\"name\":\"demo\"} for the managed workspace, " +
         "or {\"action\":\"createDirectory\",\"rootId\":\"...\",\"path\":\"projects/demo\"} for a read-write granted root.\n" +
+        workspaceTextEditorHelp() +
         "- info: {\"action\":\"info\",\"id\":\"...\"} or {\"action\":\"info\",\"path\":\"...\"}. File metadata.\n" +
         "- delete: {\"action\":\"delete\",\"id\":\"...\"} for a managed file, or " +
         "{\"action\":\"delete\",\"rootId\":\"...\",\"path\":\"old.txt\",\"recursive\":false} for a listed root. " +
@@ -53,7 +54,20 @@ internal fun workspaceFileToolHelp(): String =
         "\"pattern\":\"**/*.md\"}. Finds up to 500 regular files; the pattern is relative to path.\n" +
         "- grep: {\"action\":\"grep\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\", " +
         "\"query\":\"text\"}. Searches up to 1,000 bounded text files and returns matching lines.\n" +
-        "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
+        workspaceFileMediaHelp() +
+        "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
+        "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
+        "Search files and directories; entryType and mimeType are optional.\n" +
+        "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
+        "Use id or path to identify files."
+
+/** Points models to a read-only metadata action for a desktop editor link. */
+private fun workspaceTextEditorHelp(): String =
+    "- open-in-editor: {\"action\":\"open-in-editor\",\"id\":\"...\"}. Returns editor metadata without opening the desktop UI.\n"
+
+/** Describes media actions without changing the order of the workspace reference. */
+private fun workspaceFileMediaHelp(): String =
+    "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
         "- renderPdfPage: {\"action\":\"renderPdfPage\",\"id\":\"...\",\"page\":1}. Render PDF page as image.\n" +
         "- imageInfo: {\"action\":\"imageInfo\",\"id\":\"...\"}. Image dimensions and type.\n" +
         "- imageBytes: {\"action\":\"imageBytes\",\"id\":\"...\"}. Base64-encoded image bytes.\n" +
@@ -64,9 +78,4 @@ internal fun workspaceFileToolHelp(): String =
         "Requires a provider/model supporting files; unsupported providers fail without fallback. Audio/video are unsupported.\n" +
         "For an image in the conversation, use `![alt text](workspace:<path>)` for the managed workspace or " +
         "`![alt text](danny-file://<rootId>/<path>)` for a granted root. " +
-        "Do not invent paths or paste imageBytes base64 into a response.\n" +
-        "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
-        "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
-        "Search files and directories; entryType and mimeType are optional.\n" +
-        "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
-        "Use id or path to identify files."
+        "Do not invent paths or paste imageBytes base64 into a response.\n"

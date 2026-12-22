@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,6 +33,7 @@ import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.workspaceTextEditorFormat
 import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
@@ -101,6 +103,21 @@ internal fun WorkspaceFileRow(
                     )
                 },
             )
+            if (workspaceTextEditorFormat(file.relativePath, file.mimeType) != null) {
+                ActionIconButton(
+                    icon = Icons.Filled.EditNote,
+                    description = "Open in text editor",
+                    enabled = !locked,
+                    onClick = {
+                        modalRequester.request(
+                            workspaceTextEditorModal(file, workspaceFileService) { saved ->
+                                setStatus("Saved ${saved.relativePath}")
+                                refresh()
+                            },
+                        )
+                    },
+                )
+            }
             saveAs?.let { save ->
                 ActionIconButton(
                     icon = Icons.Filled.Download,

@@ -33,6 +33,7 @@ internal class WorkspaceFileWriteOperations(
         content: String,
         maximumBytes: Int,
         intent: TextFileWriteIntent,
+        persist: (Path) -> WorkspaceFileRecord = ::recordText,
     ): WorkspaceFileRecord {
         val root = workspaceRoot().toRealPath()
         val path = prepareTextTarget(relativePath, root, createParents = intent == TextFileWriteIntent.CreateOnly)
@@ -42,7 +43,7 @@ internal class WorkspaceFileWriteOperations(
                 require(path.parent.toRealPath() == path.parent) { "ACCESS_DENIED: symbolic link destination directory" }
                 WorkspaceFilePaths.resolveWorkspacePath(relativePath, root)
             }
-        return TextWritePublication(target).publish(content, maximumBytes, intent, ::recordText)
+        return TextWritePublication(target).publish(content, maximumBytes, intent, persist)
     }
 
     private fun prepareTextTarget(

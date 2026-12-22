@@ -101,6 +101,9 @@ interface WorkspaceFileToolPort {
         targetPath: String,
     ): ToolWorkspaceFile
 
+    /** Gets editor eligibility and format without opening a window. */
+    fun editorMetadata(file: ToolWorkspaceFile): ToolWorkspaceEditorMetadata = ToolWorkspaceEditorMetadata(null, false)
+
     /** Extracts PDF text. */
     fun extractPdfText(file: ToolWorkspaceFile): ToolExtractedText
 
@@ -343,4 +346,12 @@ data class ToolWindowState(
     val visible: Boolean,
     /** Preferred panel width used when laying out the workspace. */
     val preferredWidth: Double,
+)
+
+/** Metadata an agent can use to point the user to the workspace text editor. */
+data class ToolWorkspaceEditorMetadata(
+    /** Editor language hint, or null when the editor cannot interpret the file. */
+    val language: String?,
+    /** Whether the server returned a complete editable revision. */
+    val isTextEditable: Boolean,
 )

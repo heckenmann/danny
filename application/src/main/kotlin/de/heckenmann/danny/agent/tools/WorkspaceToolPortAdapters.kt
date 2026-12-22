@@ -22,6 +22,7 @@ import de.heckenmann.danny.agent.tools.api.ToolMimeType
 import de.heckenmann.danny.agent.tools.api.ToolTextWriteIntent
 import de.heckenmann.danny.agent.tools.api.ToolWindowState
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceDirectoryDeletion
+import de.heckenmann.danny.agent.tools.api.ToolWorkspaceEditorMetadata
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceMatch
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceSearch
@@ -34,6 +35,7 @@ import de.heckenmann.danny.protocol.TextFileWriteIntent
 import de.heckenmann.danny.workspace.WorkspaceDownloadRequest
 import de.heckenmann.danny.workspace.WorkspaceDownloadService
 import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.WorkspaceTextEditorService
 import de.heckenmann.danny.workspace.globFiles
 import de.heckenmann.danny.workspace.grepText
 import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
@@ -61,6 +63,7 @@ class WorkspaceFileToolPortAdapter(
     private val llmProvider: ObjectProvider<LLMProvider>,
     private val downloads: WorkspaceDownloadService? = null,
     @param:Lazy private val agents: AgentManager? = null,
+    private val textEditor: WorkspaceTextEditorService = WorkspaceTextEditorService(files),
 ) : WorkspaceFileToolPort {
     private val managedImages = ProviderManagedImageAnalysis(llmProvider, agents)
 
@@ -152,6 +155,15 @@ class WorkspaceFileToolPortAdapter(
         sourcePath: String,
         targetPath: String,
     ): ToolWorkspaceFile = toToolFile(files.moveFile(sourcePath, targetPath))
+
+    override fun editorMetadata(file: ToolWorkspaceFile): ToolWorkspaceEditorMetadata =
+        try {
+            val snapshot = textEditor.read(file.id)
+            ToolWorkspaceEditorMetadata(snapshot.format.name.lowercase(), snapshot.revision != null)
+        } catch (failure: IllegalArgumentException) {
+            if (failure.message?.startsWith("NOT_EDITABLE_TEXT:") != true) throw failure
+            ToolWorkspaceEditorMetadata(null, false)
+        }
 
     override fun extractPdfText(file: ToolWorkspaceFile): ToolExtractedText =
         files.extractPdfText(requireRecord(file)).let { ToolExtractedText(it.cached, it.text) }

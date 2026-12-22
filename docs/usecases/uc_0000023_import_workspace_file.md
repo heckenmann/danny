@@ -22,6 +22,7 @@ Desktop user.
 4. Metadata is recorded with ID, relative path, MIME type, size, SHA-256, and timestamps.
 5. The files panel refreshes.
 6. A concise history entry can reference the imported managed file.
+7. A supported text document can then be [opened in the built-in editor](uc_0000166_open_workspace_file_in_editor.md).
 
 ## Result
 

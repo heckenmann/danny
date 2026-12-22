@@ -348,6 +348,41 @@ class WorkspaceFileService
             revision: TextFileWriteIntent.Replace,
         ): WorkspaceFileRecord = writeOperations.publishText(relativePath, content, maximumBytes, revision)
 
+        /** Saves an editor revision without creating or changing the identity of the selected record. */
+        internal fun saveEditorText(
+            id: String,
+            content: String,
+            maximumBytes: Int,
+            revision: TextFileWriteIntent.Replace,
+        ): WorkspaceFileRecord {
+            validateWorkspaceEditorInput(content, maximumBytes)
+            val expected = requireFile(id, null)
+            require(readForEditor(id, maximumBytes).revision == revision.expectedSha256) {
+                "WRITE_CONFLICT: reopen the current document before saving"
+            }
+            return writeOperations
+                .publishText(expected.relativePath, content, maximumBytes, revision) { destination ->
+                    persistEditorText(expected, destination)
+                }.also {
+                    recordActivity("Workspace file edited: ${it.relativePath}.", it.relativePath, "write", it.mimeType, it.sizeBytes)
+                }
+        }
+
+        private fun persistEditorText(
+            expected: WorkspaceFileRecord,
+            destination: Path,
+        ): WorkspaceFileRecord {
+            val updated =
+                expected.copy(
+                    sizeBytes = destination.fileSize(),
+                    sha256 = WorkspaceFilePaths.sha256(destination),
+                    extractedText = null,
+                    updatedAt = Instant.now(),
+                )
+            require(store.updateWorkspaceFileContent(expected, updated)) { "WRITE_CONFLICT: workspace record changed" }
+            return updated
+        }
+
         /** Creates each missing parent only after confirming it is not a link escaping [root]. */
         private fun prepareNewWorkspaceTarget(relativePath: String): Path {
             val target = WorkspaceFilePaths.resolveWorkspacePath(relativePath, workspaceRoot())

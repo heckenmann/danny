@@ -11,9 +11,14 @@ import de.heckenmann.danny.protocol.DesktopWorkspaceCreateDirectory
 import de.heckenmann.danny.protocol.DesktopWorkspaceDeleteDirectory
 import de.heckenmann.danny.protocol.DesktopWorkspaceRename
 import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
+import de.heckenmann.danny.protocol.WorkspaceEditorSaveResult
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.toDesktopRpcFailure
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceBytes
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceEditorFormat
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceEditorSave
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceEditorSaveResult
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceEditorText
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadClose
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadClosed
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadOpen
@@ -185,6 +190,34 @@ class GrpcDesktopWorkspaceFileService(
     ) = respondTyped(responseObserver) {
         port.closeFileRead(request.sessionId)
         DesktopWorkspaceFileReadClosed.getDefaultInstance()
+    }
+
+    override fun readEditorText(
+        request: DesktopWorkspaceFileReadOpen,
+        responseObserver: StreamObserver<DesktopWorkspaceEditorText>,
+    ) = respondTyped(responseObserver) {
+        val snapshot = port.readEditorText(request.fileId)
+        DesktopWorkspaceEditorText
+            .newBuilder()
+            .setFormat(DesktopWorkspaceEditorFormat.valueOf("EDITOR_" + snapshot.format.name))
+            .setText(snapshot.text)
+            .apply { snapshot.revision?.let { revision = it } }
+            .build()
+    }
+
+    override fun saveEditorText(
+        request: DesktopWorkspaceEditorSave,
+        responseObserver: StreamObserver<DesktopWorkspaceEditorSaveResult>,
+    ) = respondTyped(responseObserver) {
+        val response = DesktopWorkspaceEditorSaveResult.newBuilder()
+        when (val result = port.saveEditorText(request.fileId, request.text, request.expectedRevision)) {
+            is WorkspaceEditorSaveResult.Saved ->
+                response.setSavedFile(
+                    DesktopWorkspaceFileValue.newBuilder().setJson(Json.encodeToString(result.file)).build(),
+                )
+            WorkspaceEditorSaveResult.Conflict -> response.setConflict(true)
+        }
+        response.build()
     }
 
     override fun beginFileUpload(
