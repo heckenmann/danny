@@ -48,7 +48,8 @@ internal class WorkspaceFileContentOperations(
             Loader.loadPDF(path.toFile()).use { document ->
                 PDFTextStripper().getText(document).trim().take(MAX_TEXT_CHARS)
             }
-        store.saveWorkspaceFile(record.copy(extractedText = text, updatedAt = java.time.Instant.now()))
+        // A text extraction from an older observation cannot restore metadata another writer replaced.
+        store.reconcileWorkspaceFile(record, record.copy(extractedText = text, updatedAt = java.time.Instant.now()))
         return WorkspaceFileText(text, cached = false)
     }
 

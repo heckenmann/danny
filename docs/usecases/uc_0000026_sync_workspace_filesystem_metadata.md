@@ -18,13 +18,27 @@ Desktop user and enabled sub-agent.
 1. The user clicks sync or a model calls the sync action.
 2. The service scans regular files under the workspace root.
 3. Missing DB records are added.
-4. Changed files update size, MIME type, hash, and timestamp.
-5. Records for missing files are removed.
+4. Changed files update size, MIME type, hash, and timestamp using one stable content observation. Cached extracted text is cleared when content changes; stable paths keep their file IDs.
+5. After a successful traversal, records for paths still absent are removed only if their metadata revision has not changed. Insert and update operations also check the observed revision instead of overwriting concurrent writes.
 6. A reconciliation report is returned.
 
 ## Result
 
 Filesystem and database metadata return to a consistent state.
+
+Managed list, model search, glob and grep reconcile a bounded snapshot before
+returning a result. Exact file lookups check the requested path independently.
+Unchanged file identity, size and timestamps allow reuse of the last verified
+content observation; explicit sync always rechecks content. Concurrent
+filesystem operations can invalidate a snapshot after the check.
+An implicit pass visits at most 32,768 entries and hashes at most 256 MiB of
+changed or previously unobserved content. If the limit is reached, the client
+receives an actionable sync-required error. For large trees, a just-completed
+explicit sync supplies a recent full metadata snapshot for up to five seconds
+when another bounded pass cannot finish. No incomplete scan is used to delete
+unvisited records. The scan omits internal unfinished download/transfer files
+and private skill revisions. Implicit reconciliation creates no activity or
+conversation events and never starts an agent.
 
 ## Tool Calls
 
@@ -40,3 +54,7 @@ Filesystem and database metadata return to a consistent state.
 
 - Report includes added, updated, removed, and total counts.
 - Files outside the managed workspace are ignored.
+- The sync does not descend into private skill revisions, follow symbolic links, or start model work.
+- Multiple reconciliations do not hash files concurrently; a busy request can retry after the ongoing reconciliation finishes.
+- Application-owned file mutations and automatic discovery are serialized for the managed workspace. Extracted-text updates cannot replace a newer metadata revision.
+- Existing IDs survive content replacement at the same path and normalization of legacy native separators.

@@ -16,7 +16,7 @@ Desktop user.
 ## Main Flow
 
 1. The user opens the files panel.
-2. The panel lists direct child folders and files in the current browser directory.
+2. The panel reconciles managed metadata off the UI thread, then lists direct child folders and files in the current browser directory. If reconciliation cannot finish, it preserves the prior visible snapshot and reports that sync or retry is needed.
 3. The user navigates with folders, breadcrumbs, or the parent action.
 4. The user filters the visible files by search query and file type when needed.
 5. The user selects an action such as rename, delete, sync, copy metadata, or open in canvas.

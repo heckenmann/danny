@@ -218,6 +218,14 @@ class TestPersistence internal constructor(
 
     override fun deleteWorkspaceFile(id: String): Boolean = workspaceFileStore.deleteWorkspaceFile(id)
 
+    override fun reconcileWorkspaceFile(
+        expected: WorkspaceFileRecord?,
+        observed: WorkspaceFileRecord,
+    ): Boolean = workspaceFileStore.reconcileWorkspaceFile(expected, observed)
+
+    override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean =
+        workspaceFileStore.deleteWorkspaceFileIfCurrent(expected)
+
     override fun updateTodoIfCurrent(
         expected: Todo,
         updated: Todo,

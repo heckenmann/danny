@@ -82,6 +82,13 @@ class CanvasFigureBuildersTest {
                             override fun getWorkspaceFileByPath(relativePath: String): WorkspaceFileRecord? = null
 
                             override fun deleteWorkspaceFile(id: String): Boolean = false
+
+                            override fun reconcileWorkspaceFile(
+                                expected: WorkspaceFileRecord?,
+                                observed: WorkspaceFileRecord,
+                            ): Boolean = false
+
+                            override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean = false
                         },
                         dbPath,
                     ),
