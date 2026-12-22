@@ -40,3 +40,49 @@ A sandboxed terminal can also use a server-owned grant through the separate flow
 - `de.heckenmann.danny.agent.tools.WorkspaceFileTool`
 - `de.heckenmann.danny.agent.tools.DirectoryToolPortAdapter`
 - `de.heckenmann.danny.workspace.DirectoryGrantService`
+
+## Inspect and change ownership and permissions (#357)
+
+- `stat` returns the grant-relative path, entry type, regular-file size, owner and group when
+  available, nine POSIX permission characters, and the equivalent standard octal mode
+  (for example `0644`). Owner and POSIX capability flags are independent.
+- `list` with `includeAttributes: true` inspects bounded direct children; it skips symbolic
+  links and special filesystem objects instead of following them. Ordinary listing does not
+  read ownership or permission attributes.
+- `setPermissions` requires a read-write grant, a regular file or directory beneath the root,
+  and a four-character octal string from `0000` to `0777`. Special bits, ACLs and recursion are
+  out of scope.
+- `setOwner` resolves a single user through the filesystem owner's principal API. It requires a
+  read-write grant and the operating system's own permission to change the owner. It does not
+  change group, grant mode, or grant availability.
+- Mutations return updated attributes. Unsupported attributes, unavailable safe mutation
+  primitives, access denial, unknown users, missing entries, validation and I/O errors return
+  categorized, path-free failures. The model must not fall back to a terminal command.
+- The owner reloads the authorization before the mutation and traverses open directory handles
+  without following symbolic links. Providers without secure directory handles can inspect
+  supported attributes but cannot safely mutate them. The grant root's attributes cannot be changed.
+
+### Example tool calls
+
+```json
+{"action":"stat","rootId":"grant-…","path":"scripts/start.sh"}
+{"action":"list","rootId":"grant-…","path":"scripts","includeAttributes":true}
+{"action":"setPermissions","rootId":"grant-…","path":"scripts/start.sh","mode":"0755"}
+{"action":"setOwner","rootId":"grant-…","path":"data/output.txt","owner":"service-user"}
+```
+
+All actions are available through the existing enabled `workspace:file` tool, including the
+JavaScript tool bridge. Resource-scoped tasks still cannot address external grants.
+
+### Implementation decision
+
+The standard Java NIO attribute views, filesystem principal lookup and
+`SecureDirectoryStream` already implement the required owner-side primitives without shell
+commands or additional platform dependencies. A Kotlin filesystem wrapper would not
+provide stronger authorization or portability than those native provider capabilities.
+
+### Additional code entry points
+
+- `de.heckenmann.danny.workspace.DirectoryGrantAttributeOperations`
+- `de.heckenmann.danny.workspace.DirectoryEntryAttributeAccess`
+- `de.heckenmann.danny.agent.tools.WorkspaceGrantedAttributeActions`

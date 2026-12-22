@@ -18,6 +18,9 @@ private class WorkspaceFileInput(
         choices = [
             "listRoots",
             "list",
+            "stat",
+            "setPermissions",
+            "setOwner",
             "createDirectory",
             "search",
             "glob",
@@ -47,6 +50,12 @@ private class WorkspaceFileInput(
     val rootId: String?,
     @ToolInputField(description = "Relative path under the selected root.")
     val path: String?,
+    @ToolInputField(description = "Opt in to ownership and POSIX attributes for granted-directory list.", defaultValue = "false")
+    val includeAttributes: Boolean?,
+    @ToolInputField(description = "Standard octal permission string such as 0644 or 0755 for setPermissions.")
+    val mode: String?,
+    @ToolInputField(description = "Filesystem owner principal name for setOwner.")
+    val owner: String?,
     @ToolInputField(
         description = "Managed file ID for managed-file actions; a relative path is usually accepted instead.",
     )
