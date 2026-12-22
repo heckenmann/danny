@@ -309,3 +309,44 @@ test('website visits do not initiate external requests or client-side storage', 
     expect(await context.cookies()).toEqual([]);
     expect(externalRequests).toEqual([]);
 });
+
+test('ultrawide viewports do not enlarge the hero or site navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/danny/');
+    const layout = () => page.evaluate(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const hero = rect('.hero');
+        const navigation = rect('.navigation');
+        const content = rect('.hero-content');
+        return {
+            heroWidth: hero.width,
+            heroHeight: hero.height,
+            heroCenterError: Math.abs(hero.left + hero.width / 2 - innerWidth / 2),
+            navWidth: navigation.width,
+            navHeight: navigation.height,
+            contentWidth: content.width,
+            titleSize: getComputedStyle(document.querySelector('#headline')).fontSize,
+        };
+    });
+    const desktop = await layout();
+    expect(desktop.heroWidth).toBeLessThanOrEqual(1536);
+    expect(desktop.heroHeight).toBeLessThanOrEqual(640);
+    expect(desktop.navWidth).toBeLessThanOrEqual(1440);
+    for (const width of [2560, 3840, 5120]) {
+        await page.setViewportSize({ width, height: 1440 });
+        const wide = await layout();
+        expect(wide.heroCenterError).toBeLessThan(1);
+        expect(wide).toEqual({ ...desktop, heroCenterError: wide.heroCenterError });
+    }
+});
+
+test('landing page reflows at the CSS viewport of 200% zoom', async ({ page }) => {
+    // At 200% browser zoom, a 1280px window has a 640 CSS pixel layout viewport.
+    await page.setViewportSize({ width: 640, height: 450 });
+    await page.goto('/danny/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.hero .button.primary')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(640);
+    await page.getByRole('link', { name: 'Explore the workspace' }).click();
+    await expect(page).toHaveURL(/#panels$/);
+});
