@@ -18,6 +18,7 @@ import java.nio.file.attribute.PosixFilePermissions
 internal class DirectoryEntryAttributeAccess(
     private val root: Path,
     private val mode: DirectoryAccessMode,
+    private val beforeMutation: () -> Unit = {},
     private val isAvailable: () -> Boolean,
 ) {
     /** Inspects a single non-symbolic regular file or directory. */
@@ -51,19 +52,7 @@ internal class DirectoryEntryAttributeAccess(
         requestedMode: String,
     ): DirectoryFileAttributes {
         require(Regex("0[0-7]{3}").matches(requestedMode)) { "INVALID_MODE: expected four octal characters from 0000 to 0777" }
-        val modeString =
-            requestedMode
-                .drop(1)
-                .map { digit ->
-                    val bits = digit.digitToInt()
-                    "${if (bits and 4 != 0) 'r' else '-'}${if (bits and 2 != 0) 'w' else '-'}${if (bits and 1 != 0) 'x' else '-'}"
-                }.joinToString("")
-        val permissions = PosixFilePermissions.fromString(modeString)
-        return mutate(relativePath) { target ->
-            val view = target.view(PosixFileAttributeView::class.java)
-            checkNotNull(view) { "UNSUPPORTED: this filesystem does not expose POSIX permission bits" }
-            view.setPermissions(permissions)
-        }
+        return mutate(relativePath) { target -> target.setPermissions(requestedMode.toInt(8)) }
     }
 
     /** Resolves the owner through the filesystem and delegates without privilege escalation. */
@@ -76,18 +65,14 @@ internal class DirectoryEntryAttributeAccess(
         }
         return directoryAttributeOperation {
             resolve(relativePath, write = true)
-            val principal = root.fileSystem.userPrincipalLookupService.lookupPrincipalByName(owner)
-            mutate(relativePath) { target ->
-                val view = target.view(FileOwnerAttributeView::class.java) ?: target.view(PosixFileAttributeView::class.java)
-                checkNotNull(view) { "UNSUPPORTED: this filesystem does not expose file ownership" }
-                view.owner = principal
-            }
+            root.fileSystem.userPrincipalLookupService.lookupPrincipalByName(owner)
+            mutate(relativePath) { target -> target.setOwner(owner) }
         }
     }
 
     private fun mutate(
         relativePath: String,
-        apply: (DirectoryAttributeTarget) -> Unit,
+        apply: (PinnedDirectoryEntry) -> Unit,
     ): DirectoryFileAttributes =
         directoryAttributeOperation {
             val path = resolve(relativePath, write = true)
@@ -96,8 +81,14 @@ internal class DirectoryEntryAttributeAccess(
                 require(resolve(relativePath, write = true) == path) { "ACCESS_DENIED: directory entry changed" }
                 requireRegularEntry(target)
                 target.requireCurrentEntry(path)
-                apply(target)
-                snapshot(path, target)
+                PinnedDirectoryEntry.open(path).use { pinned ->
+                    require(resolve(relativePath, write = true) == path) { "ACCESS_DENIED: directory entry changed" }
+                    pinned.requireCurrent(path)
+                    beforeMutation()
+                    apply(pinned)
+                    pinned.requireCurrent(path)
+                    snapshot(path, target)
+                }
             }
         }
 

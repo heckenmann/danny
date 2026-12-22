@@ -44,8 +44,10 @@ license-report = "3.1.6"
 commons-compress = "1.28.0"
 commons-csv = "1.14.1"
 xz = "1.13"
+jnr-posix = "3.2.9"
 
 [libraries]
+jnr-posix = { module = "com.github.jnr:jnr-posix", version.ref = "jnr-posix" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
 detekt-psi-utils = { module = "dev.detekt:detekt-psi-utils", version.ref = "detekt" }

@@ -59,8 +59,10 @@ A sandboxed terminal can also use a server-owned grant through the separate flow
   primitives, access denial, unknown users, missing entries, validation and I/O errors return
   categorized, path-free failures. The model must not fall back to a terminal command.
 - The owner reloads the authorization before the mutation and traverses open directory handles
-  without following symbolic links. Providers without secure directory handles can inspect
-  supported attributes but cannot safely mutate them. The grant root's attributes cannot be changed.
+  without following symbolic links. On supported POSIX systems, the final file or directory is
+  held open during the operation, so a replacement at the same name is never modified. Providers
+  without secure descriptor-based mutation can inspect supported attributes but cannot safely
+  mutate them. The grant root's attributes cannot be changed.
 
 ### Example tool calls
 
@@ -76,10 +78,13 @@ JavaScript tool bridge. Resource-scoped tasks still cannot address external gran
 
 ### Implementation decision
 
-The standard Java NIO attribute views, filesystem principal lookup and
-`SecureDirectoryStream` already implement the required owner-side primitives without shell
-commands or additional platform dependencies. A Kotlin filesystem wrapper would not
-provide stronger authorization or portability than those native provider capabilities.
+Java NIO attribute views address a directory entry by name and do not bind a later mutation to
+the entry checked earlier. The maintained JNR POSIX library provides descriptor-based stat,
+ownership and permission operations on supported Unix systems. Its native interface is also
+used to open each path component relative to an open directory without following links. This
+keeps mutations bound to the inspected inode without shell commands; unsupported platforms fail
+closed. JNR POSIX is available under EPL-2.0, GPL-2.0 or LGPL-2.1, and its native runtime and
+transitive licenses must be included in release verification.
 
 ### Additional code entry points
 

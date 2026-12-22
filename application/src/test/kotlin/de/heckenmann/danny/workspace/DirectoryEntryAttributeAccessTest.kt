@@ -164,6 +164,27 @@ class DirectoryEntryAttributeAccessTest {
         }
     }
 
+    @Test
+    fun `replacement after authorization is never modified`() {
+        val root = Files.createDirectory(temp.resolve("grant")).toRealPath()
+        val file = Files.writeString(root.resolve("file.txt"), "original")
+        val replacement = Files.writeString(root.resolve("replacement.txt"), "replacement")
+        assumeTrue(Files.getFileStore(file).supportsFileAttributeView("posix"))
+        assumeTrue(Files.newDirectoryStream(root.root).use { it is SecureDirectoryStream<*> })
+        val replacementPermissions = PosixFilePermissions.fromString("rw-------")
+        Files.setPosixFilePermissions(replacement, replacementPermissions)
+        val access =
+            DirectoryEntryAttributeAccess(root, DirectoryAccessMode.READ_WRITE, {
+                Files.move(file, root.resolve("original.txt"))
+                Files.move(replacement, file)
+            }) { true }
+
+        assertFails { access.setPermissions("file.txt", "0755") }
+
+        assertEquals(replacementPermissions, Files.getPosixFilePermissions(file))
+        assertEquals(PosixFilePermissions.fromString("rwxr-xr-x"), Files.getPosixFilePermissions(root.resolve("original.txt")))
+    }
+
     private fun access(
         root: Path,
         mode: DirectoryAccessMode,
