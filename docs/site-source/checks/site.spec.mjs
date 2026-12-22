@@ -111,7 +111,7 @@ for (const viewport of [
             expect(scan.violations).toEqual([]);
             await assertHeroContrast(page);
 
-            await page.locator('summary').click();
+            await page.locator('.more-panels > summary').click();
             await expect(page.locator('#panel-settings')).toBeVisible();
             const expandedScan = await new AxeBuilder({ page }).withTags(accessibilityTags).analyze();
             expect(expandedScan.violations).toEqual([]);
@@ -125,7 +125,7 @@ for (const viewport of [
 
         test('images load at native proportions and local links resolve', async ({ page, request }) => {
             await page.goto('/danny/');
-            await page.locator('summary').click();
+            await page.locator('.more-panels > summary').click();
             const images = page.locator('main img');
             for (const image of await images.all()) {
                 await image.scrollIntoViewIfNeeded();
@@ -230,12 +230,14 @@ test('download section remains reachable on a narrow phone with JavaScript disab
         await page.goto('/danny/');
         await page.getByRole('link', { name: 'Download Danny', exact: true }).click();
         await expect(page).toHaveURL(/#downloads$/);
-        await expect(page.getByRole('link', { name: 'Browse all releases on GitHub' })).toBeVisible();
-        const table = page.getByRole('region', { name: 'Release downloads' });
-        if (await table.count()) {
-            await table.focus();
-            await expect(table).toBeFocused();
-            expect(await table.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+        await expect(page.getByRole('link', { name: 'Older releases on GitHub' })).toBeVisible();
+        const card = page.locator('.release-card');
+        if (await card.count()) {
+            await expect(card).toBeVisible();
+            await expect(card.getByRole('link', { name: /Download for Windows/ })).toBeVisible();
+            await expect(card.getByRole('link', { name: /Apple Silicon/ })).toBeVisible();
+            await expect(card.getByRole('link', { name: /Download AppImage/ })).toBeVisible();
+            await expect(card.locator('table')).toHaveCount(0);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     } finally {
@@ -289,6 +291,66 @@ test('download button recommends only a compatible installer or platform choices
         } finally {
             await page.close();
         }
+    }
+});
+
+test('unknown platform can switch installers by keyboard without horizontal overflow', async ({ browser }) => {
+    const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 800 } });
+    try {
+        await page.addInitScript(() => {
+            Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Unknown', mobile: false } });
+        });
+        await page.goto('/danny/#downloads');
+        const card = page.locator('.release-card');
+        if (!(await card.count())) return;
+        const windows = card.getByRole('radio', { name: 'Windows' });
+        await expect(windows).not.toBeChecked();
+        await windows.focus();
+        await page.keyboard.press('Space');
+        await expect(windows).toBeChecked();
+        await expect(card.getByRole('link', { name: /Download for Windows/ })).toBeVisible();
+        await page.keyboard.press('ArrowRight');
+        await expect(card.getByRole('radio', { name: 'macOS' })).toBeChecked();
+        await expect(card.getByRole('link', { name: /Apple Silicon/ })).toBeVisible();
+        await expect(card.getByRole('link', { name: /Download for Intel/ })).toBeVisible();
+        await expect(card.getByRole('link', { name: /Download for Windows/ })).not.toBeVisible();
+        await page.keyboard.press('ArrowRight');
+        await expect(card.getByRole('radio', { name: 'Linux' })).toBeChecked();
+        await expect(card.getByRole('link', { name: /Download AppImage/ })).toBeVisible();
+        await card.getByText('Other Linux packages').click();
+        await expect(card.getByRole('link', { name: /Debian/ })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    } finally {
+        await page.close();
+    }
+});
+
+test('delayed architecture hints do not block or replace a manual platform selection', async ({ browser }) => {
+    const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173' });
+    try {
+        await page.addInitScript(() => {
+            Object.defineProperty(navigator, 'userAgentData', {
+                value: {
+                    platform: 'macOS',
+                    mobile: false,
+                    getHighEntropyValues: () => new Promise(resolve => {
+                        window.completeArchitectureHint = () => resolve({ architecture: 'arm', bitness: '64' });
+                    }),
+                },
+            });
+        });
+        await page.goto('/danny/#downloads');
+        const card = page.locator('.release-card');
+        if (!(await card.count())) return;
+        await expect(card.getByRole('radio', { name: 'macOS' })).toBeChecked();
+        await card.locator('.platform-choice').filter({ hasText: 'Windows' }).click();
+        await expect(card.getByRole('radio', { name: 'Windows' })).toBeChecked();
+        await page.evaluate(() => window.completeArchitectureHint());
+        await expect(page.locator('#recommended-download')).toHaveAttribute('href', /macos-arm64\.dmg$/);
+        await expect(card.getByRole('radio', { name: 'Windows' })).toBeChecked();
+        await expect(card.getByRole('link', { name: /Download for Windows/ })).toBeVisible();
+    } finally {
+        await page.close();
     }
 });
 
