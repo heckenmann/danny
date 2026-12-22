@@ -16,7 +16,6 @@ import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
-import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.time.Instant
@@ -29,6 +28,8 @@ class DirectoryGrantService(
     private val clientCapabilities: ClientDirectoryCapabilityRegistry,
     private val protectedDirectories: DannyProtectedDirectoryPolicy,
     private val terminalConsent: ServerTerminalConsent? = null,
+    private val serverWatchLifecycle: ServerDirectoryWatchLifecycle? = null,
+    private val embeddedWatchLifecycle: EmbeddedDirectoryWatchLifecycle? = null,
 ) {
     private val pathPolicy = DirectoryGrantPathPolicy()
     private val serverAuthorization = DirectoryGrantServerAuthorization(::requireServerGrant, pathPolicy)
@@ -62,7 +63,10 @@ class DirectoryGrantService(
             ownerClientId = null,
             createdAt = now,
             updatedAt = now,
-        ).also { store.saveDirectoryGrant(it.toRecord()) }
+        ).also {
+            store.saveDirectoryGrant(it.toRecord())
+            serverWatchLifecycle?.start(it.id)
+        }
     }
 
     /** Persists one client-owned grant only after the owning client registered its live capability. */
@@ -84,7 +88,10 @@ class DirectoryGrantService(
             ownerClientId = registration.clientId,
             createdAt = now,
             updatedAt = now,
-        ).also { store.saveDirectoryGrant(it.toRecord()) }
+        ).also {
+            store.saveDirectoryGrant(it.toRecord())
+            embeddedWatchLifecycle?.start(registration)
+        }
     }
 
     /** Reattaches an existing client grant; explicit local reselection can persist its binding. */
@@ -100,7 +107,7 @@ class DirectoryGrantService(
         require(store.bindClientDirectoryRoot(existing.id, registration.clientId, root.toString(), Instant.now())) {
             "Unknown or revoked directory grant"
         }
-        return requireGrant(existing.id)
+        return requireGrant(existing.id).also { embeddedWatchLifecycle?.start(registration) }
     }
 
     /** Updates only user-controlled grant metadata. */
@@ -121,7 +128,11 @@ class DirectoryGrantService(
     fun removeGrant(id: String): Boolean {
         val grant = store.getDirectoryGrant(id)?.toDomain() ?: return false
         val deleted = terminalConsent?.changeGrant(id) { store.deleteDirectoryGrant(id) } ?: store.deleteDirectoryGrant(id)
-        if (deleted && grant.origin == DirectoryGrantOrigin.CLIENT) clientCapabilities.revoke(id)
+        if (deleted && grant.origin == DirectoryGrantOrigin.CLIENT) {
+            clientCapabilities.revoke(id)
+            embeddedWatchLifecycle?.stop(id)
+        }
+        if (deleted && grant.origin == DirectoryGrantOrigin.SERVER) serverWatchLifecycle?.stop(id)
         return deleted
     }
 
@@ -261,16 +272,7 @@ class DirectoryGrantService(
             return
         }
         val target = authorizeExisting(grantId, relativePath, requireDirectory = false)
-        if (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
-            require(recursive || Files.list(target).use { !it.findAny().isPresent }) { "Directory is not empty" }
-            if (recursive) {
-                Files.walk(target).use { paths -> paths.sorted(java.util.Comparator.reverseOrder()).forEach(Files::delete) }
-            } else {
-                Files.delete(target)
-            }
-        } else {
-            Files.delete(target)
-        }
+        deleteAuthorizedServerEntry(target, recursive)
     }
 
     /** Copies a regular file from [sourceGrantId] to [targetGrantId] after owner-side authorization. */
@@ -345,10 +347,6 @@ class DirectoryGrantService(
             .replace('\\', '/')
 
     private companion object {
-        const val MAX_ENTRIES = 1_000
-        const val MAX_SEARCH_FILES = 1_000
-        const val MAX_MATCHES = 200
-        const val MAX_GLOB_MATCHES = 500
         const val MAX_TEXT_BYTES = 262_144L
     }
 }

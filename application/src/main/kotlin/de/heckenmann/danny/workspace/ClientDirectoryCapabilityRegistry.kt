@@ -76,6 +76,35 @@ class ClientDirectoryCapabilityRegistry internal constructor(
             capability.registration == registration && capability.access.isAvailable()
         } == true
 
+    /** Capture authority for the exact capability object installed on the authenticated connection. */
+    internal fun captureWatchAuthority(
+        registration: ClientDirectoryCapabilityRegistration,
+        access: ClientDirectoryFileAccess,
+    ): (() -> Boolean)? {
+        val installed = capabilities[registration.grantId] ?: return null
+        if (installed.registration != registration || installed.access !== access) return null
+        return {
+            capabilities[registration.grantId] === installed &&
+                installed.access.isAvailable() &&
+                capabilities[registration.grantId] === installed
+        }
+    }
+
+    /** Retrieve only an embedded desktop root recorded by the trusted local adapter. */
+    internal fun embeddedWatchTarget(registration: ClientDirectoryCapabilityRegistration): EmbeddedWatchTarget? {
+        val installed = capabilities[registration.grantId] ?: return null
+        if (installed.registration != registration || installed.registration.clientId != desktopClientId) return null
+        return EmbeddedWatchTarget(installed.localRoot ?: return null, installed.access)
+    }
+
+    /** Owner-private root and the exact access adapter associated with it. */
+    internal data class EmbeddedWatchTarget(
+        /** Canonical local directory already approved by the owner. */
+        val root: Path,
+        /** Exact active capability used to recheck ownership. */
+        val access: ClientDirectoryFileAccess,
+    )
+
     /** Local roots are accepted only from the actual desktop adapter, never from the wire payload. */
     internal fun confirmedLocalRoot(registration: ClientDirectoryCapabilityRegistration): Path? =
         capabilities[registration.grantId]

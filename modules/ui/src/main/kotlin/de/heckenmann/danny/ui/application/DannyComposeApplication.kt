@@ -93,6 +93,8 @@ fun DannyComposeApp(
                 activity = deps.applicationPort.activity,
                 workspaceFiles = deps.applicationPort.workspaceFiles,
                 directoryAccess = deps.applicationPort.directoryAccess,
+                directoryChanges = deps.applicationPort.directoryChanges,
+                grantedDirectoryBrowser = deps.applicationPort.grantedDirectoryBrowser,
                 serverTerminalConsent = deps.applicationPort.serverTerminalConsent,
                 certificates = deps.applicationPort.certificates,
                 canvas = deps.applicationPort.canvas,
