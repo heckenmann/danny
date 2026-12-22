@@ -1,0 +1,65 @@
+name: Directory attribute platform checks
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/directory-attributes.yml"
+      - "application/src/main/kotlin/de/heckenmann/danny/workspace/Directory*.kt"
+      - "application/src/main/kotlin/de/heckenmann/danny/workspace/LocalClientDirectoryFileAccess.kt"
+      - "application/src/main/kotlin/de/heckenmann/danny/agent/tools/DirectoryToolPortAdapter.kt"
+      - "application/src/test/kotlin/de/heckenmann/danny/**/Directory*Test.kt"
+      - "application/src/test/kotlin/de/heckenmann/danny/agent/tools/WorkspaceGrantedAttributeToolTest.kt"
+      - "modules/protocol/src/main/kotlin/de/heckenmann/danny/protocol/ClientDirectoryCapabilityPort.kt"
+      - "modules/protocol/src/main/kotlin/de/heckenmann/danny/protocol/DirectoryFileAttributes.kt"
+      - "modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/Workspace*Attribute*.kt"
+      - "modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/DirectoryToolPort.kt"
+      - "modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/api/ToolDirectoryAttributes.kt"
+      - "gradle/libs.versions.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: "27.0.1.0.3+1"
+
+jobs:
+  attributes:
+    name: Directory attributes (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify native filesystem attribute behavior
+        shell: bash
+        run: |
+          gradle :application:test --tests '*DirectoryEntryAttributeAccessTest' --tests '*WorkspaceGrantedAttributeToolTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1

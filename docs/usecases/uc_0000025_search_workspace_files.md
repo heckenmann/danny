@@ -26,6 +26,8 @@ Desktop user and enabled sub-agent.
 
 Users and agents can find relevant workspace files without loading all file contents into global context.
 
+Managed `list`, `glob`, `grep`, and `search` accept a workspace-relative directory such as `docs` or `docs/`. Use an empty path for the workspace root; an absolute path or a parent segment is rejected. Native path separators in scopes and stored metadata are normalized to slash-separated paths. Managed search applies the directory scope before limiting matches.
+
 ## Tool Calls
 
 - `workspace:file` with action `search` searches managed workspace metadata and bounded content.

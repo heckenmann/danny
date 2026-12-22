@@ -59,6 +59,32 @@ interface DirectoryToolPort {
         path: String,
     ): List<ToolDirectoryEntry>
 
+    /** Reads ownership and standard permissions for one grant-relative entry. */
+    fun stat(
+        grantId: String,
+        path: String,
+    ): ToolDirectoryAttributes = error("UNSUPPORTED: directory attributes are unavailable")
+
+    /** Reads attributes only when explicitly requested for a bounded listing. */
+    fun listAttributes(
+        grantId: String,
+        path: String,
+    ): List<ToolDirectoryAttributes> = error("UNSUPPORTED: directory attributes are unavailable")
+
+    /** Changes the standard permission bits of exactly one entry in a read-write grant. */
+    fun setPermissions(
+        grantId: String,
+        path: String,
+        mode: String,
+    ): ToolDirectoryAttributes = error("UNSUPPORTED: permission changes are unavailable")
+
+    /** Changes the owner of exactly one entry in a read-write grant. */
+    fun setOwner(
+        grantId: String,
+        path: String,
+        owner: String,
+    ): ToolDirectoryAttributes = error("UNSUPPORTED: ownership changes are unavailable")
+
     /** Reads one bounded grant-relative text file. */
     fun readText(
         grantId: String,
