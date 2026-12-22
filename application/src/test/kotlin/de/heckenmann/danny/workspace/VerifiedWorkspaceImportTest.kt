@@ -1,0 +1,104 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
+package de.heckenmann.danny.workspace
+
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.MAX_INLINE_WORKSPACE_PAYLOAD_BYTES
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE_NEW
+import java.nio.file.StandardOpenOption.SPARSE
+import java.nio.file.StandardOpenOption.WRITE
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+/** Checks that verified upload publication preserves the managed import policies. */
+class VerifiedWorkspaceImportTest {
+    @TempDir
+    lateinit var directory: Path
+
+    @Test
+    fun `verified upload bypasses only the whole file byte limit and still sanitizes names`() {
+        val root = Files.createDirectory(directory.resolve("workspace"))
+        val partial = directory.resolve("upload.part")
+        val end = MAX_INLINE_WORKSPACE_PAYLOAD_BYTES + 10
+        FileChannel.open(partial, CREATE_NEW, WRITE, SPARSE).use {
+            it.write(ByteBuffer.wrap(byteArrayOf(21)), end)
+        }
+        val events = mutableListOf<String?>()
+        val imports = importOperations(root, events)
+        val persisted = imports.importVerifiedFile("imports", "odd@file.bin", partial)
+        assertEquals(end + 1, persisted.sizeBytes)
+        assertEquals("odd_file.bin", persisted.originalName)
+        assertEquals("import", events.single())
+
+        val rejected = ByteArray(MAX_INLINE_WORKSPACE_PAYLOAD_BYTES.toInt() + 1)
+        assertFailsWith<IllegalArgumentException> { imports.importFile("imports", "legacy.bin", rejected) }
+    }
+
+    @Test
+    fun `verified upload cannot publish into private skill catalog directories`() {
+        val root = Files.createDirectory(directory.resolve("workspace"))
+        val partial = Files.writeString(directory.resolve("upload.part"), "verified")
+        val events = mutableListOf<String?>()
+        assertFailsWith<IllegalArgumentException> {
+            importOperations(root, events).importVerifiedFile("skills/.revisions", "example.bin", partial)
+        }
+        assertEquals(emptyList(), events)
+        assertEquals(0L, Files.list(root).use { it.count() })
+    }
+
+    @Test
+    fun `local file import above 50 MiB is streamed through private staging`() {
+        val root = Files.createDirectory(directory.resolve("workspace"))
+        val source = directory.resolve("source.bin")
+        val end = MAX_INLINE_WORKSPACE_PAYLOAD_BYTES + 123
+        FileChannel.open(source, CREATE_NEW, WRITE, SPARSE).use {
+            it.write(ByteBuffer.wrap(byteArrayOf(42)), end)
+        }
+        val events = mutableListOf<String?>()
+        val imported = importOperations(root, events).importFile(source.toFile())
+        assertEquals(end + 1, imported.sizeBytes)
+        assertEquals(listOf<String?>("import"), events)
+        assertEquals(
+            42.toByte(),
+            FileChannel.open(root.resolve(imported.relativePath)).use {
+                ByteBuffer.allocate(1).also { buffer -> assertEquals(1, it.read(buffer, end)) }.get(0)
+            },
+        )
+        assertEquals(setOf(root, source), Files.list(directory).use { it.toList().toSet() })
+    }
+
+    private fun importOperations(
+        root: Path,
+        events: MutableList<String?>,
+    ): WorkspaceFileImportOperations =
+        WorkspaceFileImportOperations(
+            workspaceRoot = { root },
+            dataRoot = { directory },
+            resolveDirectory = { root.resolve(it).also { target -> WorkspaceFileDirectories.ensure(target, root) } },
+            recordFile = { path, name, _ ->
+                WorkspaceFileRecord(
+                    id = "test-id",
+                    relativePath = root.relativize(path).toString(),
+                    originalName = name,
+                    mimeType = "application/octet-stream",
+                    sizeBytes = Files.size(path),
+                    sha256 = "",
+                    extractedText = null,
+                    importedAt = Instant.EPOCH,
+                    updatedAt = Instant.EPOCH,
+                )
+            },
+            recordActivity = { _, _, operation, _, _ -> events += operation },
+        )
+}

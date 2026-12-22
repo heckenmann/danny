@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +57,7 @@ internal fun WorkspaceFileRow(
     refresh: () -> Unit,
     setStatus: (String) -> Unit,
     locked: Boolean = false,
+    saveAs: (() -> Unit)? = null,
 ) {
     PanelContentCard(
         modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
@@ -99,6 +101,14 @@ internal fun WorkspaceFileRow(
                     )
                 },
             )
+            saveAs?.let { save ->
+                ActionIconButton(
+                    icon = Icons.Filled.Download,
+                    description = "Save workspace file as",
+                    enabled = !locked,
+                    onClick = save,
+                )
+            }
             if (file.mimeType == CANVAS_MIME_TYPE) {
                 ActionIconButton(
                     icon = Icons.Filled.FileOpen,

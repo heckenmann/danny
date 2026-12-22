@@ -51,7 +51,7 @@ internal fun workspaceFileToolHelp(): String =
         "\"pattern\":\"**/*.md\"}. Finds up to 500 regular files; the pattern is relative to path.\n" +
         "- grep: {\"action\":\"grep\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\", " +
         "\"query\":\"text\"}. Searches up to 1,000 bounded text files and returns matching lines.\n" +
-        "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract text from PDF.\n" +
+        "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
         "- renderPdfPage: {\"action\":\"renderPdfPage\",\"id\":\"...\",\"page\":1}. Render PDF page as image.\n" +
         "- imageInfo: {\"action\":\"imageInfo\",\"id\":\"...\"}. Image dimensions and type.\n" +
         "- imageBytes: {\"action\":\"imageBytes\",\"id\":\"...\"}. Base64-encoded image bytes.\n" +

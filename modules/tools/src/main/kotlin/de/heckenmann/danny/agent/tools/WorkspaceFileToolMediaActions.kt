@@ -72,7 +72,7 @@ internal class WorkspaceFileToolMediaActions(
                 put("id", record.id)
                 put("path", record.relativePath)
                 put("cached", text.cached)
-                put("content", text.text)
+                putWorkspacePdfText(text.text)
             }
         }
 

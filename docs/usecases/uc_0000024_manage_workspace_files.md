@@ -61,6 +61,10 @@ Workspace files can be managed without leaving the application.
 - Copy actions never expose raw secret values.
 - Search and type filters only affect the visible list; they do not mutate workspace metadata.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
+- Save As uses the native dialog for a new client-local destination. The workspace
+  file is streamed in bounded ranges with progress and cancellation. The completed
+  file is published without replacing existing files; if the destination does not
+  support atomic publication by hard link, the export fails without a partial result.
 - Pausing preserves the partial transfer, resuming continues it, and cancellation removes partial workspace data.
 - File mutations are visible in the conversation and become model context only with the next user message.
 - Context summaries coalesce repeated operations by normalized path and retain

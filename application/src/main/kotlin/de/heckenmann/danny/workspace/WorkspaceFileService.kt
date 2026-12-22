@@ -50,6 +50,7 @@ class WorkspaceFileService
         private val importOperations =
             WorkspaceFileImportOperations(
                 workspaceRoot = ::workspaceRoot,
+                dataRoot = { serverDataRoot },
                 resolveDirectory = ::resolveWorkspaceDirectory,
                 recordFile = ::recordManagedFile,
                 recordActivity = ::recordActivity,
@@ -141,6 +142,12 @@ class WorkspaceFileService
             originalName: String,
             bytes: ByteArray,
         ): WorkspaceFileRecord = importOperations.importFile(originalName, bytes)
+
+        internal fun importVerifiedFile(
+            directory: String,
+            name: String,
+            partial: Path,
+        ): WorkspaceFileRecord = importOperations.importVerifiedFile(directory, name, partial)
 
         /** Imports file bytes into a workspace-relative directory. */
         fun importFile(

@@ -93,6 +93,7 @@ class WorkspaceFileToolTest {
 
         assertTrue(info.content.contains("application/pdf"))
         assertTrue(text.content.contains("Tool PDF"))
+        assertFalse(Json.parseToJsonElement(text.content).jsonObject.containsKey("warning"))
         assertEquals("generated/sample-page-1.png", page["path"]!!.jsonPrimitive.content)
         assertEquals("image/png", page["mimeType"]!!.jsonPrimitive.content)
         assertFalse(unsupported.success)

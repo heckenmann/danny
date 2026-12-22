@@ -18,7 +18,8 @@ Desktop user and enabled sub-agent.
 1. The user or model provides a search query.
 2. The files panel applies a local visible-list filter for quick metadata narrowing, or the model invokes the workspace file search tool for persisted search results.
 3. Workspace file metadata is searched case-insensitively.
-4. Text files and cached/extractable PDF text are searched within configured limits when using the service/tool search path.
+4. Text files and cached/extractable PDF text are searched within configured limits when using the service/tool search path. PDF extraction stops at its text-output budget rather than collecting the whole document first.
+   The explicit PDF extraction tool keeps empty text separate from its diagnostic and recommends OCR first for an image-only scan.
 5. Matching records are returned with compact snippets.
 
 ## Result

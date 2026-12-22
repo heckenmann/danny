@@ -7,16 +7,17 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import java.io.InterruptedIOException
 import kotlin.io.path.extension
-import kotlin.io.path.readText
 
-/** Searches workspace metadata and bounded text/PDF content. */
+/** Searches workspace metadata, streamed text, and bounded PDF content. */
 fun WorkspaceFileService.searchFiles(
     query: String,
     mimeType: String? = null,
 ): WorkspaceSearchResult {
     val normalized = query.trim().lowercase()
     require(normalized.isNotBlank()) { "Search query must not be blank" }
+    require(normalized.length <= MAX_WORKSPACE_SEARCH_QUERY_CHARS) { "Workspace search query is too long" }
     val matches =
         listFiles()
             .asSequence()
@@ -39,18 +40,24 @@ internal fun WorkspaceFileService.searchRecord(
         return WorkspaceSearchMatch(record, "metadata", record.relativePath)
     }
     val path = runCatching { resolveManagedPath(record.relativePath) }.getOrNull() ?: return null
-    val text =
-        when {
-            record.mimeType == "application/pdf" -> runCatching { extractPdfText(record).text }.getOrNull()
-            record.mimeType.startsWith("text/") || path.extension.lowercase() in WorkspaceFilePaths.TEXT_EXTENSIONS ->
-                runCatching { path.readText(Charsets.UTF_8).take(MAX_TEXT_CHARS) }.getOrNull()
-            else -> null
-        } ?: return null
-    val index = text.lowercase().indexOf(query)
-    if (index < 0) return null
-    return WorkspaceSearchMatch(record, "content", text.snippet(index))
+    val excerpt =
+        try {
+            when {
+                record.mimeType == "application/pdf" -> {
+                    val text = extractPdfText(record).text
+                    val index = text.lowercase().indexOf(query)
+                    if (index < 0) null else text.snippet(index)
+                }
+                record.mimeType.startsWith("text/") || path.extension.lowercase() in WorkspaceFilePaths.TEXT_EXTENSIONS ->
+                    rangeSource(record.id).openFileRead().use { it.findTextExcerpt(query) }
+                else -> null
+            }
+        } catch (cancelled: InterruptedIOException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+    return excerpt?.let { WorkspaceSearchMatch(record, "content", it) }
 }
 
 private const val MAX_SEARCH_RESULTS = 50
-
-private const val MAX_TEXT_CHARS = 120_000

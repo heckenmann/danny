@@ -10,6 +10,7 @@ import de.heckenmann.danny.protocol.ClientDirectoryEntry
 import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
 import de.heckenmann.danny.protocol.ClientDirectoryMatch
 import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.FileContentRead
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystems
 import java.nio.file.Files
@@ -57,30 +58,13 @@ internal class LocalClientDirectoryFileAccess(
     override fun search(
         query: String,
         path: String,
-    ): List<ClientDirectoryMatch> {
-        require(query.isNotBlank()) { "Search query must not be blank" }
-        val searchRoot = existing(path, requireDirectory = true)
-        val matches = mutableListOf<ClientDirectoryMatch>()
-        Files.walk(searchRoot).use { paths ->
-            paths
-                .filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
-                .limit(MAX_SEARCH_FILES.toLong())
-                .forEach { file ->
-                    val real = file.toRealPath()
-                    requireContained(real)
-                    if (Files.size(real) <= MAX_TEXT_BYTES) {
-                        runCatching { Files.readAllLines(real, StandardCharsets.UTF_8) }
-                            .getOrNull()
-                            ?.forEachIndexed { index, line ->
-                                if (matches.size < MAX_MATCHES && line.contains(query, ignoreCase = true)) {
-                                    matches += ClientDirectoryMatch(relative(real), index + 1, line.take(MAX_SNIPPET_LENGTH))
-                                }
-                            }
-                    }
-                }
-        }
-        return matches
-    }
+    ): List<ClientDirectoryMatch> =
+        searchGrantedDirectoryText(
+            root = existing(path, requireDirectory = true),
+            query = query,
+            open = { openFileRead(relative(it)) },
+            match = { file, line, snippet -> ClientDirectoryMatch(relative(file), line, snippet) },
+        )
 
     override fun glob(
         path: String,
@@ -119,6 +103,9 @@ internal class LocalClientDirectoryFileAccess(
         Files.createDirectories(target)
         return relative(target.toRealPath())
     }
+
+    override fun openFileRead(relativePath: String): FileContentRead =
+        LocalFileRangeSource { existing(relativePath, requireDirectory = false) }.openFileRead()
 
     override fun readBytes(
         relativePath: String,
@@ -188,10 +175,7 @@ internal class LocalClientDirectoryFileAccess(
 
     private companion object {
         const val MAX_ENTRIES = 1_000
-        const val MAX_SEARCH_FILES = 1_000
-        const val MAX_MATCHES = 200
         const val MAX_GLOB_MATCHES = 500
         const val MAX_TEXT_BYTES = 262_144L
-        const val MAX_SNIPPET_LENGTH = 240
     }
 }

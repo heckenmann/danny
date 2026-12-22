@@ -7,9 +7,10 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
-import de.heckenmann.danny.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
+import de.heckenmann.danny.protocol.MAX_INLINE_WORKSPACE_PAYLOAD_BYTES
+import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import java.io.File
-import java.nio.file.Files
+import java.io.InterruptedIOException
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeBytes
@@ -17,21 +18,27 @@ import kotlin.io.path.writeBytes
 /** Keeps workspace import and application-owned file creation separate from the service facade. */
 internal class WorkspaceFileImportOperations(
     private val workspaceRoot: () -> Path,
+    private val dataRoot: () -> Path,
     private val resolveDirectory: (String) -> Path,
     private val recordFile: (Path, String, String?) -> WorkspaceFileRecord,
     private val recordActivity: (String, String?, String?, String?, Long?) -> Unit,
 ) {
-    fun importFile(source: File): WorkspaceFileRecord {
-        require(source.isFile) { "File does not exist: ${source.name}" }
-        requireSize(source.length())
-        val destination =
-            WorkspaceFilePaths.uniqueDestination(
-                workspaceRoot().resolve("imports").also { it.createDirectories() },
-                source.name,
-            )
-        Files.copy(source.toPath(), destination)
-        return recordImported(destination, source.name)
-    }
+    fun importFile(source: File): WorkspaceFileRecord =
+        WorkspaceStagingLease.create(dataRoot()).use { staging ->
+            LocalFileRangeSource { source.toPath().toRealPath() }.openFileRead().use { input ->
+                StagedFileWrite.open(staging.directory, input.sizeBytes).use { writer ->
+                    var offset = 0L
+                    while (offset < input.sizeBytes) {
+                        ensureImportActive()
+                        val count = minOf(input.sizeBytes - offset, MAX_WORKSPACE_UPLOAD_CHUNK_BYTES.toLong()).toInt()
+                        offset = writer.append(offset, input.readRange(offset, count))
+                    }
+                    ensureImportActive()
+                    check(input.readRange(offset, 1).isEmpty()) { "Workspace import source changed." }
+                    writer.finish(null) { importVerifiedFile("imports", source.name, it) }
+                }
+            }
+        }
 
     fun importFile(
         originalName: String,
@@ -47,6 +54,20 @@ internal class WorkspaceFileImportOperations(
         val destination = WorkspaceFilePaths.uniqueDestination(resolveDirectory(directoryName), originalName)
         destination.writeBytes(bytes)
         return recordImported(destination, originalName)
+    }
+
+    /** Imports a complete, verified staged upload without reopening the legacy whole-file bytes path. */
+    fun importVerifiedFile(
+        directoryName: String,
+        originalName: String,
+        partial: Path,
+    ): WorkspaceFileRecord {
+        val safeName = WorkspaceFilePaths.safeFileName(originalName)
+        require(safeName.trimEnd(' ', '.').isNotBlank()) { "Invalid workspace file name" }
+        val destination = WorkspaceFilePaths.uniqueDestination(resolveDirectory(directoryName), safeName)
+        val record = publishStagedWorkspaceFile(partial, destination) { recordFile(it, safeName, null) }
+        reportImported(record)
+        return record
     }
 
     fun createManagedFile(
@@ -67,14 +88,19 @@ internal class WorkspaceFileImportOperations(
     private fun recordImported(
         destination: Path,
         originalName: String,
-    ): WorkspaceFileRecord =
-        recordFile(destination, originalName, null).also {
-            recordActivity("Workspace file imported: ${it.relativePath}.", it.relativePath, "import", it.mimeType, it.sizeBytes)
-        }
+    ): WorkspaceFileRecord = recordFile(destination, originalName, null).also(::reportImported)
+
+    private fun reportImported(record: WorkspaceFileRecord) {
+        recordActivity("Workspace file imported: ${record.relativePath}.", record.relativePath, "import", record.mimeType, record.sizeBytes)
+    }
+
+    private fun ensureImportActive() {
+        if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Workspace import cancelled.")
+    }
 
     private fun requireSize(size: Long) {
-        require(size <= MAX_WORKSPACE_FILE_IMPORT_BYTES) {
-            "File is larger than ${MAX_WORKSPACE_FILE_IMPORT_BYTES / 1024 / 1024} MB"
+        require(size <= MAX_INLINE_WORKSPACE_PAYLOAD_BYTES) {
+            "Inline workspace payload exceeds ${MAX_INLINE_WORKSPACE_PAYLOAD_BYTES / 1024 / 1024} MiB"
         }
     }
 }
