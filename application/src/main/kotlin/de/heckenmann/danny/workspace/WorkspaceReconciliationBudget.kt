@@ -8,6 +8,7 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileTime
 
 /** Bounds work on an implicit listing; an explicit sync may continue until all accessible files are checked. */
 internal class WorkspaceReconciliationBudget(
@@ -37,14 +38,20 @@ internal class WorkspaceObservationCache(
     fun matches(
         record: WorkspaceFileRecord,
         attributes: BasicFileAttributes,
-    ): Boolean = stamps[record.relativePath]?.matches(record, attributes) == true
+        changeTime: FileTime?,
+    ): Boolean = changeTime != null && stamps[record.relativePath]?.matches(record, attributes, changeTime) == true
 
     @Synchronized
     fun remember(
         record: WorkspaceFileRecord,
         attributes: BasicFileAttributes,
+        changeTime: FileTime?,
     ) {
-        stamps[record.relativePath] = Stamp(record.id, record.sha256, attributes)
+        if (changeTime == null || attributes.fileKey() == null) {
+            stamps.remove(record.relativePath)
+            return
+        }
+        stamps[record.relativePath] = Stamp(record.id, record.sha256, attributes, changeTime)
         if (stamps.size > capacity) stamps.remove(stamps.keys.first())
     }
 
@@ -57,13 +64,16 @@ internal class WorkspaceObservationCache(
         private val id: String,
         private val hash: String,
         private val attributes: BasicFileAttributes,
+        private val changeTime: FileTime,
     ) {
         fun matches(
             record: WorkspaceFileRecord,
             current: BasicFileAttributes,
+            currentChangeTime: FileTime,
         ): Boolean =
             record.id == id &&
                 record.sha256 == hash &&
+                changeTime == currentChangeTime &&
                 record.sizeBytes == attributes.size() &&
                 attributes.sameWorkspaceFileVersion(current)
     }

@@ -12,6 +12,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.READ
 import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileTime
 import java.security.MessageDigest
 import java.time.Instant
 import java.util.HexFormat
@@ -25,14 +26,22 @@ internal fun observeWorkspaceFile(
     previous: WorkspaceFileRecord?,
     mimeDetector: WorkspaceMimeTypeDetector,
     checkedAttributes: BasicFileAttributes,
+    checkedChangeTime: FileTime?,
 ): WorkspaceFileObservation? {
     val path = WorkspaceFilePaths.resolveManagedPath(relativePath, root)
     if (WorkspaceFilePaths.relativePath(path, root.toRealPath()) != relativePath) return null
     val before = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
-    if (!checkedAttributes.sameWorkspaceFileVersion(before)) return null
+    val beforeChangeTime = readWorkspaceChangeTime(path)
+    if (!checkedAttributes.sameWorkspaceFileVersion(before) || checkedChangeTime != beforeChangeTime) return null
     val content = readObservedContent(path, before.size(), mimeDetector) ?: return null
     val after = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
-    if (WorkspaceFilePaths.resolveManagedPath(relativePath, root) != path || !before.sameWorkspaceFileVersion(after)) return null
+    val afterChangeTime = readWorkspaceChangeTime(path)
+    if (WorkspaceFilePaths.resolveManagedPath(relativePath, root) != path ||
+        !before.sameWorkspaceFileVersion(after) ||
+        beforeChangeTime != afterChangeTime
+    ) {
+        return null
+    }
     val now = Instant.now()
     val unchanged = previous?.takeIf { it.sha256 == content.hash }
     val record =
@@ -47,8 +56,18 @@ internal fun observeWorkspaceFile(
             importedAt = previous?.importedAt ?: now,
             updatedAt = now,
         )
-    return WorkspaceFileObservation(record, after)
+    return WorkspaceFileObservation(record, after, afterChangeTime)
 }
+
+/** Returns the provider's metadata change time when available; null disables observation reuse. */
+internal fun readWorkspaceChangeTime(path: Path): FileTime? =
+    try {
+        Files.getAttribute(path, "unix:ctime", NOFOLLOW_LINKS) as? FileTime
+    } catch (_: UnsupportedOperationException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
 
 private fun readObservedContent(
     path: Path,
@@ -83,6 +102,7 @@ private class ObservedContent(
 internal class WorkspaceFileObservation(
     val record: WorkspaceFileRecord,
     val attributes: BasicFileAttributes,
+    val changeTime: FileTime?,
 )
 
 internal fun BasicFileAttributes.sameWorkspaceFileVersion(other: BasicFileAttributes): Boolean =

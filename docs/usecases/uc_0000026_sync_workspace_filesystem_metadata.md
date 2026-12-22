@@ -28,8 +28,9 @@ Filesystem and database metadata return to a consistent state.
 
 Managed list, model search, glob and grep reconcile a bounded snapshot before
 returning a result. Exact file lookups check the requested path independently.
-Unchanged file identity, size and timestamps allow reuse of the last verified
-content observation; explicit sync always rechecks content. Concurrent
+Unchanged file identity, size, modification time and filesystem change time allow reuse of
+the last verified content observation; filesystems without a change time are rechecked.
+Explicit sync always rechecks content. Concurrent
 filesystem operations can invalidate a snapshot after the check.
 An implicit pass visits at most 32,768 entries and hashes at most 256 MiB of
 changed or previously unobserved content. If the limit is reached, the client

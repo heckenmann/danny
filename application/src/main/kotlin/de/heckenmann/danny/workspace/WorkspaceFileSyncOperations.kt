@@ -12,6 +12,7 @@ import de.heckenmann.danny.knowledge.WorkspaceFileStore
 import java.io.IOException
 import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileTime
 import java.util.concurrent.locks.ReentrantLock
 
 /** Synchronizes managed workspace files with persisted metadata. */
@@ -96,10 +97,22 @@ internal class WorkspaceFileSyncOperations(
     fun rememberWrite(
         record: WorkspaceFileRecord,
         before: BasicFileAttributes,
+        beforeChangeTime: FileTime?,
     ) {
         try {
-            val after = readDirectWorkspaceAttributes(workspaceRoot(), canonicalRelativePath(record.relativePath)) ?: return
-            if (before.sameWorkspaceFileVersion(after) && after.size() == record.sizeBytes) observations.remember(record, after)
+            val root = workspaceRoot()
+            val relative = canonicalRelativePath(record.relativePath)
+            val after = readDirectWorkspaceAttributes(root, relative)
+            if (after == null) {
+                observations.forget(record.relativePath)
+                return
+            }
+            val afterChangeTime = readWorkspaceChangeTime(root.resolve(relative))
+            if (before.sameWorkspaceFileVersion(after) && after.size() == record.sizeBytes && beforeChangeTime == afterChangeTime) {
+                observations.remember(record, after, afterChangeTime)
+            } else {
+                observations.forget(record.relativePath)
+            }
         } catch (_: IOException) {
             // Metadata was already persisted; the next read will revalidate the path.
             observations.forget(record.relativePath)
@@ -167,9 +180,13 @@ internal class WorkspaceFileSyncOperations(
         budget: WorkspaceReconciliationBudget?,
         force: Boolean,
     ): WorkspaceFileRecord {
-        if (!force && expected != null && expected.relativePath == relative && observations.matches(expected, attributes)) return expected
+        val changeTime = readWorkspaceChangeTime(root.resolve(relative))
+        if (!force && expected != null && expected.relativePath == relative && observations.matches(expected, attributes, changeTime)) {
+            return expected
+        }
         budget?.hash(attributes.size())
-        val observation = observeWorkspaceFile(root, relative, expected, mimeDetector, attributes) ?: throw reconciliationPending()
+        val observation =
+            observeWorkspaceFile(root, relative, expected, mimeDetector, attributes, changeTime) ?: throw reconciliationPending()
         val observed = observation.record
         val record =
             if (expected != null && observed.copy(updatedAt = expected.updatedAt) == expected) {
@@ -178,7 +195,7 @@ internal class WorkspaceFileSyncOperations(
                 if (!store.reconcileWorkspaceFile(expected, observed)) throw reconciliationPending()
                 observed
             }
-        observations.remember(record, observation.attributes)
+        observations.remember(record, observation.attributes, observation.changeTime)
         return record
     }
 

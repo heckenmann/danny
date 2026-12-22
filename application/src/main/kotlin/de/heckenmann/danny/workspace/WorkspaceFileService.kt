@@ -175,6 +175,7 @@ class WorkspaceFileService
         ): WorkspaceFileRecord =
             syncOperations.managedMutation {
                 val before = Files.readAttributes(destination, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+                val beforeChangeTime = readWorkspaceChangeTime(destination)
                 val now = Instant.now()
                 val relativePath = WorkspaceFilePaths.relativePath(destination, workspaceRoot())
                 val existing = store.recordAtWorkspacePath(relativePath)
@@ -191,7 +192,7 @@ class WorkspaceFileService
                         updatedAt = now,
                     )
                 store.saveWorkspaceFile(record)
-                syncOperations.rememberWrite(record, before)
+                syncOperations.rememberWrite(record, before, if (sha256 == null) beforeChangeTime else null)
                 record
             }
 

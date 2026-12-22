@@ -11,11 +11,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** A bounded implicit list cannot pretend to reconcile a bigger tree. */
@@ -75,5 +77,19 @@ class WorkspaceReconciliationBudgetTest {
             mutation.get(5, TimeUnit.SECONDS)
             assertEquals("new.txt", sync.listFreshFiles().single().relativePath)
         }
+    }
+
+    @Test
+    fun `filesystem without change time does not reuse an observation`() {
+        val store = FakeWorkspaceFileStore()
+        val sync = WorkspaceFileSyncOperations(store, { root }, WorkspaceMimeTypeDetector(), { _, _, _, _, _ -> })
+        val file = Files.writeString(root.resolve("one.txt"), "one")
+        val record = sync.listFreshFiles().single()
+        val attributes = Files.readAttributes(file, BasicFileAttributes::class.java)
+        val cache = WorkspaceObservationCache()
+
+        cache.remember(record, attributes, null)
+
+        assertFalse(cache.matches(record, attributes, null))
     }
 }

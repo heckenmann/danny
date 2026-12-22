@@ -77,6 +77,41 @@ class WorkspaceExternalFileDiscoveryTest {
     }
 
     @Test
+    fun `same size external edits with restored modification time invalidate cached metadata`() {
+        val store = FakeWorkspaceFileStore()
+        val files = WorkspaceFileService(store, temp.resolve("data/danny.db").toString())
+        val original = files.writeText("folder/sample.txt", "old")
+        store.saveWorkspaceFile(original.copy(extractedText = "old cache"))
+        val path = files.resolveManagedPath(original.relativePath)
+        val modified = Files.getLastModifiedTime(path)
+
+        Files.writeString(path, "new")
+        Files.setLastModifiedTime(path, modified)
+
+        val refreshed = files.requireFile(null, original.relativePath)
+        assertEquals(original.id, refreshed.id)
+        assertFalse(original.sha256 == refreshed.sha256)
+        assertNull(refreshed.extractedText)
+    }
+
+    @Test
+    fun `precomputed download metadata is rechecked after registration`() {
+        val store = FakeWorkspaceFileStore()
+        val files = WorkspaceFileService(store, temp.resolve("data/danny.db").toString())
+        val original = files.writeText("folder/sample.txt", "old")
+        val path = files.resolveManagedPath(original.relativePath)
+        val modified = Files.getLastModifiedTime(path)
+        Files.writeString(path, "new")
+        Files.setLastModifiedTime(path, modified)
+
+        files.recordManagedFile(path, "sample.txt", sizeBytes = 3, sha256 = original.sha256)
+
+        val refreshed = files.requireFile(null, original.relativePath)
+        assertEquals(original.id, refreshed.id)
+        assertFalse(original.sha256 == refreshed.sha256)
+    }
+
+    @Test
     fun `private skill revision files remain outside automatic discovery and sync`() {
         val store = FakeWorkspaceFileStore()
         val files = WorkspaceFileService(store, temp.resolve("data/danny.db").toString())
