@@ -23,9 +23,17 @@ Main agent or enabled sub-agent.
 5. The temporary file is atomically moved to a unique final name and registered in workspace metadata.
 6. The tool returns the managed ID, relative path, MIME type, size, and SHA-256 hash.
 
-While the transfer is active, the files panel receives server progress updates. The
-user can pause, resume, or cancel it; cancellation removes the temporary workspace
-file and no managed record is created.
+While the transfer is active, its workspace-relative destination occupies one row in the Files
+panel. A download row shows transferred bytes, a progress bar, percentage when the size is
+known, and a smoothed rate and estimated time remaining on wider layouts when measurable.
+Progress hints coalesce and refresh only the active transfers; terminal changes reconcile the
+folder listing. For an unchanged destination path, selection survives the transition to a
+regular file. If publishing requires a collision suffix, the finished file appears at its actual
+new path. File actions are unavailable in the transfer row.
+
+The user can pause, resume, or cancel an active download; cancellation removes the temporary
+workspace file and no managed record is created. Transfer failures remain in conversation
+notifications; starting a new attempt requires a fresh download request.
 
 Each lifecycle transition is also persisted as a system notification in the
 conversation. Start, pause, resume, cancellation, and progress notifications are

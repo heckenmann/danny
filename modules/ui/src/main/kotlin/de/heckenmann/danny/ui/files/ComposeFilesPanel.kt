@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,11 +87,9 @@ internal fun FilesPanel(
         refreshLock.withLock {
             val snapshot =
                 withContext(Dispatchers.IO) {
-                    WorkspaceBrowserSnapshot(
-                        workspaceFileService.listFiles(),
-                        workspaceFileService.listDirectories(),
-                        workspaceFileService.activeDownloads(),
-                    )
+                    // Read transfers first: completed transfers disappear only after file metadata is registered.
+                    val active = workspaceFileService.activeDownloads()
+                    WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
                 }
             files = snapshot.files
             directories = snapshot.directories
@@ -100,9 +97,17 @@ internal fun FilesPanel(
             if (status == "Loading workspace…") status = "Workspace ready"
         }
 
+    /** Reads transfer progress without reloading files or folders for each progress hint. */
+    suspend fun refreshDownloadProgress(): Boolean =
+        refreshLock.withLock {
+            val current = withContext(Dispatchers.IO) { workspaceFileService.activeDownloads() }
+            val requiresReconciliation = downloads.any { previous -> current.none { it.id == previous.id } }
+            if (!requiresReconciliation) downloads = current
+            requiresReconciliation
+        }
+
     val downloadControls = rememberDownloadControls(workspaceFileService, ::refreshWorkspace) { status = it }
-    val refreshRequests = remember(workspaceFileService) { Channel<Unit>(Channel.CONFLATED) }
-    val refresh: () -> Unit = { refreshRequests.trySend(Unit) }
+    val refresh = rememberWorkspaceRefresh(workspaceFileService, ::refreshWorkspace, ::refreshDownloadProgress)
     val requestedArtifact = LocalWorkspaceArtifactPath.current?.value
     LaunchedEffect(requestedArtifact) {
         requestedArtifact?.let { path ->
@@ -110,25 +115,6 @@ internal fun FilesPanel(
             query = path.substringAfterLast('/')
             typeFilter = ALL_FILE_TYPES
             refreshWorkspace()
-        }
-    }
-    LaunchedEffect(refreshRequests) {
-        refreshWorkspace()
-        for (request in refreshRequests) refreshWorkspace()
-    }
-    DisposableEffect(workspaceFileService) {
-        val downloadHandle =
-            workspaceFileService.addDownloadListener {
-                refresh()
-            }
-        val activityHandle =
-            workspaceFileService.addListener {
-                refresh()
-            }
-        onDispose {
-            refreshRequests.close()
-            downloadHandle.close()
-            activityHandle.close()
         }
     }
     ToolEventRefreshEffect(
@@ -253,6 +239,7 @@ internal fun FilesPanel(
                 currentDirectory = currentDirectory,
                 downloads = downloads,
                 downloadControls = downloadControls,
+                sort = sort,
                 workspaceFileService = workspaceFileService,
                 modalRequester = modalRequester,
                 refresh = refresh,
