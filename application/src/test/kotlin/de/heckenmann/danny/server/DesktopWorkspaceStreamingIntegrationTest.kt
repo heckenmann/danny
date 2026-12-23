@@ -13,6 +13,7 @@ import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadClose
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadOpen
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadRange
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileServiceGrpc
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileValue
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadAbort
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadBegin
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadChunk
@@ -29,17 +30,50 @@ import kotlinx.coroutines.cancel
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE_NEW
+import java.nio.file.StandardOpenOption.SPARSE
+import java.nio.file.StandardOpenOption.WRITE
 import java.security.MessageDigest
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Runs the binary desktop transport against real workspace staging and publication. */
 class DesktopWorkspaceStreamingIntegrationTest {
     @TempDir
     lateinit var root: Path
+
+    @Test
+    fun `large discovered file exposes unknown metadata and remains readable over grpc`() =
+        withWorkspace { stub, files ->
+            val path = files.workspaceRoot().resolve("large.bin")
+            val end = 256L * 1024 * 1024
+            FileChannel.open(path, CREATE_NEW, WRITE, SPARSE).use { it.write(ByteBuffer.wrap(byteArrayOf(42)), end) }
+            val listed =
+                Json
+                    .decodeFromString<List<WorkspaceFile>>(
+                        stub.listFiles(DesktopWorkspaceFileValue.getDefaultInstance()).json,
+                    ).single()
+            assertNull(listed.sha256)
+            assertEquals(end + 1, listed.sizeBytes)
+            val read = stub.openFileRead(DesktopWorkspaceFileReadOpen.newBuilder().setFileId(listed.id).build())
+            val chunk =
+                stub.readFileRange(
+                    DesktopWorkspaceFileReadRange
+                        .newBuilder()
+                        .setSessionId(read.sessionId)
+                        .setOffset(end)
+                        .setMaximumBytes(1)
+                        .build(),
+                )
+            assertContentEquals(byteArrayOf(42), chunk.contents.toByteArray())
+            stub.closeFileRead(DesktopWorkspaceFileReadClose.newBuilder().setSessionId(read.sessionId).build())
+        }
 
     @Test
     fun `completed upload becomes readable only after checksum validation`() =

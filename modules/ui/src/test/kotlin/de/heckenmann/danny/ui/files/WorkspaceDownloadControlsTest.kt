@@ -48,7 +48,6 @@ class WorkspaceDownloadControlsTest {
         }
         every { workspace.listFiles() } returns emptyList()
         every { workspace.listDirectories() } returns emptyList()
-        every { workspace.workspaceRoot() } returns "/workspace"
         every { workspace.addDownloadListener(any()) } returns AutoCloseable { }
         every { workspace.addListener(any()) } returns AutoCloseable { }
         composeTestRule.awaitCompletion(loads) {
@@ -79,7 +78,7 @@ class WorkspaceDownloadControlsTest {
         every { workspace.cancelDownload("report") } answers { downloads.set(emptyList()) }
         composeTestRule.onNodeWithContentDescription("Cancel download").performClick()
         composeTestRule.waitUntil(5_000) {
-            runCatching { composeTestRule.onNodeWithText("No matching files").assertExists() }.isSuccess
+            runCatching { composeTestRule.onNodeWithText("This folder is empty").assertExists() }.isSuccess
         }
         verify(exactly = 2) { workspace.cancelDownload("report") }
     }
@@ -95,7 +94,6 @@ class WorkspaceDownloadControlsTest {
         every { workspace.addListener(any()) } returns AutoCloseable { }
         every { workspace.listFiles() } returns emptyList()
         every { workspace.listDirectories() } returns emptyList()
-        every { workspace.workspaceRoot() } returns "/workspace"
         every { workspace.activeDownloads() } answers {
             val read = reads.incrementAndGet()
             if (read == 1) {
@@ -118,7 +116,7 @@ class WorkspaceDownloadControlsTest {
             release.countDown()
         }
         composeTestRule.waitUntil(5_000) {
-            runCatching { composeTestRule.onNodeWithText("2 / 100 bytes").assertExists() }.isSuccess
+            runCatching { composeTestRule.onNodeWithText("2 B / 100 B").assertExists() }.isSuccess
         }
         assertEquals(2, reads.get())
     }

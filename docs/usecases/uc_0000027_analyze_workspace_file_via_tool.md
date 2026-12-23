@@ -11,12 +11,12 @@ Enabled sub-agent.
 ## Preconditions
 
 - `workspace:file` is enabled for the agent.
-- The target file exists in managed workspace metadata.
+- The target file exists in managed workspace metadata or is a regular file at a known authorized managed relative path.
 
 ## Main Flow
 
 1. The model calls `workspace:file` with an action.
-2. The tool resolves the file by ID or relative path.
+2. The tool resolves the file by ID or relative path. A path missing from metadata is discovered directly, without scanning other files or starting model work; unchanged metadata IDs remain stable.
 3. The service validates the managed path.
 4. The requested action returns bounded content, metadata, hash, image information, generated PDF page previews, or vision analysis.
 
