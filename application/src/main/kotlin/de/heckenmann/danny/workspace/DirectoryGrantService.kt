@@ -31,6 +31,8 @@ class DirectoryGrantService(
     private val terminalConsent: ServerTerminalConsent? = null,
     private val serverWatchLifecycle: ServerDirectoryWatchLifecycle? = null,
     private val embeddedWatchLifecycle: EmbeddedDirectoryWatchLifecycle? = null,
+    private val availability: DirectoryGrantAvailabilityService =
+        DirectoryGrantAvailabilityService(clientCapabilities, protectedDirectories),
 ) {
     private val pathPolicy = DirectoryGrantPathPolicy()
     private val serverAuthorization = DirectoryGrantServerAuthorization(::requireServerGrant, pathPolicy)
@@ -145,17 +147,7 @@ class DirectoryGrantService(
     }
 
     /** Returns whether a grant's owner currently confirms that it is available. */
-    fun isAvailable(grant: DirectoryGrant): Boolean =
-        when (grant.origin) {
-            DirectoryGrantOrigin.SERVER ->
-                grant.canonicalRoot?.let { runCatching { pathPolicy.inspectServerDirectory(it, protectedDirectories) }.isSuccess } == true
-            DirectoryGrantOrigin.CLIENT ->
-                if (grant.canonicalRoot == null) {
-                    grant.ownerClientId?.let { clientCapabilities.isAvailable(grant.id, it) } == true
-                } else {
-                    runCatching { clientAccess(grant).isAvailable() }.getOrDefault(false)
-                }
-        }
+    fun isAvailable(grant: DirectoryGrant): Boolean = availability.isAvailable(grant, ::clientAccess)
 
     /** Lists one directory using only an opaque grant ID and relative path. */
     fun list(

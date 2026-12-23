@@ -10,7 +10,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -38,6 +40,26 @@ class ServerDirectoryWatchWorkersTest {
         assertNull(workers.start("grant", root) { true })
     }
 
+    @Test
+    fun workerThatFinishesDuringSubmissionIsRemovedFromTheHandoff() {
+        val handoff = DirectoryWatchHandoff()
+        val executor = DirectExecutorService()
+        val workers = ServerDirectoryWatchWorkers(handoff, executor)
+        val authorizationChecks = AtomicInteger()
+
+        workers.use {
+            val generation =
+                assertNotNull(
+                    workers.start("grant", temp.toRealPath()) {
+                        authorizationChecks.getAndIncrement() == 0
+                    },
+                )
+
+            assertFalse(handoff.isCurrent(generation))
+            assertTrue(handoff.drain(generation).isEmpty())
+        }
+    }
+
     private fun awaitCreated(
         handoff: DirectoryWatchHandoff,
         generation: DirectoryWatchHandoff.Generation,
@@ -51,5 +73,32 @@ class ServerDirectoryWatchWorkersTest {
             TimeUnit.MILLISECONDS.sleep(50)
         }
         error("Worker did not deliver a marker event")
+    }
+
+    private class DirectExecutorService : AbstractExecutorService() {
+        private var stopped = false
+
+        override fun shutdown() {
+            stopped = true
+        }
+
+        override fun shutdownNow(): MutableList<Runnable> {
+            stopped = true
+            return mutableListOf()
+        }
+
+        override fun isShutdown(): Boolean = stopped
+
+        override fun isTerminated(): Boolean = stopped
+
+        override fun awaitTermination(
+            timeout: Long,
+            unit: TimeUnit,
+        ): Boolean = stopped
+
+        override fun execute(command: Runnable) {
+            check(!stopped)
+            command.run()
+        }
     }
 }

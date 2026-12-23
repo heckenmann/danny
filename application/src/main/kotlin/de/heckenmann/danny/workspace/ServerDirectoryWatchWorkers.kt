@@ -8,14 +8,15 @@ package de.heckenmann.danny.workspace
 
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.FutureTask
 
 /** Owns server-side watchers. Scope one instance to application lifetime, not a UI subscription. */
 internal class ServerDirectoryWatchWorkers(
     private val handoff: DirectoryWatchHandoff,
+    private val executor: ExecutorService = Executors.newVirtualThreadPerTaskExecutor(),
 ) : AutoCloseable {
-    private val executor = Executors.newVirtualThreadPerTaskExecutor()
     private val running = ConcurrentHashMap<String, Worker>()
     private var closed = false
 
@@ -45,8 +46,14 @@ internal class ServerDirectoryWatchWorkers(
                     forget(generation)
                 }
             }
-        running[grantId] = Worker(generation, task)
-        executor.execute(task)
+        val worker = Worker(generation, task)
+        running[grantId] = worker
+        try {
+            executor.execute(task)
+        } catch (failure: RuntimeException) {
+            if (running.remove(grantId, worker)) handoff.unbind(generation)
+            throw failure
+        }
         return generation
     }
 

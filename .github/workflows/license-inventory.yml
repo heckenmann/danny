@@ -11,6 +11,7 @@ on:
       - "modules/release-tools/**"
       - "scripts/release-tools.sh"
       - "docs/licensing/source-delivery.md"
+      - "docs/licensing/build-plugin-license-overrides.xml"
       - "docs/licensing/third-party/**"
       - ".github/workflows/license-inventory.yml"
       - "docs/dependency-license-audit.md"
@@ -81,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew -I scripts/license-settings.init.gradle.kts \
-            generateLicenseReport generateBuildPluginInventory generateDependencyScopeInventory \
+            generateLicenseReport generateBuildPluginInventory generateDependencyScopeInventory verifyBuildPluginLicenseMetadata \
             :desktop:generateDistributionArtifactInventory :desktop:prepareLibrarySourceMaterials \
             :release-tools:installDist \
             --no-daemon --no-parallel --no-configuration-cache
