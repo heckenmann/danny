@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -41,15 +42,16 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.ui.components.ActionIconButton
 import de.heckenmann.danny.ui.components.HorizontalScrollViewport
-import de.heckenmann.danny.ui.components.PanelContentCard
 import de.heckenmann.danny.ui.components.PanelDropdownField
 import de.heckenmann.danny.ui.components.PanelSelectOption
+import java.text.NumberFormat
 
 /** Renders clickable workspace breadcrumbs. */
 @Composable
@@ -175,39 +177,88 @@ internal fun WorkspaceDownloadRow(
     onResume: () -> Unit,
     onCancel: () -> Unit,
     controlsEnabled: Boolean = true,
+    selected: Boolean = false,
+    onSelect: () -> Unit = {},
 ) {
-    PanelContentCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Downloading ${download.relativePath.substringAfterLast('/')}")
-            val total = download.totalBytes
-            if (total != null && total > 0) {
-                LinearProgressIndicator(
-                    progress = { (download.downloadedBytes.toFloat() / total).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
+    val colors = MaterialTheme.colorScheme
+    val total = download.totalBytes?.takeIf { it > 0 }
+    val paused = download.state == WorkspaceDownloadState.PAUSED
+    val state = if (paused) "Paused" else "Downloading"
+    val rate = rememberWorkspaceDownloadRate(download)
+    BoxWithConstraints(Modifier.fillMaxWidth().background(if (selected) colors.secondaryContainer else colors.surface)) {
+        val showRate = maxWidth >= 420.dp
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .semantics {
+                            this.selected = selected
+                            stateDescription = state
+                        }.combinedClickable(onClick = onSelect)
+                        .padding(start = 8.dp, top = 4.dp, bottom = 5.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    download.relativePath.replace('\\', '/').substringAfterLast('/'),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Text("${formatWorkspaceFileSize(download.downloadedBytes)} / ${formatWorkspaceFileSize(total)}")
-            } else {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                Text("${formatWorkspaceFileSize(download.downloadedBytes)}")
+                DownloadMetrics(download.downloadedBytes, total, rate.takeIf { showRate })
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (download.state == WorkspaceDownloadState.PAUSED) {
-                    ActionIconButton(
-                        icon = Icons.Filled.PlayArrow,
-                        description = "Resume download",
-                        onClick = onResume,
-                        enabled = controlsEnabled,
-                    )
-                } else {
-                    ActionIconButton(
-                        icon = Icons.Filled.Pause,
-                        description = "Pause download",
-                        onClick = onPause,
-                        enabled = controlsEnabled,
-                    )
-                }
-                ActionIconButton(icon = Icons.Filled.Close, description = "Cancel download", onClick = onCancel, enabled = controlsEnabled)
+            IconButton(onClick = if (paused) onResume else onPause, enabled = controlsEnabled) {
+                val icon = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause
+                Icon(icon, contentDescription = if (paused) "Resume download" else "Pause download")
             }
+            IconButton(onClick = onCancel, enabled = controlsEnabled) {
+                Icon(Icons.Filled.Close, contentDescription = "Cancel download")
+            }
+        }
+        val indicator = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        when {
+            total != null ->
+                LinearProgressIndicator(
+                    progress = { (download.downloadedBytes.toDouble() / total).toFloat().coerceIn(0f, 1f) },
+                    modifier = indicator,
+                )
+            !paused -> LinearProgressIndicator(modifier = indicator)
+        }
+    }
+}
+
+@Composable
+private fun DownloadMetric(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun DownloadMetrics(
+    downloadedBytes: Long,
+    total: Long?,
+    rate: Long?,
+) {
+    val completed = formatWorkspaceFileSize(downloadedBytes)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DownloadMetric(if (total == null) completed else "$completed / ${formatWorkspaceFileSize(total)}")
+        if (total != null) {
+            val fraction = (downloadedBytes.toDouble() / total).coerceIn(0.0, 1.0)
+            DownloadMetric(NumberFormat.getPercentInstance().format(fraction))
+        }
+        if (rate != null) {
+            DownloadMetric("${formatWorkspaceFileSize(rate)}/s")
+            val remaining = total?.minus(downloadedBytes)?.takeIf { it > 0 }
+            if (remaining != null) DownloadMetric(formatWorkspaceDownloadEta(remaining, rate))
         }
     }
 }
