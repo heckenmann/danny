@@ -67,6 +67,21 @@ class WorkspaceFileReadSecurityTest {
         assertFailsWith<IllegalArgumentException> { service.workspaceRoot() }
     }
 
+    @Test
+    fun `file and directory deletion reject a replaced ancestor directory`() {
+        val service = service()
+        val record = service.writeText("imports/nested/fixture.txt", "managed fixture")
+        val imports = service.workspaceRoot().resolve("imports")
+        Files.move(imports, service.workspaceRoot().resolve("original-imports"))
+        val outside = Files.createDirectories(temp.resolve("outside/nested"))
+        val externalFile = Files.writeString(outside.resolve("fixture.txt"), "external fixture")
+        createLink(imports, outside.parent)
+
+        assertFailsWith<IllegalArgumentException> { service.deleteFile(record.id) }
+        assertFailsWith<IllegalArgumentException> { service.deleteDirectory("imports/nested", recursive = true) }
+        assertEquals("external fixture", Files.readString(externalFile))
+    }
+
     private fun assertAllReadsRejected(
         service: WorkspaceFileService,
         record: WorkspaceFileRecord,

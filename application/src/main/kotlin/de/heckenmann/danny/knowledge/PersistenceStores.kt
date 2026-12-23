@@ -223,6 +223,15 @@ interface WorkspaceFileStore {
     /** Deletes one workspace file metadata record. */
     fun deleteWorkspaceFile(id: String): Boolean
 
+    /** Inserts a discovered path only if absent, or updates exactly the observed metadata revision. */
+    fun reconcileWorkspaceFile(
+        expected: WorkspaceFileRecord?,
+        observed: WorkspaceFileRecord,
+    ): Boolean
+
+    /** Removes a missing file only if no intervening metadata writer changed its revision. */
+    fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean
+
     /** Reactive counterpart of [saveWorkspaceFile]. */
     fun saveWorkspaceFileReactive(record: WorkspaceFileRecord): Mono<Void> = Mono.fromRunnable { saveWorkspaceFile(record) }
 
