@@ -19,9 +19,11 @@ internal class WorkspaceReconciliationBudget(
         if (entriesRemaining-- <= 0) throw WorkspaceReconciliationLimitException()
     }
 
-    fun hash(bytes: Long) {
-        if (bytes < 0 || bytes > bytesRemaining) throw WorkspaceReconciliationLimitException()
+    fun reserveHash(bytes: Long): Boolean {
+        require(bytes >= 0)
+        if (bytes > bytesRemaining) return false
         bytesRemaining -= bytes
+        return true
     }
 }
 
@@ -62,7 +64,7 @@ internal class WorkspaceObservationCache(
 
     private class Stamp(
         private val id: String,
-        private val hash: String,
+        private val hash: String?,
         private val attributes: BasicFileAttributes,
         private val changeTime: FileTime,
     ) {

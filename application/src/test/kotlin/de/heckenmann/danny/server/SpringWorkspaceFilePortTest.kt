@@ -37,7 +37,7 @@ class SpringWorkspaceFilePortTest {
                 updatedAt = Instant.EPOCH,
             )
         every { fileService.importFile("imports", "notes.txt", bytes) } returns record
-        val port = SpringWorkspaceFilePort(fileService, mockk(relaxed = true), WorkspaceFileActivityEventBus())
+        val port = SpringWorkspaceFilePort(fileService, mockk(relaxed = true), WorkspaceFileActivityEventBus(), mockk())
         val imported = port.importFile("imports", "notes.txt", bytes)
 
         assertEquals("imports/notes.txt", imported.relativePath)
@@ -52,6 +52,7 @@ class SpringWorkspaceFilePortTest {
                 mockk<WorkspaceFileService>(relaxed = true),
                 mockk<WorkspaceDownloadService>(relaxed = true),
                 activityEvents,
+                mockk(),
             )
         var notifications = 0
         val registration = port.addListener { notifications++ }

@@ -27,8 +27,6 @@ import java.net.InetAddress
 import java.net.URI
 import java.util.Base64
 import java.util.concurrent.Executors
-import kotlin.io.path.fileSize
-import kotlin.io.path.readBytes
 
 /** Fetches a remote image without following redirects or forwarding application credentials. */
 fun interface ConversationImageFetcher {
@@ -165,14 +163,9 @@ class ConversationMediaResolver(
                 .getOrNull()
                 ?: return rejected("Workspace image was not found")
         if (record.sizeBytes > MAX_MARKDOWN_IMAGE_BYTES) return rejected("Image is too large")
-        val file =
-            runCatching { workspaceFiles.resolveManagedPath(record.relativePath) }
-                .getOrNull()
-                ?: return rejected("Workspace image was not found")
-        if (runCatching { file.fileSize() }.getOrDefault(Long.MAX_VALUE) > MAX_MARKDOWN_IMAGE_BYTES) {
-            return rejected("Image is too large")
-        }
-        val bytes = runCatching { file.readBytes() }.getOrNull() ?: return rejected("Workspace image could not be read")
+        val bytes =
+            runCatching { workspaceFiles.readBytes(record, MAX_MARKDOWN_IMAGE_BYTES) }
+                .getOrNull() ?: return rejected("Workspace image could not be read")
         return validatePayload(record.mimeType.lowercase(), bytes)
     }
 

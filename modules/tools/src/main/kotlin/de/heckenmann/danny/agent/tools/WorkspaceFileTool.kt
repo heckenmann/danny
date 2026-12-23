@@ -184,6 +184,7 @@ class WorkspaceFileTool(
             TOOL_ID,
             buildJsonObject {
                 put("query", result.query)
+                put("incompleteMetadata", result.incompleteMetadata)
                 entryType?.let { put("entryType", it) }
                 mimeType?.let { put("mimeType", it) }
                 put(

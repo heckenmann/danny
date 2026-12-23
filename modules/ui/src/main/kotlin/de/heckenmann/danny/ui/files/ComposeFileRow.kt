@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material3.MaterialTheme
@@ -56,13 +57,18 @@ internal fun WorkspaceFileRow(
     refresh: () -> Unit,
     setStatus: (String) -> Unit,
     locked: Boolean = false,
+    saveAs: (() -> Unit)? = null,
 ) {
     PanelContentCard(
         modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
     ) {
         Text(file.relativePath, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "${file.mimeType} · ${file.sizeBytes} bytes · ${file.sha256.take(12)}",
+            if (file.sha256 == null) {
+                "${file.sizeBytes} bytes · Type and hash not checked"
+            } else {
+                "${file.mimeType} · ${file.sizeBytes} bytes · ${file.sha256?.take(12)}"
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.tertiary,
         )
@@ -99,6 +105,14 @@ internal fun WorkspaceFileRow(
                     )
                 },
             )
+            saveAs?.let { save ->
+                ActionIconButton(
+                    icon = Icons.Filled.Download,
+                    description = "Save workspace file as",
+                    enabled = !locked,
+                    onClick = save,
+                )
+            }
             if (file.mimeType == CANVAS_MIME_TYPE) {
                 ActionIconButton(
                     icon = Icons.Filled.FileOpen,
@@ -140,9 +154,9 @@ internal fun WorkspaceFileRow(
 internal fun WorkspaceFile.toClipboardMetadata(): String =
     buildString {
         appendLine("path=$relativePath")
-        appendLine("mimeType=$mimeType")
+        appendLine("mimeType=${if (sha256 == null) "not checked" else mimeType}")
         appendLine("sizeBytes=$sizeBytes")
-        appendLine("sha256=$sha256")
+        appendLine("sha256=${sha256 ?: "not calculated"}")
     }.trimEnd()
 
 @Composable

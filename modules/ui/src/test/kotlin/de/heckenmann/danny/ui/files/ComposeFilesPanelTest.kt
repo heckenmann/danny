@@ -51,6 +51,14 @@ class ComposeFilesPanelTest {
     }
 
     @Test
+    fun `unknown file types remain visible in category filters`() {
+        val unknown = sampleFiles().first().copy(mimeType = "application/octet-stream", sha256 = null)
+        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", CANVAS_FILE_TYPE))
+        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", OTHER_FILE_TYPE))
+        assertEquals(true, unknown.toClipboardMetadata().contains("sha256=not calculated"))
+    }
+
+    @Test
     fun `metadata copy format retains the complete sha256`() {
         val file =
             WorkspaceFile(
@@ -127,6 +135,7 @@ class ComposeFilesPanelTest {
         var modal: Any? = null
         var refreshed = false
         var opened = false
+        var exportRequested = false
 
         composeTestRule.setContent {
             MaterialTheme {
@@ -137,6 +146,7 @@ class ComposeFilesPanelTest {
                     {},
                     ComposeModalRequester { modal = it },
                     refresh = { refreshed = true },
+                    saveAs = { exportRequested = true },
                     setStatus = {},
                 )
             }
@@ -144,6 +154,8 @@ class ComposeFilesPanelTest {
 
         composeTestRule.onNodeWithContentDescription("Open canvas document").performClick()
         assertEquals(true, opened)
+        composeTestRule.onNodeWithContentDescription("Save workspace file as").performClick()
+        assertEquals(true, exportRequested)
 
         composeTestRule.onNodeWithContentDescription("Rename workspace file").performClick()
         assertEquals("Rename file", (modal as ComposeContentModal).title)
