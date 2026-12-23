@@ -58,7 +58,7 @@ internal class WorkspaceFileSyncOperations(
                 retryable = false,
             )
         val relative = canonicalRelativePath(record.relativePath)
-        val root = workspaceRoot()
+        val root = workspaceRoot().toRealPath()
         requireNotNull(readDirectWorkspaceAttributes(root, relative, rejectInvalid = true)) { "Workspace file does not exist" }
         return WorkspaceFilePaths.resolveManagedPath(relative, root)
     }
@@ -67,7 +67,7 @@ internal class WorkspaceFileSyncOperations(
     private fun refreshFile(path: String): WorkspaceFileRecord? =
         withReconciliation {
             val relative = canonicalRelativePath(path)
-            val root = workspaceRoot()
+            val root = workspaceRoot().toRealPath()
             val candidate = WorkspaceFilePaths.resolveWorkspacePath(relative, root)
             require(root.relativize(candidate).joinToString("/") == relative) { "Workspace file path must be canonical" }
             val expected = store.recordAtWorkspacePath(relative)
@@ -114,7 +114,7 @@ internal class WorkspaceFileSyncOperations(
         beforeChangeTime: FileTime?,
     ) {
         try {
-            val root = workspaceRoot()
+            val root = workspaceRoot().toRealPath()
             val relative = canonicalRelativePath(record.relativePath)
             val after = readDirectWorkspaceAttributes(root, relative)
             if (after == null) {
@@ -136,7 +136,7 @@ internal class WorkspaceFileSyncOperations(
     }
 
     private fun reconcileAll(budget: WorkspaceReconciliationBudget?): WorkspaceSyncResult {
-        val root = workspaceRoot()
+        val root = workspaceRoot().toRealPath()
         val existing = store.listWorkspaceFiles()
         val unvisited = existing.associateBy { canonicalRelativePath(it.relativePath) }.toMutableMap()
         if (unvisited.size != existing.size) throw reconciliationUnavailable()
