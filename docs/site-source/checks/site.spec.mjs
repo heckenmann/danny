@@ -182,7 +182,7 @@ test('metadata, sitemap and social image use the configured canonical URL', asyn
     await page.goto('http://127.0.0.1:4174/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.locator('#recommended-download')).toHaveAttribute(
-        'href', /^(?:#downloads|#latest-(?:windows|macos|linux)|https:\/\/github\.com\/heckenmann\/danny\/releases\/download\/)/
+        'href', 'https://github.com/heckenmann/danny/releases/latest'
     );
     await assertLocalLinks(page, request, '/');
 
@@ -222,42 +222,60 @@ test('legal pages are reachable and accessible at both hosting paths', async ({ 
     }
 });
 
-test('download section remains reachable on a narrow phone with JavaScript disabled', async ({ browser }) => {
+test('all download buttons open one accessible dialog without navigating or moving the page', async ({ page }) => {
+    await page.goto('/danny/');
+    const dialog = page.getByRole('dialog', { name: 'Download Danny' });
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('main .release-card')).toHaveCount(0);
+    for (const trigger of await page.locator('[data-open-downloads]').all()) {
+        await trigger.scrollIntoViewIfNeeded();
+        const originalUrl = page.url();
+        const y = await page.evaluate(() => window.scrollY);
+        await trigger.click();
+        await expect(dialog).toBeVisible();
+        await expect(page).toHaveURL(originalUrl);
+        await expect(dialog.getByRole('button', { name: 'Close downloads' })).toBeFocused();
+        await expect(dialog.getByRole('link', { name: /Older releases on GitHub/ })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(Math.abs(await page.evaluate(() => window.scrollY) - y)).toBeLessThan(3);
+    }
+    await page.locator('#recommended-download').click();
+    expect((await new AxeBuilder({ page }).withTags(accessibilityTags).analyze()).violations).toEqual([]);
+    await page.mouse.click(6, 6);
+    await expect(dialog).toBeHidden();
+});
+
+test('GitHub Releases is a working fallback when JavaScript is disabled', async ({ browser }) => {
     const page = await browser.newPage({
         baseURL: 'http://127.0.0.1:4173', javaScriptEnabled: false, viewport: { width: 320, height: 800 },
     });
     try {
+        const releases = 'https://github.com/heckenmann/danny/releases/latest';
+        await page.route(releases, route => route.fulfill({ body: 'GitHub Releases fixture' }));
         await page.goto('/danny/');
-        await page.getByRole('link', { name: 'Download Danny', exact: true }).click();
-        await expect(page).toHaveURL(/#downloads$/);
-        await expect(page.getByRole('link', { name: 'Older releases on GitHub' })).toBeVisible();
-        const card = page.locator('.release-card');
-        if (await card.count()) {
-            await expect(card).toBeVisible();
-            await expect(card.getByRole('link', { name: /Download for Windows/ })).toBeVisible();
-            await expect(card.getByRole('link', { name: /Apple Silicon/ })).toBeVisible();
-            await expect(card.getByRole('link', { name: /Download AppImage/ })).toBeVisible();
-            await expect(card.locator('table')).toHaveCount(0);
-        }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        await expect(page.locator('#downloads')).toBeHidden();
+        await page.locator('#recommended-download').click();
+        await expect(page).toHaveURL(releases);
     } finally {
         await page.close();
     }
 });
 
-test('download button recommends only a compatible installer or platform choices', async ({ browser }) => {
+test('opening downloads preselects only the compatible platform and highlights an exact installer', async ({ browser }) => {
     const scenarios = [
-        { platform: 'Windows', architecture: 'x86', bitness: '64', system: 'windows', label: 'Windows', suffix: 'windows.msi' },
-        { platform: 'macOS', architecture: 'arm', bitness: '64', system: 'macos', label: 'macOS', suffix: 'macos-arm64.dmg' },
-        { platform: 'macOS', architecture: 'x86', bitness: '64', system: 'macos', label: 'macOS', suffix: 'macos-x64.dmg' },
-        { platform: 'macOS', architecture: '', bitness: '', system: 'macos', label: 'macOS' },
-        { platform: 'Linux', architecture: 'x86', bitness: '64', system: 'linux', label: 'Linux' },
+        { platform: 'Windows', architecture: 'x86', bitness: '64', system: 'windows', suffix: 'windows.msi' },
+        { platform: 'macOS', architecture: 'arm', bitness: '64', system: 'macos', suffix: 'macos-arm64.dmg' },
+        { platform: 'macOS', architecture: 'x86', bitness: '64', system: 'macos', suffix: 'macos-x64.dmg' },
+        { platform: 'macOS', architecture: '', bitness: '', system: 'macos' },
+        { platform: 'Linux', architecture: 'x86', bitness: '64', system: 'linux' },
         { platform: 'Android', mobile: true },
     ];
     for (const scenario of scenarios) {
         const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173' });
         try {
-            // Supply deterministic local browser hints; do not make user-specific requests.
+            // Deterministic browser hints exercise compatible and ambiguous architectures.
             await page.addInitScript(hints => {
                 Object.defineProperty(navigator, 'userAgentData', {
                     configurable: true,
@@ -269,24 +287,19 @@ test('download button recommends only a compatible installer or platform choices
                 });
             }, scenario);
             await page.goto('/danny/');
-            const button = page.locator('#recommended-download');
-            const choices = page.locator('#latest-' + (scenario.system || 'none') + ' a');
-            const available = scenario.system && await choices.count() > 0;
-            if (available) {
-                // The platform's current published link is the authoritative destination.
-                const direct = scenario.suffix
-                    ? page.locator('#latest-' + scenario.system + ' a[href$="-' + scenario.suffix + '"]').first()
-                    : null;
-                if (direct && await direct.count()) {
-                    await expect(button).toHaveAttribute('href', await direct.getAttribute('href'));
-                    await expect(button).toContainText('Download for ' + scenario.label);
-                } else {
-                    await expect(button).toHaveAttribute('href', '#latest-' + scenario.system);
-                    await expect(button).toContainText('Choose a ' + scenario.label + ' download');
+            await page.locator('#recommended-download').click();
+            const dialog = page.getByRole('dialog', { name: 'Download Danny' });
+            await expect(dialog).toBeVisible();
+            const choice = dialog.locator(`input[value="${scenario.system}"]`);
+            if (scenario.system && await choice.count()) {
+                await expect(choice).toBeChecked();
+                await expect(dialog.locator('#latest-' + scenario.system)).toBeVisible();
+                if (scenario.suffix) {
+                    const direct = dialog.locator(`a[href$="-${scenario.suffix}"]`).first();
+                    if (await direct.count()) await expect(direct).toHaveClass(/installer-primary/);
                 }
             } else {
-                await expect(button).toHaveAttribute('href', '#downloads');
-                await expect(button).toContainText('Download Danny');
+                await expect(dialog.locator('input:checked')).toHaveCount(0);
             }
         } finally {
             await page.close();
@@ -346,7 +359,7 @@ test('delayed architecture hints do not block or replace a manual platform selec
         await card.locator('.platform-choice').filter({ hasText: 'Windows' }).click();
         await expect(card.getByRole('radio', { name: 'Windows' })).toBeChecked();
         await page.evaluate(() => window.completeArchitectureHint());
-        await expect(page.locator('#recommended-download')).toHaveAttribute('href', /macos-arm64\.dmg$/);
+        await expect(card.locator('a[href$="-macos-arm64.dmg"]')).toHaveClass(/installer-primary/);
         await expect(card.getByRole('radio', { name: 'Windows' })).toBeChecked();
         await expect(card.getByRole('link', { name: /Download for Windows/ })).toBeVisible();
     } finally {
