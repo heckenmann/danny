@@ -107,7 +107,7 @@ jobs:
             build/reports/dependency-license/licenses-all.json
             build/reports/dependency-license/build-plugins.csv
             build/reports/dependency-license/dependency-scopes.csv
-            build/reports/dependency-license/settings-plugins.csv
+            build/dependency-license/settings-plugins.csv
             build/reports/dependency-license/package-files.txt
             build/reports/dependency-license/embedded-assets.txt
             build/reports/dependency-license/embedded-notices.txt

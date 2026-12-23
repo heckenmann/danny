@@ -94,7 +94,7 @@ val settingsPluginClasspath =
         isCanBeConsumed = false
         isCanBeResolved = true
     }
-val settingsPluginInventory = layout.buildDirectory.file("reports/dependency-license/settings-plugins.csv").get().asFile
+val settingsPluginInventory = layout.buildDirectory.file("dependency-license/settings-plugins.csv").get().asFile
 if (settingsPluginInventory.isFile) {
     settingsPluginInventory.readLines().drop(1).filter(String::isNotBlank).forEach { coordinate ->
         require(coordinate.split(':').size == 3) { "Invalid settings plugin coordinate in $settingsPluginInventory" }
@@ -131,7 +131,7 @@ tasks.register("generateBuildPluginInventory") {
     dependsOn(pluginClasspathReports)
     val report = layout.buildDirectory.file("reports/dependency-license/build-plugins.csv")
     val licenseReportFile = layout.buildDirectory.file("reports/dependency-license/licenses-all.json")
-    val settingsInventory = layout.buildDirectory.file("reports/dependency-license/settings-plugins.csv")
+    val settingsInventory = layout.buildDirectory.file("dependency-license/settings-plugins.csv")
     val overridesFile = layout.projectDirectory.file("docs/licensing/build-plugin-license-overrides.xml")
     dependsOn("generateLicenseReport")
     inputs.files(licenseReportFile, settingsInventory, overridesFile)
@@ -260,7 +260,7 @@ tasks.register("verifyBuildPluginLicenseMetadata") {
     dependsOn("generateLicenseReport", "generateBuildPluginInventory")
     val pluginInventory = layout.buildDirectory.file("reports/dependency-license/build-plugins.csv")
     val licenseReportFile = layout.buildDirectory.file("reports/dependency-license/licenses-all.json")
-    val settingsInventory = layout.buildDirectory.file("reports/dependency-license/settings-plugins.csv")
+    val settingsInventory = layout.buildDirectory.file("dependency-license/settings-plugins.csv")
     val overridesFile = layout.projectDirectory.file("docs/licensing/build-plugin-license-overrides.xml")
     inputs.files(pluginInventory, licenseReportFile, settingsInventory, overridesFile)
     doLast {
