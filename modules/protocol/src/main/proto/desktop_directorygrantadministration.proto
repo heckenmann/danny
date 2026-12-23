@@ -8,9 +8,6 @@ option java_package = "de.heckenmann.danny.protocol.v1";
 /** Desktop-only directorygrantadministration operations. */
 service DesktopDirectoryGrantAdministrationService {
   rpc ListGrants(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
-  rpc ListServerDirectoryRoots(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
-  rpc ListServerDirectoryChildren(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
-  rpc AddServerGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc AddClientGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc ReactivateClientGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc UpdateGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);

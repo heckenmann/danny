@@ -20,7 +20,6 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.time.Instant
-import java.util.UUID
 
 /** Database-authoritative authorization service for explicitly granted server directories. */
 @Service
@@ -31,6 +30,7 @@ class DirectoryGrantService(
     private val terminalConsent: ServerTerminalConsent? = null,
 ) {
     private val pathPolicy = DirectoryGrantPathPolicy()
+    private val localRootPolicy = DirectoryGrantLocalRootPolicy(pathPolicy, protectedDirectories, store)
     private val serverAuthorization = DirectoryGrantServerAuthorization(::requireServerGrant, pathPolicy)
     private val serverReads = DirectoryGrantServerReadOperations(::authorizeExisting, ::grantRelative)
     private val transfers =
@@ -43,28 +43,6 @@ class DirectoryGrantService(
     /** Lists grants without exposing their absolute roots to model-facing callers. */
     fun listGrants(): List<DirectoryGrant> = store.listDirectoryGrants().map(DirectoryGrantRecord::toDomain)
 
-    /** Persists one deduplicated server grant. */
-    fun addServerGrant(
-        absolutePath: String,
-        displayName: String,
-        mode: DirectoryAccessMode,
-    ): DirectoryGrant {
-        val root = pathPolicy.inspectServerDirectory(absolutePath, protectedDirectories)
-        require(displayName.isNotBlank()) { "Display name must not be blank" }
-        require(store.getDirectoryGrantByCanonicalRoot(root.toString()) == null) { "Directory is already granted" }
-        val now = Instant.now()
-        return DirectoryGrant(
-            id = "grant-${UUID.randomUUID()}",
-            displayName = displayName.trim(),
-            canonicalRoot = root.toString(),
-            origin = DirectoryGrantOrigin.SERVER,
-            mode = mode,
-            ownerClientId = null,
-            createdAt = now,
-            updatedAt = now,
-        ).also { store.saveDirectoryGrant(it.toRecord()) }
-    }
-
     /** Persists one client-owned grant only after the owning client registered its live capability. */
     fun addClientGrant(
         registration: ClientDirectoryCapabilityRegistration,
@@ -74,11 +52,12 @@ class DirectoryGrantService(
         require(displayName.isNotBlank()) { "Display name must not be blank" }
         require(clientCapabilities.isAvailable(registration)) { "CLIENT_DISCONNECTED: directory owner is unavailable" }
         require(store.getDirectoryGrant(registration.grantId) == null) { "Directory capability is already granted" }
+        val localRoot = clientCapabilities.confirmedLocalRoot(registration)?.let { localRootPolicy.validate(it) }
         val now = Instant.now()
         return DirectoryGrant(
             id = registration.grantId,
             displayName = displayName.trim(),
-            canonicalRoot = null,
+            canonicalRoot = localRoot?.toString(),
             origin = DirectoryGrantOrigin.CLIENT,
             mode = mode,
             ownerClientId = registration.clientId,
@@ -93,10 +72,7 @@ class DirectoryGrantService(
         val existing = requireGrant(registration.grantId)
         require(existing.origin == DirectoryGrantOrigin.CLIENT) { "ACCESS_DENIED: grant is not client-owned" }
         require(existing.ownerClientId == registration.clientId) { "ACCESS_DENIED: directory belongs to another client" }
-        val root = clientCapabilities.confirmedLocalRoot(registration) ?: return existing
-        require(pathPolicy.inspectServerDirectory(root.toString(), protectedDirectories) == root) { "The granted root has changed" }
-        val existingRootGrant = store.getDirectoryGrantByCanonicalRoot(root.toString())
-        require(existingRootGrant == null || existingRootGrant.id == existing.id) { "Directory is already granted" }
+        val root = clientCapabilities.confirmedLocalRoot(registration)?.let { localRootPolicy.validate(it, existing.id) } ?: return existing
         require(store.bindClientDirectoryRoot(existing.id, registration.clientId, root.toString(), Instant.now())) {
             "Unknown or revoked directory grant"
         }

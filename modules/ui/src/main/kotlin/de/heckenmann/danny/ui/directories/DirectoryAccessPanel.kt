@@ -34,23 +34,31 @@ import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 import de.heckenmann.danny.protocol.DirectoryGrantView
-import de.heckenmann.danny.protocol.ServerDirectoryPickerEntry
-import de.heckenmann.danny.ui.components.ActionIconButton
 import de.heckenmann.danny.ui.components.PanelContentCard
 import de.heckenmann.danny.ui.components.PanelInfoBox
 import de.heckenmann.danny.ui.components.PanelSection
 import de.heckenmann.danny.ui.components.ScrollableColumn
 import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
-import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import de.heckenmann.danny.ui.modal.modalPrimaryButton
 import de.heckenmann.danny.ui.modal.modalSecondaryButton
 import de.heckenmann.danny.ui.modal.requestConfirmation
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.rememberDirectoryPickerLauncher
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+
+@Composable
+private fun rememberNativeDirectoryPicker(selected: (File?) -> Unit): () -> Unit {
+    val picker =
+        rememberDirectoryPickerLauncher { file: PlatformFile? ->
+            selected(file?.file)
+        }
+    return { picker.launch() }
+}
 
 /** Manages explicit local directory grants without performing filesystem I/O in Compose. */
 @Composable
@@ -58,13 +66,22 @@ fun DirectoryAccessPanel(
     directoryAccess: DirectoryGrantAdministrationPort,
     clientDirectoryAccess: ClientDirectoryGrantAdministrationPort,
     modalRequester: ComposeModalRequester,
+    localPicker: @Composable ((File?) -> Unit) -> (() -> Unit) = { rememberNativeDirectoryPicker(it) },
 ) {
     val scope = rememberCoroutineScope()
     var grants by remember { mutableStateOf(emptyList<DirectoryGrantView>()) }
-    var serverSelection by remember { mutableStateOf<ServerDirectoryPickerEntry?>(null) }
+    var localSelection by remember { mutableStateOf<File?>(null) }
     var name by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf(DirectoryAccessMode.READ_ONLY) }
     var status by remember { mutableStateOf<String?>(null) }
+    var submitting by remember { mutableStateOf(false) }
+    val chooseLocalDirectory =
+        localPicker { directory ->
+            if (directory != null && !submitting) {
+                localSelection = directory
+                if (name.isBlank()) name = directory.name.ifBlank { directory.absolutePath }
+            }
+        }
     val refresh = {
         scope.launch {
             grants = withContext(Dispatchers.IO) { directoryAccess.listGrants() }
@@ -77,31 +94,15 @@ fun DirectoryAccessPanel(
             PanelInfoBox("Choose a directory on this computer and grant only the access it needs.")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
-                    value = serverSelection?.location.orEmpty(),
+                    value = localSelection?.absolutePath.orEmpty(),
                     onValueChange = {},
                     readOnly = true,
                     label = { Text("Local directory") },
                     modifier = Modifier.weight(1f),
                 )
-                ActionIconButton(
-                    Icons.Filled.FolderOpen,
-                    "Browse local directories",
-                    onClick = {
-                        modalRequester.request(
-                            ComposeContentModal("Choose local directory") { dismiss ->
-                                ServerDirectoryPicker(
-                                    directoryAccess = directoryAccess,
-                                    onSelect = {
-                                        serverSelection = it
-                                        if (name.isBlank()) name = it.displayName
-                                        dismiss()
-                                    },
-                                    onDismiss = dismiss,
-                                )
-                            },
-                        )
-                    },
-                )
+                modalSecondaryButton("Browse local directories", icon = Icons.Filled.FolderOpen, enabled = !submitting) {
+                    chooseLocalDirectory()
+                }
             }
             OutlinedTextField(name, { name = it }, label = { Text("Display name") }, modifier = Modifier.fillMaxWidth())
             Text("Access mode", style = MaterialTheme.typography.labelLarge)
@@ -110,20 +111,30 @@ fun DirectoryAccessPanel(
                 modalPrimaryButton(
                     "Grant directory",
                     icon = Icons.Filled.Add,
-                    enabled = serverSelection != null,
+                    enabled = localSelection != null && name.isNotBlank() && !submitting,
                 ) {
+                    val directory = localSelection ?: return@modalPrimaryButton
+                    val displayName = name
+                    val selectedMode = mode
+                    if (submitting) return@modalPrimaryButton
+                    submitting = true
                     scope.launch {
-                        runCatching {
+                        try {
                             withContext(Dispatchers.IO) {
-                                val selection = requireNotNull(serverSelection)
-                                directoryAccess.addServerGrant(selection.selectionId, name, mode)
+                                val registration = clientDirectoryAccess.prepareDirectoryGrant(directory.absolutePath, selectedMode)
+                                directoryAccess.addClientGrant(registration, displayName, selectedMode)
                             }
-                        }.onSuccess {
-                            serverSelection = null
+                            localSelection = null
                             name = ""
                             status = "Directory granted"
                             refresh()
-                        }.onFailure { status = it.message }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            status = failure.message ?: "Could not grant the directory"
+                        } finally {
+                            submitting = false
+                        }
                     }
                 }
             }
@@ -133,7 +144,9 @@ fun DirectoryAccessPanel(
             if (grants.isEmpty()) {
                 PanelInfoBox("No additional local directories have been granted.")
             } else {
-                grants.forEach { grant -> GrantRow(grant, directoryAccess, clientDirectoryAccess, modalRequester, refresh) }
+                grants.forEach { grant ->
+                    GrantRow(grant, directoryAccess, clientDirectoryAccess, modalRequester, localPicker, refresh)
+                }
             }
         }
     }
@@ -145,6 +158,7 @@ private fun GrantRow(
     directoryAccess: DirectoryGrantAdministrationPort,
     clientDirectoryAccess: ClientDirectoryGrantAdministrationPort,
     modalRequester: ComposeModalRequester,
+    localPicker: @Composable ((File?) -> Unit) -> (() -> Unit),
     refresh: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -152,8 +166,8 @@ private fun GrantRow(
     var mode by remember(grant.id, grant.mode) { mutableStateOf(grant.mode) }
     var operationError by remember(grant.id) { mutableStateOf<String?>(null) }
     val reactivationPicker =
-        rememberDirectoryPickerLauncher { selected: PlatformFile? ->
-            selected?.file?.let { directory ->
+        localPicker { selected ->
+            selected?.let { directory ->
                 scope.launch {
                     runCatching {
                         withContext(Dispatchers.IO) {
@@ -198,7 +212,7 @@ private fun GrantRow(
         ) {
             if (grant.origin == DirectoryGrantOrigin.CLIENT && !grant.available) {
                 modalSecondaryButton("Reselect directory", icon = Icons.Filled.FolderOpen) {
-                    reactivationPicker.launch()
+                    reactivationPicker()
                 }
             }
             modalSecondaryButton("Remove", icon = Icons.Filled.Delete) {

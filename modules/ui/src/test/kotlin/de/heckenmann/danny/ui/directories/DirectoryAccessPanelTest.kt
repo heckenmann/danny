@@ -8,19 +8,18 @@ package de.heckenmann.danny.ui.directories
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 import de.heckenmann.danny.protocol.DirectoryGrantView
-import de.heckenmann.danny.protocol.ServerDirectoryPickerEntry
-import de.heckenmann.danny.protocol.ServerDirectoryPickerPage
 import de.heckenmann.danny.ui.CompletionIdlingResource
 import de.heckenmann.danny.ui.awaitCompletion
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -29,7 +28,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
-import kotlin.test.assertEquals
+import java.io.File
 import kotlin.test.assertTrue
 
 /** Verifies that the directory grant panel exposes local folders and access choices. */
@@ -145,76 +144,67 @@ class DirectoryAccessPanelTest {
         composeTestRule.awaitCompletion(grantsLoaded) {
             composeTestRule.setContent {
                 MaterialTheme {
-                    DirectoryAccessPanel(directoryAccess, clientAccess, ComposeModalRequester { })
+                    DirectoryAccessPanel(directoryAccess, clientAccess, ComposeModalRequester { }) { selected ->
+                        { selected(null) }
+                    }
                 }
             }
         }
 
         composeTestRule.onNodeWithText("Unavailable").assertExists()
-        composeTestRule.onNodeWithText("Reselect directory").assertExists()
+        composeTestRule.onNodeWithText("Reselect directory").performClick()
+        composeTestRule.onNodeWithText("Unavailable").assertExists()
         verify(exactly = 0) { clientAccess.reactivateDirectoryGrant(any(), any(), any()) }
     }
 
     @Test
-    fun `server picker browses pages and reports the selected folder`() {
-        val directoryAccess = mockk<DirectoryGrantAdministrationPort>()
-        val root = ServerDirectoryPickerEntry("root", "Root folder", "/srv/root", null)
-        val child = ServerDirectoryPickerEntry("child", "Child folder", "/srv/root/child", "root")
-        val nextChild = ServerDirectoryPickerEntry("next-child", "Another folder", "/srv/root/another", "root")
-        val rootsLoaded = CompletionIdlingResource("directory roots")
-        val firstPageLoaded = CompletionIdlingResource("directory child page")
-        val secondPageLoaded = CompletionIdlingResource("next directory child page")
-        every { directoryAccess.listServerDirectoryRoots(null) } answers {
-            rootsLoaded.complete()
-            ServerDirectoryPickerPage(listOf(root), "")
-        }
-        every { directoryAccess.listServerDirectoryChildren("root", null) } answers {
-            firstPageLoaded.complete()
-            ServerDirectoryPickerPage(listOf(child), "next")
-        }
-        every { directoryAccess.listServerDirectoryChildren("root", "next") } answers {
-            secondPageLoaded.complete()
-            ServerDirectoryPickerPage(listOf(nextChild), null)
-        }
-        var selected: ServerDirectoryPickerEntry? = null
-        var dismissed = false
+    fun `cancelling native directory selection does not prepare or persist a grant`() {
+        val directoryAccess = mockk<DirectoryGrantAdministrationPort>(relaxed = true)
+        val clientAccess = mockk<ClientDirectoryGrantAdministrationPort>()
 
-        composeTestRule.awaitCompletion(rootsLoaded) {
-            composeTestRule.setContent {
-                MaterialTheme {
-                    ServerDirectoryPicker(directoryAccess, { selected = it }, { dismissed = true })
+        composeTestRule.setContent {
+            MaterialTheme {
+                DirectoryAccessPanel(directoryAccess, clientAccess, ComposeModalRequester { }) { selected ->
+                    { selected(null) }
                 }
             }
         }
-        composeTestRule.awaitCompletion(firstPageLoaded) {
-            composeTestRule.onNodeWithContentDescription("Open Root folder").performClick()
-        }
-        composeTestRule.onNodeWithText("Filter folders").performTextInput("folder")
-        composeTestRule.awaitCompletion(secondPageLoaded) {
-            composeTestRule.onNodeWithText("Load more folders").performClick()
-        }
-        composeTestRule.onNodeWithText("Choose this folder").performClick()
-        assertEquals(root, selected)
-        composeTestRule.onNodeWithText("Cancel").performClick()
-        assertTrue(dismissed)
+
+        composeTestRule.onNodeWithContentDescription("Browse local directories").performClick()
+        composeTestRule.onNodeWithContentDescription("Grant directory").assertIsNotEnabled()
+        verify(exactly = 0) { clientAccess.prepareDirectoryGrant(any(), any()) }
+        verify(exactly = 0) { directoryAccess.addClientGrant(any(), any(), any()) }
     }
 
     @Test
-    fun `server picker exposes load failures`() {
-        val directoryAccess = mockk<DirectoryGrantAdministrationPort>()
-        val rootsRequested = CompletionIdlingResource("failed directory roots request")
-        every { directoryAccess.listServerDirectoryRoots(null) } answers {
-            rootsRequested.complete()
-            throw IllegalStateException("server unavailable")
+    fun `native selection grants only through the owning client after explicit confirmation`() {
+        val directoryAccess = mockk<DirectoryGrantAdministrationPort>(relaxed = true)
+        val clientAccess = mockk<ClientDirectoryGrantAdministrationPort>()
+        val path = File("sample-documents").absoluteFile
+        val mode = DirectoryAccessMode.READ_WRITE
+        val registration = ClientDirectoryCapabilityRegistration("grant", "desktop", "capability")
+        val saved = CompletionIdlingResource("client directory granted")
+        every { clientAccess.prepareDirectoryGrant(path.absolutePath, mode) } returns registration
+        every { directoryAccess.addClientGrant(registration, path.name, mode) } answers {
+            saved.complete()
+            DirectoryGrantView("grant", path.name, DirectoryGrantOrigin.CLIENT, "Desktop", mode, null, true, null)
         }
 
-        composeTestRule.awaitCompletion(rootsRequested) {
-            composeTestRule.setContent {
-                MaterialTheme {
-                    ServerDirectoryPicker(directoryAccess, {}, {})
+        composeTestRule.setContent {
+            MaterialTheme {
+                DirectoryAccessPanel(directoryAccess, clientAccess, ComposeModalRequester { }) { selected ->
+                    { selected(path) }
                 }
             }
         }
-        composeTestRule.onNodeWithText("server unavailable").assertExists()
+
+        composeTestRule.onNodeWithContentDescription("Browse local directories").performClick()
+        verify(exactly = 0) { clientAccess.prepareDirectoryGrant(any(), any()) }
+        composeTestRule.onNodeWithText("Read and write").performClick()
+        composeTestRule.awaitCompletion(saved) {
+            composeTestRule.onNodeWithContentDescription("Grant directory").performClick()
+        }
+        verify(exactly = 1) { clientAccess.prepareDirectoryGrant(path.absolutePath, mode) }
+        verify(exactly = 1) { directoryAccess.addClientGrant(registration, path.name, mode) }
     }
 }

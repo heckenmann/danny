@@ -236,7 +236,6 @@
     <ID>LongMethod:ReleaseWorkflowFixture.kt:ReleaseWorkflowFixture$fun preparePublishedRecovery</ID>
     <ID>LongMethod:RequestContextBudgeter.kt:RequestContextBudgeter$private fun retainPrioritizedHistory: List&lt;Message&gt;</ID>
     <ID>LongMethod:ServerConfigurationDiagnosticsPortAdapter.kt:ServerConfigurationDiagnosticsPortAdapter$override fun snapshot: EffectiveServerConfigurationDiagnostic</ID>
-    <ID>LongMethod:ServerDirectoryPicker.kt:@Composable internal fun ServerDirectoryPicker</ID>
     <ID>LongMethod:SettingsSectionUpdates.kt:internal fun AppConfigBean.applySettingsSection</ID>
     <ID>LongMethod:SettingsWorkspacePanel.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SettingsWorkspacePanel</ID>
     <ID>LongMethod:SpringAiTest.kt:SpringAiTest$@Test fun `native and on-demand model paths expose the same actionable schema`</ID>

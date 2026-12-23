@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.knowledge.DirectoryGrantStore
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -48,5 +49,22 @@ internal class DirectoryGrantPathPolicy {
 
     fun requireSafePathText(value: String) {
         require(value.none { it == '\u0000' || it.code < 0x20 }) { "Path contains control characters" }
+    }
+}
+
+/** Checks that a client-selected local root has not changed and is not already granted. */
+internal class DirectoryGrantLocalRootPolicy(
+    private val pathPolicy: DirectoryGrantPathPolicy,
+    private val protectedDirectories: DannyProtectedDirectoryPolicy,
+    private val store: DirectoryGrantStore,
+) {
+    fun validate(
+        root: Path,
+        grantId: String? = null,
+    ): Path {
+        require(pathPolicy.inspectServerDirectory(root.toString(), protectedDirectories) == root) { "The granted root has changed" }
+        val existing = store.getDirectoryGrantByCanonicalRoot(root.toString())
+        require(existing == null || existing.id == grantId) { "Directory is already granted" }
+        return root
     }
 }

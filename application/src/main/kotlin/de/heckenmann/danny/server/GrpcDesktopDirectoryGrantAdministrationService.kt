@@ -9,10 +9,8 @@ package de.heckenmann.danny.server
 import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DesktopClientGrant
-import de.heckenmann.danny.protocol.DesktopDirectoryChildren
 import de.heckenmann.danny.protocol.DesktopPrepareGrant
 import de.heckenmann.danny.protocol.DesktopReactivateGrant
-import de.heckenmann.danny.protocol.DesktopServerGrant
 import de.heckenmann.danny.protocol.DesktopUpdateGrant
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.toDesktopRpcFailure
@@ -39,27 +37,6 @@ class GrpcDesktopDirectoryGrantAdministrationService(
         request: DesktopDirectoryGrantAdministrationValue,
         responseObserver: StreamObserver<DesktopDirectoryGrantAdministrationValue>,
     ) = respond(responseObserver) { port.listGrants() }
-
-    override fun listServerDirectoryRoots(
-        request: DesktopDirectoryGrantAdministrationValue,
-        responseObserver: StreamObserver<DesktopDirectoryGrantAdministrationValue>,
-    ) = respond(responseObserver) { port.listServerDirectoryRoots(Json.decodeFromString<String?>(request.json)) }
-
-    override fun listServerDirectoryChildren(
-        request: DesktopDirectoryGrantAdministrationValue,
-        responseObserver: StreamObserver<DesktopDirectoryGrantAdministrationValue>,
-    ) = respond(responseObserver) {
-        val input = Json.decodeFromString<DesktopDirectoryChildren>(request.json)
-        port.listServerDirectoryChildren(input.selectionId, input.pageToken)
-    }
-
-    override fun addServerGrant(
-        request: DesktopDirectoryGrantAdministrationValue,
-        responseObserver: StreamObserver<DesktopDirectoryGrantAdministrationValue>,
-    ) = respond(responseObserver) {
-        val input = Json.decodeFromString<DesktopServerGrant>(request.json)
-        port.addServerGrant(input.selectionId, input.displayName, input.mode)
-    }
 
     override fun addClientGrant(
         request: DesktopDirectoryGrantAdministrationValue,

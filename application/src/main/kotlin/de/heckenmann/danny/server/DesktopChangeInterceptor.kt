@@ -102,7 +102,6 @@ class DesktopChangeInterceptor :
                 "Onboarding" to listOf("Finish", "CreateAgent", "Complete"),
                 "DirectoryGrantAdministration" to
                     listOf(
-                        "AddServerGrant",
                         "AddClientGrant",
                         "UpdateGrant",
                         "RemoveGrant",

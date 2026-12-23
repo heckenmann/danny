@@ -9,14 +9,16 @@ package de.heckenmann.danny.agent.tools
 import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryAttributes
 import de.heckenmann.danny.agent.tools.api.ToolResult
+import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.DirectoryAccessMode
-import de.heckenmann.danny.server.LocalClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
 import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
 import de.heckenmann.danny.workspace.DirectoryGrantService
+import de.heckenmann.danny.workspace.LocalClientDirectoryFileAccess
 import de.heckenmann.danny.workspace.UnifiedFileService
 import de.heckenmann.danny.workspace.WorkspaceMimeTypeDetector
+import de.heckenmann.danny.workspace.seedLegacyServerGrant
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.serialization.json.jsonArray
@@ -45,7 +47,7 @@ class WorkspaceGrantedAttributeToolTest {
             val policy = DannyProtectedDirectoryPolicy(dbPath)
             val registry = ClientDirectoryCapabilityRegistry { "desktop-a" }
             val grants = DirectoryGrantService(db.directoryGrantStore, registry, policy)
-            val grant = grants.addServerGrant(project.toString(), "Project", DirectoryAccessMode.READ_ONLY)
+            val grant = db.directoryGrantStore.seedLegacyServerGrant(project, "Project", DirectoryAccessMode.READ_ONLY)
             val tool = tool(grants)
             val normal = tool.execute("""{"action":"list","rootId":"${grant.id}"}""")
             assertTrue(normal.success)
@@ -102,8 +104,9 @@ class WorkspaceGrantedAttributeToolTest {
             val policy = DannyProtectedDirectoryPolicy(dbPath)
             val registry = ClientDirectoryCapabilityRegistry { "desktop-a" }
             val grants = DirectoryGrantService(db.directoryGrantStore, registry, policy)
-            val picker = LocalClientDirectoryGrantAdministrationPort(registry, policy)
-            val registration = picker.prepareDirectoryGrant(project.toString(), DirectoryAccessMode.READ_WRITE)
+            // A remote capability has no persisted local path and depends on its live owner.
+            val registration = ClientDirectoryCapabilityRegistration("grant-live", "desktop-a", "capability-live")
+            registry.register(registration, LocalClientDirectoryFileAccess(project, DirectoryAccessMode.READ_WRITE))
             val grant = grants.addClientGrant(registration, "Local", DirectoryAccessMode.READ_WRITE)
             val tool = tool(grants)
             val read = tool.execute("""{"action":"stat","rootId":"${grant.id}","path":"file.txt"}""")
@@ -120,7 +123,7 @@ class WorkspaceGrantedAttributeToolTest {
                 "ACCESS_DENIED",
                 tool.execute("""{"action":"setPermissions","rootId":"${grant.id}","path":"file.txt","mode":"0755"}"""),
             )
-            picker.revokeDirectoryGrant(grant.id)
+            registry.revoke(grant.id)
             assertCategory("CLIENT_DISCONNECTED", tool.execute("""{"action":"stat","rootId":"${grant.id}","path":"file.txt"}"""))
         }
     }
