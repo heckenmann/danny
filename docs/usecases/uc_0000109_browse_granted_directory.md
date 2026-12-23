@@ -22,7 +22,9 @@ Let an enabled model inspect only explicitly granted directory contents without 
    search. Capability registration itself does not enumerate or transfer file metadata/content.
 4. The filesystem owner reloads the grant, rejects absolute paths, parent traversal, control
    characters, and symlink escapes, and canonicalizes the target.
-5. Search visits a bounded number of regular files and returns bounded relative-path matches.
+5. The filesystem owner searches regular UTF-8 files in bounded chunks and returns short,
+   grant-relative matches with line numbers. Search limits file count, results, and elapsed time,
+   not the size of an individual file. An expired search reports its time budget instead of no matches.
 6. Missing, revoked, unreadable, disconnected-client, and unavailable grants fail closed.
 
 ## Desktop listing

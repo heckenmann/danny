@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CanvasPort
-import de.heckenmann.danny.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
@@ -44,6 +45,7 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -141,26 +143,45 @@ internal fun FilesPanel(
     val listing = browseWorkspaceFiles(files, currentDirectory, directories)
     val visibleFiles = filterWorkspaceFiles(listing.files, query, typeFilter)
 
-    /** Validates and imports one file asynchronously without allocating oversized input on Main. */
+    var importing by remember { mutableStateOf(false) }
+
+    /** Imports a native picker selection without reading the full file into UI memory. */
     fun importFile(file: File) {
-        when {
-            !file.isFile -> status = "Operation failed: File does not exist"
-            file.length() > MAX_WORKSPACE_FILE_IMPORT_BYTES ->
-                status = "Operation failed: File is larger than 50 MB"
-            else -> {
-                val targetDirectory = currentDirectory
-                scope.launch {
-                    runCatching {
-                        withContext(Dispatchers.IO) {
-                            workspaceFileService.importFile(targetDirectory, file.name, file.readBytes())
-                        }
-                    }.onSuccess {
-                        status = "Imported ${it.relativePath}"
-                        refresh()
-                    }.onFailure {
-                        status = it.toUiErrorMessage()
+        if (importing) return
+        val targetDirectory = currentDirectory
+        importing = true
+        status = "Importing ${file.name}…"
+        scope.launch {
+            val progress = Channel<Pair<Long, Long>>(Channel.CONFLATED)
+            val progressMonitor =
+                launch {
+                    for ((sent, total) in progress) {
+                        status = "Importing ${file.name}… ${sent / 1024 / 1024} / ${total / 1024 / 1024} MiB"
                     }
                 }
+            try {
+                val imported =
+                    withContext(Dispatchers.IO) {
+                        workspaceFileService.uploadSelectedWorkspaceFile(
+                            targetDirectory,
+                            file.toPath(),
+                            { ensureActive() },
+                        ) { sent, total ->
+                            progress.trySend(sent to total)
+                        }
+                    }
+                progressMonitor.cancel()
+                status = "Imported ${imported.relativePath}"
+                refresh()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                progressMonitor.cancel()
+                status = failure.toUiErrorMessage()
+            } finally {
+                progress.close()
+                progressMonitor.cancel()
+                importing = false
             }
         }
     }
@@ -184,7 +205,7 @@ internal fun FilesPanel(
                     compact = compact,
                     totalFiles = files.size,
                     visibleFiles = visibleFiles.size,
-                    onImport = { picker.launch() },
+                    onImport = { if (!importing) picker.launch() },
                     onCreateFolder = {
                         modalRequester.request(
                             ComposeContentModal(title = "Create folder") { dismiss ->
@@ -223,7 +244,9 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
+                WorkspaceMetadataNotice(query, listing.files)
             }
+            val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
                 listing = listing,
                 visibleFiles = visibleFiles,
@@ -246,11 +269,13 @@ internal fun FilesPanel(
                     )
                 },
                 onImportSvg = { file ->
-                    canvasSession.importSvg { workspaceFileService.readBytes(file.relativePath).decodeToString() }
+                    canvasSession.importSvg { workspaceFileService.readSvgForCanvas(file.id) }
                     canvasWorkspace?.reveal?.invoke()
                 },
+                onSaveAs = saveAs.open,
                 modifier = Modifier.weight(1f),
             )
+            saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
             PanelStatus(status)
         }
     }

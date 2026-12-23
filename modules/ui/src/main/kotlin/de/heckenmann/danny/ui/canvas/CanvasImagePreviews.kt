@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntSize
 import de.heckenmann.danny.protocol.CanvasFigureSnapshot
+import de.heckenmann.danny.protocol.MAX_CANVAS_PREVIEW_SOURCE_BYTES
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +29,6 @@ import org.jetbrains.skia.Surface
 import kotlin.math.roundToInt
 
 private const val MAX_PREVIEW_SIDE = 512
-private const val MAX_SOURCE_BYTES = 16 * 1024 * 1024
 private const val MAX_SOURCE_SIDE = 8192
 private const val MAX_SOURCE_PIXELS = 16_777_216L
 
@@ -112,7 +112,7 @@ internal fun rememberCanvasImageTextures(
 
 /** Fully decodes a bounded source on the background dispatcher before it reaches DrawBox. */
 internal fun prepareCanvasImage(encoded: ByteArray): CanvasImageTexture? {
-    if (encoded.size > MAX_SOURCE_BYTES) return null
+    if (encoded.size > MAX_CANVAS_PREVIEW_SOURCE_BYTES) return null
     return try {
         Data.makeFromBytes(encoded).use { data ->
             Codec.makeFromData(data).use { codec ->

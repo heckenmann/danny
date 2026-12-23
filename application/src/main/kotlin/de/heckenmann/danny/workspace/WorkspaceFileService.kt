@@ -49,6 +49,7 @@ class WorkspaceFileService
         private val importOperations =
             WorkspaceFileImportOperations(
                 workspaceRoot = ::workspaceRoot,
+                dataRoot = { serverDataRoot },
                 resolveDirectory = ::resolveWorkspaceDirectory,
                 recordFile = ::recordManagedFile,
                 recordActivity = ::recordActivity,
@@ -127,7 +128,7 @@ class WorkspaceFileService
          * @return Persisted metadata for the imported copy
          * @see docs/usecases/uc_0000023_import_workspace_file.md
          */
-        fun importFile(source: File): WorkspaceFileRecord = syncOperations.managedMutation { importOperations.importFile(source) }
+        fun importFile(source: File): WorkspaceFileRecord = importOperations.importFile(source, ::importVerifiedFile)
 
         /**
          * Imports file bytes supplied by a presentation or transport adapter.
@@ -140,6 +141,12 @@ class WorkspaceFileService
             originalName: String,
             bytes: ByteArray,
         ): WorkspaceFileRecord = syncOperations.managedMutation { importOperations.importFile(originalName, bytes) }
+
+        internal fun importVerifiedFile(
+            directory: String,
+            name: String,
+            partial: Path,
+        ): WorkspaceFileRecord = syncOperations.managedMutation { importOperations.importVerifiedFile(directory, name, partial) }
 
         /** Imports file bytes into a workspace-relative directory. */
         fun importFile(
@@ -224,6 +231,9 @@ class WorkspaceFileService
                     detail = "The requested workspace file was not found. Import the file or check the path.",
                     retryable = false,
                 )
+
+        /** Resolves the current record for a bounded content read without a complete content scan. */
+        internal fun resolveRangePath(id: String): Path = syncOperations.resolveRangePath(id)
 
         /**
          * Deletes a managed file and its metadata.

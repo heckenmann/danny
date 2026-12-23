@@ -35,6 +35,7 @@ import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CanvasEdit
 import de.heckenmann.danny.protocol.CanvasFigureStyleEdit
 import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.MAX_CANVAS_PREVIEW_SOURCE_BYTES
 import de.heckenmann.danny.protocol.MAX_CANVAS_SVG_IMPORT_BYTES
 import de.heckenmann.danny.protocol.SettingsPort
 import de.heckenmann.danny.protocol.WorkspaceFilePort
@@ -121,7 +122,9 @@ internal fun CanvasPanel(
             selected?.file?.let { file ->
                 session.mode = Mode.SELECT
                 session.mutate {
-                    val imported = workspaceFileService.importFile("imports", file.name, file.readBytes())
+                    val bytes = file.inputStream().use { it.readNBytes(MAX_CANVAS_PREVIEW_SOURCE_BYTES + 1) }
+                    require(bytes.size <= MAX_CANVAS_PREVIEW_SOURCE_BYTES) { "Canvas image input exceeds the 16 MiB limit." }
+                    val imported = workspaceFileService.importFile("imports", file.name, bytes)
                     canvasOperations.insertImage(imported.relativePath)
                 }
             }
