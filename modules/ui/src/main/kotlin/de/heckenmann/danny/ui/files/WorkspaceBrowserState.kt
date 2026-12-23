@@ -31,9 +31,10 @@ internal fun filterWorkspaceFiles(
             query.isBlank() ||
                 file.relativePath.contains(query, ignoreCase = true) ||
                 file.originalName.contains(query, ignoreCase = true) ||
-                file.sha256.contains(query, ignoreCase = true)
+                file.sha256?.contains(query, ignoreCase = true) == true
         val matchesType =
             typeFilter == ALL_FILE_TYPES ||
+                file.sha256 == null ||
                 (typeFilter == CANVAS_FILE_TYPE && file.mimeType == CANVAS_MIME_TYPE) ||
                 (typeFilter == OTHER_FILE_TYPE && file.mimeType != CANVAS_MIME_TYPE)
         matchesQuery && matchesType

@@ -185,7 +185,7 @@ internal object WorkspaceFilePaths {
         val root = workspaceRoot.toAbsolutePath().normalize()
         val target = path.toRealPath()
         require(target.startsWith(root)) { "Path escapes workspace root" }
-        return root.relativize(target).toString()
+        return root.relativize(target).joinToString("/")
     }
 
     /** Normalizes persisted workspace-relative paths to a platform-neutral form. */

@@ -118,9 +118,9 @@ internal fun WorkspaceFileRow(
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                 )
-                if (showType) {
+                if (showType || file.sha256 == null) {
                     Text(
-                        file.mimeType,
+                        if (file.sha256 == null) "Type and hash not checked" else file.mimeType,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -244,9 +244,9 @@ private fun FileMenuItem(
 internal fun WorkspaceFile.toClipboardMetadata(): String =
     buildString {
         appendLine("path=$relativePath")
-        appendLine("mimeType=$mimeType")
+        appendLine("mimeType=${if (sha256 == null) "not checked" else mimeType}")
         appendLine("sizeBytes=$sizeBytes")
-        appendLine("sha256=$sha256")
+        appendLine("sha256=${sha256 ?: "not calculated"}")
     }.trimEnd()
 
 @Composable

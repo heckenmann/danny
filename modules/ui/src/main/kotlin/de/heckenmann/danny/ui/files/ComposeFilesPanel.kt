@@ -87,17 +87,22 @@ internal fun FilesPanel(
     suspend fun refreshWorkspace() =
         refreshLock.withLock {
             val snapshot =
-                withContext(Dispatchers.IO) {
+                workspaceIo {
                     WorkspaceBrowserSnapshot(
                         workspaceFileService.listFiles(),
                         workspaceFileService.listDirectories(),
                         workspaceFileService.activeDownloads(),
                     )
+                }.getOrElse {
+                    status = "Workspace metadata could not be refreshed. Synchronize the workspace or retry."
+                    return@withLock
                 }
             files = snapshot.files
             directories = snapshot.directories
             downloads = snapshot.downloads
-            if (status == "Loading workspace…") status = "Workspace ready"
+            if (status == "Loading workspace…" || status.startsWith("Workspace metadata could not be refreshed.")) {
+                status = "Workspace ready"
+            }
         }
 
     val downloadControls = rememberDownloadControls(workspaceFileService, ::refreshWorkspace) { status = it }
@@ -237,7 +242,11 @@ internal fun FilesPanel(
                     onNavigate = { locations = locations.open(it) },
                     onSync = {
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { workspaceFileService.syncMetadataWithFilesystem() }
+                            val result =
+                                workspaceIo { workspaceFileService.syncMetadataWithFilesystem() }.getOrElse {
+                                    status = "Workspace synchronization could not finish. Check file access and retry."
+                                    return@launch
+                                }
                             status = "Sync added=${result.added} updated=${result.updated} removed=${result.removed}"
                             refreshWorkspace()
                         }
@@ -245,6 +254,7 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
+                WorkspaceMetadataNotice(query, listing.files)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
@@ -280,3 +290,12 @@ internal fun FilesPanel(
         }
     }
 }
+
+private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
+    try {
+        Result.success(withContext(Dispatchers.IO) { operation() })
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }
