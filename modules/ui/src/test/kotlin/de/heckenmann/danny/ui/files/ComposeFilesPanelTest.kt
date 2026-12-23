@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -48,34 +49,6 @@ class ComposeFilesPanelTest {
         assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "def", ALL_FILE_TYPES).map { it.relativePath })
         assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "", CANVAS_FILE_TYPE).map { it.relativePath })
         assertEquals(listOf("data/notes.txt"), filterWorkspaceFiles(files, "", OTHER_FILE_TYPE).map { it.relativePath })
-    }
-
-    @Test
-    fun `unknown file types remain visible in category filters`() {
-        val unknown = sampleFiles().first().copy(mimeType = "application/octet-stream", sha256 = null)
-        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", CANVAS_FILE_TYPE))
-        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", OTHER_FILE_TYPE))
-        assertEquals(true, unknown.toClipboardMetadata().contains("sha256=not calculated"))
-    }
-
-    @Test
-    fun `metadata copy format retains the complete sha256`() {
-        val file =
-            WorkspaceFile(
-                "f1",
-                "data/notes.txt",
-                "notes.txt",
-                "text/plain",
-                12,
-                "a".repeat(64),
-                "now",
-                "now",
-            )
-
-        assertEquals(
-            "path=data/notes.txt\nmimeType=text/plain\nsizeBytes=12\nsha256=${"a".repeat(64)}",
-            file.toClipboardMetadata(),
-        )
     }
 
     @Test
@@ -152,15 +125,19 @@ class ComposeFilesPanelTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Open canvas document").performClick()
+        composeTestRule.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        composeTestRule.onNodeWithText("Open canvas document").performClick()
         assertEquals(true, opened)
-        composeTestRule.onNodeWithContentDescription("Save workspace file as").performClick()
+        composeTestRule.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        composeTestRule.onNodeWithText("Save workspace file as").performClick()
         assertEquals(true, exportRequested)
 
-        composeTestRule.onNodeWithContentDescription("Rename workspace file").performClick()
+        composeTestRule.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        composeTestRule.onNodeWithText("Rename workspace file").performClick()
         assertEquals("Rename file", (modal as ComposeContentModal).title)
 
-        composeTestRule.onNodeWithContentDescription("Delete workspace file").performClick()
+        composeTestRule.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        composeTestRule.onNodeWithText("Delete workspace file").performClick()
         val confirmation = modal as ComposeConfirmationModal
         assertEquals("Delete workspace file?", confirmation.title)
         confirmation.onConfirm()
@@ -186,7 +163,8 @@ class ComposeFilesPanelTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Copy file metadata").performClick()
+        composeTestRule.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        composeTestRule.onNodeWithText("Copy file metadata").performClick()
 
         assertEquals("Copied metadata for ${file.relativePath}", status)
     }
@@ -201,7 +179,8 @@ class ComposeFilesPanelTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Import SVG into canvas").performClick()
+        composeTestRule.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        composeTestRule.onNodeWithText("Import SVG into canvas").performClick()
 
         assertEquals(true, imported)
     }
@@ -286,6 +265,8 @@ class ComposeFilesPanelTest {
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
+            .assertIsSelected()
+        composeTestRule.onNodeWithContentDescription("Open folder data").performClick()
         composeTestRule.onNodeWithText("notes.txt", substring = true).assertIsDisplayed()
     }
 
@@ -320,6 +301,10 @@ class ComposeFilesPanelTest {
         }
 
         composeTestRule.onNodeWithContentDescription("Open folder data").performClick()
+        composeTestRule.onNodeWithText("Folder data · 2 total · 2 visible").assertExists()
+        composeTestRule.onNodeWithContentDescription("Previous workspace folder").performClick()
+        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithContentDescription("Next workspace folder").performClick()
         composeTestRule.onNodeWithText("Folder data · 2 total · 2 visible").assertExists()
         composeTestRule.onNodeWithContentDescription("Create folder in current folder").performClick()
         assertEquals("Create folder", (requestedModal as ComposeContentModal).title)

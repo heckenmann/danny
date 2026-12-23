@@ -72,7 +72,9 @@ internal fun FilesPanel(
 ) {
     var files by remember { mutableStateOf(emptyList<WorkspaceFile>()) }
     var directories by remember { mutableStateOf(emptyList<String>()) }
-    var currentDirectory by remember { mutableStateOf("") }
+    var locations by remember { mutableStateOf(WorkspaceLocationHistory()) }
+    val currentDirectory = locations.current
+    var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
     var query by remember { mutableStateOf("") }
     var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
     var status by remember { mutableStateOf("Loading workspace…") }
@@ -90,7 +92,6 @@ internal fun FilesPanel(
                         workspaceFileService.listFiles(),
                         workspaceFileService.listDirectories(),
                         workspaceFileService.activeDownloads(),
-                        workspaceFileService.workspaceRoot(),
                     )
                 }.getOrElse {
                     status = "Workspace metadata could not be refreshed. Synchronize the workspace or retry."
@@ -100,7 +101,7 @@ internal fun FilesPanel(
             directories = snapshot.directories
             downloads = snapshot.downloads
             if (status == "Loading workspace…" || status.startsWith("Workspace metadata could not be refreshed.")) {
-                status = "Workspace: ${snapshot.root}"
+                status = "Workspace ready"
             }
         }
 
@@ -110,7 +111,7 @@ internal fun FilesPanel(
     val requestedArtifact = LocalWorkspaceArtifactPath.current?.value
     LaunchedEffect(requestedArtifact) {
         requestedArtifact?.let { path ->
-            currentDirectory = path.substringBeforeLast('/', "")
+            locations = locations.open(path.replace('\\', '/').substringBeforeLast('/', ""))
             query = path.substringAfterLast('/')
             typeFilter = ALL_FILE_TYPES
             refreshWorkspace()
@@ -140,8 +141,11 @@ internal fun FilesPanel(
         toolIds = setOf("workspace:file", "javascript:execute"),
         onRefresh = refresh,
     )
-    val listing = browseWorkspaceFiles(files, currentDirectory, directories)
-    val visibleFiles = filterWorkspaceFiles(listing.files, query, typeFilter)
+    val listing =
+        remember(files, currentDirectory, directories, sort) {
+            browseWorkspaceFiles(files, currentDirectory, directories, sort)
+        }
+    val visibleFiles = remember(listing.files, query, typeFilter) { filterWorkspaceFiles(listing.files, query, typeFilter) }
 
     var importing by remember { mutableStateOf(false) }
 
@@ -203,6 +207,8 @@ internal fun FilesPanel(
                     query = query,
                     typeFilter = typeFilter,
                     compact = compact,
+                    sort = sort,
+                    onSort = { sort = sort.select(it) },
                     totalFiles = files.size,
                     visibleFiles = visibleFiles.size,
                     onImport = { if (!importing) picker.launch() },
@@ -228,8 +234,12 @@ internal fun FilesPanel(
                             },
                         )
                     },
-                    onOpenParent = { currentDirectory = currentDirectory.substringBeforeLast('/', "") },
-                    onNavigate = { currentDirectory = it },
+                    onOpenParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) },
+                    canGoBack = locations.canGoBack,
+                    canGoForward = locations.canGoForward,
+                    onGoBack = { locations = locations.back() },
+                    onGoForward = { locations = locations.forward() },
+                    onNavigate = { locations = locations.open(it) },
                     onSync = {
                         scope.launch {
                             val result =
@@ -257,7 +267,7 @@ internal fun FilesPanel(
                 modalRequester = modalRequester,
                 refresh = refresh,
                 setStatus = { status = it },
-                onOpenDirectory = { currentDirectory = it },
+                onOpenDirectory = { locations = locations.open(it) },
                 onOpenCanvas = { file ->
                     canvasSession.openDocument(
                         file.id,
