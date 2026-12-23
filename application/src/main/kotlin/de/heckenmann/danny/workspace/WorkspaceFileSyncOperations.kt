@@ -6,12 +6,14 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.error.WorkspaceFileException
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import java.io.IOException
 import java.nio.file.Path
-import java.time.Instant
-import kotlin.io.path.fileSize
-import kotlin.io.path.name
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileTime
+import java.util.concurrent.locks.ReentrantLock
 
 /** Synchronizes managed workspace files with persisted metadata. */
 internal class WorkspaceFileSyncOperations(
@@ -19,54 +21,239 @@ internal class WorkspaceFileSyncOperations(
     private val workspaceRoot: () -> Path,
     private val mimeDetector: WorkspaceMimeTypeDetector,
     private val recordActivity: (String, String?, String?, String?, Long?) -> Unit,
+    private val automaticBudget: () -> WorkspaceReconciliationBudget = { WorkspaceReconciliationBudget() },
+    private val nanoTime: () -> Long = System::nanoTime,
 ) {
-    fun syncMetadataWithFilesystem(): WorkspaceSyncResult {
-        val root = workspaceRoot()
-        val existingRecords = store.listWorkspaceFiles()
-        val pathsByRelative = existingRecords.associateBy { WorkspaceFilePaths.normalizeRelativePath(it.relativePath) }
-        val filesByRelative = discoverFiles(root)
-        var added = 0
-        var updated = 0
-        filesByRelative.forEach { (relativePath, path) ->
-            val current = pathsByRelative[relativePath]
-            if (current == null) {
-                store.saveWorkspaceFile(recordForExistingFile(path, path.name, root, mimeDetector))
-                added++
-            } else if (hasChanged(current, path)) {
-                store.saveWorkspaceFile(updatedRecord(current, path))
-                updated++
-            }
-        }
-        val removed =
-            existingRecords
-                .filter { WorkspaceFilePaths.normalizeRelativePath(it.relativePath) !in filesByRelative.keys }
-                .count { store.deleteWorkspaceFile(it.id) }
-        return WorkspaceSyncResult(added = added, updated = updated, removed = removed, total = store.listWorkspaceFiles().size).also {
-            recordActivity("Workspace files synchronized: added=$added updated=$updated removed=$removed.", null, "sync", null, null)
+    private val reconciliation = ReentrantLock()
+    private val observations = WorkspaceObservationCache()
+    private var lastExplicitSync: Long? = null
+
+    /** Serialize application-owned mutations with discovery so a partially published file cannot acquire another ID. */
+    fun <T> managedMutation(operation: () -> T): T {
+        reconciliation.lockInterruptibly()
+        try {
+            return operation()
+        } finally {
+            reconciliation.unlock()
         }
     }
 
-    private fun discoverFiles(root: Path): Map<String, Path> =
-        buildMap {
-            WorkspaceFilePaths.visitUnmanagedEntries(root, file = { put(WorkspaceFilePaths.relativePath(it, root), it) })
+    /** Preserve an ID lookup's identity even if a concurrent writer replaces the row. */
+    fun resolveFile(
+        id: String?,
+        path: String?,
+    ): WorkspaceFileRecord? {
+        val byId = id?.let(store::getWorkspaceFile)
+        val relative = byId?.relativePath ?: path ?: return null
+        val refreshed = refreshFile(relative)
+        return refreshed?.takeIf { byId == null || it.id == byId.id }
+    }
+
+    /** Resolves an existing ID without hashing the entire file for every bounded range read. */
+    fun resolveRangePath(id: String): Path {
+        val record =
+            store.getWorkspaceFile(id) ?: throw WorkspaceFileException(
+                summary = "File not found",
+                detail = "The requested workspace file was not found. Import the file or check the path.",
+                retryable = false,
+            )
+        val relative = canonicalRelativePath(record.relativePath)
+        val root = workspaceRoot()
+        requireNotNull(readDirectWorkspaceAttributes(root, relative, rejectInvalid = true)) { "Workspace file does not exist" }
+        return WorkspaceFilePaths.resolveManagedPath(relative, root)
+    }
+
+    /** Refresh a known relative file directly; never scan neighboring files to answer a path lookup. */
+    private fun refreshFile(path: String): WorkspaceFileRecord? =
+        withReconciliation {
+            val relative = canonicalRelativePath(path)
+            val root = workspaceRoot()
+            val candidate = WorkspaceFilePaths.resolveWorkspacePath(relative, root)
+            require(root.relativize(candidate).joinToString("/") == relative) { "Workspace file path must be canonical" }
+            val expected = store.recordAtWorkspacePath(relative)
+            val attributes = readDirectWorkspaceAttributes(root, relative, rejectInvalid = true)
+            if (attributes == null) {
+                observations.forget(expected?.relativePath ?: relative)
+                if (expected != null && !store.deleteWorkspaceFileIfCurrent(expected)) throw reconciliationPending()
+                return@withReconciliation null
+            }
+            reconcileEntry(root, relative, expected, attributes, budget = null, force = false)
         }
 
-    private fun hasChanged(
-        record: WorkspaceFileRecord,
-        path: Path,
-    ): Boolean =
-        record.sha256 != WorkspaceFilePaths.sha256(path) ||
-            record.sizeBytes != path.fileSize() ||
-            record.mimeType != mimeDetector.detect(path)
+    /** Reconcile a bounded snapshot before a list or search; never return a silently truncated snapshot. */
+    fun listFreshFiles(): List<WorkspaceFileRecord> =
+        withReconciliation {
+            try {
+                reconcileAll(automaticBudget())
+            } catch (_: WorkspaceReconciliationLimitException) {
+                // A just-completed explicit sync is a full snapshot, not an incomplete implicit scan.
+                if (lastExplicitSync?.let { nanoTime() - it <= 5_000_000_000L } != true) throw explicitSyncRequired()
+            }
+            store.listWorkspaceFiles()
+        }
 
-    private fun updatedRecord(
+    /** A user-requested full sync always verifies content, even when the file attributes appear unchanged. */
+    fun syncMetadataWithFilesystem(): WorkspaceSyncResult =
+        withReconciliation {
+            reconcileAll(null).also {
+                lastExplicitSync = nanoTime()
+                recordActivity(
+                    "Workspace files synchronized: added=${it.added} updated=${it.updated} removed=${it.removed}.",
+                    null,
+                    "sync",
+                    null,
+                    null,
+                )
+            }
+        }
+
+    /** Keep a verified application-owned write available without hashing the same bytes again on the next list. */
+    fun rememberWrite(
         record: WorkspaceFileRecord,
-        path: Path,
-    ): WorkspaceFileRecord =
-        record.copy(
-            mimeType = mimeDetector.detect(path),
-            sizeBytes = path.fileSize(),
-            sha256 = WorkspaceFilePaths.sha256(path),
-            updatedAt = Instant.now(),
+        before: BasicFileAttributes,
+        beforeChangeTime: FileTime?,
+    ) {
+        try {
+            val root = workspaceRoot()
+            val relative = canonicalRelativePath(record.relativePath)
+            val after = readDirectWorkspaceAttributes(root, relative)
+            if (after == null) {
+                observations.forget(record.relativePath)
+                return
+            }
+            val afterChangeTime = readWorkspaceChangeTime(root.resolve(relative))
+            if (before.sameWorkspaceFileVersion(after) && after.size() == record.sizeBytes && beforeChangeTime == afterChangeTime) {
+                observations.remember(record, after, afterChangeTime)
+            } else {
+                observations.forget(record.relativePath)
+            }
+        } catch (_: IOException) {
+            // Metadata was already persisted; the next read will revalidate the path.
+            observations.forget(record.relativePath)
+        } catch (_: SecurityException) {
+            observations.forget(record.relativePath)
+        }
+    }
+
+    private fun reconcileAll(budget: WorkspaceReconciliationBudget?): WorkspaceSyncResult {
+        val root = workspaceRoot()
+        val existing = store.listWorkspaceFiles()
+        val unvisited = existing.associateBy { canonicalRelativePath(it.relativePath) }.toMutableMap()
+        if (unvisited.size != existing.size) throw reconciliationUnavailable()
+        var added = 0
+        var updated = 0
+        WorkspaceFilePaths.visitUnmanagedEntries(
+            root,
+            directory = { budget?.visit() },
+            file = { path ->
+                budget?.visit()
+                val relative = WorkspaceFilePaths.relativePath(path, root)
+                if (!isWorkspaceTransferPartial(path)) {
+                    val expected = unvisited.remove(relative)
+                    val attributes = readDirectWorkspaceAttributes(root, relative) ?: throw reconciliationPending()
+                    val record = reconcileEntry(root, relative, expected, attributes, budget, force = budget == null)
+                    if (expected == null) {
+                        added++
+                    } else if (record != expected) {
+                        updated++
+                    }
+                }
+            },
+        )
+        val removed =
+            unvisited.values.count { record ->
+                // The walk completed. Recheck before deleting metadata; an unavailable path is not a missing file.
+                val relative = canonicalRelativePath(record.relativePath)
+                if (!isOrdinaryPath(root, relative) || readDirectWorkspaceAttributes(root, relative) == null) {
+                    observations.forget(record.relativePath)
+                    store.deleteWorkspaceFileIfCurrent(record)
+                } else {
+                    false
+                }
+            }
+        return WorkspaceSyncResult(added = added, updated = updated, removed = removed, total = store.listWorkspaceFiles().size)
+    }
+
+    private fun isOrdinaryPath(
+        root: Path,
+        relative: String,
+    ): Boolean =
+        try {
+            WorkspaceFilePaths.resolveWorkspacePath(relative, root)
+            true
+        } catch (_: IllegalArgumentException) {
+            // Reserved or invalid paths must not retain an ordinary metadata entry.
+            false
+        }
+
+    private fun reconcileEntry(
+        root: Path,
+        relative: String,
+        expected: WorkspaceFileRecord?,
+        attributes: BasicFileAttributes,
+        budget: WorkspaceReconciliationBudget?,
+        force: Boolean,
+    ): WorkspaceFileRecord {
+        val changeTime = readWorkspaceChangeTime(root.resolve(relative))
+        if (!force && expected != null && expected.relativePath == relative && observations.matches(expected, attributes, changeTime)) {
+            return expected
+        }
+        budget?.hash(attributes.size())
+        val observation =
+            observeWorkspaceFile(root, relative, expected, mimeDetector, attributes, changeTime) ?: throw reconciliationPending()
+        val observed = observation.record
+        val record =
+            if (expected != null && observed.copy(updatedAt = expected.updatedAt) == expected) {
+                expected
+            } else {
+                if (!store.reconcileWorkspaceFile(expected, observed)) throw reconciliationPending()
+                observed
+            }
+        observations.remember(record, observation.attributes, observation.changeTime)
+        return record
+    }
+
+    private fun canonicalRelativePath(path: String): String {
+        val relative = path.replace('\\', '/')
+        require(
+            !relative.startsWith('/') &&
+                relative.none { it.isISOControl() || it == ':' } &&
+                relative.split('/').none { it.isBlank() || it == "." || it == ".." },
+        ) { "Workspace file path must be relative" }
+        return relative
+    }
+
+    private fun <T> withReconciliation(operation: () -> T): T {
+        if (!reconciliation.tryLock()) throw reconciliationPending()
+        try {
+            return operation()
+        } catch (_: IOException) {
+            throw reconciliationUnavailable()
+        } catch (_: SecurityException) {
+            throw reconciliationUnavailable()
+        } finally {
+            reconciliation.unlock()
+        }
+    }
+
+    private fun reconciliationPending() =
+        WorkspaceFileException(
+            summary = "Workspace metadata is being reconciled",
+            detail = "Retry the operation or synchronize the workspace after the file operation finishes.",
+            retryable = true,
+        )
+
+    private fun reconciliationUnavailable() =
+        WorkspaceFileException(
+            summary = "Workspace metadata could not be reconciled",
+            detail = "Check file availability and permissions, then retry or synchronize the workspace.",
+            retryable = true,
+        )
+
+    private fun explicitSyncRequired() =
+        WorkspaceFileException(
+            summary = "Workspace metadata requires a full synchronization",
+            detail = "Run workspace sync to reconcile large trees or use a known relative file path.",
+            retryable = true,
         )
 }

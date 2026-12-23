@@ -26,6 +26,8 @@ internal data class LocalFileRevision(
     val createdAt: FileTime,
     /** Filesystem identity, which can be absent on some platforms. */
     val fileKey: Any?,
+    /** Filesystem change time when exposed by the provider. */
+    val changedAt: FileTime?,
 )
 
 internal class FileRangeSourceChanged : IOException("The source file changed during the operation")
@@ -78,6 +80,12 @@ internal class LocalFileRangeSource(
     private fun snapshot(path: Path): LocalFileRevision {
         val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
         require(attributes.isRegularFile) { "File range source must be a regular file" }
-        return LocalFileRevision(attributes.size(), attributes.lastModifiedTime(), attributes.creationTime(), attributes.fileKey())
+        return LocalFileRevision(
+            attributes.size(),
+            attributes.lastModifiedTime(),
+            attributes.creationTime(),
+            attributes.fileKey(),
+            readWorkspaceChangeTime(path),
+        )
     }
 }

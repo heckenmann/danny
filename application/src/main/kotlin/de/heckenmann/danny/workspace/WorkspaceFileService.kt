@@ -15,12 +15,11 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 import java.util.UUID
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.exists
 import kotlin.io.path.fileSize
-import kotlin.io.path.isRegularFile
 
 /**
  * Manages imported user files in the application workspace below the server data root.
@@ -129,7 +128,7 @@ class WorkspaceFileService
          * @return Persisted metadata for the imported copy
          * @see docs/usecases/uc_0000023_import_workspace_file.md
          */
-        fun importFile(source: File): WorkspaceFileRecord = importOperations.importFile(source)
+        fun importFile(source: File): WorkspaceFileRecord = importOperations.importFile(source, ::importVerifiedFile)
 
         /**
          * Imports file bytes supplied by a presentation or transport adapter.
@@ -141,20 +140,20 @@ class WorkspaceFileService
         fun importFile(
             originalName: String,
             bytes: ByteArray,
-        ): WorkspaceFileRecord = importOperations.importFile(originalName, bytes)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { importOperations.importFile(originalName, bytes) }
 
         internal fun importVerifiedFile(
             directory: String,
             name: String,
             partial: Path,
-        ): WorkspaceFileRecord = importOperations.importVerifiedFile(directory, name, partial)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { importOperations.importVerifiedFile(directory, name, partial) }
 
         /** Imports file bytes into a workspace-relative directory. */
         fun importFile(
             directoryName: String,
             originalName: String,
             bytes: ByteArray,
-        ): WorkspaceFileRecord = importOperations.importFile(directoryName, originalName, bytes)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { importOperations.importFile(directoryName, originalName, bytes) }
 
         /**
          * Creates a managed workspace file from application-owned bytes.
@@ -171,7 +170,8 @@ class WorkspaceFileService
             requestedName: String,
             bytes: ByteArray,
             mimeType: String? = null,
-        ): WorkspaceFileRecord = importOperations.createManagedFile(directoryName, requestedName, bytes, mimeType)
+        ): WorkspaceFileRecord =
+            syncOperations.managedMutation { importOperations.createManagedFile(directoryName, requestedName, bytes, mimeType) }
 
         internal fun recordManagedFile(
             destination: Path,
@@ -179,28 +179,32 @@ class WorkspaceFileService
             mimeType: String? = null,
             sizeBytes: Long? = null,
             sha256: String? = null,
-        ): WorkspaceFileRecord {
-            val now = Instant.now()
-            val relativePath = WorkspaceFilePaths.relativePath(destination, workspaceRoot())
-            val existing = store.getWorkspaceFileByPath(WorkspaceFilePaths.normalizeRelativePath(relativePath))
-            val record =
-                WorkspaceFileRecord(
-                    id = existing?.id ?: UUID.randomUUID().toString(),
-                    relativePath = relativePath,
-                    originalName = WorkspaceFilePaths.safeFileName(originalName),
-                    mimeType = mimeType ?: mimeDetector.detect(destination),
-                    sizeBytes = sizeBytes ?: destination.fileSize(),
-                    sha256 = sha256 ?: WorkspaceFilePaths.sha256(destination),
-                    extractedText = null,
-                    importedAt = existing?.importedAt ?: now,
-                    updatedAt = now,
-                )
-            store.saveWorkspaceFile(record)
-            return record
-        }
+        ): WorkspaceFileRecord =
+            syncOperations.managedMutation {
+                val before = Files.readAttributes(destination, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+                val beforeChangeTime = readWorkspaceChangeTime(destination)
+                val now = Instant.now()
+                val relativePath = WorkspaceFilePaths.relativePath(destination, workspaceRoot())
+                val existing = store.recordAtWorkspacePath(relativePath)
+                val record =
+                    WorkspaceFileRecord(
+                        id = existing?.id ?: UUID.randomUUID().toString(),
+                        relativePath = relativePath,
+                        originalName = WorkspaceFilePaths.safeFileName(originalName),
+                        mimeType = mimeType ?: mimeDetector.detect(destination),
+                        sizeBytes = sizeBytes ?: destination.fileSize(),
+                        sha256 = sha256 ?: WorkspaceFilePaths.sha256(destination),
+                        extractedText = null,
+                        importedAt = existing?.importedAt ?: now,
+                        updatedAt = now,
+                    )
+                store.saveWorkspaceFile(record)
+                syncOperations.rememberWrite(record, before, if (sha256 == null) beforeChangeTime else null)
+                record
+            }
 
         /** Returns all imported workspace files. Use cases: UC-0000024, UC-0000027. */
-        fun listFiles(): List<WorkspaceFileRecord> = store.listWorkspaceFiles()
+        fun listFiles(): List<WorkspaceFileRecord> = syncOperations.listFreshFiles()
 
         /**
          * Reconciles filesystem content below the managed workspace with persisted metadata.
@@ -221,13 +225,15 @@ class WorkspaceFileService
             id: String?,
             path: String?,
         ): WorkspaceFileRecord =
-            id?.let(store::getWorkspaceFile)
-                ?: path?.let { store.getWorkspaceFileByPath(WorkspaceFilePaths.normalizeRelativePath(it)) }
+            syncOperations.resolveFile(id, path)
                 ?: throw de.heckenmann.danny.error.WorkspaceFileException(
                     summary = "File not found",
                     detail = "The requested workspace file was not found. Import the file or check the path.",
                     retryable = false,
                 )
+
+        /** Resolves the current record for a bounded content read without a complete content scan. */
+        internal fun resolveRangePath(id: String): Path = syncOperations.resolveRangePath(id)
 
         /**
          * Deletes a managed file and its metadata.
@@ -236,36 +242,40 @@ class WorkspaceFileService
          * @return true when a file was deleted
          * @see docs/usecases/uc_0000024_manage_workspace_files.md
          */
-        fun deleteFile(id: String): Boolean {
-            val record = store.getWorkspaceFile(id) ?: return false
-            val path = WorkspaceFilePaths.resolveWorkspacePath(record.relativePath, workspaceRoot())
-            if (path.exists()) {
-                require(path.isRegularFile()) { "Workspace path is not a regular file" }
-                path.deleteIfExists()
+        fun deleteFile(id: String): Boolean =
+            syncOperations.managedMutation {
+                val record = store.getWorkspaceFile(id) ?: return@managedMutation false
+                val root = workspaceRoot()
+                val relative = WorkspaceFilePaths.normalizeRelativePath(record.relativePath)
+                WorkspaceFilePaths.resolveWorkspacePath(relative, root)
+                if (readDirectWorkspaceAttributes(root, relative, rejectInvalid = true) != null) {
+                    resolveManagedPath(relative).deleteIfExists()
+                }
+                store.deleteWorkspaceFile(id).also { deleted ->
+                    if (deleted) recordActivity("Workspace file deleted: ${record.relativePath}.", record.relativePath, "delete")
+                }
             }
-            return store.deleteWorkspaceFile(id).also { deleted ->
-                if (deleted) recordActivity("Workspace file deleted: ${record.relativePath}.", record.relativePath, "delete")
-            }
-        }
 
         /** Deletes a workspace directory, optionally including all nested files and directories. */
         fun deleteDirectory(
             relativePath: String,
             recursive: Boolean = false,
         ): WorkspaceDirectoryDeletion =
-            deleteWorkspaceDirectory(
-                root = workspaceRoot(),
-                requestedPath = relativePath,
-                recursive = recursive,
-                records = listFiles(),
-                deleteMetadata = store::deleteWorkspaceFile,
-            ).also { result ->
-                recordActivity(
-                    "Workspace directory deleted: ${result.relativePath} " +
-                        "(recursive=${result.recursive}, files=${result.deletedFiles}).",
-                    result.relativePath,
-                    "delete-directory",
-                )
+            syncOperations.managedMutation {
+                deleteWorkspaceDirectory(
+                    root = workspaceRoot(),
+                    requestedPath = relativePath,
+                    recursive = recursive,
+                    records = store.listWorkspaceFiles(),
+                    deleteMetadata = store::deleteWorkspaceFile,
+                ).also { result ->
+                    recordActivity(
+                        "Workspace directory deleted: ${result.relativePath} " +
+                            "(recursive=${result.recursive}, files=${result.deletedFiles}).",
+                        result.relativePath,
+                        "delete-directory",
+                    )
+                }
             }
 
         /**
@@ -279,19 +289,19 @@ class WorkspaceFileService
         fun renameFile(
             id: String,
             requestedName: String,
-        ): WorkspaceFileRecord = renameOperations.rename(id, requestedName)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { renameOperations.rename(id, requestedName) }
 
         /** Copies a managed regular file to a new path within the managed workspace. */
         fun copyFile(
             sourcePath: String,
             targetPath: String,
-        ): WorkspaceFileRecord = transferOperations.copy(sourcePath, targetPath)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { transferOperations.copy(sourcePath, targetPath) }
 
         /** Moves a managed regular file to a new path within the managed workspace. */
         fun moveFile(
             sourcePath: String,
             targetPath: String,
-        ): WorkspaceFileRecord = transferOperations.move(sourcePath, targetPath)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { transferOperations.move(sourcePath, targetPath) }
 
         /**
          * Computes the current SHA-256 hash for a managed file.
@@ -328,7 +338,7 @@ class WorkspaceFileService
         fun writeText(
             relativePath: String,
             content: String,
-        ): WorkspaceFileRecord = writeOperations.writeText(relativePath, content)
+        ): WorkspaceFileRecord = syncOperations.managedMutation { writeOperations.writeText(relativePath, content) }
 
         /** Creates each missing parent only after confirming it is not a link escaping [root]. */
         private fun prepareNewWorkspaceTarget(relativePath: String): Path {

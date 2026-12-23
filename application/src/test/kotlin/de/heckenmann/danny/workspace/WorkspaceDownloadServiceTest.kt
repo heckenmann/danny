@@ -267,5 +267,18 @@ class WorkspaceDownloadServiceTest {
             records.values.firstOrNull { it.relativePath == relativePath }
 
         override fun deleteWorkspaceFile(id: String): Boolean = records.remove(id) != null
+
+        override fun reconcileWorkspaceFile(
+            expected: WorkspaceFileRecord?,
+            observed: WorkspaceFileRecord,
+        ): Boolean {
+            if (expected != null && getWorkspaceFile(expected.id) != expected) return false
+            if (getWorkspaceFileByPath(observed.relativePath)?.id?.let { it != expected?.id } == true) return false
+            saveWorkspaceFile(observed)
+            return true
+        }
+
+        override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean =
+            getWorkspaceFile(expected.id) == expected && deleteWorkspaceFile(expected.id)
     }
 }

@@ -23,7 +23,10 @@ internal class WorkspaceFileImportOperations(
     private val recordFile: (Path, String, String?) -> WorkspaceFileRecord,
     private val recordActivity: (String, String?, String?, String?, Long?) -> Unit,
 ) {
-    fun importFile(source: File): WorkspaceFileRecord =
+    fun importFile(
+        source: File,
+        publish: (String, String, Path) -> WorkspaceFileRecord = ::importVerifiedFile,
+    ): WorkspaceFileRecord =
         WorkspaceStagingLease.create(dataRoot()).use { staging ->
             LocalFileRangeSource { source.toPath().toRealPath() }.openFileRead().use { input ->
                 StagedFileWrite.open(staging.directory, input.sizeBytes).use { writer ->
@@ -35,7 +38,7 @@ internal class WorkspaceFileImportOperations(
                     }
                     ensureImportActive()
                     check(input.readRange(offset, 1).isEmpty()) { "Workspace import source changed." }
-                    writer.finish(null) { importVerifiedFile("imports", source.name, it) }
+                    writer.finish(null) { publish("imports", source.name, it) }
                 }
             }
         }
