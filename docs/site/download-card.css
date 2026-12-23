@@ -1,11 +1,78 @@
-.downloads { scroll-margin-block-start: 1.5rem; }
+html:has(.download-dialog[open]) { overflow: hidden; }
+.download-dialog:not([open]) { display: none; }
+.download-dialog {
+  width: min(36rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  border: 1px solid #625174;
+  border-radius: 1.5rem;
+  background: #1d1926;
+  box-shadow: 0 28px 90px #07040dc7, inset 0 1px #e3cbff1f;
+}
+.download-dialog::backdrop {
+  background: #0c0815bc;
+  backdrop-filter: blur(7px);
+}
+.download-shell {
+  --dialog-gutter: clamp(1.05rem, 5vw, 2rem);
+  padding: var(--dialog-gutter) var(--dialog-gutter) .85rem;
+  background: radial-gradient(ellipse at 2% 0%, #38264e 0%, transparent 58%);
+}
+.download-dialog-header {
+  position: relative;
+  padding-inline-end: 3rem;
+  margin-bottom: 1.35rem;
+}
+.download-dialog-header .download-eyebrow {
+  margin: 0 0 .4rem;
+  color: var(--accent);
+  font-size: .73rem;
+  letter-spacing: .14em;
+  font-weight: 720;
+}
+.download-dialog-header h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 6vw, 2.45rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.download-dialog-header p:last-of-type { margin: .55rem 0 0; color: var(--muted); }
+.download-dialog-close {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: .75rem;
+  border: 1px solid #6f5c80;
+  color: var(--text);
+  background: #362a45;
+  cursor: pointer;
+}
+.download-dialog-close:hover { background: #49365d; }
+.download-dialog-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .release-card {
-  --card-padding: clamp(1.05rem, 3vw, 2rem);
-  max-width: 38rem;
-  padding: var(--card-padding);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  background: linear-gradient(145deg, #261e34, var(--panel) 54%);
+  min-width: 0;
+  padding: clamp(.85rem, 4vw, 1.2rem);
+  border: 1px solid #53445f;
+  border-radius: .95rem;
+  background: #191621;
+}
+.download-dialog-footer { margin: .65rem 0 0; font-size: .85rem; }
+.download-dialog-footer a { display: inline-flex; min-height: 44px; align-items: center; }
+@media (max-width: 30rem) {
+  .download-dialog {
+    width: calc(100% - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 1.15rem;
+  }
 }
 .release-card [hidden] { display: none; }
 .release-card-header {
@@ -15,7 +82,7 @@
   gap: .45rem .8rem;
   margin-bottom: 1.15rem;
 }
-.release-card-header h3 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+.release-card-header h3 { margin: 0; font-size: 1.12rem; overflow-wrap: anywhere; }
 .stable-release-label {
   border-radius: 99px;
   padding: .15rem .65rem;
@@ -63,15 +130,17 @@
 .other-packages summary { cursor: pointer; width: fit-content; min-height: 44px; align-content: center; }
 .release-notes { display: inline-block; padding-block: .45rem; }
 @media (max-width: 30rem) {
+  .platform-options { gap: .3rem; }
+  .platform-choice span { padding-inline: .5rem; }
   .installer-options { flex-direction: column; }
   .installer-link { width: 100%; }
 }
-.downloads > .section-heading, .downloads > p, .release-card {
-  max-width: 38rem;
-  margin-inline: auto;
-}
 @media (forced-colors: active) {
-  .release-card, .stable-release-label { background: Canvas; color: CanvasText; }
+  .download-dialog, .download-shell, .release-card, .stable-release-label { background: Canvas; color: CanvasText; }
+  .download-dialog, .release-card { border-color: CanvasText; }
+  .download-dialog-close, .download-dialog-close:hover { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+  .download-dialog-close:focus-visible { outline-color: Highlight; }
+  .download-dialog::backdrop { backdrop-filter: none; }
   .stable-release-label { border: 1px solid CanvasText; }
   .platform-choice input:checked + span { background: Highlight; color: HighlightText; border-color: Highlight; }
   .platform-choice input:focus-visible + span { outline-color: Highlight; }
