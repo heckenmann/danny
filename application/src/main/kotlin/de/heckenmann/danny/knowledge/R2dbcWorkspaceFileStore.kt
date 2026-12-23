@@ -11,6 +11,7 @@ import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockList
 import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockNullable
 import de.heckenmann.danny.knowledge.R2dbcPersistenceSupport.blockRequired
 import org.springframework.context.annotation.DependsOn
+import org.springframework.dao.DuplicateKeyException
 import org.springframework.r2dbc.core.DatabaseClient
 import org.springframework.stereotype.Service
 import org.springframework.transaction.reactive.TransactionalOperator
@@ -37,6 +38,83 @@ internal class R2dbcWorkspaceFileStore(
 
     override fun deleteWorkspaceFile(id: String): Boolean = deleteWorkspaceFileReactive(id).blockRequired()
 
+    override fun reconcileWorkspaceFile(
+        expected: WorkspaceFileRecord?,
+        observed: WorkspaceFileRecord,
+    ): Boolean =
+        if (expected == null) {
+            insertDiscovered(observed).blockRequired()
+        } else {
+            require(
+                expected.id == observed.id &&
+                    expected.relativePath.replace('\\', '/') == observed.relativePath.replace('\\', '/') &&
+                    expected.originalName == observed.originalName &&
+                    expected.importedAt == observed.importedAt,
+            )
+            updateDiscovered(expected, observed).blockRequired()
+        }
+
+    override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean =
+        databaseClient
+            .sql(
+                "DELETE FROM workspace_files WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 IS NOT DISTINCT FROM :oldHash",
+            ).bindRevision(expected)
+            .fetch()
+            .rowsUpdated()
+            .map { it == 1L }
+            .blockRequired()
+
+    private fun insertDiscovered(record: WorkspaceFileRecord): Mono<Boolean> =
+        databaseClient
+            .sql(
+                """
+                INSERT INTO workspace_files
+                    (id, relative_path, original_name, mime_type, size_bytes, sha256, extracted_text, imported_at, updated_at)
+                VALUES (:id, :relativePath, :originalName, :mimeType, :sizeBytes, :sha256, :extractedText, :importedAt, :updatedAt)
+                """.trimIndent(),
+            ).bind("id", record.id)
+            .bind("relativePath", record.relativePath)
+            .bind("originalName", record.originalName)
+            .bind("importedAt", record.importedAt.toString())
+            .bindContent(record)
+            .fetch()
+            .rowsUpdated()
+            .map { it == 1L }
+            .onErrorResume(DuplicateKeyException::class.java) { Mono.just(false) }
+
+    private fun updateDiscovered(
+        expected: WorkspaceFileRecord,
+        observed: WorkspaceFileRecord,
+    ): Mono<Boolean> =
+        databaseClient
+            .sql(
+                """
+                UPDATE workspace_files
+                SET relative_path = :newPath, mime_type = :mimeType, size_bytes = :sizeBytes, sha256 = :sha256,
+                    extracted_text = :extractedText, updated_at = :updatedAt
+                WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 IS NOT DISTINCT FROM :oldHash
+                """.trimIndent(),
+            ).bindRevision(expected)
+            .bind("newPath", observed.relativePath)
+            .bindContent(observed)
+            .fetch()
+            .rowsUpdated()
+            .map { it == 1L }
+            .onErrorResume(DuplicateKeyException::class.java) { Mono.just(false) }
+
+    private fun DatabaseClient.GenericExecuteSpec.bindRevision(record: WorkspaceFileRecord): DatabaseClient.GenericExecuteSpec =
+        bind("id", record.id)
+            .bind("relativePath", record.relativePath)
+            .bind("revision", record.updatedAt.toString())
+            .let { R2dbcPersistenceSupport.bindText(it, "oldHash", record.sha256) }
+
+    private fun DatabaseClient.GenericExecuteSpec.bindContent(record: WorkspaceFileRecord): DatabaseClient.GenericExecuteSpec =
+        bind("mimeType", record.mimeType)
+            .bind("sizeBytes", record.sizeBytes)
+            .let { R2dbcPersistenceSupport.bindText(it, "sha256", record.sha256) }
+            .let { R2dbcPersistenceSupport.bindText(it, "extractedText", record.extractedText) }
+            .bind("updatedAt", record.updatedAt.toString())
+
     override fun saveWorkspaceFileReactive(record: WorkspaceFileRecord): Mono<Void> =
         transactionOperator.transactional(
             databaseClient
@@ -50,12 +128,8 @@ internal class R2dbcWorkspaceFileStore(
                 ).bind("id", record.id)
                 .bind("relativePath", record.relativePath)
                 .bind("originalName", record.originalName)
-                .bind("mimeType", record.mimeType)
-                .bind("sizeBytes", record.sizeBytes)
-                .bind("sha256", record.sha256)
-                .let { R2dbcPersistenceSupport.bindText(it, "extractedText", record.extractedText) }
                 .bind("importedAt", record.importedAt.toString())
-                .bind("updatedAt", record.updatedAt.toString())
+                .bindContent(record)
                 .fetch()
                 .rowsUpdated()
                 .then(),

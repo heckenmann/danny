@@ -32,12 +32,15 @@ internal class WorkspaceFileContentOperations(
     /** Extracts and caches text from a managed PDF. */
     fun extractPdfText(record: WorkspaceFileRecord): WorkspaceFileText {
         val path = resolvePath(record.relativePath)
-        record.extractedText?.let { return WorkspaceFileText(it.take(MAX_TEXT_CHARS), cached = true) }
+        if (record.sha256 != null) record.extractedText?.let { return WorkspaceFileText(it.take(MAX_TEXT_CHARS), cached = true) }
         val text =
             Loader.loadPDF(path.toFile()).use { document ->
                 document.readTextPrefix(MAX_TEXT_CHARS)
             }
-        store.saveWorkspaceFile(record.copy(extractedText = text, updatedAt = java.time.Instant.now()))
+        // A text extraction from an older observation cannot restore metadata another writer replaced.
+        if (record.sha256 != null) {
+            store.reconcileWorkspaceFile(record, record.copy(extractedText = text, updatedAt = java.time.Instant.now()))
+        }
         return WorkspaceFileText(text, cached = false)
     }
 

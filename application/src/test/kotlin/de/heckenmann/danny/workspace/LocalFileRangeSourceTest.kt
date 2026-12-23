@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -37,6 +38,21 @@ class LocalFileRangeSourceTest {
         Files.write(path, byteArrayOf(4), APPEND)
 
         assertFailsWith<FileRangeSourceChanged> { source.read(revision, 1, 2) }
+    }
+
+    @Test
+    fun `same size edits with restored modification time invalidate a range session`() {
+        val path = Files.write(temp.resolve("data"), byteArrayOf(1, 2, 3))
+        val changeTime = readWorkspaceChangeTime(path)
+        assumeTrue(changeTime != null)
+        val source = LocalFileRangeSource { path }
+        val revision = source.stat()
+        val modified = Files.getLastModifiedTime(path)
+        Files.write(path, byteArrayOf(4, 5, 6))
+        Files.setLastModifiedTime(path, modified)
+        assumeTrue(readWorkspaceChangeTime(path) != changeTime)
+
+        assertFailsWith<FileRangeSourceChanged> { source.read(revision, 0, 1) }
     }
 
     @Test

@@ -86,21 +86,24 @@ internal fun FilesPanel(
     suspend fun refreshWorkspace() =
         refreshLock.withLock {
             val snapshot =
-                withContext(Dispatchers.IO) {
+                workspaceIo {
                     // Read transfers first: completed transfers disappear only after file metadata is registered.
                     val active = workspaceFileService.activeDownloads()
                     WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
+                }.getOrElse {
+                    status = "Workspace metadata could not be refreshed. Synchronize the workspace or retry."
+                    return@withLock
                 }
             files = snapshot.files
             directories = snapshot.directories
             downloads = snapshot.downloads
-            if (status == "Loading workspace…") status = "Workspace ready"
+            status = restoredWorkspaceStatus(status)
         }
 
     /** Reads transfer progress without reloading files or folders for each progress hint. */
     suspend fun refreshDownloadProgress(): Boolean =
         refreshLock.withLock {
-            val current = withContext(Dispatchers.IO) { workspaceFileService.activeDownloads() }
+            val current = workspaceIo { workspaceFileService.activeDownloads() }.getOrElse { return@withLock true }
             val requiresReconciliation = downloads.any { previous -> current.none { it.id == previous.id } }
             if (!requiresReconciliation) downloads = current
             requiresReconciliation
@@ -223,7 +226,11 @@ internal fun FilesPanel(
                     onNavigate = { locations = locations.open(it) },
                     onSync = {
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { workspaceFileService.syncMetadataWithFilesystem() }
+                            val result =
+                                workspaceIo { workspaceFileService.syncMetadataWithFilesystem() }.getOrElse {
+                                    status = "Workspace synchronization could not finish. Check file access and retry."
+                                    return@launch
+                                }
                             status = "Sync added=${result.added} updated=${result.updated} removed=${result.removed}"
                             refreshWorkspace()
                         }
@@ -231,6 +238,7 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
+                WorkspaceMetadataNotice(query, listing.files)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
@@ -267,3 +275,16 @@ internal fun FilesPanel(
         }
     }
 }
+
+/** Clears only the loading or refresh-error message after a successful metadata snapshot. */
+private fun restoredWorkspaceStatus(status: String): String =
+    if (status == "Loading workspace…" || status.startsWith("Workspace metadata could not be refreshed.")) "Workspace ready" else status
+
+private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
+    try {
+        Result.success(withContext(Dispatchers.IO) { operation() })
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }

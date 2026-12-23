@@ -11,6 +11,7 @@ import de.heckenmann.danny.protocol.MAX_INLINE_WORKSPACE_PAYLOAD_BYTES
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.Files
@@ -19,6 +20,9 @@ import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.SPARSE
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
@@ -26,6 +30,35 @@ import kotlin.test.assertFailsWith
 class VerifiedWorkspaceImportTest {
     @TempDir
     lateinit var directory: Path
+
+    @Test
+    fun `listing remains available while a local import is staged`() {
+        val service = WorkspaceFileService(FakeWorkspaceFileStore(), directory)
+        val existing = service.importFile("existing.txt", "existing".toByteArray())
+        val source = Files.writeString(directory.resolve("source.txt"), "imported")
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val blockingSource =
+            object : File(source.toString()) {
+                override fun toPath(): Path {
+                    entered.countDown()
+                    check(release.await(10, TimeUnit.SECONDS))
+                    return source
+                }
+            }
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            val result = executor.submit<WorkspaceFileRecord> { service.importFile(blockingSource) }
+            check(entered.await(10, TimeUnit.SECONDS))
+            assertEquals(listOf(existing.id), service.listFiles().map { it.id })
+            release.countDown()
+            val imported = result.get(10, TimeUnit.SECONDS)
+            assertEquals("imported", Files.readString(service.workspaceRoot().resolve(imported.relativePath)))
+        } finally {
+            release.countDown()
+            executor.shutdownNow()
+        }
+    }
 
     @Test
     fun `verified upload bypasses only the whole file byte limit and still sanitizes names`() {

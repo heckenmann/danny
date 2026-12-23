@@ -45,6 +45,7 @@ internal fun deleteWorkspaceDirectory(
     require(Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
         "Workspace directory does not exist: $relativePath"
     }
+    require(directory.toRealPath() == directory) { "Workspace directory paths cannot contain symbolic links" }
     val children = Files.list(directory).use { stream -> stream.asSequence().toList() }
     require(recursive || children.isEmpty()) {
         "Workspace directory is not empty; set recursive=true to delete its contents"
