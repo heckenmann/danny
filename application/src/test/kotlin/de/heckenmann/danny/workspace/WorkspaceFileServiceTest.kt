@@ -264,7 +264,7 @@ class WorkspaceFileServiceTest {
             Files.writeString(textFile, "Project Falcon is ready")
             val imported = service.importFile(textFile.toFile())
 
-            val metadata = service.searchFiles(imported.sha256.take(12))
+            val metadata = service.searchFiles(requireNotNull(imported.sha256).take(12))
             val content = service.searchFiles("falcon")
 
             assertEquals(

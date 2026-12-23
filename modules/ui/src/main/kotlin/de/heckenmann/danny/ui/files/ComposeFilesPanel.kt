@@ -244,6 +244,7 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
+                WorkspaceMetadataNotice(query, listing.files)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(

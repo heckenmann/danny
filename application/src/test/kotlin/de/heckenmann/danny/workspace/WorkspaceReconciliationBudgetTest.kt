@@ -18,12 +18,43 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A bounded implicit list cannot pretend to reconcile a bigger tree. */
 class WorkspaceReconciliationBudgetTest {
     @TempDir
     lateinit var root: Path
+
+    @Test
+    fun `existing oversized file remains listable after restarting the service`() {
+        val store = FakeWorkspaceFileStore()
+        val file = Files.writeString(root.resolve("large.txt"), "file exceeds the automatic hash budget")
+        val first = WorkspaceFileSyncOperations(store, { root }, WorkspaceMimeTypeDetector(), { _, _, _, _, _ -> })
+        val original = first.listFreshFiles().single()
+        val modified = Files.getLastModifiedTime(file)
+        Files.writeString(file, "FILE EXCEEDS THE AUTOMATIC HASH BUDGET")
+        Files.setLastModifiedTime(file, modified)
+        val restarted =
+            WorkspaceFileSyncOperations(
+                store,
+                { root },
+                WorkspaceMimeTypeDetector(),
+                { _, _, _, _, _ -> },
+                automaticBudget = { WorkspaceReconciliationBudget(bytesRemaining = 1) },
+            )
+
+        val listed = restarted.listFreshFiles().single()
+        assertEquals(original.id, listed.id)
+        assertEquals("large.txt", listed.relativePath)
+        assertEquals(Files.size(file), listed.sizeBytes)
+        assertNull(listed.sha256)
+        assertNull(listed.extractedText)
+        assertEquals("application/octet-stream", listed.mimeType)
+        assertEquals(listed, store.getWorkspaceFile(listed.id))
+        assertEquals(1, restarted.syncMetadataWithFilesystem().total)
+        assertEquals(WorkspaceFilePaths.sha256(file), store.getWorkspaceFile(listed.id)?.sha256)
+    }
 
     @Test
     fun `explicit sync provides a full snapshot when automatic work is limited`() {

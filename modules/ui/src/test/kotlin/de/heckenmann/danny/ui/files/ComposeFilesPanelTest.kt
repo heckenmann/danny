@@ -51,6 +51,14 @@ class ComposeFilesPanelTest {
     }
 
     @Test
+    fun `unknown file types remain visible in category filters`() {
+        val unknown = sampleFiles().first().copy(mimeType = "application/octet-stream", sha256 = null)
+        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", CANVAS_FILE_TYPE))
+        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", OTHER_FILE_TYPE))
+        assertEquals(true, unknown.toClipboardMetadata().contains("sha256=not calculated"))
+    }
+
+    @Test
     fun `metadata copy format retains the complete sha256`() {
         val file =
             WorkspaceFile(

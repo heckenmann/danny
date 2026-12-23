@@ -21,15 +21,15 @@ fun WorkspaceFileService.searchFiles(
     require(normalized.isNotBlank()) { "Search query must not be blank" }
     require(normalized.length <= MAX_WORKSPACE_SEARCH_QUERY_CHARS) { "Workspace search query is too long" }
     val scope = ManagedDirectoryScope.parse(path)
+    val scopedFiles = listFiles().filter { scope.contains(it.relativePath) }
     val matches =
-        listFiles()
+        scopedFiles
             .asSequence()
-            .filter { scope.contains(it.relativePath) }
             .filter { mimeType == null || it.mimeType.equals(mimeType, ignoreCase = true) }
             .mapNotNull { searchRecord(it, normalized) }
             .take(MAX_SEARCH_RESULTS)
             .toList()
-    return WorkspaceSearchResult(query = query, matches = matches)
+    return WorkspaceSearchResult(query = query, matches = matches, incompleteMetadata = scopedFiles.any { it.sha256 == null })
 }
 
 internal fun WorkspaceFileService.searchRecord(
@@ -37,7 +37,7 @@ internal fun WorkspaceFileService.searchRecord(
     query: String,
 ): WorkspaceSearchMatch? {
     val metadataHaystack =
-        listOf(record.relativePath, record.originalName, record.mimeType, record.sha256)
+        listOfNotNull(record.relativePath, record.originalName, record.mimeType.takeIf { record.sha256 != null }, record.sha256)
             .joinToString("\n")
             .lowercase()
     if (metadataHaystack.contains(query)) {
@@ -47,7 +47,7 @@ internal fun WorkspaceFileService.searchRecord(
     val excerpt =
         try {
             when {
-                record.mimeType == "application/pdf" -> {
+                record.mimeType == "application/pdf" || (record.sha256 == null && path.extension.equals("pdf", ignoreCase = true)) -> {
                     val text = extractPdfText(record).text
                     val index = text.lowercase().indexOf(query)
                     if (index < 0) null else text.snippet(index)

@@ -55,7 +55,7 @@ internal fun InMemoryCanvasService.saveCanvasDocument(requestedName: String): Ca
             id = record.id,
             relativePath = record.relativePath,
             mimeType = record.mimeType,
-            sha256 = record.sha256,
+            sha256 = checkNotNull(record.sha256),
         )
     }
 

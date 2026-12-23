@@ -64,7 +64,11 @@ internal fun WorkspaceFileRow(
     ) {
         Text(file.relativePath, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "${file.mimeType} · ${file.sizeBytes} bytes · ${file.sha256.take(12)}",
+            if (file.sha256 == null) {
+                "${file.sizeBytes} bytes · Type and hash not checked"
+            } else {
+                "${file.mimeType} · ${file.sizeBytes} bytes · ${file.sha256?.take(12)}"
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.tertiary,
         )
@@ -150,9 +154,9 @@ internal fun WorkspaceFileRow(
 internal fun WorkspaceFile.toClipboardMetadata(): String =
     buildString {
         appendLine("path=$relativePath")
-        appendLine("mimeType=$mimeType")
+        appendLine("mimeType=${if (sha256 == null) "not checked" else mimeType}")
         appendLine("sizeBytes=$sizeBytes")
-        appendLine("sha256=$sha256")
+        appendLine("sha256=${sha256 ?: "not calculated"}")
     }.trimEnd()
 
 @Composable

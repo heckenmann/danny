@@ -21,7 +21,7 @@ Desktop user.
 4. The user filters the visible files by search query and file type when needed.
 5. The user selects an action such as rename, delete, sync, copy metadata, or open in canvas.
 6. Rename opens an internal dialog instead of showing inline rename fields on every row.
-7. Copy metadata places path, MIME type, size, and SHA-256 on the clipboard.
+7. Copy metadata places path, MIME type, size, and the SHA-256 when calculated on the clipboard. The panel marks files whose content type and digest have not yet been checked.
 8. For canvas files, the user can open the document into the current editable canvas.
 9. For delete actions, the UI shows an internal confirmation modal before removing the managed file.
 10. The file service deletes the physical file when it still exists and always removes its metadata, including stale metadata for an already-missing file.

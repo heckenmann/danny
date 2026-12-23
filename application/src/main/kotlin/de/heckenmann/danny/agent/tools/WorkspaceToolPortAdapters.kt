@@ -74,7 +74,13 @@ class WorkspaceFileToolPortAdapter(
         path: String,
     ): ToolWorkspaceSearch =
         files.searchFiles(query, mimeType, path).let { result ->
-            ToolWorkspaceSearch(result.query, result.matches.map { ToolWorkspaceMatch(it.matchType, it.snippet, toToolFile(it.record)) })
+            ToolWorkspaceSearch(
+                result.query,
+                result.matches.map {
+                    ToolWorkspaceMatch(it.matchType, it.snippet, toToolFile(it.record))
+                },
+                result.incompleteMetadata,
+            )
         }
 
     override fun glob(

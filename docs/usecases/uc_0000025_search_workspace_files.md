@@ -43,5 +43,5 @@ Managed `list`, `glob`, `grep`, and `search` accept a workspace-relative directo
 - Search does not read unbounded file content.
 - Results identify match type and file metadata.
 - Empty queries are rejected.
-- A scan exceeding the implicit budget provides an actionable explicit-sync path rather than silently returning stale results.
+- Search results report when content metadata is incomplete; an entry-limit failure provides an actionable explicit-sync path rather than silently returning stale results.
 - The files panel filter is non-mutating and can be cleared without changing workspace metadata.

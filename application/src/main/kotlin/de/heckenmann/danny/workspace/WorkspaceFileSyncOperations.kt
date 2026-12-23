@@ -198,7 +198,9 @@ internal class WorkspaceFileSyncOperations(
         if (!force && expected != null && expected.relativePath == relative && observations.matches(expected, attributes, changeTime)) {
             return expected
         }
-        budget?.hash(attributes.size())
+        if (budget != null && !budget.reserveHash(attributes.size())) {
+            return reconcileWithoutContent(root, relative, expected, attributes, changeTime)
+        }
         val observation =
             observeWorkspaceFile(root, relative, expected, mimeDetector, attributes, changeTime) ?: throw reconciliationPending()
         val observed = observation.record
@@ -210,6 +212,20 @@ internal class WorkspaceFileSyncOperations(
                 observed
             }
         observations.remember(record, observation.attributes, observation.changeTime)
+        return record
+    }
+
+    private fun reconcileWithoutContent(
+        root: Path,
+        relative: String,
+        expected: WorkspaceFileRecord?,
+        attributes: BasicFileAttributes,
+        changeTime: FileTime?,
+    ): WorkspaceFileRecord {
+        val observed = observeWorkspaceFileWithoutContent(root, relative, expected, attributes, changeTime) ?: throw reconciliationPending()
+        val record = if (expected != null && observed.copy(updatedAt = expected.updatedAt) == expected) expected else observed
+        if (record !== expected && !store.reconcileWorkspaceFile(expected, record)) throw reconciliationPending()
+        observations.forget(relative)
         return record
     }
 

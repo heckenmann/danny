@@ -137,8 +137,8 @@ data class WorkspaceFile(
     val mimeType: String,
     /** Size of the stored file in bytes. */
     val sizeBytes: Long,
-    /** SHA-256 digest of the stored file contents. */
-    val sha256: String,
+    /** SHA-256 digest when the stored file contents have been fully observed. */
+    val sha256: String?,
     /** Timestamp when the file metadata was first recorded. */
     val importedAt: String,
     /** Timestamp of the most recent metadata update. */
