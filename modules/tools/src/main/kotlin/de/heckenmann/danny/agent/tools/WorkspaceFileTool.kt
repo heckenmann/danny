@@ -7,6 +7,7 @@
 package de.heckenmann.danny.agent.tools
 
 import de.heckenmann.danny.agent.tools.api.DirectoryToolPort
+import de.heckenmann.danny.agent.tools.api.ManagedDirectoryScope
 import de.heckenmann.danny.agent.tools.api.ToolDefinition
 import de.heckenmann.danny.agent.tools.api.ToolId
 import de.heckenmann.danny.agent.tools.api.ToolResult
@@ -22,7 +23,7 @@ import reactor.core.publisher.Mono
 /**
  * Tool that lets sub-agents inspect, analyze, and manage files imported into the managed workspace.
  *
- * Use cases: UC-0000024, UC-0000025, UC-0000026, UC-0000027.
+ * Use cases: UC-0000024, UC-0000025, UC-0000026, UC-0000027, UC-0000109.
  */
 @AgentTool
 class WorkspaceFileTool(
@@ -32,6 +33,7 @@ class WorkspaceFileTool(
     override val supportedActions = workspaceFileActions
 
     private val grantedDirectories = WorkspaceGrantedDirectoryActions(directories)
+    private val attributeActions = WorkspaceGrantedAttributeActions(directories)
     private val mediaActions = WorkspaceFileToolMediaActions(workspaceFiles)
     private val mutations = WorkspaceFileToolMutationActions(workspaceFiles, grantedDirectories)
     private val metadataActions = WorkspaceFileToolMetadataActions(workspaceFiles, grantedDirectories)
@@ -61,7 +63,8 @@ class WorkspaceFileTool(
         return runCatching {
             when (input.string("action") ?: workspaceFileInput.default("action")) {
                 "listRoots" -> success(TOOL_ID, grantedDirectories.rootsJson().toString())
-                "list" -> list(input.string("rootId"), input.string("path").orEmpty())
+                "list" -> listRequested(input)
+                "stat", "setPermissions", "setOwner" -> attributeActions.execute(input.requiredString("action"), input)
                 "createDirectory" -> mutations.createDirectory(input)
                 "search" ->
                     search(
@@ -113,6 +116,13 @@ class WorkspaceFileTool(
         }
     }
 
+    private fun listRequested(input: kotlinx.serialization.json.JsonObject): ToolResult =
+        if (input.boolean("includeAttributes") == true) {
+            attributeActions.execute("list", input)
+        } else {
+            list(input.string("rootId"), input.string("path").orEmpty())
+        }
+
     private fun list(
         rootId: String?,
         path: String,
@@ -120,8 +130,8 @@ class WorkspaceFileTool(
         if (rootId != null && rootId != WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
             return success(TOOL_ID, grantedDirectories.entriesJson(rootId, path).toString())
         }
-        if (rootId == WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
-            return success(TOOL_ID, mediaActions.workspaceEntries(path).toString())
+        if (rootId == WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID || path.isNotEmpty()) {
+            return success(TOOL_ID, mediaActions.workspaceEntries(ManagedDirectoryScope.parse(path).path).toString())
         }
         return listWorkspace()
     }
@@ -165,11 +175,12 @@ class WorkspaceFileTool(
             require(mimeType == null) { "mimeType is not supported for granted-directory search" }
             return success(TOOL_ID, grantedDirectories.searchJson(rootId, query, path).toString())
         }
-        val result = workspaceFiles.search(query, mimeType)
+        val scope = ManagedDirectoryScope.parse(path)
+        val result = workspaceFiles.search(query, mimeType, scope.path)
         val directories =
             workspaceFiles
                 .listDirectories()
-                .filter { it.contains(query, ignoreCase = true) }
+                .filter { scope.contains(it) && it.contains(query, ignoreCase = true) }
         return success(
             TOOL_ID,
             buildJsonObject {

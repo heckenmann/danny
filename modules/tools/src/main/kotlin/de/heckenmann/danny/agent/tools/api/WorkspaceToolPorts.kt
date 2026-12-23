@@ -23,10 +23,11 @@ interface WorkspaceFileToolPort {
         name: String,
     ): String
 
-    /** Searches managed files. */
+    /** Searches managed files below the canonicalized directory [path]. */
     fun search(
         query: String,
         mimeType: String? = null,
+        path: String = "",
     ): ToolWorkspaceSearch
 
     /** Finds managed workspace files below [path] whose path matches [pattern]. */

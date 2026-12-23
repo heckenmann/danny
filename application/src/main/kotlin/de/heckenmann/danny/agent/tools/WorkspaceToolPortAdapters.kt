@@ -69,7 +69,7 @@ class WorkspaceFileToolPortAdapter(
 
     override fun list(): List<ToolWorkspaceFile> = files.listFiles().map(::toToolFile)
 
-    override fun listDirectories(): List<String> = files.listDirectories()
+    override fun listDirectories(): List<String> = files.listDirectories().map { it.replace('\\', '/') }
 
     override fun createDirectory(
         parentDirectory: String,
@@ -79,8 +79,9 @@ class WorkspaceFileToolPortAdapter(
     override fun search(
         query: String,
         mimeType: String?,
+        path: String,
     ): ToolWorkspaceSearch =
-        files.searchFiles(query, mimeType).let { result ->
+        files.searchFiles(query, mimeType, path).let { result ->
             ToolWorkspaceSearch(result.query, result.matches.map { ToolWorkspaceMatch(it.matchType, it.snippet, toToolFile(it.record)) })
         }
 
@@ -92,7 +93,10 @@ class WorkspaceFileToolPortAdapter(
     override fun grep(
         query: String,
         path: String,
-    ): List<ToolWorkspaceTextMatch> = files.grepText(query, path).map { ToolWorkspaceTextMatch(it.path, it.line, it.snippet) }
+    ): List<ToolWorkspaceTextMatch> =
+        files.grepText(query, path).map {
+            ToolWorkspaceTextMatch(it.path.replace('\\', '/'), it.line, it.snippet)
+        }
 
     override fun sync(): ToolWorkspaceSync =
         files.syncMetadataWithFilesystem().let { ToolWorkspaceSync(it.added, it.updated, it.removed, it.total) }
@@ -302,7 +306,7 @@ class WorkspaceLayoutToolPortAdapter(
 private fun toToolFile(record: WorkspaceFileRecord) =
     ToolWorkspaceFile(
         record.id,
-        record.relativePath,
+        record.relativePath.replace('\\', '/'),
         record.originalName,
         record.mimeType,
         record.sizeBytes,

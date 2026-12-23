@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.agent.tools.api.ManagedDirectoryScope
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.protocol.TextFileWriteIntent
 import java.nio.file.FileSystems
@@ -27,12 +28,12 @@ internal fun WorkspaceFileService.globFiles(
     pattern: String,
 ): List<WorkspaceFileRecord> {
     require(pattern.isNotBlank()) { "Glob pattern must not be blank" }
-    val scope = normalizedToolPath(path)
+    val scope = ManagedDirectoryScope.parse(path)
     val matcher = FileSystems.getDefault().getPathMatcher("glob:$pattern")
     return listFiles()
         .asSequence()
-        .filter { it.isBelow(scope) }
-        .filter { record -> matcher.matches(Path.of(record.relativePath.removePrefix("$scope/").ifBlank { record.relativePath })) }
+        .filter { scope.contains(it.relativePath) }
+        .filter { record -> matcher.matches(Path.of(scope.pathWithin(record.relativePath))) }
         .take(MAX_GLOB_MATCHES)
         .toList()
 }
@@ -43,11 +44,11 @@ internal fun WorkspaceFileService.grepText(
     path: String,
 ): List<WorkspaceTextMatch> {
     require(query.isNotBlank()) { "Search query must not be blank" }
-    val scope = normalizedToolPath(path)
+    val scope = ManagedDirectoryScope.parse(path)
     val matches = mutableListOf<WorkspaceTextMatch>()
     listFiles()
         .asSequence()
-        .filter { it.isBelow(scope) }
+        .filter { scope.contains(it.relativePath) }
         .take(MAX_SEARCH_FILES)
         .forEach { record ->
             runCatching { readText(record) }
@@ -82,16 +83,6 @@ internal fun WorkspaceFileService.replaceText(
         TextFileWriteIntent.Replace(observed.sha256),
     )
 }
-
-private fun normalizedToolPath(path: String): String {
-    val normalized = WorkspaceFilePaths.normalizeRelativePath(path)
-    val segments = if (normalized.isBlank()) emptyList() else normalized.split('/')
-    require(segments.none { it.isBlank() || it == "." || it == ".." }) { "Workspace path must be a relative directory" }
-    return normalized
-}
-
-private fun WorkspaceFileRecord.isBelow(scope: String): Boolean =
-    scope.isBlank() || relativePath == scope || relativePath.startsWith("$scope/")
 
 private const val MAX_GLOB_MATCHES = 500
 private const val MAX_SEARCH_FILES = 1_000
