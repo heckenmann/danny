@@ -34,6 +34,7 @@ internal fun WorkspaceFileResults(
     currentDirectory: String,
     downloads: List<WorkspaceDownload>,
     downloadControls: WorkspaceDownloadControls,
+    sort: WorkspaceBrowserSort,
     workspaceFileService: WorkspaceFilePort,
     modalRequester: ComposeModalRequester,
     refresh: () -> Unit,
@@ -44,15 +45,15 @@ internal fun WorkspaceFileResults(
     onSaveAs: ((WorkspaceFile) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val downloadPaths = downloads.map { it.relativePath.replace('\\', '/') }.toSet()
     val downloadsByDirectory = downloads.groupBy { it.relativePath.replace('\\', '/').substringBeforeLast('/', "") }
     val currentDownloads = downloadsByDirectory[currentDirectory].orEmpty()
+    val rows = remember(visibleFiles, currentDownloads, sort) { workspaceTransferRows(visibleFiles, currentDownloads, sort) }
     key(currentDirectory) {
         val state = rememberLazyListState()
         var selectedKey by remember { mutableStateOf<String?>(null) }
         VerticalScrollViewport(rememberScrollbarAdapter(state), "Workspace files scrollbar", modifier) {
             LazyColumn(Modifier.fillMaxSize().testTag("workspace-file-results"), state = state) {
-                if (listing.directories.isEmpty() && visibleFiles.isEmpty() && currentDownloads.isEmpty()) {
+                if (listing.directories.isEmpty() && rows.isEmpty()) {
                     item(key = "empty") {
                         PanelEmptyState(
                             title = if (listing.files.isEmpty()) "This folder is empty" else "No matching files",
@@ -70,30 +71,34 @@ internal fun WorkspaceFileResults(
                         onSelect = { selectedKey = rowKey },
                     )
                 }
-                items(currentDownloads, key = { "download:${it.id}" }) { download ->
-                    WorkspaceDownloadRow(
-                        download = download,
-                        controlsEnabled = downloadControls.isEnabled(download.id),
-                        onPause = { downloadControls.run(download.id, "pause") { workspaceFileService.pauseDownload(download.id) } },
-                        onResume = { downloadControls.run(download.id, "resume") { workspaceFileService.resumeDownload(download.id) } },
-                        onCancel = { downloadControls.run(download.id, "cancel") { workspaceFileService.cancelDownload(download.id) } },
-                    )
-                }
-                items(visibleFiles, key = { "file:${it.id}" }) { file ->
-                    val rowKey = "file:${file.id}"
-                    WorkspaceFileRow(
-                        file = file,
-                        workspaceFileService = workspaceFileService,
-                        openCanvas = { onOpenCanvas(file) },
-                        importSvg = { onImportSvg(file) },
-                        modalRequester = modalRequester,
-                        refresh = refresh,
-                        setStatus = setStatus,
-                        locked = file.relativePath.replace('\\', '/') in downloadPaths,
-                        saveAs = onSaveAs?.let { callback -> { callback(file) } },
-                        selected = selectedKey == rowKey,
-                        onSelect = { selectedKey = rowKey },
-                    )
+                items(rows, key = { "file:${it.path}" }) { entry ->
+                    val rowKey = "file:${entry.path}"
+                    val download = entry.download
+                    val file = entry.file
+                    if (download != null) {
+                        WorkspaceDownloadRow(
+                            download = download,
+                            controlsEnabled = downloadControls.isEnabled(download.id),
+                            onPause = { downloadControls.run(download.id, "pause") { workspaceFileService.pauseDownload(download.id) } },
+                            onResume = { downloadControls.run(download.id, "resume") { workspaceFileService.resumeDownload(download.id) } },
+                            onCancel = { downloadControls.run(download.id, "cancel") { workspaceFileService.cancelDownload(download.id) } },
+                            selected = selectedKey == rowKey,
+                            onSelect = { selectedKey = rowKey },
+                        )
+                    } else if (file != null) {
+                        WorkspaceFileRow(
+                            file = file,
+                            workspaceFileService = workspaceFileService,
+                            openCanvas = { onOpenCanvas(file) },
+                            importSvg = { onImportSvg(file) },
+                            modalRequester = modalRequester,
+                            refresh = refresh,
+                            setStatus = setStatus,
+                            saveAs = onSaveAs?.let { callback -> { callback(file) } },
+                            selected = selectedKey == rowKey,
+                            onSelect = { selectedKey = rowKey },
+                        )
+                    }
                 }
             }
         }
