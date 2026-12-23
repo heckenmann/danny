@@ -17,6 +17,9 @@ on:
       - 'branding/**'
       - '.github/workflows/pages.yml'
       - '.gitattributes'
+  # Release automation uses GITHUB_TOKEN; an event it emits cannot trigger this workflow.
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -49,6 +52,16 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: docs/site-source/checks/package-lock.json
+      - name: Read public Danny release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          catalog="$RUNNER_TEMP/danny-releases.json"
+          if ! timeout 30s gh api 'repos/heckenmann/danny/releases?per_page=30' > "$catalog"; then
+            echo "::warning::Release metadata unavailable; the site will link to GitHub Releases."
+            rm -f -- "$catalog"
+          fi
+          printf 'RELEASE_METADATA_FILE=%s\n' "$catalog" >> "$GITHUB_ENV"
       - name: Prepare static site
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
@@ -64,6 +77,9 @@ jobs:
       - name: Verify operator template rendering
         working-directory: docs/site-source/checks
         run: npm run check:operator
+      - name: Verify release download catalog
+        working-directory: docs/site-source/checks
+        run: npm run check:downloads
       - name: Validate HTML
         working-directory: docs/site-source/checks
         run: npm run check:html
