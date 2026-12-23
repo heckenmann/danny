@@ -13,6 +13,7 @@ import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.protocol.FileContentRead
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -34,6 +35,13 @@ class DirectoryGrantService(
     private val pathPolicy = DirectoryGrantPathPolicy()
     private val serverAuthorization = DirectoryGrantServerAuthorization(::requireServerGrant, pathPolicy)
     private val serverReads = DirectoryGrantServerReadOperations(::authorizeExisting, ::grantRelative)
+    private val rangeReads =
+        DirectoryGrantRangeReadOperations(
+            ::requireGrant,
+            { id, path -> authorizeExisting(id, path, false) },
+            ::clientAccess,
+            clientCapabilities,
+        )
     private val transfers =
         DirectoryGrantTransferOperations(
             authorizeSource = ::authorizeTransferSource,
@@ -170,6 +178,12 @@ class DirectoryGrantService(
         if (grant.origin == DirectoryGrantOrigin.CLIENT) return clientAccess(grant).readText(relativePath)
         return serverReads.readText(grantId, relativePath)
     }
+
+    /** Opens one read using the file owner's range implementation and the live grant. */
+    internal fun openFileRead(
+        grantId: String,
+        relativePath: String,
+    ): FileContentRead = rangeReads.openFileRead(grantId, relativePath)
 
     /** Reads a bounded binary file using its persisted opaque grant identity. */
     fun readBytes(
@@ -338,17 +352,6 @@ class DirectoryGrantService(
             runCatching { requireGrant(grant.id) == grant }.getOrDefault(false)
         }
     }
-
-    private fun grantRelative(
-        grant: DirectoryGrant,
-        path: Path,
-    ): String =
-        Path
-            .of(requireNotNull(grant.canonicalRoot))
-            .toRealPath()
-            .relativize(path.toRealPath())
-            .toString()
-            .replace('\\', '/')
 
     private companion object {
         const val MAX_TEXT_BYTES = 262_144L

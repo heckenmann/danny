@@ -15,12 +15,28 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Text extraction is not allowed to publish stale metadata. */
 class WorkspacePdfCacheReconciliationTest {
     @TempDir
     lateinit var temp: Path
+
+    @Test
+    fun `pdf text without a verified content revision is not cached`() {
+        val store = FakeWorkspaceFileStore()
+        val service = WorkspaceFileService(store, temp.resolve("data/danny.db").toString())
+        val pdf = temp.resolve("sample.pdf")
+        writePdf(pdf, "Current PDF")
+        val unknown = service.importFile(pdf.toFile()).copy(sha256 = null, extractedText = "Outdated text")
+        store.saveWorkspaceFile(unknown)
+
+        val result = service.extractPdfText(unknown)
+        assertFalse(result.cached)
+        assertTrue(result.text.contains("Current PDF"))
+        assertEquals(unknown, store.getWorkspaceFile(unknown.id))
+    }
 
     @Test
     fun `pdf extraction from an old metadata revision cannot replace a newer row`() {

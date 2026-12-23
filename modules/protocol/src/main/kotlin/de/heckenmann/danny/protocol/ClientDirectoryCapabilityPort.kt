@@ -83,6 +83,9 @@ interface ClientDirectoryFileAccess {
         maximumBytes: Long,
     ): ByteArray
 
+    /** Opens the current revision of one authorized client-relative file, without transferring it. */
+    fun openFileRead(relativePath: String): FileContentRead = throw UnsupportedOperationException("Client range reads are unavailable")
+
     /** Searches bounded UTF-8 files beneath the client-owned root. */
     fun search(
         query: String,

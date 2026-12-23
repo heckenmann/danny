@@ -28,8 +28,8 @@ data class WorkspaceFileRecord(
     val mimeType: String,
     /** File size in bytes at the time of the latest import or update. */
     val sizeBytes: Long,
-    /** SHA-256 digest of the current file content. */
-    val sha256: String,
+    /** SHA-256 digest when the current content has been fully observed; otherwise null. */
+    val sha256: String?,
     /** Extracted searchable text, or null when extraction is unavailable. */
     val extractedText: String?,
     /** Time when the file was first imported into the workspace. */

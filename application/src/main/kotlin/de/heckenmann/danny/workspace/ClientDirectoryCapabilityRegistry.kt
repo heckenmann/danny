@@ -8,6 +8,7 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
+import de.heckenmann.danny.protocol.FileContentRead
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.nio.file.Path
@@ -120,6 +121,25 @@ class ClientDirectoryCapabilityRegistry internal constructor(
         require(capability.registration.clientId == clientId) { "ACCESS_DENIED: directory belongs to another client" }
         require(capability.access.isAvailable()) { "CLIENT_DISCONNECTED: directory owner is unavailable" }
         return capability.access
+    }
+
+    /** Resolves a read against the exact registration generation, not merely the same client ID. */
+    internal fun openFileRead(
+        grantId: String,
+        clientId: String,
+        relativePath: String,
+    ): FileContentRead {
+        val capability = requireNotNull(capabilities[grantId]) { "CLIENT_DISCONNECTED: directory owner is unavailable" }
+        return guardFileContentRead(
+            authorize = {
+                require(
+                    capabilities[grantId] === capability && capability.registration.clientId == clientId && capability.access.isAvailable(),
+                ) {
+                    "CLIENT_DISCONNECTED: the original directory capability is unavailable"
+                }
+            },
+            open = { capability.access.openFileRead(relativePath) },
+        )
     }
 
     /** Immediately removes one capability when its grant is revoked. */

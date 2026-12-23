@@ -14,11 +14,19 @@ import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceFileRead
 import de.heckenmann.danny.protocol.WorkspaceSyncResult
 import de.heckenmann.danny.protocol.fromDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadClose
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadOpen
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadRange
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileServiceGrpc
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileValue
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUpload
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadAbort
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadBegin
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadChunk
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadFinish
 import io.grpc.Channel
 import io.grpc.Context
 import io.grpc.Status
@@ -88,6 +96,76 @@ internal class GrpcDesktopWorkspaceFileClient(
     ): WorkspaceFile = Json.decodeFromString(call { it.createManagedFile(upload(directoryName, requestedName, bytes, mimeType)).json })
 
     override fun readBytes(relativePath: String): ByteArray = call { it.readBytes(payload(relativePath)).contents.toByteArray() }
+
+    override fun openFileRead(fileId: String): WorkspaceFileRead {
+        val request = DesktopWorkspaceFileReadOpen.newBuilder().setFileId(fileId).build()
+        val message = call { it.openFileRead(request) }
+        return WorkspaceFileRead(message.sessionId, message.sizeBytes)
+    }
+
+    override fun readFileRange(
+        sessionId: String,
+        offset: Long,
+        maximumBytes: Int,
+    ): ByteArray {
+        val request =
+            DesktopWorkspaceFileReadRange
+                .newBuilder()
+                .setSessionId(sessionId)
+                .setOffset(offset)
+                .setMaximumBytes(maximumBytes)
+                .build()
+        return call { it.readFileRange(request) }.contents.toByteArray()
+    }
+
+    override fun closeFileRead(sessionId: String) {
+        val request = DesktopWorkspaceFileReadClose.newBuilder().setSessionId(sessionId).build()
+        call { it.closeFileRead(request) }
+    }
+
+    override fun beginFileUpload(
+        directory: String,
+        name: String,
+        sizeBytes: Long,
+    ): String {
+        val request =
+            DesktopWorkspaceUploadBegin
+                .newBuilder()
+                .setDirectory(directory)
+                .setName(name)
+                .setSizeBytes(sizeBytes)
+                .build()
+        return call { it.beginFileUpload(request) }.sessionId
+    }
+
+    override fun appendFileUpload(
+        sessionId: String,
+        offset: Long,
+        bytes: ByteArray,
+    ): Long {
+        val request =
+            DesktopWorkspaceUploadChunk
+                .newBuilder()
+                .setSessionId(sessionId)
+                .setOffset(offset)
+                .setContents(ByteString.copyFrom(bytes))
+                .build()
+        return call { it.appendFileUpload(request) }.nextOffset
+    }
+
+    override fun finishFileUpload(
+        sessionId: String,
+        sha256: ByteArray?,
+    ): WorkspaceFile {
+        val request = DesktopWorkspaceUploadFinish.newBuilder().setSessionId(sessionId)
+        sha256?.let { request.setSha256(ByteString.copyFrom(it)) }
+        return Json.decodeFromString(call { it.finishFileUpload(request.build()).json })
+    }
+
+    override fun abortFileUpload(sessionId: String) {
+        val request = DesktopWorkspaceUploadAbort.newBuilder().setSessionId(sessionId).build()
+        call { it.abortFileUpload(request) }
+    }
 
     private fun upload(
         directory: String,

@@ -72,7 +72,7 @@ internal class WorkspaceFileToolMediaActions(
                 put("id", record.id)
                 put("path", record.relativePath)
                 put("cached", text.cached)
-                put("content", text.text)
+                putWorkspacePdfText(text.text)
             }
         }
 
@@ -135,9 +135,10 @@ internal fun workspaceFileJson(record: ToolWorkspaceFile) =
         put("id", record.id)
         put("path", record.relativePath)
         put("originalName", record.originalName)
-        put("mimeType", record.mimeType)
+        put("mimeType", record.mimeType.takeIf { record.sha256 != null })
         put("sizeBytes", record.sizeBytes)
         put("sha256", record.sha256)
+        put("contentMetadataComplete", record.sha256 != null)
         put("importedAt", record.importedAt.toString())
         put("updatedAt", record.updatedAt.toString())
         put("hasExtractedText", record.hasExtractedText)

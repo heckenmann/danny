@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.protocol.FileContentRead
 import de.heckenmann.danny.protocol.FileReference
 import org.springframework.stereotype.Service
 
@@ -42,6 +43,21 @@ class UnifiedFileService(
         } else {
             directoryGrants.readText(reference.rootId, reference.relativePath)
         }
+
+    /** Opens a bounded positional read using the owning filesystem without staging a full copy. */
+    internal fun openFileRead(reference: FileReference): FileContentRead =
+        if (reference.rootId == WORKSPACE_ROOT_ID) {
+            val file = workspaceFiles.requireFile(null, reference.relativePath)
+            workspaceFiles.rangeSource(file.id).openFileRead()
+        } else {
+            directoryGrants.openFileRead(reference.rootId, reference.relativePath)
+        }
+
+    /** Reads a bounded header without requiring the whole file to fit within the operation limit. */
+    fun readPrefix(
+        reference: FileReference,
+        maximumBytes: Int,
+    ): ByteArray = openFileRead(reference).use { it.readPrefix(maximumBytes) }
 
     /** Reads bounded bytes through the filesystem owner's authorization boundary. */
     fun readBytes(
