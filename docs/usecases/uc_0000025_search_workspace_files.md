@@ -18,7 +18,8 @@ Desktop user and enabled sub-agent.
 1. The user or model provides a search query.
 2. The files panel applies a local visible-list filter for quick metadata narrowing, or the model invokes the workspace file search tool for persisted search results.
 3. Before model-facing search, managed metadata is reconciled against a bounded filesystem snapshot (UC-0000026), then searched case-insensitively.
-4. Text files and cached/extractable PDF text are searched within configured limits when using the service/tool search path.
+4. Text files and cached/extractable PDF text are searched within configured limits when using the service/tool search path. PDF extraction stops at its text-output budget rather than collecting the whole document first.
+   The explicit PDF extraction tool keeps empty text separate from its diagnostic and recommends OCR first for an image-only scan.
 5. Matching records are returned with compact snippets.
 
 ## Result
@@ -42,5 +43,5 @@ Managed `list`, `glob`, `grep`, and `search` accept a workspace-relative directo
 - Search does not read unbounded file content.
 - Results identify match type and file metadata.
 - Empty queries are rejected.
-- A scan exceeding the implicit budget provides an actionable explicit-sync path rather than silently returning stale results.
+- Search results report when content metadata is incomplete; an entry-limit failure provides an actionable explicit-sync path rather than silently returning stale results.
 - The files panel filter is non-mutating and can be cleared without changing workspace metadata.

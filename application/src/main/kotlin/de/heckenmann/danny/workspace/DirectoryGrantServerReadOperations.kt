@@ -64,27 +64,16 @@ internal class DirectoryGrantServerReadOperations(
         grantId: String,
         query: String,
         path: String,
-    ): List<GrantedDirectoryMatch> {
-        val matches = mutableListOf<GrantedDirectoryMatch>()
-        Files.walk(authorizeExisting(grantId, path, true)).use { paths ->
-            paths.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.limit(MAX_SEARCH_FILES.toLong()).forEach { file ->
-                val authorized = authorizeExisting(grantId, relativePath(grant, file), false)
-                if (Files.size(authorized) <=
-                    MAX_TEXT_BYTES
-                ) {
-                    runCatching { Files.readAllLines(authorized, StandardCharsets.UTF_8) }.getOrNull()?.forEachIndexed { index, line ->
-                        if (matches.size < MAX_MATCHES &&
-                            line.contains(query, ignoreCase = true)
-                        ) {
-                            matches +=
-                                GrantedDirectoryMatch(relativePath(grant, authorized), index + 1, line.take(240))
-                        }
-                    }
-                }
-            }
-        }
-        return matches
-    }
+    ): List<GrantedDirectoryMatch> =
+        searchGrantedDirectoryText(
+            root = authorizeExisting(grantId, path, true),
+            query = query,
+            open = { file ->
+                val name = relativePath(grant, file)
+                LocalFileRangeSource { authorizeExisting(grantId, name, false) }.openFileRead()
+            },
+            match = { file, line, snippet -> GrantedDirectoryMatch(relativePath(grant, file), line, snippet) },
+        )
 
     fun glob(
         grant: DirectoryGrant,
@@ -114,8 +103,6 @@ internal class DirectoryGrantServerReadOperations(
 
     private companion object {
         const val MAX_ENTRIES = 1_000
-        const val MAX_SEARCH_FILES = 1_000
-        const val MAX_MATCHES = 200
         const val MAX_GLOB_MATCHES = 500
         const val MAX_TEXT_BYTES = 262_144L
     }

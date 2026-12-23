@@ -68,7 +68,7 @@ class DirectoryToolPortAdapter(
         grantId: String,
         path: String,
     ): ToolDirectoryMimeType =
-        files.readBytes(FileReference(grantId, path), MAX_MIME_DETECTION_BYTES).let { bytes ->
+        files.readPrefix(FileReference(grantId, path), MAX_MIME_DETECTION_BYTES).let { bytes ->
             ToolDirectoryMimeType(mimeDetector.detect(bytes), bytes.size)
         }
 
@@ -126,6 +126,6 @@ class DirectoryToolPortAdapter(
         ToolDirectoryAttributes(path, directory, sizeBytes, owner, group, mode, permissions, ownerSupported, posixPermissionsSupported)
 
     private companion object {
-        const val MAX_MIME_DETECTION_BYTES = 1024 * 1024L
+        const val MAX_MIME_DETECTION_BYTES = 1024 * 1024
     }
 }

@@ -22,6 +22,13 @@ service DesktopWorkspaceFileService {
   rpc ImportFile(DesktopWorkspaceUpload) returns (DesktopWorkspaceFileValue);
   rpc CreateManagedFile(DesktopWorkspaceUpload) returns (DesktopWorkspaceFileValue);
   rpc ReadBytes(DesktopWorkspaceFileValue) returns (DesktopWorkspaceBytes);
+  rpc OpenFileRead(DesktopWorkspaceFileReadOpen) returns (DesktopWorkspaceFileReadTicket);
+  rpc ReadFileRange(DesktopWorkspaceFileReadRange) returns (DesktopWorkspaceBytes);
+  rpc CloseFileRead(DesktopWorkspaceFileReadClose) returns (DesktopWorkspaceFileReadClosed);
+  rpc BeginFileUpload(DesktopWorkspaceUploadBegin) returns (DesktopWorkspaceUploadTicket);
+  rpc AppendFileUpload(DesktopWorkspaceUploadChunk) returns (DesktopWorkspaceUploadAck);
+  rpc FinishFileUpload(DesktopWorkspaceUploadFinish) returns (DesktopWorkspaceFileValue);
+  rpc AbortFileUpload(DesktopWorkspaceUploadAbort) returns (DesktopWorkspaceUploadAborted);
   rpc WatchFiles(DesktopWorkspaceFileValue) returns (stream DesktopWorkspaceFileValue);
   rpc WatchDownloads(DesktopWorkspaceFileValue) returns (stream DesktopWorkspaceFileValue);
 }
@@ -37,3 +44,46 @@ message DesktopWorkspaceUpload {
 message DesktopWorkspaceBytes {
   bytes contents = 1;
 }
+
+message DesktopWorkspaceFileReadOpen {
+  // Managed workspace record ID; never a host path.
+  string file_id = 1;
+}
+message DesktopWorkspaceFileReadTicket {
+  string session_id = 1;
+  int64 size_bytes = 2;
+}
+message DesktopWorkspaceFileReadRange {
+  string session_id = 1;
+  int64 offset = 2;
+  int32 maximum_bytes = 3;
+}
+message DesktopWorkspaceFileReadClose {
+  string session_id = 1;
+}
+message DesktopWorkspaceFileReadClosed {}
+
+message DesktopWorkspaceUploadBegin {
+  string directory = 1;
+  string name = 2;
+  int64 size_bytes = 3;
+}
+message DesktopWorkspaceUploadTicket {
+  string session_id = 1;
+}
+message DesktopWorkspaceUploadChunk {
+  string session_id = 1;
+  int64 offset = 2;
+  bytes contents = 3;
+}
+message DesktopWorkspaceUploadAck {
+  int64 next_offset = 1;
+}
+message DesktopWorkspaceUploadFinish {
+  string session_id = 1;
+  optional bytes sha256 = 2;
+}
+message DesktopWorkspaceUploadAbort {
+  string session_id = 1;
+}
+message DesktopWorkspaceUploadAborted {}

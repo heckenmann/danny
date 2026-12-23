@@ -6,17 +6,29 @@
 
 package de.heckenmann.danny.server
 
+import de.heckenmann.danny.error.WorkspaceFileException
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
-import de.heckenmann.danny.protocol.MAX_WORKSPACE_FILE_IMPORT_BYTES
+import de.heckenmann.danny.protocol.MAX_CANVAS_PREVIEW_SOURCE_BYTES
+import de.heckenmann.danny.protocol.MAX_INLINE_WORKSPACE_PAYLOAD_BYTES
 import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceFileRead
 import de.heckenmann.danny.protocol.WorkspaceSyncResult
+import de.heckenmann.danny.workspace.FileRangeReadSessions
+import de.heckenmann.danny.workspace.FileRangeSourceChanged
+import de.heckenmann.danny.workspace.ManagedWorkspaceUploadService
 import de.heckenmann.danny.workspace.WorkspaceDownloadService
 import de.heckenmann.danny.workspace.WorkspaceFileActivityEventBus
 import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.rangeSource
+import de.heckenmann.danny.workspace.readWorkspacePreviewBytes
 import org.springframework.stereotype.Component
+import java.io.IOException
+
+// The DesktopOnlyGrpcService is registered only with the embedded in-process server.
+private const val EMBEDDED_WORKSPACE_FILE_OWNER = "embedded-desktop"
 
 /** Maps managed workspace files to the neutral [WorkspaceFilePort]. */
 @Component
@@ -24,7 +36,10 @@ class SpringWorkspaceFilePort(
     private val workspaceFileService: WorkspaceFileService,
     private val workspaceDownloadService: WorkspaceDownloadService,
     private val workspaceActivityEvents: WorkspaceFileActivityEventBus,
+    private val workspaceUploadService: ManagedWorkspaceUploadService,
 ) : WorkspaceFilePort {
+    private val rangeReads = FileRangeReadSessions()
+
     override fun workspaceRoot(): String = protocolBoundary { workspaceFileService.workspaceRoot().toString() }
 
     override fun listFiles(): List<WorkspaceFile> =
@@ -43,7 +58,9 @@ class SpringWorkspaceFilePort(
         bytes: ByteArray,
     ): WorkspaceFile =
         protocolBoundary {
-            require(bytes.size.toLong() <= MAX_WORKSPACE_FILE_IMPORT_BYTES) { "Workspace file is too large." }
+            require(
+                bytes.size.toLong() <= MAX_INLINE_WORKSPACE_PAYLOAD_BYTES,
+            ) { "Inline workspace payload exceeds its limit; use a streamed upload." }
             workspaceFileService.importFile(directory, name, bytes).toProtocol()
         }
 
@@ -89,9 +106,64 @@ class SpringWorkspaceFilePort(
             }
         }
 
+    override fun openFileRead(fileId: String): WorkspaceFileRead =
+        fileRangeBoundary {
+            val ticket = rangeReads.open(EMBEDDED_WORKSPACE_FILE_OWNER, workspaceFileService.rangeSource(fileId))
+            WorkspaceFileRead(ticket.id, ticket.size)
+        }
+
+    override fun readFileRange(
+        sessionId: String,
+        offset: Long,
+        maximumBytes: Int,
+    ): ByteArray = fileRangeBoundary { rangeReads.read(EMBEDDED_WORKSPACE_FILE_OWNER, sessionId, offset, maximumBytes) }
+
+    override fun closeFileRead(sessionId: String) = rangeReads.close(EMBEDDED_WORKSPACE_FILE_OWNER, sessionId)
+
+    private inline fun <T> fileRangeBoundary(operation: () -> T): T =
+        protocolBoundary {
+            try {
+                operation()
+            } catch (_: FileRangeSourceChanged) {
+                throw WorkspaceFileException("Source file changed", "Reopen the workspace file before retrying.", retryable = true)
+            } catch (_: IOException) {
+                throw WorkspaceFileException("Could not read the file", "Check that the file is still in the workspace.", retryable = true)
+            }
+        }
+
+    override fun beginFileUpload(
+        directory: String,
+        name: String,
+        sizeBytes: Long,
+    ): String = uploadBoundary { workspaceUploadService.uploads.begin(EMBEDDED_WORKSPACE_FILE_OWNER, directory, name, sizeBytes) }
+
+    override fun appendFileUpload(
+        sessionId: String,
+        offset: Long,
+        bytes: ByteArray,
+    ): Long = uploadBoundary { workspaceUploadService.uploads.append(EMBEDDED_WORKSPACE_FILE_OWNER, sessionId, offset, bytes) }
+
+    override fun finishFileUpload(
+        sessionId: String,
+        sha256: ByteArray?,
+    ): WorkspaceFile =
+        uploadBoundary { workspaceUploadService.uploads.finish(EMBEDDED_WORKSPACE_FILE_OWNER, sessionId, sha256).toProtocol() }
+
+    override fun abortFileUpload(sessionId: String) =
+        uploadBoundary { workspaceUploadService.uploads.abort(EMBEDDED_WORKSPACE_FILE_OWNER, sessionId) }
+
+    private inline fun <T> uploadBoundary(operation: () -> T): T =
+        protocolBoundary {
+            try {
+                operation()
+            } catch (failure: IOException) {
+                throw failure.toWorkspaceUploadFailure()
+            }
+        }
+
     override fun readBytes(relativePath: String): ByteArray =
         protocolBoundary {
-            workspaceFileService.resolveManagedPath(relativePath).toFile().readBytes()
+            readWorkspacePreviewBytes(workspaceFileService.resolveManagedPath(relativePath), MAX_CANVAS_PREVIEW_SOURCE_BYTES.toLong())
         }
 
     override fun addListener(listener: () -> Unit): AutoCloseable = workspaceActivityEvents.addListener { listener() }

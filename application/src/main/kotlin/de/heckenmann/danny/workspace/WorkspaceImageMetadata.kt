@@ -8,7 +8,6 @@ package de.heckenmann.danny.workspace
 
 import java.util.Base64
 import kotlin.io.path.fileSize
-import kotlin.io.path.readBytes
 
 internal object WorkspaceImageMetadata {
     fun info(path: java.nio.file.Path): WorkspaceImageInfo {
@@ -22,13 +21,11 @@ internal object WorkspaceImageMetadata {
         )
     }
 
-    fun bytes(path: java.nio.file.Path): WorkspaceImageBytes {
-        require(path.fileSize() <= MAX_BASE64_BYTES) { "Image is larger than ${MAX_BASE64_BYTES / 1024 / 1024} MB" }
-        return WorkspaceImageBytes(
+    fun bytes(path: java.nio.file.Path): WorkspaceImageBytes =
+        WorkspaceImageBytes(
             mimeType = WorkspaceFilePaths.detectMimeType(path),
-            base64 = Base64.getEncoder().encodeToString(path.readBytes()),
+            base64 = Base64.getEncoder().encodeToString(readWorkspacePreviewBytes(path, MAX_BASE64_BYTES)),
         )
-    }
 
     private const val MAX_BASE64_BYTES = 8L * 1024L * 1024L
 }
