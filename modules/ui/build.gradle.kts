@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.commonmark.gfm.strikethrough)
     implementation(libs.markdown.renderer)
     implementation(libs.markdown.renderer.m3)
+    // Match FileKit's runtime JNA for the opt-in macOS dialog test driver.
+    testCompileOnly(libs.jna)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.vintage.engine)

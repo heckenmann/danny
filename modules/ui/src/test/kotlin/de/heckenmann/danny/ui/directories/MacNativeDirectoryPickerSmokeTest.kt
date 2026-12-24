@@ -1,0 +1,91 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
+package de.heckenmann.danny.ui.directories
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.openDirectoryPicker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Exercises the actual macOS folder picker on an opted-in, disposable GitHub runner. */
+class MacNativeDirectoryPickerSmokeTest {
+    @Test(timeout = 60_000)
+    fun `native folder chooser cancels then returns the exact directory`() {
+        assumeTrue(System.getenv("DANNY_NATIVE_MAC_FOLDER_SMOKE") == "true")
+        check(System.getenv("GITHUB_ACTIONS") == "true")
+        check(System.getProperty("os.name").startsWith("Mac"))
+        val fixture = Path.of(checkNotNull(System.getenv("DANNY_NATIVE_FOLDER_FIXTURE")))
+        val title = checkNotNull(System.getenv("DANNY_NATIVE_FOLDER_TITLE"))
+        check(Files.isDirectory(fixture))
+        check(title.matches(Regex("Danny folder smoke [a-f0-9]{32}")))
+        val outcome = CompletableFuture<Result<Unit>>()
+        application(exitProcessOnExit = false) {
+            Window(onCloseRequest = ::exitApplication, title = "Danny folder smoke host") {
+                LaunchedEffect(Unit) {
+                    try {
+                        outcome.complete(
+                            runCatching {
+                                withContext(Dispatchers.IO) {
+                                    // Each modal must be observed before its platform result is accepted.
+                                    assertNull(open(fixture, "$title cancel", "cancel:"))
+                                    val chosen = assertNotNull(open(fixture, "$title select", "ok:"))
+                                    assertTrue(Files.isSameFile(fixture, chosen.file.toPath()))
+                                }
+                            },
+                        )
+                    } finally {
+                        exitApplication()
+                    }
+                }
+            }
+        }
+        outcome.get(1, TimeUnit.SECONDS).getOrThrow()
+    }
+
+    private fun open(
+        path: Path,
+        message: String,
+        action: String,
+    ): PlatformFile? {
+        val observed = AtomicBoolean()
+        val driver =
+            Thread {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+                while (!observed.get() && System.nanoTime() < deadline) {
+                    MacNativeOpenPanelDriver.attempt(path, message, action) { observed.compareAndSet(false, true) }
+                    Thread.sleep(250)
+                }
+            }.apply {
+                name = "native-folder-smoke-driver"
+                isDaemon = true
+                start()
+            }
+        val result =
+            runBlocking {
+                FileKit.openDirectoryPicker(PlatformFile(path.toFile()), FileKitDialogSettings(title = message))
+            }
+        driver.join(TimeUnit.SECONDS.toMillis(22))
+        assertTrue(observed.get(), "No validated AppKit panel was acted on")
+        return result
+    }
+}

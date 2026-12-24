@@ -6,7 +6,8 @@ on:
       - ".github/workflows/directory-picker.yml"
       - "scripts/directory-picker-smoke/**"
       - "modules/ui/src/main/kotlin/**/DirectoryAccessPanel.kt"
-      - "modules/ui/src/test/kotlin/**/WindowsNativeDirectoryPickerSmokeTest.kt"
+      - "modules/ui/src/test/kotlin/**/*NativeDirectoryPickerSmokeTest.kt"
+      - "modules/ui/src/test/java/**/MacNativeOpenPanelDriver.java"
       - "gradle/libs.versions.toml"
   workflow_dispatch:
 
@@ -18,9 +19,17 @@ env:
 
 jobs:
   native-folder:
-    name: Native folder picker (Windows)
-    runs-on: windows-latest
+    name: Native folder picker (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+          - platform: macOS
+            runner: macos-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -49,7 +58,22 @@ jobs:
           cache-read-only: true
 
       - name: Verify selection and cancellation in the Windows folder picker
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $gradle = (Get-Command gradle.bat -CommandType Application).Source
           ./scripts/directory-picker-smoke/verify-windows-native-folder.ps1 -GradleExecutable $gradle
+
+      - name: Verify selection and cancellation in the macOS folder picker
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder.XXXXXXXX")"
+          trap 'rmdir -- "$fixture"' EXIT
+          export DANNY_NATIVE_MAC_FOLDER_SMOKE=true
+          export DANNY_NATIVE_FOLDER_FIXTURE="$fixture"
+          export DANNY_NATIVE_FOLDER_TITLE="Danny folder smoke $(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')"
+          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report=modules/ui/build/test-results/test/TEST-de.heckenmann.danny.ui.directories.MacNativeDirectoryPickerSmokeTest.xml
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do grep -q "$outcome" "$report"; done
