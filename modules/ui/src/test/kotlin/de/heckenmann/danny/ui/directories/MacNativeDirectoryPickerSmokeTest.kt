@@ -47,8 +47,8 @@ class MacNativeDirectoryPickerSmokeTest {
                             runCatching {
                                 withContext(Dispatchers.IO) {
                                     // Each modal must be observed before its platform result is accepted.
-                                    assertNull(open(fixture, "$title cancel", "cancel:"))
-                                    val chosen = assertNotNull(open(fixture, "$title select", "ok:"))
+                                    assertNull(open(fixture, "$title cancel", accept = false))
+                                    val chosen = assertNotNull(open(fixture, "$title select", accept = true))
                                     assertTrue(Files.isSameFile(fixture, chosen.file.toPath()))
                                 }
                             },
@@ -65,14 +65,14 @@ class MacNativeDirectoryPickerSmokeTest {
     private fun open(
         path: Path,
         message: String,
-        action: String,
+        accept: Boolean,
     ): PlatformFile? {
         val observed = AtomicBoolean()
         val driver =
             Thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
                 while (!observed.get() && System.nanoTime() < deadline) {
-                    MacNativeOpenPanelDriver.attempt(path, message, action) { observed.compareAndSet(false, true) }
+                    MacNativeOpenPanelDriver.attempt(path, message, accept) { observed.compareAndSet(false, true) }
                     Thread.sleep(250)
                 }
             }.apply {
