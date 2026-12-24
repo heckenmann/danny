@@ -33,13 +33,15 @@ internal fun workspaceFileToolHelp(): String =
         "The workspace root cannot be deleted.\n" +
         "- hash: {\"action\":\"hash\",\"id\":\"...\"}. SHA-256 hash.\n" +
         "- readText: {\"action\":\"readText\",\"id\":\"...\"} for a managed file, or " +
-        "{\"action\":\"readText\",\"rootId\":\"...\",\"path\":\"notes.md\"} for any listed root.\n" +
+        "{\"action\":\"readText\",\"rootId\":\"...\",\"path\":\"notes.md\"} for any listed root. " +
+        "Set includeRevision=true to read complete editable text and its matching revision.\n" +
         "- mime: {\"action\":\"mime\",\"id\":\"...\"} for a managed file, or " +
         "{\"action\":\"mime\",\"rootId\":\"...\",\"path\":\"notes.md\"} for a granted root. " +
         "Detects content type from bounded bytes; do not trust file extensions.\n" +
         "- writeText: {\"action\":\"writeText\",\"rootId\":\"workspace|...\",\"path\":\"notes.md\", " +
         "\"content\":\"...\"}. " +
-        "Writes text through the selected root's capability; a read-only grant is rejected.\n" +
+        "Defaults to createOnly; never overwrites an existing file. For intentional replacement set writeIntent=replace and " +
+        "expectedRevision from a complete read. A conflict requires rereading; read-only grants are rejected.\n" +
         "- edit: {\"action\":\"edit\",\"rootId\":\"workspace|...\",\"path\":\"notes.md\", " +
         "\"oldText\":\"exact old text\",\"newText\":\"replacement\"}. oldText must occur exactly once.\n" +
         "- copy: {\"action\":\"copy\",\"sourceRootId\":\"...\",\"sourcePath\":\"report.md\", " +
@@ -52,7 +54,17 @@ internal fun workspaceFileToolHelp(): String =
         "\"pattern\":\"**/*.md\"}. Finds up to 500 regular files; the pattern is relative to path.\n" +
         "- grep: {\"action\":\"grep\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\", " +
         "\"query\":\"text\"}. Searches up to 1,000 bounded text files and returns matching lines.\n" +
-        "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
+        workspaceFileMediaHelp() +
+        "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
+        "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
+        "Search files and directories; entryType and mimeType are optional.\n" +
+        "- sync: {\"action\":\"sync\"}. Reconcile all managed metadata with the filesystem. " +
+        "Managed list, search and file lookups reconcile on demand; if a bounded scan requires sync, call sync before retrying. " +
+        "Use id or path to identify files."
+
+/** Describes media actions without changing the order of the workspace reference. */
+private fun workspaceFileMediaHelp(): String =
+    "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
         "- renderPdfPage: {\"action\":\"renderPdfPage\",\"id\":\"...\",\"page\":1}. Render PDF page as image.\n" +
         "- imageInfo: {\"action\":\"imageInfo\",\"id\":\"...\"}. Image dimensions and type.\n" +
         "- imageBytes: {\"action\":\"imageBytes\",\"id\":\"...\"}. Base64-encoded image bytes.\n" +
@@ -63,13 +75,7 @@ internal fun workspaceFileToolHelp(): String =
         "Requires a provider/model supporting files; unsupported providers fail without fallback. Audio/video are unsupported.\n" +
         "For an image in the conversation, use `![alt text](workspace:<path>)` for the managed workspace or " +
         "`![alt text](danny-file://<rootId>/<path>)` for a granted root. " +
-        "Do not invent paths or paste imageBytes base64 into a response.\n" +
-        "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
-        "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
-        "Search files and directories; entryType and mimeType are optional.\n" +
-        "- sync: {\"action\":\"sync\"}. Reconcile all managed metadata with the filesystem. " +
-        "Managed list, search and file lookups reconcile on demand; if a bounded scan requires sync, call sync before retrying. " +
-        "Use id or path to identify files."
+        "Do not invent paths or paste imageBytes base64 into a response.\n"
 
 private fun workspaceDirectoryHelp(): String =
     "For managed list, glob, grep, and search, use a relative directory; one trailing slash is optional. " +

@@ -60,7 +60,8 @@ class CanvasCompactSelectionActionsTest {
 
         composeTestRule.onNodeWithContentDescription("Align and distribute selected figures").performClick()
         composeTestRule.onNodeWithText("Align left").performClick()
-        verify {
+        // The canvas dispatches edits asynchronously; wait for the real command to reach the port.
+        verify(exactly = 1, timeout = 5_000) {
             canvas.applyEdit(
                 match {
                     it.selectionOperation == CanvasSelectionOperation(CanvasSelectionAction.ALIGN_LEFT)

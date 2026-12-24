@@ -269,26 +269,43 @@ class WorkspaceFileTool(
     }
 
     private fun readText(input: kotlinx.serialization.json.JsonObject): ToolResult {
+        val includeRevision = input.boolean("includeRevision") ?: false
         val rootId = input.string("rootId")
         if (rootId != null && rootId != WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
             return success(
                 TOOL_ID,
                 buildJsonObject {
                     put("path", input.requiredString("path"))
-                    put("content", grantedDirectories.readText(rootId, input.requiredString("path")))
+                    val path = input.requiredString("path")
+                    if (includeRevision) {
+                        val snapshot = grantedDirectories.readEditableText(rootId, path)
+                        put("content", snapshot.content)
+                        put("revision", snapshot.revision)
+                    } else {
+                        put("content", grantedDirectories.readText(rootId, path))
+                    }
                 }.toString(),
             )
         }
-        return readWorkspaceText(file(input))
+        return readWorkspaceText(file(input), includeRevision)
     }
 
-    private fun readWorkspaceText(record: ToolWorkspaceFile): ToolResult =
+    private fun readWorkspaceText(
+        record: ToolWorkspaceFile,
+        includeRevision: Boolean,
+    ): ToolResult =
         success(
             TOOL_ID,
             buildJsonObject {
                 put("id", record.id)
                 put("path", record.relativePath)
-                put("content", workspaceFiles.readText(record))
+                if (includeRevision) {
+                    val snapshot = workspaceFiles.readEditableText(record)
+                    put("content", snapshot.content)
+                    put("revision", snapshot.revision)
+                } else {
+                    put("content", workspaceFiles.readText(record))
+                }
             }.toString(),
         )
 

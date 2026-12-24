@@ -11,6 +11,7 @@ import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.agent.tools.api.ToolTextWriteIntent
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
@@ -26,7 +27,7 @@ class WorkspaceGrantedDirectoryToolTest {
         every { directories.detectMimeType("grant", "notes.txt") } returns ToolDirectoryMimeType("text/plain", 14)
         every { directories.search("grant", "needle", "") } returns listOf(ToolDirectoryMatch("notes.txt", 1, "needle"))
         every { directories.glob("grant", "", "*.txt") } returns listOf(ToolDirectoryEntry("notes.txt", false, 14))
-        every { directories.writeText("grant", "notes.txt", "updated") } returns "notes.txt"
+        every { directories.publishText("grant", "notes.txt", "updated", ToolTextWriteIntent.CreateOnly) } returns "notes.txt"
         every { directories.editText("grant", "notes.txt", "before", "after") } returns "notes.txt"
         every { directories.createDirectory("grant", "new-folder") } returns "new-folder"
         every { directories.delete("grant", any(), any()) } returns Unit

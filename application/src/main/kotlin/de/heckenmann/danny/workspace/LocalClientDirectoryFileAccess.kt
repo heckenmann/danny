@@ -12,12 +12,12 @@ import de.heckenmann.danny.protocol.ClientDirectoryMatch
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryFileAttributes
 import de.heckenmann.danny.protocol.FileContentRead
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 
 /** Performs filesystem operations only beneath one client-owned canonical root. */
 internal class LocalClientDirectoryFileAccess(
@@ -106,12 +106,29 @@ internal class LocalClientDirectoryFileAccess(
     override fun writeText(
         relativePath: String,
         content: String,
+    ): String = publishText(relativePath, content, TextFileWriteIntent.CreateOnly)
+
+    override fun publishText(
+        relativePath: String,
+        content: String,
+        intent: TextFileWriteIntent,
+    ): String = publishAuthorizedText(relativePath, content, intent) {}
+
+    /** Revalidates the live capability at each publication boundary in the colocated owner. */
+    internal fun publishAuthorizedText(
+        relativePath: String,
+        content: String,
+        intent: TextFileWriteIntent,
+        authorize: () -> Unit,
     ): String {
         require(mode == DirectoryAccessMode.READ_WRITE) { "ACCESS_DENIED: directory is read-only" }
-        require(content.toByteArray(StandardCharsets.UTF_8).size <= MAX_TEXT_BYTES) { "Content exceeds the write limit" }
-        val target = mutationTarget(relativePath)
-        Files.writeString(target, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)
-        return relative(target.toRealPath())
+        require(relativePath.isNotBlank()) { "A grant root cannot be replaced" }
+        val target =
+            TextWriteTarget {
+                authorize()
+                mutationTarget(relativePath)
+            }
+        return TextWritePublication(target).publish(content, MAX_TEXT_BYTES.toInt(), intent, ::relative)
     }
 
     override fun createDirectory(relativePath: String): String {
