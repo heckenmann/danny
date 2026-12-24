@@ -48,7 +48,7 @@ class JavaScriptExecuteTool(
                     "Use sequential tools.call invocations when a call depends on an earlier result. " +
                     "Batches are non-atomic; the server selects safe concurrency. " +
                     "Use tools.call(name, arguments) for enabled $APP_NAME " +
-                    "tools, or workspace.write({path, content}), workspace.read({path}), and workspace.delete({path}) " +
+                    "tools, or workspace.write({path, content}) for new files, workspace.read({path}), and workspace.delete({path}) " +
                     "to persist, read, or remove " +
                     "UTF-8 text below the managed workspace. Set either source or path to execute a script; path " +
                     "loads a relative JavaScript file from the managed workspace. Return the complete final string, " +

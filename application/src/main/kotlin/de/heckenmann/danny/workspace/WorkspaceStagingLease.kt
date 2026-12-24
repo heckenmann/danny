@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 private const val STAGING_PREFIX = ".danny-workspace-staging-v1-"
 private const val LEASE_NAME = ".lease"
+internal const val TEXT_RECOVERY_DESTINATION = ".text-recovery-destination"
 private const val MAX_STAGING_ENTRIES = 64
 private const val MAX_STAGING_CANDIDATES = 128
 private val leaseMarker = "Danny workspace staging v1\n".encodeToByteArray()
@@ -132,7 +133,10 @@ private fun removeRecognizedPartials(directory: Path): Boolean {
                 .toList()
         }
     if (entries.size > MAX_STAGING_ENTRIES ||
-        entries.any { !partialName.matches(it.fileName.toString()) || !Files.isRegularFile(it, NOFOLLOW_LINKS) }
+        entries.any {
+            val name = it.fileName.toString()
+            (!partialName.matches(name) && name != TEXT_RECOVERY_DESTINATION) || !Files.isRegularFile(it, NOFOLLOW_LINKS)
+        }
     ) {
         return false
     }

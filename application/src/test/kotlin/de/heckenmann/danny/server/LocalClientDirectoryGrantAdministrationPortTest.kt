@@ -7,8 +7,10 @@
 package de.heckenmann.danny.server
 
 import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
 import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
+import de.heckenmann.danny.workspace.textContentDigest
 import java.nio.file.Files
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -36,7 +38,9 @@ class LocalClientDirectoryGrantAdministrationPortTest {
         val access = registry.requireAccess(registration.grantId, registration.clientId)
 
         assertEquals("before", access.readText("notes.txt"))
-        assertEquals("notes.txt", access.writeText("notes.txt", "after"))
+        assertFailsWith<IllegalArgumentException> { access.writeText("notes.txt", "unexpected overwrite") }
+        val intent = TextFileWriteIntent.Replace(textContentDigest("before".encodeToByteArray()))
+        assertEquals("notes.txt", access.publishText("notes.txt", "after", intent))
         assertEquals("after", Files.readString(root.resolve("notes.txt")))
         assertFailsWith<IllegalArgumentException> { access.readText("../outside.txt") }
 

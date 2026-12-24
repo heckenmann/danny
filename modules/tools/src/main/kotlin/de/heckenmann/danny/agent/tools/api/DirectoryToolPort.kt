@@ -111,6 +111,20 @@ interface DirectoryToolPort {
         pattern: String,
     ): List<ToolDirectoryEntry>
 
+    /** Reads complete editable text and its matching revision through the selected grant. */
+    fun readEditableText(
+        grantId: String,
+        path: String,
+    ): ToolEditableText = throw UnsupportedOperationException("Editable granted text is unavailable")
+
+    /** Publishes text through the grant's owning filesystem. */
+    fun publishText(
+        grantId: String,
+        path: String,
+        content: String,
+        intent: ToolTextWriteIntent,
+    ): String = throw UnsupportedOperationException("Conditional granted text writes are unavailable")
+
     /** Writes one bounded text file when the grant is read-write. */
     fun writeText(
         grantId: String,

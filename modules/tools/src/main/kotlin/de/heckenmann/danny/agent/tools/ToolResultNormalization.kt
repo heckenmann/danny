@@ -110,6 +110,7 @@ internal object ToolResultNormalization {
             ToolErrorCode.TIMEOUT -> "Retry with a larger timeout when the operation is expected to take longer."
             ToolErrorCode.CANCELLED -> "The call was cancelled; retry only if the user still wants the operation."
             ToolErrorCode.PERMISSION_DENIED -> "Use an allowed resource or request the required access."
+            ToolErrorCode.WRITE_CONFLICT -> "Read the current text and revision before replacing it, or create a file at a different path."
             ToolErrorCode.EXECUTION_FAILED -> "Check the arguments and application state, then retry or choose another tool."
             ToolErrorCode.MALFORMED_RESULT -> "Retry the operation; the tool returned an invalid internal result."
         }

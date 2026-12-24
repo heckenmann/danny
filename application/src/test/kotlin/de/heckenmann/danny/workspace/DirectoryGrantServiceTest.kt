@@ -232,7 +232,7 @@ class DirectoryGrantServiceTest {
     }
 }
 
-private class FakeClientDirectoryAccess : ClientDirectoryFileAccess {
+internal class FakeClientDirectoryAccess : ClientDirectoryFileAccess {
     var writeCalled = false
     var contentRequestCount = 0
 
@@ -282,7 +282,7 @@ private class FakeClientDirectoryAccess : ClientDirectoryFileAccess {
     ) = Unit
 }
 
-private class MemoryDirectoryGrantStore : DirectoryGrantStore {
+internal class MemoryDirectoryGrantStore : DirectoryGrantStore {
     private val records = linkedMapOf<String, DirectoryGrantRecord>()
 
     override fun saveDirectoryGrant(record: DirectoryGrantRecord) {

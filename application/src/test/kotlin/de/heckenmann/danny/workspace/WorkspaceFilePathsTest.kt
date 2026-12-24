@@ -17,6 +17,16 @@ import kotlin.test.assertFailsWith
 
 class WorkspaceFilePathsTest {
     @Test
+    fun `managed paths persist with slash separators on every platform`(
+        @TempDir root: Path,
+    ) {
+        val canonical = root.toRealPath()
+        val directory = canonical.resolve("reports").createDirectories()
+        val file = Files.writeString(directory.resolve("example.txt"), "test")
+        assertEquals("reports/example.txt", WorkspaceFilePaths.relativePath(file, canonical))
+    }
+
+    @Test
     fun `workspace root is canonical before resolving nested paths`(
         @TempDir tempDirectory: Path,
     ) {

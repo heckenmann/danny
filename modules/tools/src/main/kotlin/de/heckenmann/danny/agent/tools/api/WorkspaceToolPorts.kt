@@ -66,6 +66,17 @@ interface WorkspaceFileToolPort {
     /** Reads bounded text. */
     fun readText(file: ToolWorkspaceFile): String
 
+    /** Reads complete editable text and its exact write precondition. */
+    fun readEditableText(file: ToolWorkspaceFile): ToolEditableText =
+        throw UnsupportedOperationException("Editable workspace text is unavailable")
+
+    /** Publishes text using the explicit destination precondition. */
+    fun publishText(
+        relativePath: String,
+        content: String,
+        intent: ToolTextWriteIntent,
+    ): ToolWorkspaceFile = throw UnsupportedOperationException("Conditional workspace text writes are unavailable")
+
     /** Writes text to a workspace-relative path and returns its managed metadata. */
     fun writeText(
         relativePath: String,

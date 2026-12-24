@@ -8,6 +8,7 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
@@ -20,6 +21,8 @@ import java.time.Instant
 import java.util.UUID
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.fileSize
+
+private const val MAX_GENERATED_TEXT_BYTES = 50 * 1024 * 1024
 
 /**
  * Manages imported user files in the application workspace below the server data root.
@@ -329,7 +332,7 @@ class WorkspaceFileService
         ): ByteArray = contentOperations.readBytes(record, maximumBytes)
 
         /**
-         * Writes UTF-8 text below the managed workspace and persists its metadata.
+         * Creates a new UTF-8 file below the managed workspace without replacing an existing entry.
          *
          * @param relativePath Workspace-relative target path
          * @param content Text content to write
@@ -338,7 +341,23 @@ class WorkspaceFileService
         fun writeText(
             relativePath: String,
             content: String,
-        ): WorkspaceFileRecord = syncOperations.managedMutation { writeOperations.writeText(relativePath, content) }
+        ): WorkspaceFileRecord = createText(relativePath, content, MAX_GENERATED_TEXT_BYTES)
+
+        /** Creates a new managed text file and rejects any existing destination. */
+        internal fun createText(
+            relativePath: String,
+            content: String,
+            maximumBytes: Int,
+        ): WorkspaceFileRecord = syncOperations.managedMutation { writeOperations.createText(relativePath, content, maximumBytes) }
+
+        /** Replaces a complete observed revision without silently overwriting a newer edit. */
+        internal fun replaceTextAtRevision(
+            relativePath: String,
+            content: String,
+            maximumBytes: Int,
+            revision: TextFileWriteIntent.Replace,
+        ): WorkspaceFileRecord =
+            syncOperations.managedMutation { writeOperations.publishText(relativePath, content, maximumBytes, revision) }
 
         /** Creates each missing parent only after confirming it is not a link escaping [root]. */
         private fun prepareNewWorkspaceTarget(relativePath: String): Path {

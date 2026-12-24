@@ -12,12 +12,15 @@ import de.heckenmann.danny.agent.tools.api.ToolDirectoryEntry
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryGrant
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMatch
 import de.heckenmann.danny.agent.tools.api.ToolDirectoryMimeType
+import de.heckenmann.danny.agent.tools.api.ToolEditableText
+import de.heckenmann.danny.agent.tools.api.ToolTextWriteIntent
 import de.heckenmann.danny.protocol.DirectoryFileAttributes
 import de.heckenmann.danny.protocol.FileReference
 import de.heckenmann.danny.workspace.DirectoryGrantAttributeOperations
 import de.heckenmann.danny.workspace.DirectoryGrantService
 import de.heckenmann.danny.workspace.UnifiedFileService
 import de.heckenmann.danny.workspace.WorkspaceMimeTypeDetector
+import de.heckenmann.danny.workspace.readEditableText
 import org.springframework.stereotype.Component
 
 /** Server-owned adapter between the model tool and directory authorization service. */
@@ -83,6 +86,22 @@ class DirectoryToolPortAdapter(
         path: String,
         pattern: String,
     ): List<ToolDirectoryEntry> = grants.glob(grantId, path, pattern).map { ToolDirectoryEntry(it.path, it.directory, it.sizeBytes) }
+
+    override fun readEditableText(
+        grantId: String,
+        path: String,
+    ): ToolEditableText =
+        grants.openFileRead(grantId, path).use {
+            val snapshot = it.readEditableText(MAX_TOOL_EDITABLE_TEXT_BYTES)
+            ToolEditableText(snapshot.text, snapshot.sha256)
+        }
+
+    override fun publishText(
+        grantId: String,
+        path: String,
+        content: String,
+        intent: ToolTextWriteIntent,
+    ): String = grants.publishText(grantId, path, content, intent.toProtocolIntent())
 
     override fun writeText(
         grantId: String,

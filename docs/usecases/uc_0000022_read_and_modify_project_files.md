@@ -19,7 +19,8 @@ Enabled agent.
 2. The filesystem-owning server or client capability validates the opaque root ID and relative path.
 3. A copy or move identifies both source and target with separate root IDs and relative paths.
 4. For a move, the target is copied and verified before the source is deleted.
-5. The result is returned as text or structured metadata.
+5. Write operations create new content by default. Replacements explicitly refer to a complete earlier text revision; a conflict leaves a competing destination unchanged.
+6. The result is returned as text or structured metadata.
 
 ## Result
 
@@ -38,7 +39,8 @@ Agents can work on source files while path handling remains centralized.
 ## Acceptance Criteria
 
 - Path traversal outside the workspace is rejected.
-- Read/write/edit outputs are bounded enough for model consumption.
+- Read/write/edit outputs are bounded enough for model consumption. Complete revision reads fail rather than truncate.
+- A stale replacement reports a nonretryable conflict; the model must reread the current state or select a new path.
 - Copy supports distinct server-owned grant IDs; the source may be read-only and the target must be read-write.
 - Move requires read-write access to both server-owned grants and deletes the source only after target verification.
 - Transfers that include a client-owned root or cross the workspace/grant boundary fail explicitly until the file-exchange transport is available.

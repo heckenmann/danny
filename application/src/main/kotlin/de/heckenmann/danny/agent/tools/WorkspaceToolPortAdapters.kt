@@ -12,12 +12,14 @@ import de.heckenmann.danny.agent.LLMProvider
 import de.heckenmann.danny.agent.Message
 import de.heckenmann.danny.agent.ModelSelection
 import de.heckenmann.danny.agent.tools.api.ToolDownloadRequest
+import de.heckenmann.danny.agent.tools.api.ToolEditableText
 import de.heckenmann.danny.agent.tools.api.ToolExtractedText
 import de.heckenmann.danny.agent.tools.api.ToolFileAnalysis
 import de.heckenmann.danny.agent.tools.api.ToolImageAnalysis
 import de.heckenmann.danny.agent.tools.api.ToolImageBytes
 import de.heckenmann.danny.agent.tools.api.ToolImageInfo
 import de.heckenmann.danny.agent.tools.api.ToolMimeType
+import de.heckenmann.danny.agent.tools.api.ToolTextWriteIntent
 import de.heckenmann.danny.agent.tools.api.ToolWindowState
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceDirectoryDeletion
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
@@ -28,6 +30,7 @@ import de.heckenmann.danny.agent.tools.api.ToolWorkspaceTextMatch
 import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
 import de.heckenmann.danny.agent.tools.api.WorkspaceLayoutToolPort
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import de.heckenmann.danny.workspace.WorkspaceDownloadRequest
 import de.heckenmann.danny.workspace.WorkspaceDownloadService
 import de.heckenmann.danny.workspace.WorkspaceFileService
@@ -35,6 +38,8 @@ import de.heckenmann.danny.workspace.globFiles
 import de.heckenmann.danny.workspace.grepText
 import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
 import de.heckenmann.danny.workspace.layout.WorkspaceWindowState
+import de.heckenmann.danny.workspace.rangeSource
+import de.heckenmann.danny.workspace.readEditableText
 import de.heckenmann.danny.workspace.replaceText
 import de.heckenmann.danny.workspace.searchFiles
 import kotlinx.serialization.encodeToString
@@ -117,6 +122,25 @@ class WorkspaceFileToolPortAdapter(
     override fun hash(file: ToolWorkspaceFile): String = files.hash(requireRecord(file))
 
     override fun readText(file: ToolWorkspaceFile): String = files.readText(requireRecord(file))
+
+    override fun readEditableText(file: ToolWorkspaceFile): ToolEditableText =
+        files.rangeSource(file.id).openFileRead().use {
+            val snapshot = it.readEditableText(MAX_TOOL_EDITABLE_TEXT_BYTES)
+            ToolEditableText(snapshot.text, snapshot.sha256)
+        }
+
+    override fun publishText(
+        relativePath: String,
+        content: String,
+        intent: ToolTextWriteIntent,
+    ): ToolWorkspaceFile =
+        toToolFile(
+            when (val precondition = intent.toProtocolIntent()) {
+                TextFileWriteIntent.CreateOnly -> files.createText(relativePath, content, MAX_TOOL_EDITABLE_TEXT_BYTES)
+                is TextFileWriteIntent.Replace ->
+                    files.replaceTextAtRevision(relativePath, content, MAX_TOOL_EDITABLE_TEXT_BYTES, precondition)
+            },
+        )
 
     override fun writeText(
         relativePath: String,

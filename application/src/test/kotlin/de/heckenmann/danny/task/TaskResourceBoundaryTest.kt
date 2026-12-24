@@ -10,6 +10,7 @@ import de.heckenmann.danny.testsupport.DatabaseTest
 import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import de.heckenmann.danny.todo.Todo
 import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.replaceText
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
@@ -39,7 +40,7 @@ class TaskResourceBoundaryTest {
                         criteria = listOf(TaskCriterion("correct", "Fixed", "fixed", TaskCheckMethod.TEXT_CONTAINS, "fixed")),
                     )
                 val original = service.inputVersions(contract)
-                workspace.writeText("code.txt", "fixed")
+                workspace.replaceText("code.txt", "broken", "fixed")
                 val todo = Todo("edit", "Fix code", contract = contract)
                 val report = WorkerHandoff("Fixed", TaskOutcome.PRODUCED, listOf(TaskArtifact("fixed", "code.txt")))
                 val result =
@@ -94,7 +95,7 @@ class TaskResourceBoundaryTest {
                 assertTrue(verifier.resourceAllowed(contract, "allowed/new.txt"))
                 val service = TaskExecutionService(verifier, TaskAttemptStore(db.databaseClient))
                 val original = service.inputVersions(contract)
-                workspace.writeText("allowed/source.txt", "Worker rewritten text with Original quote")
+                workspace.replaceText("allowed/source.txt", "Original quote", "Worker rewritten text with Original quote")
                 val report = WorkerHandoff("Done", TaskOutcome.PRODUCED, listOf(TaskArtifact("answer", "allowed/answer.txt")))
                 val result =
                     service
