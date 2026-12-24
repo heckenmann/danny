@@ -13,12 +13,11 @@ import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.ClientDirectoryFileAccess
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
+import de.heckenmann.danny.protocol.FileContentRead
+import de.heckenmann.danny.protocol.TextFileWriteIntent
 import org.springframework.stereotype.Service
-import java.nio.charset.StandardCharsets
 import java.nio.file.Files
-import java.nio.file.LinkOption
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 import java.time.Instant
 
 /** Database-authoritative authorization service for explicitly granted server directories. */
@@ -28,11 +27,23 @@ class DirectoryGrantService(
     private val clientCapabilities: ClientDirectoryCapabilityRegistry,
     private val protectedDirectories: DannyProtectedDirectoryPolicy,
     private val terminalConsent: ServerTerminalConsent? = null,
+    private val serverWatchLifecycle: ServerDirectoryWatchLifecycle? = null,
+    private val embeddedWatchLifecycle: EmbeddedDirectoryWatchLifecycle? = null,
+    private val availability: DirectoryGrantAvailabilityService =
+        DirectoryGrantAvailabilityService(clientCapabilities, protectedDirectories),
 ) {
     private val pathPolicy = DirectoryGrantPathPolicy()
     private val localRootPolicy = DirectoryGrantLocalRootPolicy(pathPolicy, protectedDirectories, store)
     private val serverAuthorization = DirectoryGrantServerAuthorization(::requireServerGrant, pathPolicy)
     private val serverReads = DirectoryGrantServerReadOperations(::authorizeExisting, ::grantRelative)
+    private val rangeReads =
+        DirectoryGrantRangeReadOperations(
+            ::requireGrant,
+            { id, path -> authorizeExisting(id, path, false) },
+            ::clientAccess,
+            clientCapabilities,
+        )
+    private val textWrites = DirectoryGrantTextOperations(::requireGrant, ::clientAccess, ::authorizeMutationTarget, ::openFileRead)
     private val transfers =
         DirectoryGrantTransferOperations(
             authorizeSource = ::authorizeTransferSource,
@@ -63,7 +74,10 @@ class DirectoryGrantService(
             ownerClientId = registration.clientId,
             createdAt = now,
             updatedAt = now,
-        ).also { store.saveDirectoryGrant(it.toRecord()) }
+        ).also {
+            store.saveDirectoryGrant(it.toRecord())
+            embeddedWatchLifecycle?.start(registration)
+        }
     }
 
     /** Reattaches an existing client grant; explicit local reselection can persist its binding. */
@@ -76,7 +90,7 @@ class DirectoryGrantService(
         require(store.bindClientDirectoryRoot(existing.id, registration.clientId, root.toString(), Instant.now())) {
             "Unknown or revoked directory grant"
         }
-        return requireGrant(existing.id)
+        return requireGrant(existing.id).also { embeddedWatchLifecycle?.start(registration) }
     }
 
     /** Updates only user-controlled grant metadata. */
@@ -97,22 +111,16 @@ class DirectoryGrantService(
     fun removeGrant(id: String): Boolean {
         val grant = store.getDirectoryGrant(id)?.toDomain() ?: return false
         val deleted = terminalConsent?.changeGrant(id) { store.deleteDirectoryGrant(id) } ?: store.deleteDirectoryGrant(id)
-        if (deleted && grant.origin == DirectoryGrantOrigin.CLIENT) clientCapabilities.revoke(id)
+        if (deleted && grant.origin == DirectoryGrantOrigin.CLIENT) {
+            clientCapabilities.revoke(id)
+            embeddedWatchLifecycle?.stop(id)
+        }
+        if (deleted && grant.origin == DirectoryGrantOrigin.SERVER) serverWatchLifecycle?.stop(id)
         return deleted
     }
 
     /** Returns whether a grant's owner currently confirms that it is available. */
-    fun isAvailable(grant: DirectoryGrant): Boolean =
-        when (grant.origin) {
-            DirectoryGrantOrigin.SERVER ->
-                grant.canonicalRoot?.let { runCatching { pathPolicy.inspectServerDirectory(it, protectedDirectories) }.isSuccess } == true
-            DirectoryGrantOrigin.CLIENT ->
-                if (grant.canonicalRoot == null) {
-                    grant.ownerClientId?.let { clientCapabilities.isAvailable(grant.id, it) } == true
-                } else {
-                    runCatching { clientAccess(grant).isAvailable() }.getOrDefault(false)
-                }
-        }
+    fun isAvailable(grant: DirectoryGrant): Boolean = availability.isAvailable(grant, ::clientAccess)
 
     /** Lists one directory using only an opaque grant ID and relative path. */
     fun list(
@@ -135,6 +143,12 @@ class DirectoryGrantService(
         if (grant.origin == DirectoryGrantOrigin.CLIENT) return clientAccess(grant).readText(relativePath)
         return serverReads.readText(grantId, relativePath)
     }
+
+    /** Opens one read using the file owner's range implementation and the live grant. */
+    internal fun openFileRead(
+        grantId: String,
+        relativePath: String,
+    ): FileContentRead = rangeReads.openFileRead(grantId, relativePath)
 
     /** Reads a bounded binary file using its persisted opaque grant identity. */
     fun readBytes(
@@ -177,22 +191,20 @@ class DirectoryGrantService(
         return serverReads.glob(grant, grantId, relativePath, pattern)
     }
 
-    /** Writes bounded UTF-8 content after a final database and parent-containment check. */
+    /** Creates bounded UTF-8 content without replacing an existing file. */
     fun writeText(
         grantId: String,
         relativePath: String,
         content: String,
-    ): String {
-        require(content.toByteArray(StandardCharsets.UTF_8).size <= MAX_TEXT_BYTES) { "Content exceeds the write limit" }
-        val grant = requireGrant(grantId)
-        if (grant.origin == DirectoryGrantOrigin.CLIENT) {
-            require(grant.mode == DirectoryAccessMode.READ_WRITE) { "ACCESS_DENIED: directory is read-only" }
-            return clientAccess(grant).writeText(relativePath, content)
-        }
-        val target = authorizeMutationTarget(grantId, relativePath)
-        Files.writeString(target, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)
-        return grantRelative(requireGrant(grantId), target.toRealPath())
-    }
+    ): String = publishText(grantId, relativePath, content, TextFileWriteIntent.CreateOnly)
+
+    /** Publishes an explicit write intent through the authorized filesystem owner. */
+    fun publishText(
+        grantId: String,
+        relativePath: String,
+        content: String,
+        intent: TextFileWriteIntent,
+    ): String = textWrites.publishGrantedText(requireGrant(grantId), relativePath, content, intent)
 
     /** Replaces exactly one [oldText] occurrence in a grant-relative text file. */
     fun editText(
@@ -200,14 +212,7 @@ class DirectoryGrantService(
         relativePath: String,
         oldText: String,
         newText: String,
-    ): String {
-        require(oldText.isNotEmpty()) { "oldText must not be empty" }
-        val current = readText(grantId, relativePath)
-        val firstIndex = current.indexOf(oldText)
-        require(firstIndex >= 0) { "oldText not found" }
-        require(current.indexOf(oldText, firstIndex + oldText.length) < 0) { "oldText must occur exactly once" }
-        return writeText(grantId, relativePath, current.replaceRange(firstIndex, firstIndex + oldText.length, newText))
-    }
+    ): String = textWrites.editText(grantId, relativePath, oldText, newText)
 
     /** Creates a grant-relative directory after a final owner-side authorization check. */
     fun createDirectory(
@@ -237,16 +242,7 @@ class DirectoryGrantService(
             return
         }
         val target = authorizeExisting(grantId, relativePath, requireDirectory = false)
-        if (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
-            require(recursive || Files.list(target).use { !it.findAny().isPresent }) { "Directory is not empty" }
-            if (recursive) {
-                Files.walk(target).use { paths -> paths.sorted(java.util.Comparator.reverseOrder()).forEach(Files::delete) }
-            } else {
-                Files.delete(target)
-            }
-        } else {
-            Files.delete(target)
-        }
+        deleteAuthorizedServerEntry(target, recursive)
     }
 
     /** Copies a regular file from [sourceGrantId] to [targetGrantId] after owner-side authorization. */
@@ -311,20 +307,5 @@ class DirectoryGrantService(
         return LocalClientDirectoryFileAccess(root, grant.mode) {
             runCatching { requireGrant(grant.id) == grant }.getOrDefault(false)
         }
-    }
-
-    private fun grantRelative(
-        grant: DirectoryGrant,
-        path: Path,
-    ): String =
-        Path
-            .of(requireNotNull(grant.canonicalRoot))
-            .toRealPath()
-            .relativize(path.toRealPath())
-            .toString()
-            .replace('\\', '/')
-
-    private companion object {
-        const val MAX_TEXT_BYTES = 262_144L
     }
 }

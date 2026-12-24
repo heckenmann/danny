@@ -215,15 +215,14 @@ class ConversationMediaResolverTest {
 
     @Test
     fun `loads only registered managed workspace images`() {
-        val path = Files.createTempFile("conversation-image", ".png")
-        TestPng.write(path, 2, 2)
+        val bytes = pngBytes()
         val record =
             WorkspaceFileRecord(
                 id = "image-1",
                 relativePath = "imports/plot..final.png",
                 originalName = "plot..final.png",
                 mimeType = "image/png",
-                sizeBytes = Files.size(path),
+                sizeBytes = bytes.size.toLong(),
                 sha256 = "hash",
                 extractedText = null,
                 importedAt = Instant.EPOCH,
@@ -231,38 +230,35 @@ class ConversationMediaResolverTest {
             )
         every { workspace.requireFile(null, "imports/plot..final.png") } returns record
         every { workspace.requireFile("image-1", null) } returns record
-        every { workspace.resolveManagedPath("imports/plot..final.png") } returns path
+        every { workspace.readBytes(record, MAX_MARKDOWN_IMAGE_BYTES) } returns bytes
 
         val result = newResolver { error("remote fetch must not be called") }
 
         assertIs<ConversationImageResolution.Loaded>(result.resolve("workspace:imports/plot..final.png"))
         assertIs<ConversationImageResolution.Loaded>(result.resolve("workspace-id:image-1"))
-        Files.deleteIfExists(path)
     }
 
     @Test
     fun `loads server-file sources only from registered managed workspace images`() {
-        val path = Files.createTempFile("conversation-server-image", ".png")
-        TestPng.write(path, 2, 2)
+        val bytes = pngBytes()
         val record =
             WorkspaceFileRecord(
                 id = "image-2",
                 relativePath = "generated/chart.png",
                 originalName = "chart.png",
                 mimeType = "image/png",
-                sizeBytes = Files.size(path),
+                sizeBytes = bytes.size.toLong(),
                 sha256 = "hash",
                 extractedText = null,
                 importedAt = Instant.EPOCH,
                 updatedAt = Instant.EPOCH,
             )
         every { workspace.requireFile(null, "generated/chart.png") } returns record
-        every { workspace.resolveManagedPath("generated/chart.png") } returns path
+        every { workspace.readBytes(record, MAX_MARKDOWN_IMAGE_BYTES) } returns bytes
 
         val result = newResolver { error("remote fetch must not be called") }
 
         assertIs<ConversationImageResolution.Loaded>(result.resolve("server-file:generated/chart.png"))
-        Files.deleteIfExists(path)
     }
 
     private fun pngBytes(): ByteArray {

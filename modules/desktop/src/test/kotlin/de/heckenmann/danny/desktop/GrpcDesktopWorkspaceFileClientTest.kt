@@ -9,6 +9,7 @@ package de.heckenmann.danny.desktop
 import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceFileRead
 import de.heckenmann.danny.server.DannyGrpcServer
 import de.heckenmann.danny.server.DannyGrpcSessionService
 import de.heckenmann.danny.server.GrpcDesktopWorkspaceFileService
@@ -27,6 +28,74 @@ import kotlin.test.assertFailsWith
 
 /** Checks binary transfer and filesystem mutations through the same-process desktop endpoint. */
 class GrpcDesktopWorkspaceFileClientTest {
+    @Test
+    fun `workspace read uses binary chunks and preserves a large offset over gRPC`() =
+        runBlocking {
+            val files = mockk<WorkspaceFilePort>()
+            val offset = Int.MAX_VALUE.toLong() + 8
+            val ticket = WorkspaceFileRead("ticket", offset + 3)
+            val chunk = byteArrayOf(21, 22, 23)
+            every { files.openFileRead("file-id") } returns ticket
+            every { files.readFileRange("ticket", offset, 8) } returns chunk
+            every { files.closeFileRead("ticket") } returns Unit
+
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
+                inProcessName = UUID.randomUUID().toString(),
+                desktopServices = listOf(GrpcDesktopWorkspaceFileService(files)),
+            ).use { server ->
+                server.start()
+                LocalApplicationConnection(server.inProcessServerName()).use {
+                    it.awaitReady()
+                    val port = it.application.workspaceFiles
+                    assertEquals(ticket, port.openFileRead("file-id"))
+                    assertContentEquals(chunk, port.readFileRange(ticket.sessionId, offset, 8))
+                    port.closeFileRead(ticket.sessionId)
+                }
+            }
+            verify(exactly = 1) { files.closeFileRead("ticket") }
+            verify(exactly = 0) { files.readBytes(any()) }
+        }
+
+    @Test
+    fun `workspace upload round trips bounded binary chunks and long counts`() =
+        runBlocking {
+            val files = mockk<WorkspaceFilePort>()
+            val offset = Int.MAX_VALUE.toLong() + 8
+            val chunk = byteArrayOf(21, 22, 23)
+            val checksum = ByteArray(32) { it.toByte() }
+            val file =
+                WorkspaceFile("fixture", "imports/large.bin", "large.bin", "application/octet-stream", offset + 3, "hash", "date", "date")
+            every { files.beginFileUpload("imports", "large.bin", offset + 3) } returns "ticket"
+            every { files.appendFileUpload("ticket", offset, any()) } answers {
+                assertContentEquals(chunk, thirdArg())
+                offset + chunk.size
+            }
+            every { files.finishFileUpload("ticket", any()) } answers {
+                assertContentEquals(checksum, secondArg())
+                file
+            }
+            every { files.abortFileUpload("cancel-ticket") } returns Unit
+
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
+                inProcessName = UUID.randomUUID().toString(),
+                desktopServices = listOf(GrpcDesktopWorkspaceFileService(files)),
+            ).use { server ->
+                server.start()
+                LocalApplicationConnection(server.inProcessServerName()).use {
+                    it.awaitReady()
+                    val port = it.application.workspaceFiles
+                    assertEquals("ticket", port.beginFileUpload("imports", "large.bin", offset + 3))
+                    assertEquals(offset + 3, port.appendFileUpload("ticket", offset, chunk))
+                    assertEquals(file, port.finishFileUpload("ticket", checksum))
+                    port.abortFileUpload("cancel-ticket")
+                }
+            }
+            verify(exactly = 1) { files.abortFileUpload("cancel-ticket") }
+            verify(exactly = 0) { files.importFile(any(), any(), any()) }
+        }
+
     @Test
     fun `workspace data above the network default limit does not fall back to a direct file port`() =
         runBlocking {

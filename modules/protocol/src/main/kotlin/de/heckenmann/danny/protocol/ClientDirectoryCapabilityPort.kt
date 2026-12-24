@@ -83,6 +83,9 @@ interface ClientDirectoryFileAccess {
         maximumBytes: Long,
     ): ByteArray
 
+    /** Opens the current revision of one authorized client-relative file, without transferring it. */
+    fun openFileRead(relativePath: String): FileContentRead = throw UnsupportedOperationException("Client range reads are unavailable")
+
     /** Searches bounded UTF-8 files beneath the client-owned root. */
     fun search(
         query: String,
@@ -100,6 +103,13 @@ interface ClientDirectoryFileAccess {
         relativePath: String,
         content: String,
     ): String
+
+    /** Publishes text after the filesystem owner checks the explicit destination precondition. */
+    fun publishText(
+        relativePath: String,
+        content: String,
+        intent: TextFileWriteIntent,
+    ): String = throw UnsupportedOperationException("Conditional client text writes are unavailable")
 
     /** Creates a client-relative directory after capability-side authorization. */
     fun createDirectory(relativePath: String): String

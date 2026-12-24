@@ -31,9 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryChangePort
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 import de.heckenmann.danny.protocol.DirectoryGrantView
+import de.heckenmann.danny.protocol.GrantedDirectoryBrowserPort
 import de.heckenmann.danny.ui.components.PanelContentCard
 import de.heckenmann.danny.ui.components.PanelInfoBox
 import de.heckenmann.danny.ui.components.PanelSection
@@ -66,6 +68,8 @@ fun DirectoryAccessPanel(
     directoryAccess: DirectoryGrantAdministrationPort,
     clientDirectoryAccess: ClientDirectoryGrantAdministrationPort,
     modalRequester: ComposeModalRequester,
+    directoryChanges: DirectoryChangePort? = null,
+    grantedDirectoryBrowser: GrantedDirectoryBrowserPort? = null,
     localPicker: @Composable ((File?) -> Unit) -> (() -> Unit) = { rememberNativeDirectoryPicker(it) },
 ) {
     val scope = rememberCoroutineScope()
@@ -140,15 +144,44 @@ fun DirectoryAccessPanel(
             }
         }
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        PanelSection("Granted directories (${grants.size})") {
-            if (grants.isEmpty()) {
-                PanelInfoBox("No additional local directories have been granted.")
-            } else {
-                grants.forEach { grant ->
-                    GrantRow(grant, directoryAccess, clientDirectoryAccess, modalRequester, localPicker, refresh)
-                }
+        GrantedDirectoryList(
+            grants,
+            directoryAccess,
+            clientDirectoryAccess,
+            modalRequester,
+            localPicker,
+            refresh,
+            directoryChanges,
+            grantedDirectoryBrowser,
+        )
+    }
+}
+
+@Composable
+private fun GrantedDirectoryList(
+    grants: List<DirectoryGrantView>,
+    directoryAccess: DirectoryGrantAdministrationPort,
+    clientDirectoryAccess: ClientDirectoryGrantAdministrationPort,
+    modalRequester: ComposeModalRequester,
+    localPicker: @Composable ((File?) -> Unit) -> (() -> Unit),
+    refresh: () -> Unit,
+    directoryChanges: DirectoryChangePort?,
+    grantedDirectoryBrowser: GrantedDirectoryBrowserPort?,
+) {
+    var browsingGrantId by remember(directoryAccess) { mutableStateOf<String?>(null) }
+    PanelSection("Granted directories (${grants.size})") {
+        if (grants.isEmpty()) {
+            PanelInfoBox("No additional local directories have been granted.")
+        } else {
+            grants.forEach { grant ->
+                val browse = grantedDirectoryBrowser?.takeIf { grant.available }?.let { { browsingGrantId = grant.id } }
+                GrantRow(grant, directoryAccess, clientDirectoryAccess, modalRequester, localPicker, refresh, browse)
             }
         }
+    }
+    val opened = grants.firstOrNull { it.id == browsingGrantId && it.available }
+    if (opened != null && grantedDirectoryBrowser != null) {
+        GrantedDirectoryBrowser(opened, grantedDirectoryBrowser, directoryChanges) { browsingGrantId = null }
     }
 }
 
@@ -160,6 +193,7 @@ private fun GrantRow(
     modalRequester: ComposeModalRequester,
     localPicker: @Composable ((File?) -> Unit) -> (() -> Unit),
     refresh: () -> Unit,
+    browse: (() -> Unit)?,
 ) {
     val scope = rememberCoroutineScope()
     var name by remember(grant.id, grant.displayName) { mutableStateOf(grant.displayName) }
@@ -215,6 +249,7 @@ private fun GrantRow(
                     reactivationPicker()
                 }
             }
+            browse?.let { modalSecondaryButton("Browse files", icon = Icons.Filled.FolderOpen, onClick = it) }
             modalSecondaryButton("Remove", icon = Icons.Filled.Delete) {
                 modalRequester.requestConfirmation(
                     ComposeConfirmationModal(

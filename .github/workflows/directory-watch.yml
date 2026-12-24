@@ -1,0 +1,61 @@
+name: Directory watcher platform checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/directory-watch.yml'
+      - 'application/src/main/kotlin/de/heckenmann/danny/workspace/*DirectoryWatch*.kt'
+      - 'application/src/main/kotlin/de/heckenmann/danny/workspace/DirectoryGrantService.kt'
+      - 'application/src/main/kotlin/de/heckenmann/danny/server/DesktopDirectoryWatchStreams.kt'
+      - 'application/src/main/kotlin/de/heckenmann/danny/server/GrpcDesktopDirectoryGrantAdministrationService.kt'
+      - 'application/src/test/kotlin/de/heckenmann/danny/**/*DirectoryWatch*Test.kt'
+      - 'modules/protocol/src/main/**'
+      - 'gradle/libs.versions.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: '27.0.1.0.3+1'
+
+jobs:
+  watches:
+    name: Directory watcher (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify native directory watcher lifecycle and event delivery
+        shell: bash
+        run: |
+          gradle :application:test --tests '*DirectoryWatchSourceTest' --tests '*DirectoryWatchRegistrationsTest' --tests '*ServerDirectoryWatchWorkersTest' --tests '*ServerDirectoryWatchLifecycleTest' --tests '*DesktopDirectoryWatchStreamsTest' --tests '*ClientDirectoryWatchIngressTest' --tests '*DirectoryWatchWarningTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1

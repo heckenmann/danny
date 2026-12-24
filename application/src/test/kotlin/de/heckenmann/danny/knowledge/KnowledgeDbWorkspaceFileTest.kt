@@ -21,6 +21,21 @@ import kotlin.test.assertTrue
 @de.heckenmann.danny.testsupport.DatabaseTest
 class KnowledgeDbWorkspaceFileTest {
     @Test
+    fun `unknown content metadata persists and uses revision guards`() {
+        val dbFile = Files.createTempFile("danny-workspace-unknown", ".db")
+        KnowledgeDbTestFactory.create(dbFile.toString()).use { db ->
+            val unknown = discoveredRecord().copy(sha256 = null, mimeType = "application/octet-stream")
+            assertTrue(db.reconcileWorkspaceFile(null, unknown))
+            assertEquals(unknown, db.getWorkspaceFile(unknown.id))
+            val observed = unknown.copy(sha256 = "b".repeat(64), updatedAt = Instant.EPOCH.plusSeconds(1))
+            assertTrue(db.reconcileWorkspaceFile(unknown, observed))
+            assertFalse(db.deleteWorkspaceFileIfCurrent(unknown))
+            assertTrue(db.reconcileWorkspaceFile(observed, unknown.copy(updatedAt = Instant.EPOCH.plusSeconds(2))))
+            assertTrue(db.deleteWorkspaceFileIfCurrent(unknown.copy(updatedAt = Instant.EPOCH.plusSeconds(2))))
+        }
+    }
+
+    @Test
     fun `workspace file store saves lists finds and deletes metadata`() {
         val dbFile = Files.createTempFile("danny-workspace", ".db")
         KnowledgeDbTestFactory.create(dbFile.toString()).use { db ->

@@ -1,0 +1,65 @@
+name: Workspace file streaming platform checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/workspace-file-streaming.yml'
+      - 'application/src/main/kotlin/de/heckenmann/danny/workspace/**'
+      - 'application/src/main/kotlin/de/heckenmann/danny/server/*WorkspaceFile*.kt'
+      - 'application/src/test/kotlin/de/heckenmann/danny/workspace/**'
+      - 'application/src/test/kotlin/de/heckenmann/danny/server/*WorkspaceStreaming*.kt'
+      - 'modules/protocol/src/main/**'
+      - 'modules/desktop/src/main/kotlin/de/heckenmann/danny/desktop/GrpcDesktopWorkspaceFileClient.kt'
+      - 'modules/desktop/src/test/kotlin/de/heckenmann/danny/desktop/GrpcDesktopWorkspaceFileClientTest.kt'
+      - 'modules/ui/src/main/kotlin/de/heckenmann/danny/ui/files/**'
+      - 'modules/ui/src/test/kotlin/de/heckenmann/danny/ui/files/**'
+      - 'gradle/libs.versions.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: '27.0.1.0.3+1'
+
+jobs:
+  streaming:
+    name: Workspace streaming (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify native transfer and staged publication
+        shell: bash
+        run: |
+          gradle :application:test --tests '*DesktopWorkspaceStreamingIntegrationTest' --tests '*FileRangeReadSessionsTest' --tests '*KnowledgeDbWorkspaceFileTest' --tests '*LocalFileRangeSourceTest' --tests '*ManagedWorkspaceUploadsTest' --tests '*PublishStagedWorkspaceFileTest' --tests '*StagedFileWriteSessionsTest' --tests '*StagedFileWriteTest' --tests '*VerifiedWorkspaceImportTest' --tests '*WorkspaceLargeFileMetadataTest' --tests '*WorkspaceReconciliationBudgetTest' --tests '*WorkspaceStagingLeaseTest' --tests '*TextWritePublicationTest' --tests '*TextReplacementAttributesTest' --tests '*DirectoryGrantTextWriteTest' --tests '*ManagedWorkspaceTextWriteTest' :desktop:test --tests '*GrpcDesktopWorkspaceFileClientTest' :ui:test --tests '*StagedWorkspaceExportTest' --tests '*WorkspaceSelectedFileUploadTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1

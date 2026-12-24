@@ -8,12 +8,14 @@ package de.heckenmann.danny.ui.files
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
+import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.ui.CompletionIdlingResource
 import de.heckenmann.danny.ui.awaitCompletion
@@ -48,7 +50,6 @@ class WorkspaceDownloadControlsTest {
         }
         every { workspace.listFiles() } returns emptyList()
         every { workspace.listDirectories() } returns emptyList()
-        every { workspace.workspaceRoot() } returns "/workspace"
         every { workspace.addDownloadListener(any()) } returns AutoCloseable { }
         every { workspace.addListener(any()) } returns AutoCloseable { }
         composeTestRule.awaitCompletion(loads) {
@@ -79,7 +80,7 @@ class WorkspaceDownloadControlsTest {
         every { workspace.cancelDownload("report") } answers { downloads.set(emptyList()) }
         composeTestRule.onNodeWithContentDescription("Cancel download").performClick()
         composeTestRule.waitUntil(5_000) {
-            runCatching { composeTestRule.onNodeWithText("No matching files").assertExists() }.isSuccess
+            runCatching { composeTestRule.onNodeWithText("This folder is empty").assertExists() }.isSuccess
         }
         verify(exactly = 2) { workspace.cancelDownload("report") }
     }
@@ -95,7 +96,6 @@ class WorkspaceDownloadControlsTest {
         every { workspace.addListener(any()) } returns AutoCloseable { }
         every { workspace.listFiles() } returns emptyList()
         every { workspace.listDirectories() } returns emptyList()
-        every { workspace.workspaceRoot() } returns "/workspace"
         every { workspace.activeDownloads() } answers {
             val read = reads.incrementAndGet()
             if (read == 1) {
@@ -118,9 +118,42 @@ class WorkspaceDownloadControlsTest {
             release.countDown()
         }
         composeTestRule.waitUntil(5_000) {
-            runCatching { composeTestRule.onNodeWithText("2 / 100 bytes").assertExists() }.isSuccess
+            runCatching { composeTestRule.onNodeWithText("2 B / 100 B").assertExists() }.isSuccess
         }
         assertEquals(2, reads.get())
+        verify(exactly = 1) { workspace.listFiles() }
+        verify(exactly = 1) { workspace.listDirectories() }
+    }
+
+    @Test
+    fun `active transfer replaces existing file actions and preserves selection on completion`() {
+        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
+        val listener = slot<() -> Unit>()
+        val download = WorkspaceDownload("report", "report.bin", WorkspaceDownloadState.DOWNLOADING, 50, 100)
+        val file = WorkspaceFile("file-id", "report.bin", "report.bin", "application/octet-stream", 100, "", "", "")
+        val downloads = AtomicReference(listOf(download))
+        every { workspace.activeDownloads() } answers { downloads.get() }
+        every { workspace.listFiles() } returns listOf(file)
+        every { workspace.listDirectories() } returns emptyList()
+        every { workspace.addDownloadListener(capture(listener)) } returns AutoCloseable { }
+        every { workspace.addListener(any()) } returns AutoCloseable { }
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                FilesPanel(workspace, mockk(relaxed = true), ComposeModalRequester {}, mockk(relaxed = true))
+            }
+        }
+        val pendingRow = composeTestRule.onNodeWithText("report.bin")
+        val fileActions = composeTestRule.onNodeWithContentDescription("File actions for report.bin")
+        composeTestRule.waitUntil(5_000) { runCatching { pendingRow.assertExists() }.isSuccess }
+        fileActions.assertDoesNotExist()
+        pendingRow.performClick().assertIsSelected()
+
+        downloads.set(emptyList())
+        listener.captured()
+        composeTestRule.waitUntil(5_000) { runCatching { fileActions.assertExists() }.isSuccess }
+        composeTestRule.onNodeWithContentDescription("Pause download").assertDoesNotExist()
+        composeTestRule.onNodeWithText("report.bin").assertIsSelected()
     }
 
     private fun checkBlockedControl(

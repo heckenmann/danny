@@ -14,6 +14,8 @@ data class WorkspaceSearchResult(
     val query: String,
     /** Matching files in the result order. */
     val matches: List<WorkspaceSearchMatch>,
+    /** Whether some scoped files have content metadata that has not been calculated. */
+    val incompleteMetadata: Boolean = false,
 )
 
 /** One workspace search hit. */

@@ -29,17 +29,19 @@ internal fun browseWorkspaceFiles(
     files: List<WorkspaceFile>,
     directory: String,
     workspaceDirectories: List<String> = emptyList(),
+    sort: WorkspaceBrowserSort = WorkspaceBrowserSort(),
 ): WorkspaceBrowserListing {
+    val normalizedDirectories = workspaceDirectories.map { it.replace('\\', '/') }.toSet()
     val prefix = directory.trim('/').let { if (it.isBlank()) "" else "$it/" }
     val directories =
-        (files.map(WorkspaceFile::relativePath) + workspaceDirectories)
+        (files.map(WorkspaceFile::relativePath) + normalizedDirectories)
             .mapNotNull { path ->
                 val normalized = path.replace('\\', '/')
                 val remainder = normalized.removePrefix(prefix)
                 if (remainder == normalized && prefix.isNotEmpty()) return@mapNotNull null
                 val child = remainder.substringBefore('/')
                 val isDirectDirectory =
-                    normalized in workspaceDirectories &&
+                    normalized in normalizedDirectories &&
                         remainder.isNotBlank() &&
                         '/' !in remainder
                 if (child.isBlank() || ('/' !in remainder && !isDirectDirectory)) {
@@ -51,12 +53,12 @@ internal fun browseWorkspaceFiles(
                     )
                 }
             }.distinctBy(WorkspaceDirectoryEntry::relativePath)
-            .sortedBy(WorkspaceDirectoryEntry::name)
+            .sortedWith(sort.directories)
     val directFiles =
         files
             .filter { file ->
                 val normalized = file.relativePath.replace('\\', '/')
                 normalized.startsWith(prefix) && '/' !in normalized.removePrefix(prefix)
-            }.sortedBy { it.originalName.lowercase() }
+            }.sortedWith(sort.files)
     return WorkspaceBrowserListing(directories, directFiles)
 }

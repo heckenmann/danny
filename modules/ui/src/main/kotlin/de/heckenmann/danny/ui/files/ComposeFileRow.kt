@@ -6,15 +6,23 @@
 
 package de.heckenmann.danny.ui.files
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,7 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
@@ -56,69 +71,149 @@ internal fun WorkspaceFileRow(
     refresh: () -> Unit,
     setStatus: (String) -> Unit,
     locked: Boolean = false,
+    saveAs: (() -> Unit)? = null,
+    selected: Boolean = false,
+    onSelect: () -> Unit = {},
 ) {
-    PanelContentCard(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp),
-    ) {
-        Text(file.relativePath, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            "${file.mimeType} · ${file.sizeBytes} bytes · ${file.sha256.take(12)}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            ActionIconButton(
-                icon = Icons.Filled.ContentCopy,
-                description = "Copy file metadata",
-                onClick = {
+    val name = file.relativePath.replace('\\', '/').substringAfterLast('/')
+    val canOpen = !locked && file.mimeType == CANVAS_MIME_TYPE
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val showType = maxWidth >= 360.dp
+        val showDate = maxWidth >= 500.dp
+        val colors = MaterialTheme.colorScheme
+        val background = if (selected) colors.secondaryContainer else colors.surface
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).background(background),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .semantics { this.selected = selected }
+                        .onPreviewKeyEvent { event ->
+                            if (canOpen && event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
+                                openCanvas()
+                                true
+                            } else {
+                                false
+                            }
+                        }.combinedClickable(onClick = onSelect, onDoubleClick = if (canOpen) openCanvas else null)
+                        .padding(start = 8.dp, end = 4.dp),
+            ) {
+                Icon(Icons.Filled.Description, contentDescription = null, tint = colors.onSurfaceVariant)
+                Text(
+                    name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    formatWorkspaceFileSize(file.sizeBytes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                if (showType || file.sha256 == null) {
+                    Text(
+                        if (file.sha256 == null) "Type and hash not checked" else file.mimeType,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 112.dp),
+                    )
+                }
+                if (showDate) {
+                    Text(
+                        formatWorkspaceFileTimestamp(file.updatedAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 136.dp),
+                    )
+                }
+            }
+            WorkspaceFileActionsMenu(
+                name,
+                file,
+                locked,
+                workspaceFileService,
+                openCanvas,
+                importSvg,
+                modalRequester,
+                refresh,
+                setStatus,
+                saveAs,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceFileActionsMenu(
+    name: String,
+    file: WorkspaceFile,
+    locked: Boolean,
+    workspaceFileService: WorkspaceFilePort,
+    openCanvas: () -> Unit,
+    importSvg: () -> Unit,
+    modalRequester: ComposeModalRequester,
+    refresh: () -> Unit,
+    setStatus: (String) -> Unit,
+    saveAs: (() -> Unit)?,
+) {
+    var expanded by remember(file.id) { mutableStateOf(false) }
+
+    fun perform(action: () -> Unit) {
+        expanded = false
+        action()
+    }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "File actions for $name")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (file.mimeType == CANVAS_MIME_TYPE) {
+                FileMenuItem("Open canvas document", enabled = !locked) { perform(openCanvas) }
+            }
+            if (file.mimeType == "image/svg+xml" || name.endsWith(".svg", ignoreCase = true)) {
+                FileMenuItem("Import SVG into canvas", enabled = !locked) { perform(importSvg) }
+            }
+            saveAs?.let { save ->
+                FileMenuItem("Save workspace file as", enabled = !locked) { perform(save) }
+            }
+            FileMenuItem("Copy file metadata") {
+                perform {
                     copyToClipboard(file.toClipboardMetadata())
                     setStatus("Copied metadata for ${file.relativePath}")
-                },
-            )
-            ActionIconButton(
-                icon = Icons.Filled.Edit,
-                description = "Rename workspace file",
-                onClick = {
+                }
+            }
+            FileMenuItem("Rename workspace file", enabled = !locked) {
+                perform {
                     modalRequester.request(
                         ComposeContentModal(title = "Rename file") { dismiss ->
                             RenameFileDialog(
-                                currentName = file.relativePath.substringAfterLast('/'),
+                                currentName = name,
                                 onCancel = dismiss,
-                                onRename = { name ->
-                                    runCatching { workspaceFileService.renameFile(file.id, name) }
+                                onRename = { newName ->
+                                    runCatching { workspaceFileService.renameFile(file.id, newName) }
                                         .onSuccess {
                                             setStatus("Renamed to ${it.relativePath}")
                                             refresh()
                                             dismiss()
-                                        }.onFailure {
-                                            setStatus(it.toUiErrorMessage())
-                                        }
+                                        }.onFailure { setStatus(it.toUiErrorMessage()) }
                                 },
                             )
                         },
                     )
-                },
-            )
-            if (file.mimeType == CANVAS_MIME_TYPE) {
-                ActionIconButton(
-                    icon = Icons.Filled.FileOpen,
-                    description = "Open canvas document",
-                    enabled = !locked,
-                    onClick = openCanvas,
-                )
+                }
             }
-            if (file.mimeType == "image/svg+xml" || file.relativePath.endsWith(".svg", ignoreCase = true)) {
-                ActionIconButton(
-                    icon = Icons.Filled.FileOpen,
-                    description = "Import SVG into canvas",
-                    enabled = !locked,
-                    onClick = importSvg,
-                )
-            }
-            ActionIconButton(
-                icon = Icons.Filled.Delete,
-                description = "Delete workspace file",
-                onClick = {
+            FileMenuItem("Delete workspace file", enabled = !locked) {
+                perform {
                     modalRequester.requestConfirmation(
                         ComposeConfirmationModal(
                             title = "Delete workspace file?",
@@ -130,19 +225,28 @@ internal fun WorkspaceFileRow(
                             refresh()
                         },
                     )
-                },
-            )
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun FileMenuItem(
+    title: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(text = { Text(title) }, enabled = enabled, onClick = onClick)
 }
 
 /** Formats the complete file metadata used by the copy action. */
 internal fun WorkspaceFile.toClipboardMetadata(): String =
     buildString {
         appendLine("path=$relativePath")
-        appendLine("mimeType=$mimeType")
+        appendLine("mimeType=${if (sha256 == null) "not checked" else mimeType}")
         appendLine("sizeBytes=$sizeBytes")
-        appendLine("sha256=$sha256")
+        appendLine("sha256=${sha256 ?: "not calculated"}")
     }.trimEnd()
 
 @Composable

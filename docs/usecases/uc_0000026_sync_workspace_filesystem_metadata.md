@@ -33,11 +33,16 @@ the last verified content observation; filesystems without a change time are rec
 Explicit sync always rechecks content. Concurrent
 filesystem operations can invalidate a snapshot after the check.
 An implicit pass visits at most 32,768 entries and hashes at most 256 MiB of
-changed or previously unobserved content. If the limit is reached, the client
-receives an actionable sync-required error. For large trees, a just-completed
-explicit sync supplies a recent full metadata snapshot for up to five seconds
-when another bounded pass cannot finish. No incomplete scan is used to delete
-unvisited records. The scan omits internal unfinished download/transfer files
+changed or previously unobserved content. When the content budget is exhausted,
+the pass still records the file identity and size, but leaves its digest and
+content-derived type unknown and clears previously extracted text. The user can
+request an explicit sync to calculate full metadata. If the entry limit is
+reached, the client receives an actionable sync-required error. For large trees,
+a just-completed explicit sync supplies a recent full metadata snapshot for up
+to five seconds when another bounded pass cannot finish. On filesystems without
+reusable change-time observations, a later bounded pass may mark content
+metadata unknown again. No incomplete scan is used to delete unvisited records.
+The scan omits internal unfinished download/transfer files
 and private skill revisions. Implicit reconciliation creates no activity or
 conversation events and never starts an agent.
 

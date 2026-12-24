@@ -87,6 +87,7 @@ public enum class ToolErrorCode {
     TIMEOUT,
     CANCELLED,
     PERMISSION_DENIED,
+    WRITE_CONFLICT,
     EXECUTION_FAILED,
     MALFORMED_RESULT,
 }

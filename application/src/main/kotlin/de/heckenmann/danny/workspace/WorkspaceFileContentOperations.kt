@@ -9,11 +9,7 @@ package de.heckenmann.danny.workspace
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
 import org.apache.pdfbox.Loader
-import org.apache.pdfbox.text.PDFTextStripper
 import java.nio.file.Path
-import kotlin.io.path.fileSize
-import kotlin.io.path.isRegularFile
-import kotlin.io.path.readText
 
 /** Performs content reads for the workspace file facade. */
 internal class WorkspaceFileContentOperations(
@@ -25,31 +21,26 @@ internal class WorkspaceFileContentOperations(
     fun hash(record: WorkspaceFileRecord): String = WorkspaceFilePaths.sha256(resolvePath(record.relativePath))
 
     /** Reads bounded UTF-8 text from a managed file. */
-    fun readText(record: WorkspaceFileRecord): String = resolvePath(record.relativePath).readText(Charsets.UTF_8).take(MAX_TEXT_CHARS)
+    fun readText(record: WorkspaceFileRecord): String = readWorkspaceTextPrefix(resolvePath(record.relativePath), MAX_TEXT_CHARS)
 
     /** Reads a bounded binary file without allowing stale metadata to allocate unbounded memory. */
     fun readBytes(
         record: WorkspaceFileRecord,
         maximumBytes: Long,
-    ): ByteArray {
-        require(maximumBytes > 0 && maximumBytes <= Int.MAX_VALUE - 1L) { "maximumBytes is invalid" }
-        val path = resolvePath(record.relativePath)
-        require(path.isRegularFile() && path.fileSize() <= maximumBytes) { "File exceeds the $maximumBytes-byte limit" }
-        return java.nio.file.Files.newInputStream(path).use { it.readNBytes(maximumBytes.toInt() + 1) }.also {
-            require(it.size.toLong() <= maximumBytes) { "File exceeds the $maximumBytes-byte limit" }
-        }
-    }
+    ): ByteArray = readWorkspacePreviewBytes(resolvePath(record.relativePath), maximumBytes)
 
     /** Extracts and caches text from a managed PDF. */
     fun extractPdfText(record: WorkspaceFileRecord): WorkspaceFileText {
         val path = resolvePath(record.relativePath)
-        record.extractedText?.let { return WorkspaceFileText(it.take(MAX_TEXT_CHARS), cached = true) }
+        if (record.sha256 != null) record.extractedText?.let { return WorkspaceFileText(it.take(MAX_TEXT_CHARS), cached = true) }
         val text =
             Loader.loadPDF(path.toFile()).use { document ->
-                PDFTextStripper().getText(document).trim().take(MAX_TEXT_CHARS)
+                document.readTextPrefix(MAX_TEXT_CHARS)
             }
         // A text extraction from an older observation cannot restore metadata another writer replaced.
-        store.reconcileWorkspaceFile(record, record.copy(extractedText = text, updatedAt = java.time.Instant.now()))
+        if (record.sha256 != null) {
+            store.reconcileWorkspaceFile(record, record.copy(extractedText = text, updatedAt = java.time.Instant.now()))
+        }
         return WorkspaceFileText(text, cached = false)
     }
 
@@ -73,13 +64,7 @@ internal class WorkspaceFileContentOperations(
         val path = resolvePath(record.relativePath)
         val pageText =
             Loader.loadPDF(path.toFile()).use { document ->
-                require(page <= document.numberOfPages) { "PDF page must be <= ${document.numberOfPages}" }
-                PDFTextStripper()
-                    .apply {
-                        startPage = page
-                        endPage = page
-                    }.getText(document)
-                    .trim()
+                document.readTextPrefix(MAX_PDF_PREVIEW_CHARS, page)
             }
         val requestedName = "${path.fileName.toString().substringBeforeLast('.', path.fileName.toString())}-page-$page.png"
         return createManagedFile(
@@ -92,5 +77,6 @@ internal class WorkspaceFileContentOperations(
 
     private companion object {
         const val MAX_TEXT_CHARS = 120_000
+        const val MAX_PDF_PREVIEW_CHARS = 12_000
     }
 }

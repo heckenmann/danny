@@ -9,6 +9,8 @@ package de.heckenmann.danny.ui.application
 import androidx.compose.runtime.State
 import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.ClientImagePort
+import de.heckenmann.danny.protocol.DirectoryChangePort
+import de.heckenmann.danny.protocol.GrantedDirectoryBrowserPort
 import de.heckenmann.danny.protocol.LayoutWindowState
 import de.heckenmann.danny.protocol.UpdateStatus
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -74,6 +76,8 @@ fun restoreWorkspaceWindows(
  * @property serverTerminalConsent Optional port for server terminal permission prompts.
  * @property certificates Optional port for reviewing provider TLS certificates.
  * @property localSkillImport Native-folder preview and confirmed import port, or null when the host does not support local imports.
+ * @property directoryChanges Optional stream of changes for the visible grant.
+ * @property grantedDirectoryBrowser Optional read-only listing of granted folders.
  */
 data class ComposePanelServices(
     val settings: de.heckenmann.danny.protocol.SettingsPort,
@@ -105,6 +109,8 @@ data class ComposePanelServices(
     val serverTerminalConsent: de.heckenmann.danny.protocol.TerminalConsentPort? = null,
     val certificates: de.heckenmann.danny.protocol.CertificateTrustPort? = null,
     val localSkillImport: de.heckenmann.danny.protocol.LocalSkillImportPort? = null,
+    val directoryChanges: DirectoryChangePort? = null,
+    val grantedDirectoryBrowser: GrantedDirectoryBrowserPort? = null,
 )
 
 /**

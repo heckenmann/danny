@@ -66,6 +66,17 @@ interface WorkspaceFileToolPort {
     /** Reads bounded text. */
     fun readText(file: ToolWorkspaceFile): String
 
+    /** Reads complete editable text and its exact write precondition. */
+    fun readEditableText(file: ToolWorkspaceFile): ToolEditableText =
+        throw UnsupportedOperationException("Editable workspace text is unavailable")
+
+    /** Publishes text using the explicit destination precondition. */
+    fun publishText(
+        relativePath: String,
+        content: String,
+        intent: ToolTextWriteIntent,
+    ): ToolWorkspaceFile = throw UnsupportedOperationException("Conditional workspace text writes are unavailable")
+
     /** Writes text to a workspace-relative path and returns its managed metadata. */
     fun writeText(
         relativePath: String,
@@ -181,8 +192,8 @@ data class ToolWorkspaceFile(
     val mimeType: String,
     /** Size of the managed file in bytes. */
     val sizeBytes: Long,
-    /** SHA-256 digest of the managed file contents. */
-    val sha256: String,
+    /** SHA-256 digest when the managed file contents have been fully observed. */
+    val sha256: String?,
     /** Whether extracted text is available for this file. */
     val hasExtractedText: Boolean,
     /** Time when the managed file was imported. */
@@ -207,6 +218,8 @@ data class ToolWorkspaceSearch(
     val query: String,
     /** Managed-file matches returned by the search. */
     val matches: List<ToolWorkspaceMatch>,
+    /** Whether some scoped files have content metadata that has not been calculated. */
+    val incompleteMetadata: Boolean = false,
 )
 
 /** One bounded line match from a managed workspace text file. */

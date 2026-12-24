@@ -16,12 +16,12 @@ Desktop user.
 ## Main Flow
 
 1. The user opens the files panel.
-2. The panel reconciles managed metadata off the UI thread, then lists direct child folders and files in the current browser directory. If reconciliation cannot finish, it preserves the prior visible snapshot and reports that sync or retry is needed.
-3. The user navigates with folders, breadcrumbs, or the parent action.
-4. The user filters the visible files by search query and file type when needed.
-5. The user selects an action such as rename, delete, sync, copy metadata, or open in canvas.
+2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and reports that sync or retry is needed.
+3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or supported Canvas file.
+4. The user filters the visible files by search query and file type when needed. The sort menu orders by name, size, type or modification time; folders stay grouped above files.
+5. The user selects a file action such as rename, delete, copy metadata, or open in Canvas from the row menu. The toolbar provides synchronization.
 6. Rename opens an internal dialog instead of showing inline rename fields on every row.
-7. Copy metadata places path, MIME type, size, and SHA-256 on the clipboard.
+7. Copy metadata places path, MIME type, size, and the SHA-256 when calculated on the clipboard. The panel marks files whose content type and digest have not yet been checked.
 8. For canvas files, the user can open the document into the current editable canvas.
 9. For delete actions, the UI shows an internal confirmation modal before removing the managed file.
 10. The file service deletes the physical file when it still exists and always removes its metadata, including stale metadata for an already-missing file.
@@ -41,6 +41,7 @@ Workspace files can be managed without leaving the application.
 - `workspace_file` with `{"action":"search","query":"...","entryType":"file","mimeType":"..."}` filters file matches. Omit the optional filters to search both files and directories.
 - `workspace_file` with `{"action":"delete","id":"..."}` deletes a managed workspace file through the server-owned file service.
 - `workspace_file` with `{"action":"deleteDirectory","path":"...","recursive":true}` deletes a directory and its descendants only when recursion is explicitly requested. The default is `false`.
+- For a model-driven text replacement, first call `workspace_file` with `{"action":"readText","path":"report.txt","includeRevision":true}`. Then use `writeText` with `writeIntent:"replace"` and the returned value as `expectedRevision`. An unqualified `writeText` never replaces an existing file.
 - The workspace file schema and supported actions come from the same annotated input
   contract. Tool Help and the manual show parameters and examples; the handler still
   checks permissions for the selected root.
@@ -61,6 +62,10 @@ Workspace files can be managed without leaving the application.
 - Copy actions never expose raw secret values.
 - Search and type filters only affect the visible list; they do not mutate workspace metadata.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
+- Save As uses the native dialog for a new client-local destination. The workspace
+  file is streamed in bounded ranges with progress and cancellation. The completed
+  file is published without replacing existing files; if the destination does not
+  support atomic publication by hard link, the export fails without a partial result.
 - Pausing preserves the partial transfer, resuming continues it, and cancellation removes partial workspace data.
 - File mutations are visible in the conversation and become model context only with the next user message.
 - Context summaries coalesce repeated operations by normalized path and retain

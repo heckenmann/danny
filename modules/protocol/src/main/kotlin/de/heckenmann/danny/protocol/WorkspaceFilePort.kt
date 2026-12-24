@@ -25,7 +25,7 @@ interface WorkspaceFilePort {
         name: String,
     ): String
 
-    /** Imports a file explicitly selected and sent by the user. */
+    /** Imports an already bounded inline payload; use upload sessions for arbitrary files. */
     fun importFile(
         directory: String,
         name: String,
@@ -73,12 +73,56 @@ interface WorkspaceFilePort {
         recursive: Boolean = false,
     ): WorkspaceDirectoryDeletion
 
-    /** Reads bytes from a managed file by relative path. */
+    /** Reads a complete payload only for bounded previews; use a read session for arbitrary files. */
     fun readBytes(relativePath: String): ByteArray
+
+    /** Opens a bounded positional read using the file's persistent workspace record ID. */
+    fun openFileRead(fileId: String): WorkspaceFileRead
+
+    /** Reads up to a bounded number of bytes at the requested offset. */
+    fun readFileRange(
+        sessionId: String,
+        offset: Long,
+        maximumBytes: Int,
+    ): ByteArray
+
+    /** Closes a read session when it is complete or cancelled. */
+    fun closeFileRead(sessionId: String)
+
+    /** Starts a bounded upload for the supplied workspace-relative destination and returns its opaque handle. */
+    fun beginFileUpload(
+        directory: String,
+        name: String,
+        sizeBytes: Long,
+    ): String
+
+    /** Writes a bounded chunk at the acknowledged offset and returns the next acknowledged offset. */
+    fun appendFileUpload(
+        sessionId: String,
+        offset: Long,
+        bytes: ByteArray,
+    ): Long
+
+    /** Verifies and registers the uploaded file after all declared bytes have arrived. */
+    fun finishFileUpload(
+        sessionId: String,
+        sha256: ByteArray?,
+    ): WorkspaceFile
+
+    /** Discards an unfinished upload. */
+    fun abortFileUpload(sessionId: String)
 
     /** Registers a listener for server-side workspace changes. */
     fun addListener(listener: () -> Unit): AutoCloseable
 }
+
+/** Safe information returned when a workspace file read is opened. */
+data class WorkspaceFileRead(
+    /** Opaque handle for this read session. */
+    val sessionId: String,
+    /** File length when the session was opened. */
+    val sizeBytes: Long,
+)
 
 /** Persisted workspace file metadata exposed to the UI. */
 @Serializable
@@ -93,8 +137,8 @@ data class WorkspaceFile(
     val mimeType: String,
     /** Size of the stored file in bytes. */
     val sizeBytes: Long,
-    /** SHA-256 digest of the stored file contents. */
-    val sha256: String,
+    /** SHA-256 digest when the stored file contents have been fully observed. */
+    val sha256: String?,
     /** Timestamp when the file metadata was first recorded. */
     val importedAt: String,
     /** Timestamp of the most recent metadata update. */

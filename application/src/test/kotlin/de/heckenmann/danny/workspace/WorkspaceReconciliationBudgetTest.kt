@@ -18,12 +18,43 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A bounded implicit list cannot pretend to reconcile a bigger tree. */
 class WorkspaceReconciliationBudgetTest {
     @TempDir
     lateinit var root: Path
+
+    @Test
+    fun `existing oversized file remains listable after restarting the service`() {
+        val store = FakeWorkspaceFileStore()
+        val file = Files.writeString(root.resolve("large.txt"), "file exceeds the automatic hash budget")
+        val first = WorkspaceFileSyncOperations(store, { root }, WorkspaceMimeTypeDetector(), { _, _, _, _, _ -> })
+        val original = diagnosePlatformFailure { first.listFreshFiles().single() }
+        val modified = Files.getLastModifiedTime(file)
+        Files.writeString(file, "FILE EXCEEDS THE AUTOMATIC HASH BUDGET")
+        Files.setLastModifiedTime(file, modified)
+        val restarted =
+            WorkspaceFileSyncOperations(
+                store,
+                { root },
+                WorkspaceMimeTypeDetector(),
+                { _, _, _, _, _ -> },
+                automaticBudget = { WorkspaceReconciliationBudget(bytesRemaining = 1) },
+            )
+
+        val listed = diagnosePlatformFailure { restarted.listFreshFiles().single() }
+        assertEquals(original.id, listed.id)
+        assertEquals("large.txt", listed.relativePath)
+        assertEquals(Files.size(file), listed.sizeBytes)
+        assertNull(listed.sha256)
+        assertNull(listed.extractedText)
+        assertEquals("application/octet-stream", listed.mimeType)
+        assertEquals(listed, store.getWorkspaceFile(listed.id))
+        assertEquals(1, restarted.syncMetadataWithFilesystem().total)
+        assertEquals(WorkspaceFilePaths.sha256(file), store.getWorkspaceFile(listed.id)?.sha256)
+    }
 
     @Test
     fun `explicit sync provides a full snapshot when automatic work is limited`() {
@@ -42,11 +73,11 @@ class WorkspaceReconciliationBudgetTest {
         Files.writeString(root.resolve("one.txt"), "one")
         Files.writeString(root.resolve("two.txt"), "two")
 
-        val problem = assertFailsWith<WorkspaceFileException> { sync.listFreshFiles() }
+        val problem = assertFailsWith<WorkspaceFileException> { diagnosePlatformFailure { sync.listFreshFiles() } }
         assertTrue(problem.detail.contains("workspace sync"))
         assertEquals(0, notifications)
-        assertEquals(2, sync.syncMetadataWithFilesystem().total)
-        assertEquals(setOf("one.txt", "two.txt"), sync.listFreshFiles().map { it.relativePath }.toSet())
+        assertEquals(2, diagnosePlatformFailure { sync.syncMetadataWithFilesystem().total })
+        assertEquals(setOf("one.txt", "two.txt"), diagnosePlatformFailure { sync.listFreshFiles().map { it.relativePath }.toSet() })
         assertEquals(1, notifications)
         now += 6_000_000_000L
         assertFailsWith<WorkspaceFileException> { sync.listFreshFiles() }
@@ -69,13 +100,13 @@ class WorkspaceReconciliationBudgetTest {
                 }
             try {
                 check(entered.await(5, TimeUnit.SECONDS))
-                assertFailsWith<WorkspaceFileException> { sync.listFreshFiles() }
+                assertFailsWith<WorkspaceFileException> { diagnosePlatformFailure { sync.listFreshFiles() } }
                 assertTrue(store.listWorkspaceFiles().isEmpty())
             } finally {
                 finish.countDown()
             }
             mutation.get(5, TimeUnit.SECONDS)
-            assertEquals("new.txt", sync.listFreshFiles().single().relativePath)
+            assertEquals("new.txt", diagnosePlatformFailure { sync.listFreshFiles().single().relativePath })
         }
     }
 
@@ -84,7 +115,7 @@ class WorkspaceReconciliationBudgetTest {
         val store = FakeWorkspaceFileStore()
         val sync = WorkspaceFileSyncOperations(store, { root }, WorkspaceMimeTypeDetector(), { _, _, _, _, _ -> })
         val file = Files.writeString(root.resolve("one.txt"), "one")
-        val record = sync.listFreshFiles().single()
+        val record = diagnosePlatformFailure { sync.listFreshFiles().single() }
         val attributes = Files.readAttributes(file, BasicFileAttributes::class.java)
         val cache = WorkspaceObservationCache()
 
@@ -92,4 +123,11 @@ class WorkspaceReconciliationBudgetTest {
 
         assertFalse(cache.matches(record, attributes, null))
     }
+
+    private fun <T> diagnosePlatformFailure(operation: () -> T): T =
+        try {
+            operation()
+        } catch (failure: IllegalArgumentException) {
+            throw AssertionError(failure.stackTraceToString(), failure)
+        }
 }

@@ -57,7 +57,7 @@ internal class R2dbcWorkspaceFileStore(
     override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean =
         databaseClient
             .sql(
-                "DELETE FROM workspace_files WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 = :oldHash",
+                "DELETE FROM workspace_files WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 IS NOT DISTINCT FROM :oldHash",
             ).bindRevision(expected)
             .fetch()
             .rowsUpdated()
@@ -92,7 +92,7 @@ internal class R2dbcWorkspaceFileStore(
                 UPDATE workspace_files
                 SET relative_path = :newPath, mime_type = :mimeType, size_bytes = :sizeBytes, sha256 = :sha256,
                     extracted_text = :extractedText, updated_at = :updatedAt
-                WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 = :oldHash
+                WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 IS NOT DISTINCT FROM :oldHash
                 """.trimIndent(),
             ).bindRevision(expected)
             .bind("newPath", observed.relativePath)
@@ -106,12 +106,12 @@ internal class R2dbcWorkspaceFileStore(
         bind("id", record.id)
             .bind("relativePath", record.relativePath)
             .bind("revision", record.updatedAt.toString())
-            .bind("oldHash", record.sha256)
+            .let { R2dbcPersistenceSupport.bindText(it, "oldHash", record.sha256) }
 
     private fun DatabaseClient.GenericExecuteSpec.bindContent(record: WorkspaceFileRecord): DatabaseClient.GenericExecuteSpec =
         bind("mimeType", record.mimeType)
             .bind("sizeBytes", record.sizeBytes)
-            .bind("sha256", record.sha256)
+            .let { R2dbcPersistenceSupport.bindText(it, "sha256", record.sha256) }
             .let { R2dbcPersistenceSupport.bindText(it, "extractedText", record.extractedText) }
             .bind("updatedAt", record.updatedAt.toString())
 
