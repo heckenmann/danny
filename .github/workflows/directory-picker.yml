@@ -1,0 +1,55 @@
+name: Native directory picker smoke
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/directory-picker.yml"
+      - "scripts/directory-picker-smoke/**"
+      - "modules/ui/src/main/kotlin/**/DirectoryAccessPanel.kt"
+      - "modules/ui/src/test/kotlin/**/WindowsNativeDirectoryPickerSmokeTest.kt"
+      - "gradle/libs.versions.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: "27.0.1.0.3+1"
+
+jobs:
+  native-folder:
+    name: Native folder picker (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify selection and cancellation in the Windows folder picker
+        shell: pwsh
+        run: |
+          $gradle = (Get-Command gradle.bat -CommandType Application).Source
+          ./scripts/directory-picker-smoke/verify-windows-native-folder.ps1 -GradleExecutable $gradle
