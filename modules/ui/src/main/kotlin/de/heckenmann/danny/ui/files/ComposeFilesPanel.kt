@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +71,9 @@ internal fun FilesPanel(
 ) {
     var files by remember { mutableStateOf(emptyList<WorkspaceFile>()) }
     var directories by remember { mutableStateOf(emptyList<String>()) }
-    var currentDirectory by remember { mutableStateOf("") }
+    var locations by remember { mutableStateOf(WorkspaceLocationHistory()) }
+    val currentDirectory = locations.current
+    var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
     var query by remember { mutableStateOf("") }
     var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
     var status by remember { mutableStateOf("Loading workspace…") }
@@ -85,49 +86,38 @@ internal fun FilesPanel(
     suspend fun refreshWorkspace() =
         refreshLock.withLock {
             val snapshot =
-                withContext(Dispatchers.IO) {
-                    WorkspaceBrowserSnapshot(
-                        workspaceFileService.listFiles(),
-                        workspaceFileService.listDirectories(),
-                        workspaceFileService.activeDownloads(),
-                        workspaceFileService.workspaceRoot(),
-                    )
+                workspaceIo {
+                    // Read transfers first: completed transfers disappear only after file metadata is registered.
+                    val active = workspaceFileService.activeDownloads()
+                    WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
+                }.getOrElse {
+                    status = "Workspace metadata could not be refreshed. Synchronize the workspace or retry."
+                    return@withLock
                 }
             files = snapshot.files
             directories = snapshot.directories
             downloads = snapshot.downloads
-            if (status == "Loading workspace…") status = "Workspace: ${snapshot.root}"
+            status = restoredWorkspaceStatus(status)
+        }
+
+    /** Reads transfer progress without reloading files or folders for each progress hint. */
+    suspend fun refreshDownloadProgress(): Boolean =
+        refreshLock.withLock {
+            val current = workspaceIo { workspaceFileService.activeDownloads() }.getOrElse { return@withLock true }
+            val requiresReconciliation = downloads.any { previous -> current.none { it.id == previous.id } }
+            if (!requiresReconciliation) downloads = current
+            requiresReconciliation
         }
 
     val downloadControls = rememberDownloadControls(workspaceFileService, ::refreshWorkspace) { status = it }
-    val refreshRequests = remember(workspaceFileService) { Channel<Unit>(Channel.CONFLATED) }
-    val refresh: () -> Unit = { refreshRequests.trySend(Unit) }
+    val refresh = rememberWorkspaceRefresh(workspaceFileService, ::refreshWorkspace, ::refreshDownloadProgress)
     val requestedArtifact = LocalWorkspaceArtifactPath.current?.value
     LaunchedEffect(requestedArtifact) {
         requestedArtifact?.let { path ->
-            currentDirectory = path.substringBeforeLast('/', "")
+            locations = locations.open(path.replace('\\', '/').substringBeforeLast('/', ""))
             query = path.substringAfterLast('/')
             typeFilter = ALL_FILE_TYPES
             refreshWorkspace()
-        }
-    }
-    LaunchedEffect(refreshRequests) {
-        refreshWorkspace()
-        for (request in refreshRequests) refreshWorkspace()
-    }
-    DisposableEffect(workspaceFileService) {
-        val downloadHandle =
-            workspaceFileService.addDownloadListener {
-                refresh()
-            }
-        val activityHandle =
-            workspaceFileService.addListener {
-                refresh()
-            }
-        onDispose {
-            refreshRequests.close()
-            downloadHandle.close()
-            activityHandle.close()
         }
     }
     ToolEventRefreshEffect(
@@ -135,8 +125,11 @@ internal fun FilesPanel(
         toolIds = setOf("workspace:file", "javascript:execute"),
         onRefresh = refresh,
     )
-    val listing = browseWorkspaceFiles(files, currentDirectory, directories)
-    val visibleFiles = filterWorkspaceFiles(listing.files, query, typeFilter)
+    val listing =
+        remember(files, currentDirectory, directories, sort) {
+            browseWorkspaceFiles(files, currentDirectory, directories, sort)
+        }
+    val visibleFiles = remember(listing.files, query, typeFilter) { filterWorkspaceFiles(listing.files, query, typeFilter) }
 
     var importing by remember { mutableStateOf(false) }
 
@@ -198,6 +191,8 @@ internal fun FilesPanel(
                     query = query,
                     typeFilter = typeFilter,
                     compact = compact,
+                    sort = sort,
+                    onSort = { sort = sort.select(it) },
                     totalFiles = files.size,
                     visibleFiles = visibleFiles.size,
                     onImport = { if (!importing) picker.launch() },
@@ -223,11 +218,19 @@ internal fun FilesPanel(
                             },
                         )
                     },
-                    onOpenParent = { currentDirectory = currentDirectory.substringBeforeLast('/', "") },
-                    onNavigate = { currentDirectory = it },
+                    onOpenParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) },
+                    canGoBack = locations.canGoBack,
+                    canGoForward = locations.canGoForward,
+                    onGoBack = { locations = locations.back() },
+                    onGoForward = { locations = locations.forward() },
+                    onNavigate = { locations = locations.open(it) },
                     onSync = {
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { workspaceFileService.syncMetadataWithFilesystem() }
+                            val result =
+                                workspaceIo { workspaceFileService.syncMetadataWithFilesystem() }.getOrElse {
+                                    status = "Workspace synchronization could not finish. Check file access and retry."
+                                    return@launch
+                                }
                             status = "Sync added=${result.added} updated=${result.updated} removed=${result.removed}"
                             refreshWorkspace()
                         }
@@ -235,6 +238,7 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
+                WorkspaceMetadataNotice(query, listing.files)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
@@ -243,11 +247,12 @@ internal fun FilesPanel(
                 currentDirectory = currentDirectory,
                 downloads = downloads,
                 downloadControls = downloadControls,
+                sort = sort,
                 workspaceFileService = workspaceFileService,
                 modalRequester = modalRequester,
                 refresh = refresh,
                 setStatus = { status = it },
-                onOpenDirectory = { currentDirectory = it },
+                onOpenDirectory = { locations = locations.open(it) },
                 onOpenCanvas = { file ->
                     canvasSession.openDocument(
                         file.id,
@@ -270,3 +275,16 @@ internal fun FilesPanel(
         }
     }
 }
+
+/** Clears only the loading or refresh-error message after a successful metadata snapshot. */
+private fun restoredWorkspaceStatus(status: String): String =
+    if (status == "Loading workspace…" || status.startsWith("Workspace metadata could not be refreshed.")) "Workspace ready" else status
+
+private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
+    try {
+        Result.success(withContext(Dispatchers.IO) { operation() })
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }

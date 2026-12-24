@@ -108,7 +108,11 @@ class WorkspaceTextEditorModalTest {
         }
     }
 
-    private fun open() = compose.onNodeWithContentDescription("Open in text editor").performClick()
+    private fun open() {
+        // Exercise the file browser entry point, not just the editor modal.
+        compose.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        compose.onNodeWithText("Open in text editor").performClick()
+    }
 
     private fun editToDraft() {
         compose.onNodeWithText("Edit").performClick()

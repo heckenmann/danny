@@ -14,6 +14,7 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Covers guarded replacement against the real workspace metadata store and the filesystem. */
@@ -43,6 +44,21 @@ class WorkspaceEditorSaveTest {
                 }
             assertTrue(stale.message.orEmpty().startsWith("WRITE_CONFLICT"))
             assertEquals("# New 🙂", Files.readString(service.workspaceRoot().resolve(original.relativePath)))
+        }
+    }
+
+    @Test
+    fun `metadata update can claim an unchecked revision only once`() {
+        val databasePath = directory.resolve("danny.db").toString()
+        KnowledgeDbTestFactory.create(databasePath).use { db ->
+            val service = WorkspaceFileService(db.workspaceFileStore, databasePath)
+            val original = service.importFile("", "note.txt", "original".encodeToByteArray())
+            val unchecked = original.copy(sha256 = null)
+            db.workspaceFileStore.saveWorkspaceFile(unchecked)
+            // Discovery can leave the digest unknown. A concurrent digest change must still invalidate the old row.
+            assertTrue(db.workspaceFileStore.updateWorkspaceFileContent(unchecked, original))
+            assertFalse(db.workspaceFileStore.updateWorkspaceFileContent(unchecked, original))
+            assertEquals(original, db.workspaceFileStore.getWorkspaceFile(original.id))
         }
     }
 

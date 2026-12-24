@@ -147,7 +147,8 @@ class WorkspaceFileToolTest {
         assertFalse(directorySearch.content.contains(imported.relativePath))
         assertTrue(mimeSearch.content.contains(imported.relativePath))
         assertFalse(nonMatchingMimeSearch.content.contains(imported.relativePath))
-        assertEquals("1", sync["added"]!!.jsonPrimitive.content)
+        // The preceding model queries already reconciled the newly created file.
+        assertEquals("0", sync["added"]!!.jsonPrimitive.content)
     }
 
     @Test

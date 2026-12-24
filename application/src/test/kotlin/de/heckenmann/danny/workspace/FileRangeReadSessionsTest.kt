@@ -6,17 +6,42 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.knowledge.WorkspaceFileStore
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 
 class FileRangeReadSessionsTest {
     @TempDir
     lateinit var temp: Path
+
+    @Test
+    fun `managed range reads avoid full metadata reconciliation and stop after deletion`() {
+        val backing = FakeWorkspaceFileStore()
+        var rejectReconciliation = false
+        val store =
+            object : WorkspaceFileStore by backing {
+                override fun getWorkspaceFileByPath(relativePath: String) =
+                    backing.getWorkspaceFileByPath(relativePath).also {
+                        check(!rejectReconciliation) { "Range reads must not reconcile the complete file" }
+                    }
+            }
+        val files = WorkspaceFileService(store, temp.resolve("data/danny.db").toString())
+        val record = files.writeText("sample.txt", "abcdef")
+        rejectReconciliation = true
+
+        files.rangeSource(record.id).openFileRead().use { read ->
+            assertContentEquals("bc".toByteArray(), read.readRange(1, 2))
+            assertContentEquals("ef".toByteArray(), read.readRange(4, 2))
+            backing.deleteWorkspaceFile(record.id)
+            assertFails { read.readRange(0, 1) }
+        }
+    }
 
     @Test
     fun `tickets are restricted to the owner and can be closed`() {

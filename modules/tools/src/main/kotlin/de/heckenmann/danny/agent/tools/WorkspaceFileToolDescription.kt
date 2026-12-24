@@ -59,7 +59,8 @@ internal fun workspaceFileToolHelp(): String =
         "- search: {\"action\":\"search\",\"rootId\":\"workspace|...\",\"path\":\"optional/subdirectory\",\"query\":\"...\", " +
         "\"entryType\":\"file|directory\",\"mimeType\":\"text/plain\"}. " +
         "Search files and directories; entryType and mimeType are optional.\n" +
-        "- sync: {\"action\":\"sync\"}. Sync metadata with filesystem. " +
+        "- sync: {\"action\":\"sync\"}. Reconcile all managed metadata with the filesystem. " +
+        "Managed list, search and file lookups reconcile on demand; if a bounded scan requires sync, call sync before retrying. " +
         "Use id or path to identify files."
 
 /** Points models to a read-only metadata action for a desktop editor link. */

@@ -28,8 +28,8 @@ data class WorkspaceFileRecord(
     val mimeType: String,
     /** File size in bytes at the time of the latest import or update. */
     val sizeBytes: Long,
-    /** SHA-256 digest of the current file content. */
-    val sha256: String,
+    /** SHA-256 digest when the current content has been fully observed; otherwise null. */
+    val sha256: String?,
     /** Extracted searchable text, or null when extraction is unavailable. */
     val extractedText: String?,
     /** Time when the file was first imported into the workspace. */
@@ -228,6 +228,15 @@ interface WorkspaceFileStore {
 
     /** Deletes one workspace file metadata record. */
     fun deleteWorkspaceFile(id: String): Boolean
+
+    /** Inserts a discovered path only if absent, or updates exactly the observed metadata revision. */
+    fun reconcileWorkspaceFile(
+        expected: WorkspaceFileRecord?,
+        observed: WorkspaceFileRecord,
+    ): Boolean
+
+    /** Removes a missing file only if no intervening metadata writer changed its revision. */
+    fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean
 
     /** Reactive counterpart of [saveWorkspaceFile]. */
     fun saveWorkspaceFileReactive(record: WorkspaceFileRecord): Mono<Void> = Mono.fromRunnable { saveWorkspaceFile(record) }
