@@ -24,6 +24,7 @@ internal fun workspaceFileToolHelp(): String =
         "- createDirectory: {\"action\":\"createDirectory\",\"parentDirectory\":\"projects\", " +
         "\"name\":\"demo\"} for the managed workspace, " +
         "or {\"action\":\"createDirectory\",\"rootId\":\"...\",\"path\":\"projects/demo\"} for a read-write granted root.\n" +
+        workspaceTextEditorHelp() +
         "- info: {\"action\":\"info\",\"id\":\"...\"} or {\"action\":\"info\",\"path\":\"...\"}. File metadata.\n" +
         "- delete: {\"action\":\"delete\",\"id\":\"...\"} for a managed file, or " +
         "{\"action\":\"delete\",\"rootId\":\"...\",\"path\":\"old.txt\",\"recursive\":false} for a listed root. " +
@@ -61,6 +62,10 @@ internal fun workspaceFileToolHelp(): String =
         "- sync: {\"action\":\"sync\"}. Reconcile all managed metadata with the filesystem. " +
         "Managed list, search and file lookups reconcile on demand; if a bounded scan requires sync, call sync before retrying. " +
         "Use id or path to identify files."
+
+/** Points models to a read-only metadata action for a desktop editor link. */
+private fun workspaceTextEditorHelp(): String =
+    "- open-in-editor: {\"action\":\"open-in-editor\",\"id\":\"...\"}. Returns editor metadata without opening the desktop UI.\n"
 
 /** Describes media actions without changing the order of the workspace reference. */
 private fun workspaceFileMediaHelp(): String =

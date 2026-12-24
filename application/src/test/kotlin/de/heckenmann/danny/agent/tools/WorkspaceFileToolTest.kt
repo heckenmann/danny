@@ -73,6 +73,35 @@ class WorkspaceFileToolTest {
     }
 
     @Test
+    fun `editor tool returns managed file metadata only and rejects a grant root`() {
+        val dbPath = tempDir().resolve("data/danny.db").toString()
+        val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
+        val markdown = service.importFile("notes.md", "# private draft".encodeToByteArray())
+        val binary = service.importFile("binary.txt", byteArrayOf(0))
+        val tool = workspaceFileTool(service, SingleObjectProvider(FakeVisionProvider()))
+
+        val opened = tool.execute("""{"action":"open-in-editor","id":"${markdown.id}"}""")
+        val metadata = Json.parseToJsonElement(opened.content).jsonObject
+        assertTrue(opened.success)
+        assertFalse(opened.content.contains("private draft"))
+        assertEquals(markdown.relativePath, metadata["relativePath"]?.jsonPrimitive?.content)
+        assertEquals("markdown", metadata["language"]?.jsonPrimitive?.content)
+        assertEquals("true", metadata["isTextEditable"]?.jsonPrimitive?.content)
+
+        val rejected = tool.execute("""{"action":"open-in-editor","id":"${markdown.id}","rootId":"external"}""")
+        assertFalse(rejected.success)
+        val unsupported = tool.execute("""{"action":"open-in-editor","id":"${binary.id}"}""")
+        assertEquals(
+            "false",
+            Json
+                .parseToJsonElement(unsupported.content)
+                .jsonObject["isTextEditable"]
+                ?.jsonPrimitive
+                ?.content,
+        )
+    }
+
+    @Test
     fun `workspace file tool extracts pdf renders page preview and handles invalid actions`() {
         val dbPath = tempDir().resolve("data/danny.db").toString()
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)

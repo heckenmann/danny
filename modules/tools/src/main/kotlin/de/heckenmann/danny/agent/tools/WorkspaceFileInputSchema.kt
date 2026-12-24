@@ -30,6 +30,7 @@ private class WorkspaceFileInput(
             "copy",
             "move",
             "info",
+            "open-in-editor",
             "sync",
             "delete",
             "deleteDirectory",

@@ -63,6 +63,25 @@ internal class WorkspaceFileToolMetadataActions(
         )
     }
 
+    fun editorMetadata(input: JsonObject): ToolResult {
+        val root = input.string("rootId")
+        require(root == null || root == WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
+            "The text editor requires a managed workspace file ID"
+        }
+        val record = workspaceFiles.requireFile(input.requiredString("id"), null)
+        val editor = workspaceFiles.editorMetadata(record)
+        return success(
+            TOOL_ID,
+            buildJsonObject {
+                put("id", record.id)
+                put("relativePath", record.relativePath)
+                put("language", editor.language)
+                put("sizeBytes", record.sizeBytes)
+                put("isTextEditable", editor.isTextEditable)
+            }.toString(),
+        )
+    }
+
     fun extractPdfText(record: ToolWorkspaceFile): ToolResult {
         val text = workspaceFiles.extractPdfText(record)
         return success(

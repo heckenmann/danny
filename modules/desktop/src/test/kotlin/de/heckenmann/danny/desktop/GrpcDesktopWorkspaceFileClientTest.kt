@@ -7,9 +7,12 @@
 package de.heckenmann.danny.desktop
 
 import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
+import de.heckenmann.danny.protocol.WorkspaceEditorSaveResult
+import de.heckenmann.danny.protocol.WorkspaceEditorText
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceFileRead
+import de.heckenmann.danny.protocol.WorkspaceTextEditorFormat
 import de.heckenmann.danny.server.DannyGrpcServer
 import de.heckenmann.danny.server.DannyGrpcSessionService
 import de.heckenmann.danny.server.GrpcDesktopWorkspaceFileService
@@ -28,6 +31,36 @@ import kotlin.test.assertFailsWith
 
 /** Checks binary transfer and filesystem mutations through the same-process desktop endpoint. */
 class GrpcDesktopWorkspaceFileClientTest {
+    @Test
+    fun `editor gRPC preserves Unicode revisions and a typed save conflict`() =
+        runBlocking {
+            val files = mockk<WorkspaceFilePort>()
+            val loaded = WorkspaceEditorText(WorkspaceTextEditorFormat.MARKDOWN, "# Before 🙂", "a".repeat(64))
+            val preview = loaded.copy(revision = null)
+            val file = WorkspaceFile("id", "note.md", "note.md", "text/markdown", 11, "b".repeat(64), "date", "date")
+            every { files.readEditorText("id") } returns loaded
+            every { files.readEditorText("preview") } returns preview
+            every { files.saveEditorText("id", "# After 🙂", checkNotNull(loaded.revision)) } returnsMany
+                listOf(WorkspaceEditorSaveResult.Saved(file), WorkspaceEditorSaveResult.Conflict)
+
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
+                inProcessName = UUID.randomUUID().toString(),
+                desktopServices = listOf(GrpcDesktopWorkspaceFileService(files)),
+            ).use { server ->
+                server.start()
+                LocalApplicationConnection(server.inProcessServerName()).use {
+                    it.awaitReady()
+                    val port = it.application.workspaceFiles
+                    assertEquals(loaded, port.readEditorText("id"))
+                    assertEquals(preview, port.readEditorText("preview"))
+                    val revision = checkNotNull(loaded.revision)
+                    assertEquals(WorkspaceEditorSaveResult.Saved(file), port.saveEditorText("id", "# After 🙂", revision))
+                    assertEquals(WorkspaceEditorSaveResult.Conflict, port.saveEditorText("id", "# After 🙂", revision))
+                }
+            }
+        }
+
     @Test
     fun `workspace read uses binary chunks and preserves a large offset over gRPC`() =
         runBlocking {
