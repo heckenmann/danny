@@ -11,7 +11,7 @@ gradle.settingsEvaluated(Action<Settings> {
                 }
             }.distinct()
             .sorted()
-    val report = rootDir.resolve("build/reports/dependency-license/settings-plugins.csv")
+    val report = rootDir.resolve("build/dependency-license/settings-plugins.csv")
     report.parentFile.mkdirs()
     report.writeText((listOf("coordinate") + coordinates).joinToString("\n", postfix = "\n"))
 })

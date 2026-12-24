@@ -14,7 +14,7 @@ import java.io.File
  * Direct production project dependencies. Bytecode may also link through their allowed
  * transitive closure: projects such as :protocol and :providers deliberately re-export APIs.
  */
-internal val expectedModuleDependencies =
+val expectedModuleDependencies =
     mapOf(
         ":application" to setOf(":providers", ":tools", ":protocol"),
         ":ui" to setOf(":protocol"),
@@ -39,7 +39,7 @@ private const val SHARED_BRANDING_CLASS = "de.heckenmann.danny.branding.ProductN
 private val brandingOwners = setOf(":model-core", ":release-tools")
 
 /** Only ProductName.kt is deliberately shared; retain both independent module owners. */
-internal fun classOwnershipAllowed(
+fun classOwnershipAllowed(
     className: String,
     owners: Set<String>,
 ): Boolean = owners.size == 1 || className == SHARED_BRANDING_CLASS && owners == brandingOwners
@@ -48,7 +48,7 @@ private val legacyUiBackendPackages =
     listOf("agent", "config", "error", "knowledge", "server", "todo", "workspace").map { "de.heckenmann.danny.$it" }
 
 /** Returns deterministic diagnostics for additions to and removals from the declared module graph. */
-internal fun declaredDependencyViolations(actualDependencies: Map<String, Set<String>>): List<String> =
+fun declaredDependencyViolations(actualDependencies: Map<String, Set<String>>): List<String> =
     expectedModuleDependencies.toSortedMap().flatMap { (module, expected) ->
         val actual = actualDependencies.getValue(module)
         buildList {
@@ -104,7 +104,7 @@ internal fun verifyCompiledDependencies(classDirectories: Map<String, Set<File>>
 }
 
 /** Applies module edges and the UI's existing external/backend namespace restrictions. */
-internal fun compiledDependencyViolations(
+fun compiledDependencyViolations(
     classes: JavaClasses,
     owners: Map<String, Set<String>>,
 ): List<String> {

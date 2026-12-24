@@ -40,6 +40,9 @@ internal class GrpcDesktopApplicationPort(
     override val serverTerminalConsent get() = admin.terminalOrNull
     override val certificates get() = admin.certificatesOrNull
     override val directoryAccess = directory
+    private val directoryWatch = GrpcDesktopDirectoryChangeClient(channel)
+    override val directoryChanges get() = directoryWatch
+    override val grantedDirectoryBrowser get() = directoryWatch
 
     override fun cancelActiveWork() = runtime.cancelActiveWork()
 }

@@ -8,6 +8,8 @@ option java_package = "de.heckenmann.danny.protocol.v1";
 /** Desktop-only directorygrantadministration operations. */
 service DesktopDirectoryGrantAdministrationService {
   rpc ListGrants(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
+  rpc WatchDirectoryChanges(DesktopDirectoryWatchRequest) returns (stream DesktopDirectoryChangeBatch);
+  rpc ListGrantedDirectory(DesktopGrantedDirectoryRequest) returns (DesktopGrantedDirectoryListing);
   rpc ListServerDirectoryRoots(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc ListServerDirectoryChildren(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc AddServerGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
@@ -21,4 +23,44 @@ service DesktopDirectoryGrantAdministrationService {
 }
 message DesktopDirectoryGrantAdministrationValue {
   string json = 1;
+}
+
+// One subscription is scoped to the currently authorized grant, never to an arbitrary path.
+message DesktopDirectoryWatchRequest {
+  string grant_id = 1;
+}
+
+// A transport batch is taken from a bounded subscriber queue.
+message DesktopDirectoryChangeBatch {
+  repeated DesktopDirectoryChange changes = 1;
+}
+
+message DesktopDirectoryChange {
+  string grant_id = 1;
+  // Canonical grant-relative path. Absent for a reconciliation signal.
+  optional string relative_path = 2;
+  DesktopDirectoryChangeKind kind = 3;
+}
+
+enum DesktopDirectoryChangeKind {
+  DESKTOP_DIRECTORY_CHANGE_KIND_UNSPECIFIED = 0;
+  DESKTOP_DIRECTORY_CHANGE_KIND_CREATED = 1;
+  DESKTOP_DIRECTORY_CHANGE_KIND_MODIFIED = 2;
+  DESKTOP_DIRECTORY_CHANGE_KIND_DELETED = 3;
+  DESKTOP_DIRECTORY_CHANGE_KIND_RECONCILE = 4;
+}
+
+message DesktopGrantedDirectoryRequest {
+  string grant_id = 1;
+  string relative_directory = 2;
+}
+
+message DesktopGrantedDirectoryListing {
+  repeated DesktopGrantedDirectoryEntry entries = 1;
+}
+
+message DesktopGrantedDirectoryEntry {
+  string relative_path = 1;
+  bool directory = 2;
+  optional int64 size_bytes = 3;
 }

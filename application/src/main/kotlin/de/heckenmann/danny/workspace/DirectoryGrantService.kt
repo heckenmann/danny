@@ -17,7 +17,6 @@ import de.heckenmann.danny.protocol.FileContentRead
 import de.heckenmann.danny.protocol.TextFileWriteIntent
 import org.springframework.stereotype.Service
 import java.nio.file.Files
-import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
@@ -29,6 +28,10 @@ class DirectoryGrantService(
     private val clientCapabilities: ClientDirectoryCapabilityRegistry,
     private val protectedDirectories: DannyProtectedDirectoryPolicy,
     private val terminalConsent: ServerTerminalConsent? = null,
+    private val serverWatchLifecycle: ServerDirectoryWatchLifecycle? = null,
+    private val embeddedWatchLifecycle: EmbeddedDirectoryWatchLifecycle? = null,
+    private val availability: DirectoryGrantAvailabilityService =
+        DirectoryGrantAvailabilityService(clientCapabilities, protectedDirectories),
 ) {
     private val pathPolicy = DirectoryGrantPathPolicy()
     private val serverAuthorization = DirectoryGrantServerAuthorization(::requireServerGrant, pathPolicy)
@@ -70,7 +73,10 @@ class DirectoryGrantService(
             ownerClientId = null,
             createdAt = now,
             updatedAt = now,
-        ).also { store.saveDirectoryGrant(it.toRecord()) }
+        ).also {
+            store.saveDirectoryGrant(it.toRecord())
+            serverWatchLifecycle?.start(it.id)
+        }
     }
 
     /** Persists one client-owned grant only after the owning client registered its live capability. */
@@ -92,7 +98,10 @@ class DirectoryGrantService(
             ownerClientId = registration.clientId,
             createdAt = now,
             updatedAt = now,
-        ).also { store.saveDirectoryGrant(it.toRecord()) }
+        ).also {
+            store.saveDirectoryGrant(it.toRecord())
+            embeddedWatchLifecycle?.start(registration)
+        }
     }
 
     /** Reattaches an existing client grant; explicit local reselection can persist its binding. */
@@ -108,7 +117,7 @@ class DirectoryGrantService(
         require(store.bindClientDirectoryRoot(existing.id, registration.clientId, root.toString(), Instant.now())) {
             "Unknown or revoked directory grant"
         }
-        return requireGrant(existing.id)
+        return requireGrant(existing.id).also { embeddedWatchLifecycle?.start(registration) }
     }
 
     /** Updates only user-controlled grant metadata. */
@@ -129,22 +138,16 @@ class DirectoryGrantService(
     fun removeGrant(id: String): Boolean {
         val grant = store.getDirectoryGrant(id)?.toDomain() ?: return false
         val deleted = terminalConsent?.changeGrant(id) { store.deleteDirectoryGrant(id) } ?: store.deleteDirectoryGrant(id)
-        if (deleted && grant.origin == DirectoryGrantOrigin.CLIENT) clientCapabilities.revoke(id)
+        if (deleted && grant.origin == DirectoryGrantOrigin.CLIENT) {
+            clientCapabilities.revoke(id)
+            embeddedWatchLifecycle?.stop(id)
+        }
+        if (deleted && grant.origin == DirectoryGrantOrigin.SERVER) serverWatchLifecycle?.stop(id)
         return deleted
     }
 
     /** Returns whether a grant's owner currently confirms that it is available. */
-    fun isAvailable(grant: DirectoryGrant): Boolean =
-        when (grant.origin) {
-            DirectoryGrantOrigin.SERVER ->
-                grant.canonicalRoot?.let { runCatching { pathPolicy.inspectServerDirectory(it, protectedDirectories) }.isSuccess } == true
-            DirectoryGrantOrigin.CLIENT ->
-                if (grant.canonicalRoot == null) {
-                    grant.ownerClientId?.let { clientCapabilities.isAvailable(grant.id, it) } == true
-                } else {
-                    runCatching { clientAccess(grant).isAvailable() }.getOrDefault(false)
-                }
-        }
+    fun isAvailable(grant: DirectoryGrant): Boolean = availability.isAvailable(grant, ::clientAccess)
 
     /** Lists one directory using only an opaque grant ID and relative path. */
     fun list(
@@ -266,16 +269,7 @@ class DirectoryGrantService(
             return
         }
         val target = authorizeExisting(grantId, relativePath, requireDirectory = false)
-        if (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
-            require(recursive || Files.list(target).use { !it.findAny().isPresent }) { "Directory is not empty" }
-            if (recursive) {
-                Files.walk(target).use { paths -> paths.sorted(java.util.Comparator.reverseOrder()).forEach(Files::delete) }
-            } else {
-                Files.delete(target)
-            }
-        } else {
-            Files.delete(target)
-        }
+        deleteAuthorizedServerEntry(target, recursive)
     }
 
     /** Copies a regular file from [sourceGrantId] to [targetGrantId] after owner-side authorization. */

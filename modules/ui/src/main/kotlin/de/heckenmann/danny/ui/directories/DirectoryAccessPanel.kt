@@ -31,9 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.DirectoryChangePort
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
 import de.heckenmann.danny.protocol.DirectoryGrantView
+import de.heckenmann.danny.protocol.GrantedDirectoryBrowserPort
 import de.heckenmann.danny.protocol.ServerDirectoryPickerEntry
 import de.heckenmann.danny.ui.components.ActionIconButton
 import de.heckenmann.danny.ui.components.PanelContentCard
@@ -58,9 +60,12 @@ fun DirectoryAccessPanel(
     directoryAccess: DirectoryGrantAdministrationPort,
     clientDirectoryAccess: ClientDirectoryGrantAdministrationPort,
     modalRequester: ComposeModalRequester,
+    directoryChanges: DirectoryChangePort? = null,
+    grantedDirectoryBrowser: GrantedDirectoryBrowserPort? = null,
 ) {
     val scope = rememberCoroutineScope()
     var grants by remember { mutableStateOf(emptyList<DirectoryGrantView>()) }
+    var browsingGrantId by remember(directoryAccess) { mutableStateOf<String?>(null) }
     var serverSelection by remember { mutableStateOf<ServerDirectoryPickerEntry?>(null) }
     var name by remember { mutableStateOf("") }
     var mode by remember { mutableStateOf(DirectoryAccessMode.READ_ONLY) }
@@ -133,8 +138,15 @@ fun DirectoryAccessPanel(
             if (grants.isEmpty()) {
                 PanelInfoBox("No additional local directories have been granted.")
             } else {
-                grants.forEach { grant -> GrantRow(grant, directoryAccess, clientDirectoryAccess, modalRequester, refresh) }
+                grants.forEach { grant ->
+                    val browse = grantedDirectoryBrowser?.takeIf { grant.available }?.let { { browsingGrantId = grant.id } }
+                    GrantRow(grant, directoryAccess, clientDirectoryAccess, modalRequester, refresh, browse)
+                }
             }
+        }
+        val opened = grants.firstOrNull { it.id == browsingGrantId && it.available }
+        if (opened != null && grantedDirectoryBrowser != null) {
+            GrantedDirectoryBrowser(opened, grantedDirectoryBrowser, directoryChanges) { browsingGrantId = null }
         }
     }
 }
@@ -146,6 +158,7 @@ private fun GrantRow(
     clientDirectoryAccess: ClientDirectoryGrantAdministrationPort,
     modalRequester: ComposeModalRequester,
     refresh: () -> Unit,
+    browse: (() -> Unit)?,
 ) {
     val scope = rememberCoroutineScope()
     var name by remember(grant.id, grant.displayName) { mutableStateOf(grant.displayName) }
@@ -201,6 +214,7 @@ private fun GrantRow(
                     reactivationPicker.launch()
                 }
             }
+            browse?.let { modalSecondaryButton("Browse files", icon = Icons.Filled.FolderOpen, onClick = it) }
             modalSecondaryButton("Remove", icon = Icons.Filled.Delete) {
                 modalRequester.requestConfirmation(
                     ComposeConfirmationModal(
