@@ -70,7 +70,12 @@ jobs:
         run: |
           set -euo pipefail
           fixture="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder.XXXXXXXX")"
-          trap 'rmdir -- "$fixture"' EXIT
+          driver_dir=""
+          trap 'if [[ -n "$driver_dir" ]]; then rm -f -- "$driver_dir/panel-event.dylib"; rmdir -- "$driver_dir"; fi; rmdir -- "$fixture"' EXIT
+          driver_dir="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder-driver.XXXXXXXX")"
+          export DANNY_NATIVE_MAC_FOLDER_DRIVER="$driver_dir/panel-event.dylib"
+          xcrun clang -dynamiclib -fobjc-arc -Wall -Wextra -Werror -framework AppKit \
+            scripts/directory-picker-smoke/mac-folder-panel-event.m -o "$DANNY_NATIVE_MAC_FOLDER_DRIVER"
           export DANNY_NATIVE_MAC_FOLDER_SMOKE=true
           export DANNY_NATIVE_FOLDER_FIXTURE="$fixture"
           export DANNY_NATIVE_FOLDER_TITLE="Danny folder smoke $(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')"

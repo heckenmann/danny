@@ -6,11 +6,15 @@
 
 package de.heckenmann.danny.ui.directories;
 
+import com.sun.jna.Function;
+import com.sun.jna.NativeLibrary;
+import com.sun.jna.Pointer;
 import io.github.vinceglb.filekit.dialogs.platform.mac.foundation.Foundation;
 import io.github.vinceglb.filekit.dialogs.platform.mac.foundation.ID;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 /** Drives the active, uniquely tagged AppKit panel in this test process, on its own UI thread. */
@@ -39,21 +43,16 @@ final class MacNativeOpenPanelDriver {
                 }
                 return;
             }
-            // Click the panel's own enabled default control. Calling NSSavePanel.ok:
-            // directly is not implemented by current macOS, even if it exposes the selector.
-            ID cell = appKit.invoke(panel, "defaultButtonCell");
-            if (cell.longValue() == 0L || !appKit.invoke(cell, "isEnabled").booleanValue()) {
-                return;
-            }
-            ID control = appKit.invoke(cell, "controlView");
-            if (control.longValue() != 0L
-                    && appKit.invoke(control, "isKindOfClass:", appKit.getObjcClass("NSButton")).booleanValue()
-                    && appKit.invoke(control, "window").longValue() == panel.longValue()
-                    && appKit.invoke(control, "isEnabled").booleanValue()
-                    && observed.getAsBoolean()) {
-                appKit.invoke(control, "performClick:", control);
+            if (Confirm.RETURN_KEY.invokeInt(new Object[] {new Pointer(panel.longValue())}) == 1) {
+                observed.getAsBoolean();
             }
         });
+    }
+
+    private static final class Confirm {
+        private static final Function RETURN_KEY =
+                NativeLibrary.getInstance(Objects.requireNonNull(System.getenv("DANNY_NATIVE_MAC_FOLDER_DRIVER")))
+                        .getFunction("danny_confirm_folder_panel");
     }
 
     private static boolean matchesFixture(Foundation appKit, ID panel, Path fixture) {

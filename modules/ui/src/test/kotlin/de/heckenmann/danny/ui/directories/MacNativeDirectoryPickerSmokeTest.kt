@@ -68,12 +68,21 @@ class MacNativeDirectoryPickerSmokeTest {
         accept: Boolean,
     ): PlatformFile? {
         val observed = AtomicBoolean()
+        val finished = AtomicBoolean()
+        val timedOut = AtomicBoolean()
         val driver =
             Thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
-                while (!observed.get() && System.nanoTime() < deadline) {
-                    MacNativeOpenPanelDriver.attempt(path, message, accept) { observed.compareAndSet(false, true) }
+                while (!finished.get() && System.nanoTime() < deadline) {
+                    if (!observed.get()) {
+                        MacNativeOpenPanelDriver.attempt(path, message, accept) { observed.compareAndSet(false, true) }
+                    }
                     Thread.sleep(250)
+                }
+                if (!finished.get()) {
+                    // Dismiss only the identified fixture panel, and never accept this run as a pass.
+                    timedOut.set(true)
+                    MacNativeOpenPanelDriver.attempt(path, message, false) { true }
                 }
             }.apply {
                 name = "native-folder-smoke-driver"
@@ -81,11 +90,16 @@ class MacNativeDirectoryPickerSmokeTest {
                 start()
             }
         val result =
-            runBlocking {
-                FileKit.openDirectoryPicker(PlatformFile(path.toFile()), FileKitDialogSettings(title = message))
+            try {
+                runBlocking {
+                    FileKit.openDirectoryPicker(PlatformFile(path.toFile()), FileKitDialogSettings(title = message))
+                }
+            } finally {
+                finished.set(true)
+                driver.join(TimeUnit.SECONDS.toMillis(22))
             }
-        driver.join(TimeUnit.SECONDS.toMillis(22))
         assertTrue(observed.get(), "No validated AppKit panel was acted on")
+        assertTrue(!timedOut.get(), "The AppKit panel did not finish after its action")
         return result
     }
 }
