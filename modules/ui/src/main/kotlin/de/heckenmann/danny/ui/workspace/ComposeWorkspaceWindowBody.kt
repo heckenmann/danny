@@ -83,6 +83,8 @@ internal fun WindowBody(
         "directories" ->
             DirectoryAccessPanel(
                 directoryAccess = panelServices.directoryAccess,
+                directoryChanges = panelServices.directoryChanges,
+                grantedDirectoryBrowser = panelServices.grantedDirectoryBrowser,
                 clientDirectoryAccess = panelServices.clientDirectoryAccess,
                 modalRequester = panelServices.modalRequester,
             )

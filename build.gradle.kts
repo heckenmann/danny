@@ -1,3 +1,4 @@
+import com.github.jk1.license.importer.XmlReportImporter
 import com.github.jk1.license.render.CsvReportRenderer
 import com.github.jk1.license.render.ExtendedJsonReportRenderer
 import com.github.jk1.license.render.InventoryHtmlReportRenderer
@@ -68,13 +69,37 @@ project(":quality-rules") {
 licenseReport {
     projects = (listOf(project) + subprojects).toTypedArray()
     buildScriptProjects = (listOf(project) + subprojects).toTypedArray()
-    configurations = arrayOf("compileClasspath", "runtimeClasspath", "testRuntimeClasspath")
+    configurations = arrayOf("compileClasspath", "runtimeClasspath", "testRuntimeClasspath", "classpath", "settingsPluginClasspath")
+    importers =
+        arrayOf(
+            XmlReportImporter(
+                "Reviewed build-plugin license metadata",
+                layout.projectDirectory.file("docs/licensing/build-plugin-license-overrides.xml").asFile,
+            ),
+        )
     renderers =
         arrayOf<ReportRenderer>(
             CsvReportRenderer(),
             InventoryHtmlReportRenderer(),
             ExtendedJsonReportRenderer("licenses-all.json", false),
         )
+}
+tasks.named("generateLicenseReport") {
+    inputs.file(layout.projectDirectory.file("docs/licensing/build-plugin-license-overrides.xml"))
+        .withPropertyName("reviewedBuildPluginLicenseOverrides")
+}
+
+val settingsPluginClasspath =
+    configurations.create("settingsPluginClasspath") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+val settingsPluginInventory = layout.buildDirectory.file("dependency-license/settings-plugins.csv").get().asFile
+if (settingsPluginInventory.isFile) {
+    settingsPluginInventory.readLines().drop(1).filter(String::isNotBlank).forEach { coordinate ->
+        require(coordinate.split(':').size == 3) { "Invalid settings plugin coordinate in $settingsPluginInventory" }
+        dependencies.add(settingsPluginClasspath.name, coordinate)
+    }
 }
 
 val pluginClasspathReports =
@@ -102,9 +127,14 @@ val pluginClasspathReports =
 
 tasks.register("generateBuildPluginInventory") {
     group = "reporting"
-    description = "Lists the resolved build-plugin classpath of every project."
+    description = "Reports resolved project and settings build-plugin coordinates with license metadata."
     dependsOn(pluginClasspathReports)
     val report = layout.buildDirectory.file("reports/dependency-license/build-plugins.csv")
+    val licenseReportFile = layout.buildDirectory.file("reports/dependency-license/licenses-all.json")
+    val settingsInventory = layout.buildDirectory.file("dependency-license/settings-plugins.csv")
+    val overridesFile = layout.projectDirectory.file("docs/licensing/build-plugin-license-overrides.xml")
+    dependsOn("generateLicenseReport")
+    inputs.files(licenseReportFile, settingsInventory, overridesFile)
     doLast {
         val projectsByCoordinate =
             allprojects
@@ -117,13 +147,56 @@ tasks.register("generateBuildPluginInventory") {
                         .filter(String::isNotBlank)
                         .map { coordinate -> coordinate to target.path }
                 }.groupBy({ it.first }, { it.second })
+                .mapValues { it.value.toMutableSet() }
+                .toMutableMap()
+        val settingsFile = settingsInventory.get().asFile
+        require(settingsFile.isFile) { "Run with scripts/license-settings.init.gradle.kts to include settings plugins" }
+        settingsFile.readLines().drop(1).filter(String::isNotBlank).forEach { coordinate ->
+            projectsByCoordinate.getOrPut(coordinate) { mutableSetOf() } += "settings"
+        }
+
+        val metadataByCoordinate = mutableMapOf<String, Triple<String, String, String>>()
+        val metadataSourceByCoordinate = mutableMapOf<String, String>()
+        val licenseReport = groovy.json.JsonSlurper().parse(licenseReportFile.get().asFile) as Map<*, *>
+        val dependencies = licenseReport["dependencies"] as? List<*> ?: error("License report has no dependencies array")
+        dependencies.forEach { entry ->
+            val dependency = entry as? Map<*, *> ?: error("Invalid dependency in license report")
+            val licenses = dependency["moduleLicenses"] as? List<*> ?: emptyList<Any>()
+            if (licenses.isNotEmpty()) {
+                val coordinate = "${dependency["moduleName"]}:${dependency["moduleVersion"]}"
+                val names = licenses.mapNotNull { (it as? Map<*, *>)?.get("moduleLicense")?.toString() }
+                val urls = licenses.mapNotNull { (it as? Map<*, *>)?.get("moduleLicenseUrl")?.toString() }
+                metadataByCoordinate[coordinate] =
+                    Triple((dependency["moduleUrls"] as? List<*>)?.firstOrNull()?.toString().orEmpty(), names.joinToString(" OR "), urls.joinToString(" OR "))
+                metadataSourceByCoordinate[coordinate] = "POM"
+            }
+        }
+        val overrideDocument = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(overridesFile.asFile)
+        val overrideRows = overrideDocument.getElementsByTagName("tr")
+        for (rowIndex in 1 until overrideRows.length) {
+            val cells = (overrideRows.item(rowIndex) as org.w3c.dom.Element).getElementsByTagName("td")
+            if (cells.length != 3) continue
+            val artifact = cells.item(0) as org.w3c.dom.Element
+            val license = cells.item(2) as org.w3c.dom.Element
+            val coordinate = "${artifact.textContent.trim()}:${cells.item(1).textContent.trim()}"
+            val sourceUrl = (artifact.getElementsByTagName("a").item(0) as? org.w3c.dom.Element)?.getAttribute("href").orEmpty()
+            val licenseName = license.textContent.trim()
+            val licenseUrl = (license.getElementsByTagName("a").item(0) as? org.w3c.dom.Element)?.getAttribute("href").orEmpty()
+            metadataByCoordinate[coordinate] = Triple(sourceUrl, licenseName, licenseUrl)
+            metadataSourceByCoordinate[coordinate] = "reviewed override"
+        }
+
+        fun csv(value: String): String = "\"${value.replace("\"", "\"\"")}\""
         val rows =
             projectsByCoordinate.toSortedMap().map { (coordinate, projects) ->
-                "$coordinate,\"${projects.distinct().sorted().joinToString(" ")}\""
+                val (projectUrl, license, licenseUrl) = metadataByCoordinate[coordinate] ?: Triple("", "", "")
+                coordinate + "," +
+                    listOf(projects.sorted().joinToString(" "), projectUrl, license, licenseUrl, metadataSourceByCoordinate[coordinate].orEmpty())
+                        .joinToString(",", transform = ::csv)
             }
         report.get().asFile.apply {
             parentFile.mkdirs()
-            writeText((listOf("coordinate,projects") + rows).joinToString("\n", postfix = "\n"))
+            writeText((listOf("coordinate,projects,project_url,license,license_url,metadata_source") + rows).joinToString("\n", postfix = "\n"))
         }
     }
 }
@@ -181,6 +254,81 @@ tasks.register("generateDependencyScopeInventory") {
     }
 }
 
+tasks.register("verifyBuildPluginLicenseMetadata") {
+    group = "verification"
+    description = "Requires license metadata for every resolved external build-plugin coordinate."
+    dependsOn("generateLicenseReport", "generateBuildPluginInventory")
+    val pluginInventory = layout.buildDirectory.file("reports/dependency-license/build-plugins.csv")
+    val licenseReportFile = layout.buildDirectory.file("reports/dependency-license/licenses-all.json")
+    val settingsInventory = layout.buildDirectory.file("dependency-license/settings-plugins.csv")
+    val overridesFile = layout.projectDirectory.file("docs/licensing/build-plugin-license-overrides.xml")
+    inputs.files(pluginInventory, licenseReportFile, settingsInventory, overridesFile)
+    doLast {
+        val settingsFile = settingsInventory.get().asFile
+        require(settingsFile.isFile) { "Run with scripts/license-settings.init.gradle.kts to include settings plugins" }
+        val pluginCoordinates =
+            (listOf(pluginInventory.get().asFile, settingsFile))
+                .flatMap { file ->
+                    file.readLines().drop(1).map { it.substringBefore(',').trim() }.filter(String::isNotBlank)
+                }.filterNot { it.startsWith(":") }
+                .toSet()
+
+        val report = groovy.json.JsonSlurper().parse(licenseReportFile.get().asFile) as Map<*, *>
+        val licensedCoordinates = mutableSetOf<String>()
+        val metadataByCoordinate = mutableMapOf<String, Pair<String, String>>()
+        val dependencies = report["dependencies"] as? List<*> ?: error("License report has no dependencies array")
+        dependencies.forEach { entry ->
+            val dependency = entry as? Map<*, *> ?: error("Invalid dependency in license report")
+            val licenses = dependency["moduleLicenses"] as? List<*>
+            val coordinate = "${dependency["moduleName"]}:${dependency["moduleVersion"]}"
+            if (!licenses.isNullOrEmpty()) {
+                licensedCoordinates += coordinate
+                val urls = dependency["moduleUrls"] as? List<*>
+                val license = licenses.firstOrNull() as? Map<*, *>
+                metadataByCoordinate[coordinate] =
+                    (urls?.firstOrNull()?.toString().orEmpty()) to (license?.get("moduleLicenseUrl")?.toString().orEmpty())
+            }
+        }
+        val importedModules = report["importedModules"] as? List<*> ?: emptyList<Any>()
+        importedModules.forEach { module ->
+            val entries = (module as? Map<*, *>)?.get("dependencies") as? List<*> ?: emptyList<Any>()
+            entries.forEach { entry ->
+                val dependency = entry as? Map<*, *> ?: error("Invalid imported dependency in license report")
+                if (dependency["moduleLicense"]?.toString()?.isNotBlank() == true) {
+                    val coordinate = "${dependency["moduleName"]}:${dependency["moduleVersion"]}"
+                    licensedCoordinates += coordinate
+                    metadataByCoordinate[coordinate] =
+                        dependency["moduleUrl"].toString() to dependency["moduleLicenseUrl"].toString()
+                }
+            }
+        }
+
+        val overrideDocument = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(overridesFile.asFile)
+        val overrideRows = overrideDocument.getElementsByTagName("tr")
+        for (rowIndex in 1 until overrideRows.length) {
+            val cells = (overrideRows.item(rowIndex) as org.w3c.dom.Element).getElementsByTagName("td")
+            if (cells.length != 3) continue
+            val artifact = cells.item(0) as org.w3c.dom.Element
+            val license = cells.item(2) as org.w3c.dom.Element
+            val coordinate = "${artifact.textContent.trim()}:${cells.item(1).textContent.trim()}"
+            licensedCoordinates += coordinate
+            metadataByCoordinate[coordinate] =
+                (artifact.getElementsByTagName("a").item(0) as? org.w3c.dom.Element)?.getAttribute("href").orEmpty() to
+                    (license.getElementsByTagName("a").item(0) as? org.w3c.dom.Element)?.getAttribute("href").orEmpty()
+        }
+
+        val missing = pluginCoordinates - licensedCoordinates
+        check(missing.isEmpty()) { "Build-plugin coordinates lack reviewed license metadata: ${missing.sorted()}" }
+
+        val missingLicenseUrls = pluginCoordinates.filter { coordinate ->
+            metadataByCoordinate[coordinate]?.second.isNullOrBlank()
+        }
+        check(missingLicenseUrls.isEmpty()) {
+            "Build-plugin coordinates lack POM or reviewed license URLs: ${missingLicenseUrls.sorted()}"
+        }
+    }
+}
+
 group = "de.heckenmann.danny"
 version =
     libs.versions.danny
@@ -196,6 +344,7 @@ tasks.register("printProjectVersion") {
 
 repositories {
     mavenCentral()
+    gradlePluginPortal()
 }
 
 val generateBranding =

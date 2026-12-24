@@ -297,6 +297,8 @@ class DannyComposeAppProtocolTest {
         every { application.mainAgentMemory } returns mainAgentMemory
         every { application.workspaceFiles } returns files
         every { application.directoryAccess } returns mockk(relaxed = true)
+        every { application.directoryChanges } returns null
+        every { application.grantedDirectoryBrowser } returns null
         every { application.canvas } returns canvas
         every { application.layout } returns layout
         every { application.activity } returns activity

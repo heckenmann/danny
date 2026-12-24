@@ -15,11 +15,20 @@ import de.heckenmann.danny.protocol.DesktopReactivateGrant
 import de.heckenmann.danny.protocol.DesktopServerGrant
 import de.heckenmann.danny.protocol.DesktopUpdateGrant
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
+import de.heckenmann.danny.protocol.isNormalizedDirectoryChangePath
 import de.heckenmann.danny.protocol.toDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopDirectoryChangeBatch
 import de.heckenmann.danny.protocol.v1.DesktopDirectoryGrantAdministrationServiceGrpc
 import de.heckenmann.danny.protocol.v1.DesktopDirectoryGrantAdministrationValue
+import de.heckenmann.danny.protocol.v1.DesktopDirectoryWatchRequest
+import de.heckenmann.danny.protocol.v1.DesktopGrantedDirectoryEntry
+import de.heckenmann.danny.protocol.v1.DesktopGrantedDirectoryListing
+import de.heckenmann.danny.protocol.v1.DesktopGrantedDirectoryRequest
 import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
 import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
+import de.heckenmann.danny.workspace.DirectoryGrantService
+import io.grpc.Status
+import io.grpc.stub.ServerCallStreamObserver
 import io.grpc.stub.StreamObserver
 import kotlinx.serialization.json.Json
 import org.springframework.stereotype.Component
@@ -31,9 +40,72 @@ class GrpcDesktopDirectoryGrantAdministrationService(
     capabilities: ClientDirectoryCapabilityRegistry,
     protectedDirectories: DannyProtectedDirectoryPolicy,
     localDirectoryAccess: ClientDirectoryGrantAdministrationPort? = null,
+    private val watches: DesktopDirectoryWatchStreams? = null,
+    private val directoryGrants: DirectoryGrantService? = null,
 ) : DesktopDirectoryGrantAdministrationServiceGrpc.DesktopDirectoryGrantAdministrationServiceImplBase(),
     DesktopOnlyGrpcService {
     private val local by lazy { localDirectoryAccess ?: LocalClientDirectoryGrantAdministrationPort(capabilities, protectedDirectories) }
+
+    override fun watchDirectoryChanges(
+        request: DesktopDirectoryWatchRequest,
+        responseObserver: StreamObserver<DesktopDirectoryChangeBatch>,
+    ) {
+        val stream = responseObserver as? ServerCallStreamObserver<DesktopDirectoryChangeBatch>
+        when {
+            request.grantId.isBlank() || request.grantId.length > 128 ->
+                responseObserver.onError(Status.INVALID_ARGUMENT.asRuntimeException())
+            stream == null || watches == null -> responseObserver.onError(Status.UNAVAILABLE.asRuntimeException())
+            else -> watches.open(request.grantId, stream)
+        }
+    }
+
+    override fun listGrantedDirectory(
+        request: DesktopGrantedDirectoryRequest,
+        responseObserver: StreamObserver<DesktopGrantedDirectoryListing>,
+    ) {
+        val grants = directoryGrants
+        if (grants == null) {
+            responseObserver.onError(Status.UNAVAILABLE.asRuntimeException())
+            return
+        }
+        if (request.grantId.isBlank() ||
+            request.grantId.length > 128 ||
+            (request.relativeDirectory.isNotEmpty() && !isNormalizedDirectoryChangePath(request.relativeDirectory))
+        ) {
+            responseObserver.onError(Status.INVALID_ARGUMENT.asRuntimeException())
+            return
+        }
+        val listing =
+            try {
+                val entries =
+                    grants.list(request.grantId, request.relativeDirectory).map { entry ->
+                        require(
+                            isNormalizedDirectoryChangePath(entry.path) &&
+                                entry.path.substringBeforeLast('/', "") == request.relativeDirectory,
+                        )
+                        DesktopGrantedDirectoryEntry
+                            .newBuilder()
+                            .setRelativePath(entry.path)
+                            .setDirectory(entry.directory)
+                            .apply {
+                                entry.sizeBytes?.takeIf { !entry.directory && it >= 0 }?.let(::setSizeBytes)
+                            }.build()
+                    }
+                DesktopGrantedDirectoryListing.newBuilder().addAllEntries(entries).build()
+            } catch (_: Exception) {
+                // Never send filesystem errors that could include an absolute path.
+                responseObserver.onError(
+                    Status.FAILED_PRECONDITION.withDescription("Granted directory is unavailable").asRuntimeException(),
+                )
+                return
+            }
+        if (listing.serializedSize > 3 * 1024 * 1024) {
+            responseObserver.onError(Status.RESOURCE_EXHAUSTED.asRuntimeException())
+            return
+        }
+        responseObserver.onNext(listing)
+        responseObserver.onCompleted()
+    }
 
     override fun listGrants(
         request: DesktopDirectoryGrantAdministrationValue,

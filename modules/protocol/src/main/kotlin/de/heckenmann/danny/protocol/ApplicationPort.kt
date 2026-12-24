@@ -59,6 +59,12 @@ interface ApplicationPort {
     /** Explicitly approved additional directory roots. */
     val directoryAccess: DirectoryGrantAdministrationPort
 
+    /** Optional local desktop notifications for directory grants. */
+    val directoryChanges: DirectoryChangePort? get() = null
+
+    /** Optional local desktop listing for explicitly granted directories. */
+    val grantedDirectoryBrowser: GrantedDirectoryBrowserPort? get() = null
+
     /** Structured canvas commands. */
     val canvas: CanvasPort
 

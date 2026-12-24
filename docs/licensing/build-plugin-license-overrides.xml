@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<chapter title="Reviewed build-plugin metadata">
+    <table>
+        <tr>
+            <td>Artifact</td>
+            <td>Version</td>
+            <td>License</td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/jk1/Gradle-License-Report">com.github.jk1.dependency-license-report:com.github.jk1.dependency-license-report.gradle.plugin</a></td>
+            <td>3.1.6</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/google/protobuf-gradle-plugin">com.google.protobuf:com.google.protobuf.gradle.plugin</a></td>
+            <td>0.10.1</td>
+            <td><a href="https://github.com/google/protobuf-gradle-plugin/blob/master/LICENSE">BSD-3-Clause</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/detekt/detekt">dev.detekt:dev.detekt.gradle.plugin</a></td>
+            <td>2.0.0-alpha.8</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JetBrains/compose-multiplatform">org.jetbrains.compose:org.jetbrains.compose.gradle.plugin</a></td>
+            <td>1.13.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JetBrains/kotlin">org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin</a></td>
+            <td>2.5.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JetBrains/kotlin">org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin</a></td>
+            <td>2.5.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JetBrains/kotlin">org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin</a></td>
+            <td>2.5.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JetBrains/kotlin">org.jetbrains.kotlin.plugin.spring:org.jetbrains.kotlin.plugin.spring.gradle.plugin</a></td>
+            <td>2.5.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JLLeitschuh/ktlint-gradle">org.jlleitschuh.gradle.ktlint:org.jlleitschuh.gradle.ktlint.gradle.plugin</a></td>
+            <td>15.0.1</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/JLLeitschuh/ktlint-gradle">org.jlleitschuh.gradle:ktlint-gradle</a></td>
+            <td>15.0.1</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/apache/httpcomponents-client">org.apache.httpcomponents.client5:httpclient5</a></td>
+            <td>5.6.5</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/apache/httpcomponents-core">org.apache.httpcomponents.core5:httpcore5</a></td>
+            <td>5.4.4</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/apache/httpcomponents-core">org.apache.httpcomponents.core5:httpcore5-h2</a></td>
+            <td>5.4.4</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/spring-projects/spring-boot">org.springframework.boot:org.springframework.boot.gradle.plugin</a></td>
+            <td>4.2.1</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/gradle/foojay-toolchains">org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin</a></td>
+            <td>1.0.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+        <tr>
+            <td><a href="https://github.com/gradle/foojay-toolchains">org.gradle.toolchains:foojay-resolver</a></td>
+            <td>1.0.0</td>
+            <td><a href="https://www.apache.org/licenses/LICENSE-2.0.txt">Apache-2.0</a></td>
+        </tr>
+    </table>
+</chapter>
