@@ -12,11 +12,15 @@ import de.heckenmann.danny.protocol.DesktopWorkspaceDeleteDirectory
 import de.heckenmann.danny.protocol.DesktopWorkspaceRename
 import de.heckenmann.danny.protocol.WorkspaceDirectoryDeletion
 import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceEditorSaveResult
+import de.heckenmann.danny.protocol.WorkspaceEditorText
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceFileRead
 import de.heckenmann.danny.protocol.WorkspaceSyncResult
+import de.heckenmann.danny.protocol.WorkspaceTextEditorFormat
 import de.heckenmann.danny.protocol.fromDesktopRpcFailure
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceEditorSave
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadClose
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadOpen
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadRange
@@ -121,6 +125,33 @@ internal class GrpcDesktopWorkspaceFileClient(
     override fun closeFileRead(sessionId: String) {
         val request = DesktopWorkspaceFileReadClose.newBuilder().setSessionId(sessionId).build()
         call { it.closeFileRead(request) }
+    }
+
+    override fun readEditorText(fileId: String): WorkspaceEditorText {
+        val request = DesktopWorkspaceFileReadOpen.newBuilder().setFileId(fileId).build()
+        val snapshot = call { it.readEditorText(request) }
+        val format = WorkspaceTextEditorFormat.valueOf(snapshot.format.name.removePrefix("EDITOR_"))
+        return WorkspaceEditorText(format, snapshot.text, snapshot.revision.takeIf { snapshot.hasRevision() })
+    }
+
+    override fun saveEditorText(
+        fileId: String,
+        text: String,
+        expectedRevision: String,
+    ): WorkspaceEditorSaveResult {
+        val request =
+            DesktopWorkspaceEditorSave
+                .newBuilder()
+                .setFileId(fileId)
+                .setText(text)
+                .setExpectedRevision(expectedRevision)
+                .build()
+        val result = call { it.saveEditorText(request) }
+        return when {
+            result.hasSavedFile() -> WorkspaceEditorSaveResult.Saved(Json.decodeFromString(result.savedFile.json))
+            result.hasConflict() && result.conflict -> WorkspaceEditorSaveResult.Conflict
+            else -> error("Invalid workspace text save response")
+        }
     }
 
     override fun beginFileUpload(

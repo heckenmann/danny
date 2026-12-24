@@ -211,6 +211,12 @@ interface WorkspaceFileStore {
     /** Inserts or replaces one workspace file record. */
     fun saveWorkspaceFile(record: WorkspaceFileRecord)
 
+    /** Updates only content metadata on the same recorded file revision; never inserts a missing record. */
+    fun updateWorkspaceFileContent(
+        expected: WorkspaceFileRecord,
+        updated: WorkspaceFileRecord,
+    ): Boolean = false
+
     /** Returns all workspace files ordered by import time. */
     fun listWorkspaceFiles(): List<WorkspaceFileRecord>
 

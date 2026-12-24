@@ -46,6 +46,7 @@ import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.workspaceTextEditorFormat
 import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
@@ -192,25 +193,13 @@ private fun WorkspaceFileActionsMenu(
                     setStatus("Copied metadata for ${file.relativePath}")
                 }
             }
-            FileMenuItem("Rename workspace file", enabled = !locked) {
-                perform {
-                    modalRequester.request(
-                        ComposeContentModal(title = "Rename file") { dismiss ->
-                            RenameFileDialog(
-                                currentName = name,
-                                onCancel = dismiss,
-                                onRename = { newName ->
-                                    runCatching { workspaceFileService.renameFile(file.id, newName) }
-                                        .onSuccess {
-                                            setStatus("Renamed to ${it.relativePath}")
-                                            refresh()
-                                            dismiss()
-                                        }.onFailure { setStatus(it.toUiErrorMessage()) }
-                                },
-                            )
-                        },
-                    )
+            if (workspaceTextEditorFormat(file.relativePath, file.mimeType) != null) {
+                FileMenuItem("Open in text editor", enabled = !locked) {
+                    perform { requestWorkspaceTextEditor(file, workspaceFileService, modalRequester, refresh, setStatus) }
                 }
+            }
+            FileMenuItem("Rename workspace file", enabled = !locked) {
+                perform { requestWorkspaceRename(file, name, workspaceFileService, modalRequester, refresh, setStatus) }
             }
             FileMenuItem("Delete workspace file", enabled = !locked) {
                 perform {
@@ -229,6 +218,47 @@ private fun WorkspaceFileActionsMenu(
             }
         }
     }
+}
+
+private fun requestWorkspaceTextEditor(
+    file: WorkspaceFile,
+    workspaceFileService: WorkspaceFilePort,
+    modalRequester: ComposeModalRequester,
+    refresh: () -> Unit,
+    setStatus: (String) -> Unit,
+) {
+    modalRequester.request(
+        workspaceTextEditorModal(file, workspaceFileService) { saved ->
+            setStatus("Saved ${saved.relativePath}")
+            refresh()
+        },
+    )
+}
+
+private fun requestWorkspaceRename(
+    file: WorkspaceFile,
+    name: String,
+    workspaceFileService: WorkspaceFilePort,
+    modalRequester: ComposeModalRequester,
+    refresh: () -> Unit,
+    setStatus: (String) -> Unit,
+) {
+    modalRequester.request(
+        ComposeContentModal(title = "Rename file") { dismiss ->
+            RenameFileDialog(
+                currentName = name,
+                onCancel = dismiss,
+                onRename = { newName ->
+                    runCatching { workspaceFileService.renameFile(file.id, newName) }
+                        .onSuccess {
+                            setStatus("Renamed to ${it.relativePath}")
+                            refresh()
+                            dismiss()
+                        }.onFailure { setStatus(it.toUiErrorMessage()) }
+                },
+            )
+        },
+    )
 }
 
 @Composable
