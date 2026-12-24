@@ -1,10 +1,20 @@
 import org.gradle.api.tasks.testing.Test
 
 tasks.withType<Test>().configureEach {
-    // Compose test rules render offscreen; native launcher smoke tests run separately.
-    jvmArgs("-Djava.awt.headless=true")
-    environment.remove("DISPLAY")
-    environment.remove("WAYLAND_DISPLAY")
+    val isNativeMacFolderSmoke =
+        project.path == ":ui" &&
+            providers.systemProperty("os.name").getOrElse("").startsWith("Mac") &&
+            providers.environmentVariable("GITHUB_ACTIONS").getOrElse("") == "true" &&
+            providers.environmentVariable("DANNY_NATIVE_MAC_FOLDER_SMOKE").getOrElse("") == "true"
+    // The isolated native dialog smoke needs a real window; all ordinary Compose tests stay offscreen.
+    if (isNativeMacFolderSmoke) {
+        jvmArgs("-Djava.awt.headless=false")
+        filter.includeTestsMatching("*MacNativeDirectoryPickerSmokeTest")
+    } else {
+        jvmArgs("-Djava.awt.headless=true")
+        environment.remove("DISPLAY")
+        environment.remove("WAYLAND_DISPLAY")
+    }
     if (providers.environmentVariable("GITHUB_ACTIONS").getOrElse("false").toBoolean() ||
         providers.gradleProperty("testLifecycleLogging").getOrElse("false").toBoolean()
     ) {
