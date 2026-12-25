@@ -1,5 +1,6 @@
 import de.heckenmann.danny.branding.APP_NAME
 import de.heckenmann.danny.gradle.DesktopAppImagePackaging
+import de.heckenmann.danny.gradle.DistributionSidecarJar
 import de.heckenmann.danny.gradle.GenerateBranding
 import de.heckenmann.danny.gradle.PrepareRuntimeLegalMaterials
 import de.heckenmann.danny.gradle.auditHash
@@ -779,7 +780,22 @@ val desktopBootJar =
         from(rootProject.file("docs/licensing/third-party")) { into("META-INF/danny/legal/third-party") }
     }
 
-registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion)
+registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
+    if (pdfiumOs.get() != "linux") {
+        emptyMap()
+    } else {
+        val root = "$nativeAppName/lib/app/resources/pdf-renderer"
+        val stdlib =
+            pdfRendererKotlinRuntime.incoming.artifacts.artifacts
+                .single()
+        val module = stdlib.id.componentIdentifier as ModuleComponentIdentifier
+        val worker = pdfRendererWorkerJar.flatMap { it.archiveFile }.get().asFile
+        mapOf(
+            "$root/danny-pdf-renderer.jar" to DistributionSidecarJar("project ':desktop:pdfRendererWorkerJar'", worker),
+            "$root/kotlin-stdlib.jar" to DistributionSidecarJar("${module.group}:${module.module}:${module.version}", stdlib.file),
+        )
+    }
+}
 
 val stageReleaseJar =
     tasks.register<Copy>("stageReleaseJar") {
