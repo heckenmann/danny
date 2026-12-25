@@ -59,6 +59,7 @@ Workspace files can be managed without leaving the application.
 - Rename preserves extensions unless explicitly changed.
 - Canvas documents can be reopened from the files panel.
 - Delete removes both managed file and metadata after internal modal confirmation, or removes stale metadata when the physical file is already absent. Directory deletion rejects non-empty directories unless `recursive=true` is explicit and never accepts the workspace root.
+- File properties show the stored name, type, size, and timestamps without reading contents or exposing the original source path.
 - Copy actions never expose raw secret values.
 - Search and type filters only affect the visible list; they do not mutate workspace metadata.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
