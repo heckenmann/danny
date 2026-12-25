@@ -195,6 +195,9 @@ private fun WorkspaceFileActionsMenu(
             saveAs?.let { save ->
                 FileMenuItem("Save workspace file as", enabled = !locked) { perform(save) }
             }
+            FileMenuItem("File properties") {
+                perform { modalRequester.request(workspaceFileProperties(file, name)) }
+            }
             FileMenuItem("Copy file metadata") {
                 perform {
                     copyToClipboard(file.toClipboardMetadata())
