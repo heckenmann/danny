@@ -78,6 +78,8 @@ internal fun WorkspaceFileRow(
 ) {
     val name = file.relativePath.replace('\\', '/').substringAfterLast('/')
     val canOpen = !locked && file.mimeType == CANVAS_MIME_TYPE
+    val rename = { requestWorkspaceRename(file, name, workspaceFileService, modalRequester, refresh, setStatus) }
+    val delete = { requestWorkspaceFileDeletion(file, workspaceFileService, modalRequester, refresh, setStatus) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val showType = maxWidth >= 360.dp
         val showDate = maxWidth >= 500.dp
@@ -96,7 +98,9 @@ internal fun WorkspaceFileRow(
                         .heightIn(min = 48.dp)
                         .semantics { this.selected = selected }
                         .onPreviewKeyEvent { event ->
-                            if (canOpen && event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
+                            if (selected && !locked && event.dispatchWorkspaceMutation(rename, delete)) {
+                                true
+                            } else if (canOpen && event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
                                 openCanvas()
                                 true
                             } else {
@@ -149,6 +153,8 @@ internal fun WorkspaceFileRow(
                 refresh,
                 setStatus,
                 saveAs,
+                rename,
+                delete,
             )
         }
     }
@@ -166,6 +172,8 @@ private fun WorkspaceFileActionsMenu(
     refresh: () -> Unit,
     setStatus: (String) -> Unit,
     saveAs: (() -> Unit)?,
+    rename: () -> Unit,
+    delete: () -> Unit,
 ) {
     var expanded by remember(file.id) { mutableStateOf(false) }
 
@@ -198,24 +206,8 @@ private fun WorkspaceFileActionsMenu(
                     perform { requestWorkspaceTextEditor(file, workspaceFileService, modalRequester, refresh, setStatus) }
                 }
             }
-            FileMenuItem("Rename workspace file", enabled = !locked) {
-                perform { requestWorkspaceRename(file, name, workspaceFileService, modalRequester, refresh, setStatus) }
-            }
-            FileMenuItem("Delete workspace file", enabled = !locked) {
-                perform {
-                    modalRequester.requestConfirmation(
-                        ComposeConfirmationModal(
-                            title = "Delete workspace file?",
-                            message = "Delete '${file.relativePath}' from the managed workspace and metadata store.",
-                            confirmDescription = "Delete workspace file",
-                        ) {
-                            workspaceFileService.deleteFile(file.id)
-                            setStatus("Deleted ${file.relativePath}")
-                            refresh()
-                        },
-                    )
-                }
-            }
+            FileMenuItem("Rename workspace file", enabled = !locked) { perform(rename) }
+            FileMenuItem("Delete workspace file", enabled = !locked) { perform(delete) }
         }
     }
 }
