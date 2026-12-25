@@ -56,6 +56,7 @@ Workspace files can be managed without leaving the application.
 
 ## Acceptance Criteria
 
+- Alt+Up opens the parent folder from a focused result and keeps it in the navigation history. It does not intercept keys in the search field.
 - Rename preserves extensions unless explicitly changed.
 - Canvas documents can be reopened from the files panel.
 - Delete removes both managed file and metadata after internal modal confirmation, or removes stale metadata when the physical file is already absent. Directory deletion rejects non-empty directories unless `recursive=true` is explicit and never accepts the workspace root.
