@@ -21,6 +21,7 @@ import de.heckenmann.danny.ui.settings.*
 import de.heckenmann.danny.ui.settings.navigation.SettingsWorkspacePanel
 import de.heckenmann.danny.ui.skills.SkillsPanel
 import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.tables.TablePanel
 import de.heckenmann.danny.ui.todo.*
 import de.heckenmann.danny.ui.workspace.*
 
@@ -80,6 +81,8 @@ internal fun WindowBody(
                 session = canvasWorkspace.session,
                 openFiles = canvasWorkspace.openFiles,
             )
+        "tables" ->
+            TablePanel(panelServices.workspaceTables, panelServices.workspaceFiles, panelServices.modalRequester, panelServices.tableState)
         "directories" ->
             DirectoryAccessPanel(
                 directoryAccess = panelServices.directoryAccess,
