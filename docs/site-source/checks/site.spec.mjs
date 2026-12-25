@@ -449,7 +449,7 @@ test('landing page reflows at the CSS viewport of 200% zoom', async ({ page }) =
     await expect(page).toHaveURL(/#panels$/);
 });
 
-test('loads release JSON only on open and derives version and links from it', async ({ page }) => {
+test('loads release JSON only on open and derives version and links from it', { tag: '@download-dialog' }, async ({ page }) => {
     let count = 0;
     let respond;
     await page.route(releaseApi, async route => {
@@ -468,8 +468,10 @@ test('loads release JSON only on open and derives version and links from it', as
     await expect(dialog.getByRole('heading', { name: 'Danny v8.7.6' })).toBeVisible();
     await expect(dialog.getByRole('link', { name: 'Release notes' })).toHaveAttribute('href',
         'https://github.com/heckenmann/danny/releases/tag/v8.7.6');
-    await expect(dialog.locator('#latest-windows a')).toHaveAttribute('href',
-        'https://github.com/heckenmann/danny/releases/download/v8.7.6/danny-windows.msi');
+    // The fallback must disappear only after the actual installer links have been rendered.
+    await expect(dialog.getByRole('link', { name: 'View latest release on GitHub' })).not.toBeVisible();
+    await expect.poll(() => dialog.locator('.installer-link').evaluateAll(links => links.map(link => link.href)))
+        .toEqual(testRelease('v8.7.6').assets.map(asset => asset.browser_download_url));
     await page.keyboard.press('Escape');
     await page.locator('#recommended-download').click();
     await expect(dialog.getByRole('heading', { name: 'Danny v8.7.6' })).toBeVisible();
@@ -479,14 +481,17 @@ test('loads release JSON only on open and derives version and links from it', as
 for (const [label, response] of [
     ['rate limited', { status: 403, json: { message: 'API rate limit exceeded' } }],
     ['malformed JSON', { status: 200, body: '{invalid' }],
+    ['unreachable', null],
 ]) {
-    test('keeps the latest-release link when the API is ' + label, async ({ page }) => {
-        await page.route(releaseApi, route => route.fulfill(response));
+    test('keeps the latest-release link when the API is ' + label, { tag: '@download-dialog' }, async ({ page }) => {
+        await page.route(releaseApi, route => response ? route.fulfill(response) : route.abort());
         await page.goto('/danny/');
         await page.locator('#recommended-download').click();
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByRole('status')).toContainText('Could not load installers');
-        await expect(dialog.getByRole('link', { name: 'View latest release on GitHub' })).toHaveAttribute('href', latestReleaseLink);
+        const fallback = dialog.getByRole('link', { name: 'View latest release on GitHub' });
+        await expect(fallback).toBeVisible();
+        await expect(fallback).toHaveAttribute('href', latestReleaseLink);
         await expect(dialog.locator('.release-card')).toHaveCount(0);
     });
 }
