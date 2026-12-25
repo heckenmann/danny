@@ -64,6 +64,8 @@ Workspace files can be managed without leaving the application.
 - File properties show the stored name, type, size, and timestamps without reading contents or exposing the original source path.
 - Copy actions never expose raw secret values.
 - Search and type filters only affect the visible list; they do not mutate workspace metadata.
+  Type categories include Images, Documents, Text / code, Archives, Audio, Video, Canvas, and Other.
+  Categories use stored MIME metadata; files with pending content metadata are not hidden by category.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
 - Save As uses the native dialog for a new client-local destination. The workspace
   file is streamed in bounded ranges with progress and cancellation. The completed

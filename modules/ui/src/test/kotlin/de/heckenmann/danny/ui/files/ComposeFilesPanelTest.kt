@@ -48,7 +48,7 @@ class ComposeFilesPanelTest {
         val files = sampleFiles()
         assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "def", ALL_FILE_TYPES).map { it.relativePath })
         assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "", CANVAS_FILE_TYPE).map { it.relativePath })
-        assertEquals(listOf("data/notes.txt"), filterWorkspaceFiles(files, "", OTHER_FILE_TYPE).map { it.relativePath })
+        assertEquals(listOf("data/notes.txt"), filterWorkspaceFiles(files, "", "text").map { it.relativePath })
     }
 
     @Test
@@ -258,8 +258,8 @@ class ComposeFilesPanelTest {
             .performScrollTo()
             .assertIsDisplayed()
             .performClick()
-        composeTestRule.onNodeWithText("Other").performClick()
-        composeTestRule.onNodeWithText("Other").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Text / code").performClick()
+        composeTestRule.onNodeWithText("Text / code").assertIsDisplayed()
         composeTestRule
             .onNodeWithText("data")
             .performScrollTo()
