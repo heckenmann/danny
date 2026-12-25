@@ -72,6 +72,7 @@ internal fun FilesPanel(
     var directories by remember { mutableStateOf(emptyList<String>()) }
     var locations by remember { mutableStateOf(WorkspaceLocationHistory()) }
     val currentDirectory = locations.current
+    val openParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) }
     var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
     var query by remember { mutableStateOf("") }
     var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
@@ -225,7 +226,7 @@ internal fun FilesPanel(
                             },
                         )
                     },
-                    onOpenParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) },
+                    onOpenParent = openParent,
                     canGoBack = locations.canGoBack,
                     canGoForward = locations.canGoForward,
                     onGoBack = { locations = locations.back() },
@@ -275,7 +276,7 @@ internal fun FilesPanel(
                     canvasWorkspace?.reveal?.invoke()
                 },
                 onSaveAs = saveAs.open,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
             WorkspaceRefreshStatus(status, refreshFailed, refreshActive, refresh)

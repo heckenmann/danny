@@ -45,7 +45,7 @@ downloaded bytes, not a legal determination of completeness.
 
 | Component | Source archive | SHA-256 |
 | --- | --- | --- |
-| H2 2.5.252 | [h2-2.5.252-sources.jar](https://repo.maven.apache.org/maven2/com/h2database/h2/2.5.252/h2-2.5.252-sources.jar) | `ff3d277f962df614283d0a754949eea1e4685ed645f603a590f19c5dbbdb83b3` |
+| H2 2.6.260 | [h2-2.6.260-sources.jar](https://repo.maven.apache.org/maven2/com/h2database/h2/2.6.260/h2-2.6.260-sources.jar) | `accd75be47b51aadadf29ac9d5fffb4a1a904e429d285749f7477decdc3d7552` |
 | Logback Core 1.6.10 | [logback-core-1.6.10-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-core/1.6.10/logback-core-1.6.10-sources.jar) | `436523c549ff8bbd4e2e210bd3b262d7fd349d61797beb85e3628c8fbf77430e` |
 | Logback Classic 1.6.10 | [logback-classic-1.6.10-sources.jar](https://repo.maven.apache.org/maven2/ch/qos/logback/logback-classic/1.6.10/logback-classic-1.6.10-sources.jar) | `2d12d021915dc33d4c781cb53855541cb0561afcec337c1bc66b43313464c392` |
 | JNA 5.19.1 | [jna-5.19.1-sources.jar](https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.19.1/jna-5.19.1-sources.jar) | `0136f719ddd91d92d2368aa2c59a0c436810ac0b9c29024044383758b0e99786` |
@@ -521,10 +521,10 @@ metadata inventory; its reports are not a substitute for source delivery.
   notices, inform recipients how to obtain the covered source, and include the
   binary liability disclaimer that H2 explicitly requests. The exact disclaimer
   example from H2's [official license FAQ](https://h2database.com/html/license.html)
-  is retained separately as `third-party/h2-2.5.252/H2-DISCLAIMER.txt`, with its
+  is retained separately as `third-party/h2-2.6.260/H2-DISCLAIMER.txt`, with its
   SHA-256 registered in `third-party/sources.json`; it does not replace either
   original H2 license file. A separate `SOURCE-AVAILABILITY.txt` points to the
-  exact H2 2.5.252 Maven Central source JAR and its verified SHA-256. H2's FAQ
+  exact H2 2.6.260 Maven Central source JAR and its verified SHA-256. H2's FAQ
   says source need not be provided when H2 is unmodified, but the sufficiency of
   this recipient route remains subject to the final release review. Mozilla's
   [official FAQ](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) specifically notes

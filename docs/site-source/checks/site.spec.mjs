@@ -1,6 +1,24 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+const releaseApi = 'https://api.github.com/repos/heckenmann/danny/releases/latest';
+const latestReleaseLink = 'https://github.com/heckenmann/danny/releases/latest';
+const testRelease = (tag = 'v9.8.7') => ({
+    tag_name: tag,
+    draft: false,
+    prerelease: false,
+    assets: [
+        'windows.msi', 'macos-arm64.dmg', 'macos-x64.dmg',
+        'linux-appimage.AppImage', 'linux-deb.deb', 'linux-rpm.rpm',
+    ].map(suffix => ({
+        name: 'danny-' + suffix,
+        size: 1024,
+        state: 'uploaded',
+        browser_download_url: 'https://github.com/heckenmann/danny/releases/download/' + tag + '/danny-' + suffix,
+    })),
+});
+const mockRelease = page => page.route(releaseApi, route => route.fulfill({ json: testRelease() }));
+
 const accessibilityTags = [
     'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa',
 ];
@@ -223,6 +241,7 @@ test('legal pages are reachable and accessible at both hosting paths', async ({ 
 });
 
 test('all download buttons open one accessible dialog without navigating or moving the page', async ({ page }) => {
+    await mockRelease(page);
     await page.goto('/danny/');
     const dialog = page.getByRole('dialog', { name: 'Download Danny' });
     await expect(dialog).toBeHidden();
@@ -275,6 +294,7 @@ test('opening downloads preselects only the compatible platform and highlights a
     for (const scenario of scenarios) {
         const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173' });
         try {
+            await mockRelease(page);
             // Deterministic browser hints exercise compatible and ambiguous architectures.
             await page.addInitScript(hints => {
                 Object.defineProperty(navigator, 'userAgentData', {
@@ -291,12 +311,13 @@ test('opening downloads preselects only the compatible platform and highlights a
             const dialog = page.getByRole('dialog', { name: 'Download Danny' });
             await expect(dialog).toBeVisible();
             const choice = dialog.locator(`input[value="${scenario.system}"]`);
-            if (scenario.system && await choice.count()) {
+            await expect(dialog.getByRole('heading', { name: 'Danny v9.8.7' })).toBeVisible();
+            if (scenario.system) {
                 await expect(choice).toBeChecked();
                 await expect(dialog.locator('#latest-' + scenario.system)).toBeVisible();
                 if (scenario.suffix) {
                     const direct = dialog.locator(`a[href$="-${scenario.suffix}"]`).first();
-                    if (await direct.count()) await expect(direct).toHaveClass(/installer-primary/);
+                    await expect(direct).toHaveClass(/installer-primary/);
                 }
             } else {
                 await expect(dialog.locator('input:checked')).toHaveCount(0);
@@ -310,12 +331,13 @@ test('opening downloads preselects only the compatible platform and highlights a
 test('unknown platform can switch installers by keyboard without horizontal overflow', async ({ browser }) => {
     const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 800 } });
     try {
+        await mockRelease(page);
         await page.addInitScript(() => {
             Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Unknown', mobile: false } });
         });
         await page.goto('/danny/#downloads');
         const card = page.locator('.release-card');
-        if (!(await card.count())) return;
+        await expect(card).toBeVisible();
         const windows = card.getByRole('radio', { name: 'Windows' });
         await expect(windows).not.toBeChecked();
         await windows.focus();
@@ -341,6 +363,7 @@ test('unknown platform can switch installers by keyboard without horizontal over
 test('delayed architecture hints do not block or replace a manual platform selection', async ({ browser }) => {
     const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173' });
     try {
+        await mockRelease(page);
         await page.addInitScript(() => {
             Object.defineProperty(navigator, 'userAgentData', {
                 value: {
@@ -354,7 +377,7 @@ test('delayed architecture hints do not block or replace a manual platform selec
         });
         await page.goto('/danny/#downloads');
         const card = page.locator('.release-card');
-        if (!(await card.count())) return;
+        await expect(card).toBeVisible();
         await expect(card.getByRole('radio', { name: 'macOS' })).toBeChecked();
         await card.locator('.platform-choice').filter({ hasText: 'Windows' }).click();
         await expect(card.getByRole('radio', { name: 'Windows' })).toBeChecked();
@@ -425,3 +448,45 @@ test('landing page reflows at the CSS viewport of 200% zoom', async ({ page }) =
     await page.getByRole('link', { name: 'Explore the workspace' }).click();
     await expect(page).toHaveURL(/#panels$/);
 });
+
+test('loads release JSON only on open and derives version and links from it', async ({ page }) => {
+    let count = 0;
+    let respond;
+    await page.route(releaseApi, async route => {
+        count++;
+        await new Promise(resolve => { respond = resolve; });
+        await route.fulfill({ json: testRelease('v8.7.6') });
+    });
+    await page.goto('/danny/');
+    expect(count).toBe(0);
+    await page.locator('#recommended-download').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('status')).toHaveText('Loading the latest release…');
+    await expect(dialog.locator('.installer-link')).toHaveCount(0);
+    await expect.poll(() => count).toBe(1);
+    respond();
+    await expect(dialog.getByRole('heading', { name: 'Danny v8.7.6' })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'Release notes' })).toHaveAttribute('href',
+        'https://github.com/heckenmann/danny/releases/tag/v8.7.6');
+    await expect(dialog.locator('#latest-windows a')).toHaveAttribute('href',
+        'https://github.com/heckenmann/danny/releases/download/v8.7.6/danny-windows.msi');
+    await page.keyboard.press('Escape');
+    await page.locator('#recommended-download').click();
+    await expect(dialog.getByRole('heading', { name: 'Danny v8.7.6' })).toBeVisible();
+    expect(count).toBe(1);
+});
+
+for (const [label, response] of [
+    ['rate limited', { status: 403, json: { message: 'API rate limit exceeded' } }],
+    ['malformed JSON', { status: 200, body: '{invalid' }],
+]) {
+    test('keeps the latest-release link when the API is ' + label, async ({ page }) => {
+        await page.route(releaseApi, route => route.fulfill(response));
+        await page.goto('/danny/');
+        await page.locator('#recommended-download').click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.getByRole('status')).toContainText('Could not load installers');
+        await expect(dialog.getByRole('link', { name: 'View latest release on GitHub' })).toHaveAttribute('href', latestReleaseLink);
+        await expect(dialog.locator('.release-card')).toHaveCount(0);
+    });
+}

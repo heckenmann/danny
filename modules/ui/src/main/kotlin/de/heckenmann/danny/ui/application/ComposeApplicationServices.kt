@@ -78,6 +78,7 @@ fun restoreWorkspaceWindows(
  * @property localSkillImport Native-folder preview and confirmed import port, or null when the host does not support local imports.
  * @property directoryChanges Optional stream of changes for the visible grant.
  * @property grantedDirectoryBrowser Optional read-only listing of granted folders.
+ * @property workspaceTables Optional managed-table access for the desktop panel.
  */
 data class ComposePanelServices(
     val settings: de.heckenmann.danny.protocol.SettingsPort,
@@ -111,7 +112,13 @@ data class ComposePanelServices(
     val localSkillImport: de.heckenmann.danny.protocol.LocalSkillImportPort? = null,
     val directoryChanges: DirectoryChangePort? = null,
     val grantedDirectoryBrowser: GrantedDirectoryBrowserPort? = null,
-)
+    val workspaceTables: de.heckenmann.danny.protocol.WorkspaceTablePort? = null,
+) {
+    /** Retains the open table and pending edits when its workspace panel is hidden. */
+    internal val tableState =
+        de.heckenmann.danny.ui.tables
+            .TablePanelState()
+}
 
 /**
  * Presentation state shared by automatic and manually triggered update checks.
