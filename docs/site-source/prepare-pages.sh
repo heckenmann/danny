@@ -24,7 +24,6 @@ cp -R docs/site/. "$destination/"
 cp branding/danny.svg branding/danny-wordmark.svg "$destination/assets/"
 sed -i "s|\.\./\.\./branding/|assets/|g; s|${site_url//./\\.}|$base_url|g" "$destination"/*.html
 node docs/site-source/render-operator.mjs "$destination"
-node docs/site-source/render-releases.mjs "$destination" "${RELEASE_METADATA_FILE:-}"
 
 for image in "$destination"/assets/*.webp; do
     if [[ "$(head -c 4 "$image")" != RIFF || "$(dd if="$image" bs=1 skip=8 count=4 status=none)" != WEBP ]]; then

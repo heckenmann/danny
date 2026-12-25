@@ -95,11 +95,21 @@ internal fun defaultWindows(): List<ComposeWorkspaceWindow> =
             else -> error("Unsupported workspace panel id: $id")
         }
     } +
-        ComposeWorkspaceWindow(
-            id = "about",
-            icon = "I",
-            title = "About",
-            subtitle = "${ProjectMetadata.DISPLAY_NAME} project information and open-source licenses",
-            bounds = ComposeWorkspaceWindowBounds(x = 300, y = 180, width = 620, height = 520),
-            visible = false,
+        listOf(
+            ComposeWorkspaceWindow(
+                id = "tables",
+                icon = "G",
+                title = "Tables",
+                subtitle = "Edit and save structured workspace data",
+                bounds = ComposeWorkspaceWindowBounds(x = 320, y = 172, width = 680, height = 480),
+                visible = false,
+            ),
+            ComposeWorkspaceWindow(
+                id = "about",
+                icon = "I",
+                title = "About",
+                subtitle = "${ProjectMetadata.DISPLAY_NAME} project information and open-source licenses",
+                bounds = ComposeWorkspaceWindowBounds(x = 300, y = 180, width = 620, height = 520),
+                visible = false,
+            ),
         )

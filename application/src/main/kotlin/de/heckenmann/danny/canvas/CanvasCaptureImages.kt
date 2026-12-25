@@ -6,13 +6,17 @@
 
 package de.heckenmann.danny.canvas
 
+import de.heckenmann.danny.workspace.rangeSource
+import de.heckenmann.danny.workspace.readCompleteBytes
 import java.nio.file.Path
 
 /** Resolves legacy absolute references only within the managed root, then reads a registered, bounded file. */
 internal fun InMemoryCanvasService.readCaptureImage(reference: String): ByteArray {
     val relative = managedImageReference(reference)
-    val record = workspaceFileService.requireFile(null, relative)
-    return workspaceFileService.readBytes(record, CanvasCaptureLimits.MAX_IMAGE_BYTES)
+    val record = requireNotNull(workspaceFileService.resolveFileForRange(relative)) { "Canvas image is not a managed workspace file" }
+    return workspaceFileService.rangeSource(record.id).openFileRead().use { source ->
+        source.readCompleteBytes(CanvasCaptureLimits.MAX_IMAGE_BYTES)
+    }
 }
 
 internal fun InMemoryCanvasService.normalizeImageReferences(figures: List<CanvasFigureSnapshot>): List<CanvasFigureSnapshot> =

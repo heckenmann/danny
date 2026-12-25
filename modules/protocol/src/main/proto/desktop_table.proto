@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package de.heckenmann.danny.protocol.v1;
+
+option java_multiple_files = true;
+option java_package = "de.heckenmann.danny.protocol.v1";
+
+// Managed table operations are served only over the local desktop transport.
+service DesktopTableService {
+  rpc ListTables(DesktopTableListRequest) returns (DesktopTableList);
+  rpc OpenTable(DesktopTableOpen) returns (DesktopTableSnapshot);
+  rpc SaveTable(DesktopTableSave) returns (DesktopTableSnapshot);
+  rpc DeleteTable(DesktopTableDelete) returns (DesktopTableDeleted);
+  rpc ExportTable(DesktopTableExport) returns (DesktopTableExported);
+}
+message DesktopTableListRequest {
+  uint32 offset = 1;
+}
+message DesktopTableList {
+  repeated DesktopTableEntry entries = 1;
+  optional uint32 next_offset = 2;
+}
+message DesktopTableEntry {
+  string id = 1;
+  string file_name = 2;
+}
+message DesktopTableOpen {
+  string id = 1;
+}
+message DesktopTableDelete {
+  string id = 1;
+  string expected_revision = 2;
+}
+message DesktopTableDeleted {}
+message DesktopTableSave {
+  // Both are empty when creating a table; both are required when replacing one.
+  string id = 1;
+  string expected_revision = 2;
+  DesktopTableContent content = 3;
+}
+message DesktopTableSnapshot {
+  string id = 1;
+  string revision = 2;
+  DesktopTableContent content = 3;
+}
+message DesktopTableContent {
+  string name = 1;
+  repeated DesktopTableColumn columns = 2;
+  repeated DesktopTableRow rows = 3;
+}
+message DesktopTableColumn {
+  string name = 1;
+  optional string type_hint = 2;
+}
+message DesktopTableRow {
+  repeated string cells = 1;
+}
+
+enum DesktopTableExportFormat {
+  DESKTOP_TABLE_EXPORT_FORMAT_UNSPECIFIED = 0;
+  DESKTOP_TABLE_EXPORT_FORMAT_CSV = 1;
+  DESKTOP_TABLE_EXPORT_FORMAT_MARKDOWN = 2;
+}
+message DesktopTableExport {
+  string id = 1;
+  string expected_revision = 2;
+  DesktopTableExportFormat format = 3;
+}
+message DesktopTableExported {
+  string id = 1;
+  string relative_path = 2;
+}

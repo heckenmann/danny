@@ -73,12 +73,25 @@ internal fun guardFileContentRead(
 /** Materializes only an operation-bounded prefix, regardless of the owning file's total size. */
 internal fun FileContentRead.readPrefix(maximumBytes: Int): ByteArray {
     require(maximumBytes in 1..(4 * MAX_FILE_CONTENT_RANGE_BYTES)) { "Invalid file prefix limit" }
-    val prefix = ByteArray(minOf(sizeBytes, maximumBytes.toLong()).toInt())
+    return readRangeBytes(minOf(sizeBytes, maximumBytes.toLong()).toInt())
+}
+
+/** Reads a complete snapshot only when its pinned size fits the operation limit. */
+internal fun FileContentRead.readCompleteBytes(maximumBytes: Long): ByteArray {
+    require(maximumBytes in 1 until Int.MAX_VALUE.toLong()) { "Invalid complete file read limit" }
+    val size = sizeBytes
+    require(size >= 0) { "Invalid file size" }
+    require(size <= maximumBytes) { "File exceeds the $maximumBytes-byte limit for this operation" }
+    return readRangeBytes(size.toInt())
+}
+
+private fun FileContentRead.readRangeBytes(size: Int): ByteArray {
+    val prefix = ByteArray(size)
     var offset = 0
     while (offset < prefix.size) {
         val requested = minOf(MAX_FILE_CONTENT_RANGE_BYTES, prefix.size - offset)
         val chunk = readRange(offset.toLong(), requested)
-        require(chunk.isNotEmpty() && chunk.size <= requested) { "Invalid response for the requested file prefix" }
+        require(chunk.isNotEmpty() && chunk.size <= requested) { "Invalid response for the requested file range" }
         chunk.copyInto(prefix, destinationOffset = offset)
         offset += chunk.size
     }

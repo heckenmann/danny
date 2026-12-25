@@ -129,8 +129,6 @@ class VerifiedWorkspaceImportTest {
         events: MutableList<String?>,
     ): WorkspaceFileImportOperations =
         WorkspaceFileImportOperations(
-            // Match WorkspaceFilePaths.workspaceRoot, which returns an absolute real path.
-            workspaceRoot = { root },
             dataRoot = { directory },
             resolveDirectory = { root.resolve(it).also { target -> WorkspaceFileDirectories.ensure(target, root) } },
             recordFile = { path, name, _ ->

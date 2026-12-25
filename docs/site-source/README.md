@@ -28,6 +28,13 @@ the DNS zone needs a CNAME record for `danny` pointing to
 GitHub provisions the certificate, and publish a Danny release. The workflow
 reads the configured domain and does not modify DNS.
 
+## Download modal
+
+Opening the download modal requests the public GitHub Latest Release API.
+The browser renders only validated installers for that release. A failed
+request or disabled JavaScript leaves a direct link to Latest Release.
+The Pages build does not request release metadata or run on a daily schedule.
+
 ## Validation
 
 The website's development checks use Node.js 24 and the locked dependencies
