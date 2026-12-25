@@ -39,24 +39,39 @@ dependencies {
 // Contract tests inspect repository files beyond their compiled test classpath.
 // Git excludes generated build/cache data while including newly added source files.
 val contractRepository = rootProject.projectDir
-val repositoryContractFiles =
+val repositoryContractPaths =
     providers
         .exec {
             workingDir(contractRepository)
             commandLine("git", "ls-files", "--cached", "--others", "--exclude-standard", "-z")
         }.standardOutput.asText
-        .map { names ->
-            names.split('\u0000').filter(String::isNotEmpty).map(contractRepository::resolve)
-        }
+        .map { names -> names.split('\u0000').filter(String::isNotEmpty) }
 
-tasks.withType<Test>().configureEach {
-    inputs
-        .files(repositoryContractFiles)
-        .withPropertyName("repositoryContracts")
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-}
+// These fixtures run isolated Gradle builds and inspect the real desktop source package.
+// App and UI implementation sources do not participate, but their build declarations do.
+val releaseIntegrationRepositoryFiles =
+    repositoryContractPaths.map { paths ->
+        paths
+            .filter { path ->
+                path.startsWith("buildSrc/") ||
+                    path.startsWith("build-logic/") ||
+                    path.startsWith("gradle/") ||
+                    path.startsWith("docs/licensing/") ||
+                    path.startsWith("scripts/") ||
+                    path.startsWith(".github/") ||
+                    path.endsWith(".gradle.kts") ||
+                    path.endsWith(".gradle") ||
+                    path.endsWith("gradle.properties") ||
+                    path in setOf(".gitattributes", ".gitignore", "LICENSE", "NOTICE", "gradlew", "gradlew.bat")
+            }.map(contractRepository::resolve)
+    }
 
 tasks.test {
+    // Includes repository-wide language and workflow policy checks.
+    inputs
+        .files(repositoryContractPaths.map { paths -> paths.map(contractRepository::resolve) })
+        .withPropertyName("repositoryContracts")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     dependsOn(tasks.installDist)
     systemProperty(
         "release.tools.launcher",
@@ -80,6 +95,20 @@ val releaseIntegrationTest =
                 .output.classesDirs
         classpath = sourceSets.test.get().runtimeClasspath
         dependsOn(":desktop:prepareReleaseSourceMaterials")
+
+        inputs
+            .files(releaseIntegrationRepositoryFiles)
+            .withPropertyName("releaseIntegrationRepositoryFiles")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+        // The fixtures read these generated files; execution order alone does not fingerprint them.
+        val desktopReports = project(":desktop").layout.buildDirectory.dir("reports/dependency-license")
+        inputs
+            .files(
+                rootProject.layout.projectDirectory.file("buildSrc/build/libs/buildSrc.jar"),
+                desktopReports.map { it.dir("library-source-materials") },
+                desktopReports.map { it.dir("release-source-materials") },
+            ).withPropertyName("releaseIntegrationGeneratedFixtures")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
         // Offline TestKit builds inspect the desktop packager's runtime inputs.
         // Resolve external JARs online here without building or copying project JARs.
         inputs

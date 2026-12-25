@@ -99,6 +99,9 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Verify release integration cache inputs
+        run: bash scripts/test-release-integration-cache-inputs.sh
+
       - name: Benchmark offscreen UI JVM reuse
         shell: bash
         run: |
