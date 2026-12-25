@@ -73,6 +73,26 @@ jobs:
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=2 -PtestMaxParallelForks=4
 
+      - name: Benchmark offscreen UI JVM reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          init_script="$(mktemp --suffix=.gradle)"
+          trap 'rm -f "$init_script"' EXIT
+          cat >"$init_script" <<'GRADLE'
+          gradle.projectsEvaluated {
+              gradle.rootProject.project(':ui').tasks.named('test', Test).configure {
+                  forkEvery = Long.parseLong(System.getenv('DANNY_UI_BENCHMARK_FORK_EVERY'))
+              }
+          }
+          GRADLE
+          # Measure the same suite twice with warm compilation and no cached test results.
+          for fork_every in 16 0; do
+            echo "UI benchmark: forkEvery=$fork_every"
+            time env -u DISPLAY -u WAYLAND_DISPLAY DANNY_UI_BENCHMARK_FORK_EVERY="$fork_every" \
+              ./gradlew --init-script "$init_script" --no-build-cache --no-daemon --parallel --max-workers=2 :ui:test --rerun
+          done
+
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
         uses: actions/upload-artifact@v7
