@@ -61,6 +61,8 @@ Workspace files can be managed without leaving the application.
 - Delete removes both managed file and metadata after internal modal confirmation, or removes stale metadata when the physical file is already absent. Directory deletion rejects non-empty directories unless `recursive=true` is explicit and never accepts the workspace root.
 - Copy actions never expose raw secret values.
 - Search and type filters only affect the visible list; they do not mutate workspace metadata.
+  Type categories include Images, Documents, Text / code, Archives, Audio, Video, Canvas, and Other.
+  Categories use stored MIME metadata; files with pending content metadata are not hidden by category.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
 - Save As uses the native dialog for a new client-local destination. The workspace
   file is streamed in bounded ranges with progress and cancellation. The completed

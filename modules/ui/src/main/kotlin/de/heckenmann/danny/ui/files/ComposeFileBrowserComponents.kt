@@ -75,7 +75,7 @@ internal fun WorkspaceBreadcrumbs(
     }
 }
 
-/** Keeps both file filters usable when the browser is narrowed. */
+/** Keeps search and the category filter usable when the browser is narrowed. */
 @Composable
 internal fun WorkspaceFileFilters(
     query: String,
@@ -95,12 +95,7 @@ internal fun WorkspaceFileFilters(
         PanelDropdownField(
             label = "Type",
             selectedValue = typeFilter,
-            options =
-                listOf(
-                    PanelSelectOption(ALL_FILE_TYPES, "All files"),
-                    PanelSelectOption(CANVAS_FILE_TYPE, "Canvas"),
-                    PanelSelectOption(OTHER_FILE_TYPE, "Other"),
-                ),
+            options = workspaceFileTypeOptions.map { (id, label) -> PanelSelectOption(id, label) },
             onSelected = onTypeChange,
             modifier = if (compact) Modifier.fillMaxWidth() else Modifier.weight(0.55f),
         )
