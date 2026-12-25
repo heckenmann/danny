@@ -74,9 +74,11 @@ internal fun WorkspaceFileRow(
     locked: Boolean = false,
     saveAs: (() -> Unit)? = null,
     selected: Boolean = false,
+    showRelativePath: Boolean = false,
     onSelect: () -> Unit = {},
 ) {
-    val name = file.relativePath.replace('\\', '/').substringAfterLast('/')
+    val relativePath = file.relativePath.replace('\\', '/')
+    val name = if (showRelativePath) relativePath else relativePath.substringAfterLast('/')
     val canOpen = !locked && file.mimeType == CANVAS_MIME_TYPE
     val rename = { requestWorkspaceRename(file, name, workspaceFileService, modalRequester, refresh, setStatus) }
     val delete = { requestWorkspaceFileDeletion(file, workspaceFileService, modalRequester, refresh, setStatus) }

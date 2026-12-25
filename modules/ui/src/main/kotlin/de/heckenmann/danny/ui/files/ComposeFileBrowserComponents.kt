@@ -173,6 +173,7 @@ internal fun WorkspaceDownloadRow(
     onCancel: () -> Unit,
     controlsEnabled: Boolean = true,
     selected: Boolean = false,
+    showRelativePath: Boolean = false,
     onSelect: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
@@ -180,6 +181,7 @@ internal fun WorkspaceDownloadRow(
     val paused = download.state == WorkspaceDownloadState.PAUSED
     val state = if (paused) "Paused" else "Downloading"
     val rate = rememberWorkspaceDownloadRate(download)
+    val relativePath = download.relativePath.replace('\\', '/')
     BoxWithConstraints(Modifier.fillMaxWidth().background(if (selected) colors.secondaryContainer else colors.surface)) {
         val showRate = maxWidth >= 420.dp
         Row(
@@ -199,7 +201,7 @@ internal fun WorkspaceDownloadRow(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    download.relativePath.replace('\\', '/').substringAfterLast('/'),
+                    if (showRelativePath) relativePath else relativePath.substringAfterLast('/'),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
