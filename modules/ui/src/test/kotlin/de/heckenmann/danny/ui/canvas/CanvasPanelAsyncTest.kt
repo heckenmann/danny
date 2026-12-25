@@ -246,13 +246,13 @@ class CanvasPanelAsyncTest {
                 true,
                 figures = listOf(CanvasFigureSnapshot(0, "image", 10.0, 10.0, 80.0, 60.0, content = "imports/slow.png")),
             )
-        val workspace = mockk<WorkspaceFilePort>()
-        every { workspace.readBytes("imports/slow.png") } answers {
-            readThread.set(Thread.currentThread())
-            requested.countDown()
-            check(release.await(10, TimeUnit.SECONDS))
-            byteArrayOf()
-        }
+        val workspace =
+            slowCanvasImageWorkspace {
+                readThread.set(Thread.currentThread())
+                requested.countDown()
+                check(release.await(10, TimeUnit.SECONDS))
+                byteArrayOf()
+            }
 
         try {
             compose.setContent {
@@ -270,7 +270,8 @@ class CanvasPanelAsyncTest {
 
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Pan mode").assertIsSelected()
-        io.mockk.verify(exactly = 1) { workspace.readBytes("imports/slow.png") }
+        verify(exactly = 1) { workspace.readFileRange("slow-ticket", 0, 1) }
+        verify(exactly = 1) { workspace.closeFileRead("slow-ticket") }
     }
 
     @Test
