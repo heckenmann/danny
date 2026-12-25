@@ -237,6 +237,9 @@ class WorkspaceFileService
                     retryable = false,
                 )
 
+        /** Resolves a managed relative path without reading content ahead of a bounded session. */
+        internal fun resolveFileForRange(path: String): WorkspaceFileRecord? = syncOperations.resolveFileForRange(path)
+
         /** Resolves the current record for a bounded content read without a complete content scan. */
         internal fun resolveRangePath(id: String): Path = syncOperations.resolveRangePath(id)
 
