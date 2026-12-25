@@ -56,6 +56,7 @@ Workspace files can be managed without leaving the application.
 
 ## Acceptance Criteria
 
+- Alt+Up opens the parent folder from a focused result and keeps it in the navigation history. It does not intercept keys in the search field.
 - Rename preserves extensions unless explicitly changed.
 - With a workspace file row selected and focused, F2 opens its rename dialog and Delete (or Command+Backspace) opens its deletion confirmation. These shortcuts do not act on locked rows or while focus is in search or another control.
 - Canvas documents can be reopened from the files panel.
