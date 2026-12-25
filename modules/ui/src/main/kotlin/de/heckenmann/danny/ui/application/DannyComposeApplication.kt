@@ -92,6 +92,7 @@ fun DannyComposeApp(
                 providers = deps.applicationPort.providers,
                 activity = deps.applicationPort.activity,
                 workspaceFiles = deps.applicationPort.workspaceFiles,
+                workspaceTables = deps.applicationPort.workspaceTables,
                 directoryAccess = deps.applicationPort.directoryAccess,
                 directoryChanges = deps.applicationPort.directoryChanges,
                 grantedDirectoryBrowser = deps.applicationPort.grantedDirectoryBrowser,
@@ -120,18 +121,8 @@ fun DannyComposeApp(
                 },
             )
         }
-    DisposableEffect(deps.applicationPort.settings) {
-        val registration =
-            deps.applicationPort.settings.addChangeListener { next ->
-                composeScope.launch {
-                    settings = next
-                    settingsLoaded = true
-                }
-            }
-        onDispose { registration.close() }
-    }
-    LaunchedEffect(deps.applicationPort.settings) {
-        settings = deps.applicationPort.settings.snapshotAsync()
+    ObserveWorkspaceSettings(deps.applicationPort.settings) { next ->
+        settings = next
         settingsLoaded = true
     }
     DisposableEffect(deps.applicationPort.providers) {

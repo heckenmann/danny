@@ -56,6 +56,9 @@ interface ApplicationPort {
     /** Workspace file commands. */
     val workspaceFiles: WorkspaceFilePort
 
+    /** Managed table operations exposed by the local desktop transport. */
+    val workspaceTables: WorkspaceTablePort? get() = null
+
     /** Explicitly approved additional directory roots. */
     val directoryAccess: DirectoryGrantAdministrationPort
 
