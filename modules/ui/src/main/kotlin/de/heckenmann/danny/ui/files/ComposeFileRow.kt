@@ -77,10 +77,10 @@ internal fun WorkspaceFileRow(
     showRelativePath: Boolean = false,
     onSelect: () -> Unit = {},
 ) {
-    val relativePath = file.relativePath.replace('\\', '/')
-    val name = if (showRelativePath) relativePath else relativePath.substringAfterLast('/')
+    val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
+    val fileName = workspaceFileRowBaseName(file.relativePath)
     val canOpen = !locked && file.mimeType == CANVAS_MIME_TYPE
-    val rename = { requestWorkspaceRename(file, name, workspaceFileService, modalRequester, refresh, setStatus) }
+    val rename = { requestWorkspaceRename(file, fileName, workspaceFileService, modalRequester, refresh, setStatus) }
     val delete = { requestWorkspaceFileDeletion(file, workspaceFileService, modalRequester, refresh, setStatus) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val showType = maxWidth >= 360.dp
@@ -161,6 +161,16 @@ internal fun WorkspaceFileRow(
         }
     }
 }
+
+private fun workspaceFileRowDisplayName(
+    path: String,
+    showRelativePath: Boolean,
+): String {
+    val normalizedPath = path.replace('\\', '/')
+    return if (showRelativePath) normalizedPath else normalizedPath.substringAfterLast('/')
+}
+
+private fun workspaceFileRowBaseName(path: String): String = path.replace('\\', '/').substringAfterLast('/')
 
 @Composable
 private fun WorkspaceFileActionsMenu(
