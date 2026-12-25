@@ -64,8 +64,9 @@ function initializeDownloads(dialog) {
             const chooser = content.querySelector('.platform-chooser');
             if (chooser) chooser.hidden = false;
             const recommendation = recommendDownload(release, basic);
-            const recommendedSystem = Object.entries(release.platforms)
-                .find(([, installers]) => installers.some(installer => installer.url === recommendation?.href))?.[0];
+            const recommendedSystem = platformAtHash(recommendation?.href)
+                ?? Object.entries(release.platforms)
+                    .find(([, installers]) => installers.some(installer => installer.url === recommendation?.href))?.[0];
             const requested = selected ?? recommendedSystem;
             pick(release.platforms[requested]?.length ? requested : undefined);
             void refineRecommendedInstaller();
