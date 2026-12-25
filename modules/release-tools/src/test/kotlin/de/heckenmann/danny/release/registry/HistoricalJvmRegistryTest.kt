@@ -21,7 +21,7 @@ class HistoricalJvmRegistryTest {
     fun `historical licenses Jakarta ICU UPL and ANTLR retain exact identity`() {
         val fixture = RegistryFixture()
         val components = fixture.components
-        assertEquals(142, components.size)
+        assertEquals(143, components.size)
         for ((coordinate, license) in mapOf(
             "com.h2database:h2:2.5.252" to "MPL-2.0",
             "ch.qos.logback:logback-core:1.6.6" to "EPL-2.0",
@@ -87,6 +87,21 @@ class HistoricalJvmRegistryTest {
                 .toString(Charsets.UTF_8)
         assertTrue(antlr.contains("2005-2009 Terence Parr"))
         assertTrue(antlr.contains("2012 Sam Harwell"))
+    }
+
+    @Test
+    fun `current H2 evidence retains the historical license and exact binary identity`() {
+        val fixture = RegistryFixture()
+        val current = fixture.components.getValue("com.h2database:h2:2.6.260")
+        val historical = fixture.components.getValue("com.h2database:h2:2.5.252")
+        assertEquals("f56d88d44918981255857ae400f0df7f81cc4b085dd93b0aedccd76f76b9dbc7", current.sourceArtifactSha256)
+        assertEquals("6411dbf3d372560951d3db7d7992181ee7a733af", current.upstreamCommit)
+        assertEquals("MPL-2.0", current.proposedLicense.jsonPrimitive.content)
+        assertEquals("unreviewed", fixture.record("com.h2database:h2:2.6.260").text("reviewStatus"))
+        assertContentEquals(historical.materials.first().content, current.materials.first().content)
+        val notice = current.materials.single { it.metadata.text("path").endsWith("SOURCE-AVAILABILITY.txt") }
+        assertTrue(notice.content.toString(Charsets.UTF_8).contains("h2-2.6.260-sources.jar"))
+        assertTrue(current.remaining.jsonArray.isNotEmpty())
     }
 
     @Test

@@ -1,0 +1,145 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
+package de.heckenmann.danny.ui.application
+
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.AgentPort
+import de.heckenmann.danny.protocol.ApplicationPort
+import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.ConversationHistoryPage
+import de.heckenmann.danny.protocol.ConversationPort
+import de.heckenmann.danny.protocol.ConversationPreferences
+import de.heckenmann.danny.protocol.ConversationSuggestionPort
+import de.heckenmann.danny.protocol.MainAgentMemoryPort
+import de.heckenmann.danny.protocol.MainAgentMemorySnapshot
+import de.heckenmann.danny.protocol.ModelDetails
+import de.heckenmann.danny.protocol.ProviderPort
+import de.heckenmann.danny.protocol.ProviderProfile
+import de.heckenmann.danny.protocol.SettingsPort
+import de.heckenmann.danny.protocol.SettingsSnapshot
+import de.heckenmann.danny.protocol.SkillPort
+import de.heckenmann.danny.protocol.TodoPort
+import de.heckenmann.danny.protocol.UpdatePort
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceLayoutPort
+import de.heckenmann.danny.protocol.WorkspaceLayoutSnapshot
+import de.heckenmann.danny.protocol.WorkspaceTablePort
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+
+/** Supplies strict protocol ports for workspace shell tests without starting application services. */
+internal fun composeProtocolTestPort(
+    activeProvider: ProviderProfile? = null,
+    modelDetails: ModelDetails = ModelDetails(model = "llama", modifiedAt = ""),
+    onModelDetails: () -> Unit = {},
+): ApplicationPort {
+    val conversation = emptyConversationPort()
+
+    val todos = mockk<TodoPort>(relaxed = true)
+    every { todos.list() } returns emptyList()
+    every { todos.agents() } returns emptyList()
+    every { todos.addListener(any()) } returns AutoCloseable { }
+    every { todos.addProgressListener(any()) } returns AutoCloseable { }
+
+    val agents = mockk<AgentPort>(relaxed = true)
+    every { agents.list() } returns emptyList()
+    every { agents.addExecutionListener(any()) } returns AutoCloseable { }
+    every { agents.addChangeListener(any()) } returns AutoCloseable { }
+    every { agents.executionSnapshot() } returns
+        de.heckenmann.danny.protocol
+            .AgentExecutionSnapshot(false)
+
+    val providers = testProviderPort(activeProvider, modelDetails, onModelDetails)
+
+    val settings = mockk<SettingsPort>(relaxed = true)
+    every { settings.snapshot() } returns SettingsSnapshot()
+    coEvery { settings.snapshotAsync() } returns SettingsSnapshot()
+    every { settings.addChangeListener(any()) } returns AutoCloseable { }
+
+    val mainAgentMemory = mockk<MainAgentMemoryPort>(relaxed = true)
+    every { mainAgentMemory.snapshot() } returns MainAgentMemorySnapshot("", 0, 12_000, 0)
+
+    val files = mockk<WorkspaceFilePort>(relaxed = true)
+    every { files.listFiles() } returns emptyList()
+    every { files.workspaceRoot() } returns "workspace"
+    every { files.addListener(any()) } returns AutoCloseable { }
+
+    val canvas = mockk<CanvasPort>(relaxed = true)
+    every { canvas.snapshot() } returns
+        de.heckenmann.danny.protocol
+            .CanvasSnapshot(0, 100, true, figures = emptyList())
+    val layout = emptyLayoutPort()
+    val activity = emptyActivityPort()
+
+    val application = mockk<ApplicationPort>()
+    every { application.serverTerminalConsent } returns null
+    every { application.certificates } returns null
+    every { application.localSkillImport } returns null
+    every { application.conversation } returns conversation
+    every { application.conversationSuggestions } returns mockk<ConversationSuggestionPort>(relaxed = true)
+    every { application.todos } returns todos
+    every { application.agents } returns agents
+    every { application.providers } returns providers
+    every { application.settings } returns settings
+    every { application.openSourceLicenses } returns mockk(relaxed = true)
+    every { application.applicationInformation } returns mockk(relaxed = true)
+    every { application.updates } returns mockk<UpdatePort>(relaxed = true)
+    every { application.skills } returns mockk<SkillPort>(relaxed = true)
+    every { application.mainAgentMemory } returns mainAgentMemory
+    every { application.workspaceFiles } returns files
+    every { application.workspaceTables } returns mockk<WorkspaceTablePort>(relaxed = true)
+    every { application.directoryAccess } returns mockk(relaxed = true)
+    every { application.directoryChanges } returns null
+    every { application.grantedDirectoryBrowser } returns null
+    every { application.canvas } returns canvas
+    every { application.layout } returns layout
+    every { application.activity } returns activity
+    every { application.lifecycle } returns mockk(relaxed = true)
+    return application
+}
+
+private fun emptyConversationPort(): ConversationPort {
+    val conversation = mockk<ConversationPort>(relaxed = true)
+    coEvery { conversation.currentHistory() } returns emptyList()
+    every { conversation.preferences() } returns ConversationPreferences()
+    coEvery { conversation.latest() } returns ConversationHistoryPage(emptyList(), 0, false)
+    coEvery { conversation.older(any()) } returns ConversationHistoryPage(emptyList(), 0, false)
+    return conversation
+}
+
+private fun testProviderPort(
+    activeProvider: ProviderProfile?,
+    modelDetails: ModelDetails,
+    onModelDetails: () -> Unit,
+): ProviderPort {
+    val providers = mockk<ProviderPort>(relaxed = true)
+    every { providers.activeProviderId() } returns "ollama"
+    every { providers.activeModelId() } returns "llama"
+    every { providers.getProvider("ollama") } returns activeProvider
+    coEvery { providers.modelDetails("ollama", "llama") } answers {
+        onModelDetails()
+        modelDetails
+    }
+    every { providers.enabledProviders() } returns emptyList()
+    every { providers.addChangeListener(any()) } returns AutoCloseable { }
+    return providers
+}
+
+private fun emptyLayoutPort(): WorkspaceLayoutPort {
+    val layout = mockk<WorkspaceLayoutPort>(relaxed = true)
+    every { layout.report() } returns WorkspaceLayoutSnapshot()
+    every { layout.addWindowStateListener(any()) } returns AutoCloseable { }
+    return layout
+}
+
+private fun emptyActivityPort(): ActivityPort {
+    val activity = mockk<ActivityPort>(relaxed = true)
+    every { activity.addToolListener(any()) } returns AutoCloseable { }
+    every { activity.addAgentListener(any()) } returns AutoCloseable { }
+    return activity
+}

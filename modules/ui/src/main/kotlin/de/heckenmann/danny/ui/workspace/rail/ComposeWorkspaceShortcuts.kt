@@ -21,7 +21,7 @@ import de.heckenmann.danny.ui.workspace.panels.*
 import de.heckenmann.danny.ui.workspace.rail.*
 
 /**
- * Stable panel order used by keyboard shortcuts and the left rail.
+ * Stable order of preexisting panels in the left rail.
  */
 internal val workspacePanelShortcutIds: List<String> =
     listOf("chat", "todos", "files", "agents", "settings", "canvas", "skills", "directories")
@@ -43,10 +43,14 @@ data class ComposeCommand(
 /**
  * Resolves a 1-based shortcut digit to the matching workspace panel ID.
  *
- * @param digit 1-based shortcut digit from `Cmd/Ctrl+1..7`
+ * @param digit 1-based shortcut digit from a workspace panel shortcut
  * @return Workspace panel ID or `null` when the digit is not mapped
  */
-internal fun panelIdForShortcutDigit(digit: Int): String? = workspacePanelShortcutIds.getOrNull(digit - 1)
+internal fun panelIdForShortcutDigit(digit: Int): String? =
+    when (digit) {
+        8 -> "tables"
+        else -> workspacePanelShortcutIds.getOrNull(digit - 1)
+    }
 
 /**
  * Filters command palette entries by title, description, or stable ID.

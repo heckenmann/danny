@@ -63,8 +63,14 @@ internal class WorkspaceFileSyncOperations(
         return WorkspaceFilePaths.resolveManagedPath(relative, root)
     }
 
+    /** Resolves or registers a workspace path without reading its content before a bounded session. */
+    fun resolveFileForRange(path: String): WorkspaceFileRecord? = refreshFile(path, readContent = false)
+
     /** Refresh a known relative file directly; never scan neighboring files to answer a path lookup. */
-    private fun refreshFile(path: String): WorkspaceFileRecord? =
+    private fun refreshFile(
+        path: String,
+        readContent: Boolean = true,
+    ): WorkspaceFileRecord? =
         withReconciliation {
             val relative = canonicalRelativePath(path)
             val root = workspaceRoot().toRealPath()
@@ -77,7 +83,7 @@ internal class WorkspaceFileSyncOperations(
                 if (expected != null && !store.deleteWorkspaceFileIfCurrent(expected)) throw reconciliationPending()
                 return@withReconciliation null
             }
-            reconcileEntry(root, relative, expected, attributes, budget = null, force = false)
+            reconcileEntry(root, relative, expected, attributes, budget = null, force = false, readContent = readContent)
         }
 
     /** Reconcile a bounded snapshot before a list or search; never return a silently truncated snapshot. */
@@ -193,12 +199,13 @@ internal class WorkspaceFileSyncOperations(
         attributes: BasicFileAttributes,
         budget: WorkspaceReconciliationBudget?,
         force: Boolean,
+        readContent: Boolean = true,
     ): WorkspaceFileRecord {
         val changeTime = readWorkspaceChangeTime(root.resolve(relative))
         if (!force && expected != null && expected.relativePath == relative && observations.matches(expected, attributes, changeTime)) {
             return expected
         }
-        if (budget != null && !budget.reserveHash(attributes.size())) {
+        if (!readContent || budget != null && !budget.reserveHash(attributes.size())) {
             return reconcileWithoutContent(root, relative, expected, attributes, changeTime)
         }
         val observation =
