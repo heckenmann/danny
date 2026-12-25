@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.PdfViewerPort
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
@@ -33,6 +34,7 @@ import de.heckenmann.danny.ui.components.*
 import de.heckenmann.danny.ui.components.ScrollableColumn
 import de.heckenmann.danny.ui.conversation.*
 import de.heckenmann.danny.ui.files.*
+import de.heckenmann.danny.ui.files.pdf.ComposePdfPreview
 import de.heckenmann.danny.ui.modal.*
 import de.heckenmann.danny.ui.settings.*
 import de.heckenmann.danny.ui.status.*
@@ -58,7 +60,8 @@ import java.io.File
  *
  * @param workspaceFileService Workspace file import, sync, and metadata
  * @param canvasOperations Canvas document opener for `.canvas` files
- * @param modalRequester Modal requester used for destructive confirmations
+ * @param modalRequester Modal requester used for confirmations and file previews
+ * @param pdfViewer Desktop PDF renderer when supported by the current runtime
  */
 @Composable
 internal fun FilesPanel(
@@ -67,6 +70,7 @@ internal fun FilesPanel(
     modalRequester: ComposeModalRequester,
     activityPort: ActivityPort,
     canvasWorkspace: CanvasWorkspace? = null,
+    pdfViewer: PdfViewerPort? = null,
 ) {
     var files by remember { mutableStateOf(emptyList<WorkspaceFile>()) }
     var directories by remember { mutableStateOf(emptyList<String>()) }
@@ -285,6 +289,16 @@ internal fun FilesPanel(
                 },
                 onSaveAs = saveAs.open,
                 onOpenWith = rememberWorkspaceOpenWith(workspaceFileService, modalRequester) { status = it },
+                onPreviewPdf =
+                    pdfViewer?.let { viewer ->
+                        { file ->
+                            modalRequester.request(
+                                ComposeContentModal(title = file.originalName) {
+                                    ComposePdfPreview(viewer, file.id)
+                                },
+                            )
+                        }
+                    },
                 modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }

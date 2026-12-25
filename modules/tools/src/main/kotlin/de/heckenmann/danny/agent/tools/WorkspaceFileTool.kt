@@ -34,6 +34,7 @@ class WorkspaceFileTool(
 
     private val grantedDirectories = WorkspaceGrantedDirectoryActions(directories)
     private val attributeActions = WorkspaceGrantedAttributeActions(directories)
+    private val pdfAttachments = WorkspacePdfAttachmentActions(workspaceFiles)
     private val mediaActions = WorkspaceFileToolMediaActions(workspaceFiles)
     private val mutations = WorkspaceFileToolMutationActions(workspaceFiles, grantedDirectories)
     private val metadataActions = WorkspaceFileToolMetadataActions(workspaceFiles, grantedDirectories)
@@ -89,6 +90,8 @@ class WorkspaceFileTool(
                 "readText" -> readText(input)
                 "mime" -> metadataActions.mime(input)
                 "extractPdfText" -> metadataActions.extractPdfText(file(input))
+                "listPdfAttachments" -> success(TOOL_ID, pdfAttachments.list(input).toString())
+                "importPdfAttachment" -> success(TOOL_ID, pdfAttachments.importSelected(input).toString())
                 "renderPdfPage" -> renderPdfPage(file(input), input.int("page") ?: workspaceFileInput.default("page").toInt())
                 "imageInfo" -> imageInfo(boundedFile(input))
                 "imageBytes" -> success(TOOL_ID, mediaActions.imageBytes(boundedFile(input)).toString())

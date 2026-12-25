@@ -38,6 +38,8 @@ private class WorkspaceFileInput(
             "readText",
             "mime",
             "extractPdfText",
+            "listPdfAttachments",
+            "importPdfAttachment",
             "renderPdfPage",
             "imageInfo",
             "imageBytes",
@@ -101,6 +103,10 @@ private class WorkspaceFileInput(
     val recursive: Boolean?,
     @ToolInputField(description = "One-based page for renderPdfPage.", defaultValue = "1")
     val page: Int?,
+    @ToolInputField(description = "Zero-based index from listPdfAttachments; required for importPdfAttachment.")
+    val attachmentIndex: Int?,
+    @ToolInputField(description = "PDF content revision returned by listPdfAttachments; required for importPdfAttachment.")
+    val attachmentRevision: String?,
     @ToolInputField(description = "Required for analyzeFile and analyzeImage.")
     val prompt: String?,
 )

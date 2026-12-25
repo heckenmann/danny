@@ -91,6 +91,149 @@ dependencies {
     testImplementation(project(":application"))
 }
 
+// Stage only the renderer and its wire-format classes; the subprocess never needs the desktop application or its configuration.
+val pdfRendererProtocol =
+    configurations.create("pdfRendererProtocol") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+val pdfRendererKotlinRuntime =
+    configurations.create("pdfRendererKotlinRuntime") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
+dependencies {
+    add(pdfRendererProtocol.name, project(":protocol"))
+    add(pdfRendererKotlinRuntime.name, libs.kotlin.stdlib)
+}
+
+val pdfRendererWorkerJar =
+    tasks.register<Jar>("pdfRendererWorkerJar") {
+        archiveFileName.set("danny-pdf-renderer.jar")
+        from(
+            sourceSets.main
+                .get()
+                .output
+                .classesDirs,
+        ) {
+            include("de/heckenmann/danny/desktop/pdf/PdfiumWorker.class")
+            include("de/heckenmann/danny/desktop/pdf/PdfiumDocument*.class")
+            include("de/heckenmann/danny/desktop/pdf/PdfMetadataFrame.class")
+            include("de/heckenmann/danny/desktop/pdf/PdfRenderFrame.class")
+        }
+        dependsOn(pdfRendererProtocol)
+        from(pdfRendererProtocol.elements.map { entries -> entries.map { zipTree(it.asFile) } }) {
+            include("de/heckenmann/danny/protocol/PdfPageSize.class")
+            include("de/heckenmann/danny/protocol/PdfTileRequest*.class")
+            include("de/heckenmann/danny/protocol/PdfViewerPortKt.class")
+        }
+    }
+
+val preparePdfRendererRuntime =
+    tasks.register<Sync>("preparePdfRendererRuntime") {
+        group = "distribution"
+        description = "Stages the dedicated PDF raster worker and its Kotlin runtime."
+        from(pdfRendererWorkerJar)
+        from(pdfRendererKotlinRuntime)
+        into(layout.buildDirectory.dir("pdf-renderer-runtime"))
+    }
+
+// Only the matching native library and upstream license texts are staged; no archive is shipped to the app.
+val pdfiumRelease = "chromium%2F8218"
+val pdfiumDigests =
+    mapOf(
+        "linux-arm64" to "5acb4dcb2110d5e9fbaea2c8ce2b604418e3ad3a2ca56802a880ae47856d3f4a",
+        "linux-x64" to "56a043d7a70a28d990a6dad6a72c84f7587d41c5ed763c830da58e06e3fcbc3b",
+        "mac-arm64" to "2252fbdd084c6691da6b53629c2c512fcbe04cd20baae1eae3c4fb573e59f18f",
+        "mac-x64" to "29112f4f2ea351b8285ca62dacbcbd825f184f914cbe8486b1de4a4c85013082",
+        "win-arm64" to "72514821b33ee659bbd7715ccfdd8764130045255a3220bf3081b2181d9a16de",
+        "win-x64" to "b2618ee0062c49b784d42457f8ec9a7fa600f2068f3a3da29abed81966eae6ec",
+    )
+val pdfiumOs =
+    providers.systemProperty("os.name").map { name ->
+        when {
+            name.startsWith("Linux", ignoreCase = true) -> "linux"
+            name.startsWith("Mac", ignoreCase = true) -> "mac"
+            name.startsWith("Windows", ignoreCase = true) -> "win"
+            else -> error("PDFium is not packaged for $name")
+        }
+    }
+val pdfiumPlatform =
+    pdfiumOs.zip(providers.systemProperty("os.arch")) { os, arch ->
+        val suffix =
+            when (arch.lowercase()) {
+                "amd64", "x86_64" -> "x64"
+                "aarch64", "arm64" -> "arm64"
+                else -> error("PDFium is not packaged for $arch")
+            }
+        "$os-$suffix"
+    }
+val pdfiumArchive = pdfiumPlatform.flatMap { layout.buildDirectory.file("pdfium-archives/pdfium-$it.tgz") }
+val pdfiumDigest = pdfiumPlatform.map { pdfiumDigests.getValue(it) }
+val downloadPinnedPdfium =
+    tasks.register("downloadPinnedPdfium") {
+        group = "distribution"
+        description = "Downloads the platform PDFium archive and verifies the pinned SHA-256."
+        inputs.property("release", pdfiumRelease)
+        inputs.property("sha256", pdfiumDigest)
+        outputs.file(pdfiumArchive)
+        doLast {
+            val archive = pdfiumArchive.get().asFile
+            val url = "https://github.com/bblanchon/pdfium-binaries/releases/download/$pdfiumRelease/${archive.name}"
+            downloadVerifiedFile(url, archive, pdfiumDigest.get())
+        }
+    }
+
+val pdfiumNativeResources = layout.buildDirectory.dir("pdfium-native-resources")
+val preparePdfiumNativeResources =
+    tasks.register("preparePdfiumNativeResources") {
+        group = "distribution"
+        description = "Stages the verified platform PDFium library and its accompanying licenses."
+        dependsOn(downloadPinnedPdfium)
+        inputs.file(pdfiumArchive)
+        inputs.property("sha256", pdfiumDigest)
+        outputs.dir(pdfiumNativeResources)
+        doLast {
+            val archive = pdfiumArchive.get().asFile
+            check(auditHash(archive, "SHA-256") == pdfiumDigest.get()) { "PDFium archive failed verification before extraction." }
+            val libraryEntry =
+                when (pdfiumOs.get()) {
+                    "linux" -> "lib/libpdfium.so"
+                    "mac" -> "lib/libpdfium.dylib"
+                    else -> "bin/pdfium.dll"
+                }
+            val destination = pdfiumNativeResources.get().asFile
+            project.sync {
+                from(tarTree(resources.gzip(archive))) {
+                    include(libraryEntry, "licenses/**")
+                    includeEmptyDirs = false
+                }
+                into(destination)
+            }
+            check(destination.resolve(libraryEntry).isFile) { "PDFium library is missing from the archive." }
+            check(destination.resolve("licenses/pdfium.txt").isFile) { "PDFium license is missing from the archive." }
+        }
+    }
+
+// Stage the exact bundle expected by the isolated launcher without activating it in installed builds.
+val pdfRendererBundle = layout.buildDirectory.dir("pdf-renderer-bundle")
+val preparePdfRendererBundle =
+    tasks.register<Sync>("preparePdfRendererBundle") {
+        group = "distribution"
+        description = "Combines only the dedicated renderer JARs, verified platform library, and licenses."
+        from(preparePdfRendererRuntime) { rename("kotlin-stdlib-.*[.]jar", "kotlin-stdlib.jar") }
+        from(preparePdfiumNativeResources)
+        into(pdfRendererBundle)
+    }
+
+tasks.test {
+    if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
+        dependsOn(preparePdfRendererBundle)
+        systemProperty("danny.test.pdfRendererBundle", pdfRendererBundle.get().asFile.absolutePath)
+    }
+}
+
 val desktopDispatcherProbeClasspath = files(sourceSets.main.get().runtimeClasspath, sourceSets.test.get().output)
 
 // Resolve sources from the selected runtime graph, not independently selected versions.
