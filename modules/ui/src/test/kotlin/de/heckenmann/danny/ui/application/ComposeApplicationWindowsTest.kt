@@ -30,10 +30,10 @@ import kotlin.test.assertTrue
  */
 class ComposeApplicationWindowsTest {
     @Test
-    fun `default windows include every shortcut panel and the About panel`() {
+    fun `default windows include every shortcut panel plus Tables and About`() {
         val windows = defaultWindows()
 
-        assertEquals(workspacePanelShortcutIds + "about", windows.map { it.id })
+        assertEquals(workspacePanelShortcutIds + listOf("tables", "about"), windows.map { it.id })
     }
 
     @Test
@@ -41,6 +41,7 @@ class ComposeApplicationWindowsTest {
         val commands = workspaceCommands(defaultWindows(), activateWindow = {}, onCloseApplication = {})
 
         assertTrue(commands.any { it.id == "open-about" && it.title == "Open About" })
+        assertTrue(commands.any { it.id == "open-tables" && it.title == "Open Tables" })
     }
 
     @Test
