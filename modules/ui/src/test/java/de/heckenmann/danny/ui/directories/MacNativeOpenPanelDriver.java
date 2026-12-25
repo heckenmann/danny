@@ -16,12 +16,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /** Drives the active, uniquely tagged AppKit panel in this test process, on its own UI thread. */
 final class MacNativeOpenPanelDriver {
     private MacNativeOpenPanelDriver() {}
 
-    static void attempt(Path fixture, String message, boolean accept, BooleanSupplier observed) {
+    static void attempt(
+            Path fixture, String message, boolean accept, BooleanSupplier observed, Consumer<String> evidence) {
         var appKit = Foundation.INSTANCE;
         appKit.executeOnMainThread(true, false, () -> {
             ID app = appKit.invoke("NSApplication", "sharedApplication");
@@ -37,13 +39,19 @@ final class MacNativeOpenPanelDriver {
                     || !matchesFixture(appKit, panel, fixture)) {
                 return;
             }
+            String state = "appActive=" + appKit.invoke(app, "isActive").booleanValue()
+                    + ", keyWindow=" + appKit.invoke(panel, "isKeyWindow").booleanValue()
+                    + ", canChooseDirectories=" + appKit.invoke(panel, "canChooseDirectories").booleanValue();
             if (!accept) {
                 if (observed.getAsBoolean()) {
+                    evidence.accept(state + ", dispatch=cancel");
                     appKit.invoke(panel, "cancel:", panel);
                 }
                 return;
             }
-            if (Confirm.RETURN_KEY.invokeInt(new Object[] {new Pointer(panel.longValue())}) == 1) {
+            int dispatch = Confirm.RETURN_KEY.invokeInt(new Object[] {new Pointer(panel.longValue())});
+            evidence.accept(state + ", keyDispatch=" + dispatch);
+            if (dispatch > 0) {
                 observed.getAsBoolean();
             }
         });

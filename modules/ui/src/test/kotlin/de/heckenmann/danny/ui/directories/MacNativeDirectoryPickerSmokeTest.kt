@@ -23,6 +23,7 @@ import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -47,9 +48,10 @@ class MacNativeDirectoryPickerSmokeTest {
                             runCatching {
                                 withContext(Dispatchers.IO) {
                                     // Each modal must be observed before its platform result is accepted.
-                                    assertNull(open(fixture, "$title cancel", accept = false))
-                                    val chosen = assertNotNull(open(fixture, "$title select", accept = true))
-                                    assertTrue(Files.isSameFile(fixture, chosen.file.toPath()))
+                                    assertNull(open(fixture, "$title cancel", accept = false), "Cancellation returned a directory")
+                                    val selection = open(fixture, "$title select", accept = true)
+                                    val chosen = assertNotNull(selection, "Selection returned no directory")
+                                    assertTrue(Files.isSameFile(fixture, chosen.file.toPath()), "Selection returned a different directory")
                                 }
                             },
                         )
@@ -67,6 +69,8 @@ class MacNativeDirectoryPickerSmokeTest {
         message: String,
         accept: Boolean,
     ): PlatformFile? {
+        val phase = if (accept) "select" else "cancel"
+        val evidence = AtomicReference("no matching fixture panel")
         val observed = AtomicBoolean()
         val finished = AtomicBoolean()
         val timedOut = AtomicBoolean()
@@ -75,14 +79,14 @@ class MacNativeDirectoryPickerSmokeTest {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
                 while (!finished.get() && System.nanoTime() < deadline) {
                     if (!observed.get()) {
-                        MacNativeOpenPanelDriver.attempt(path, message, accept) { observed.compareAndSet(false, true) }
+                        MacNativeOpenPanelDriver.attempt(path, message, accept, { observed.compareAndSet(false, true) }, evidence::set)
                     }
                     Thread.sleep(250)
                 }
                 if (!finished.get()) {
                     // Dismiss only the identified fixture panel, and never accept this run as a pass.
                     timedOut.set(true)
-                    MacNativeOpenPanelDriver.attempt(path, message, false) { true }
+                    MacNativeOpenPanelDriver.attempt(path, message, false, { true }, { })
                 }
             }.apply {
                 name = "native-folder-smoke-driver"
@@ -98,8 +102,8 @@ class MacNativeDirectoryPickerSmokeTest {
                 finished.set(true)
                 driver.join(TimeUnit.SECONDS.toMillis(22))
             }
-        assertTrue(observed.get(), "No validated AppKit panel was acted on")
-        assertTrue(!timedOut.get(), "The AppKit panel did not finish after its action")
+        assertTrue(observed.get(), "AppKit $phase did not dispatch on the fixture panel: ${evidence.get()}")
+        assertTrue(!timedOut.get(), "AppKit $phase did not finish after dispatch: ${evidence.get()}")
         return result
     }
 }

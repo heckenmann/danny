@@ -79,6 +79,14 @@ jobs:
           export DANNY_NATIVE_MAC_FOLDER_SMOKE=true
           export DANNY_NATIVE_FOLDER_FIXTURE="$fixture"
           export DANNY_NATIVE_FOLDER_TITLE="Danny folder smoke $(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')"
-          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1
           report=modules/ui/build/test-results/test/TEST-de.heckenmann.danny.ui.directories.MacNativeDirectoryPickerSmokeTest.xml
+          result=0
+          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1 || result=$?
+          if (( result != 0 )); then
+            # Emit bounded fixture evidence, not the full test XML or machine-specific paths.
+            if [[ -f "$report" ]]; then
+              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=cancel|keyDispatch=[012]))' "$report" | sort -u || true
+            fi
+            exit "$result"
+          fi
           for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do grep -q "$outcome" "$report"; done

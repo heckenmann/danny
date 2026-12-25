@@ -31,8 +31,9 @@ int danny_confirm_folder_panel(void *candidate) {
         return 0;
     }
     // Normal AppKit key handling on this window, not a system-wide injected key or modal result.
-    if (![panel performKeyEquivalent:event]) {
-        [panel sendEvent:event];
+    if ([panel performKeyEquivalent:event]) {
+        return 1;
     }
-    return 1;
+    [panel sendEvent:event];
+    return 2;
 }
