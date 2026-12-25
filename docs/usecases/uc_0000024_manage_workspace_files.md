@@ -16,7 +16,7 @@ Desktop user.
 ## Main Flow
 
 1. The user opens the files panel.
-2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and reports that sync or retry is needed.
+2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and offers Retry refresh without running an explicit filesystem synchronization.
 3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or supported Canvas file.
 4. The user filters the visible files by search query and file type when needed. The sort menu orders by name, size, type or modification time; folders stay grouped above files.
 5. The user selects a file action such as rename, delete, copy metadata, or open in Canvas from the row menu. The toolbar provides synchronization.

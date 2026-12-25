@@ -36,7 +36,6 @@ import de.heckenmann.danny.ui.files.*
 import de.heckenmann.danny.ui.modal.*
 import de.heckenmann.danny.ui.settings.*
 import de.heckenmann.danny.ui.status.*
-import de.heckenmann.danny.ui.status.PanelStatus
 import de.heckenmann.danny.ui.todo.*
 import de.heckenmann.danny.ui.workspace.*
 import io.github.vinceglb.filekit.PlatformFile
@@ -77,6 +76,8 @@ internal fun FilesPanel(
     var query by remember { mutableStateOf("") }
     var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
     var status by remember { mutableStateOf("Loading workspace…") }
+    var refreshFailed by remember { mutableStateOf(false) }
+    var refreshActive by remember { mutableStateOf(false) }
     var downloads by remember { mutableStateOf(emptyList<WorkspaceDownload>()) }
     val scope = rememberCoroutineScope()
     val refreshLock = remember { Mutex() }
@@ -85,19 +86,25 @@ internal fun FilesPanel(
     /** Refreshes workspace metadata and active download state off the UI thread. */
     suspend fun refreshWorkspace() =
         refreshLock.withLock {
-            val snapshot =
-                workspaceIo {
-                    // Read transfers first: completed transfers disappear only after file metadata is registered.
-                    val active = workspaceFileService.activeDownloads()
-                    WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
-                }.getOrElse {
-                    status = "Workspace metadata could not be refreshed. Synchronize the workspace or retry."
-                    return@withLock
-                }
-            files = snapshot.files
-            directories = snapshot.directories
-            downloads = snapshot.downloads
-            status = restoredWorkspaceStatus(status)
+            refreshActive = true
+            try {
+                val snapshot =
+                    workspaceIo {
+                        // Read transfers first: completed transfers disappear only after file metadata is registered.
+                        val active = workspaceFileService.activeDownloads()
+                        WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
+                    }.getOrElse {
+                        refreshFailed = true
+                        return@withLock
+                    }
+                files = snapshot.files
+                directories = snapshot.directories
+                downloads = snapshot.downloads
+                refreshFailed = false
+                if (status == "Loading workspace…") status = "Workspace ready"
+            } finally {
+                refreshActive = false
+            }
         }
 
     /** Reads transfer progress without reloading files or folders for each progress hint. */
@@ -271,14 +278,10 @@ internal fun FilesPanel(
                 modifier = Modifier.weight(1f),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
-            PanelStatus(status)
+            WorkspaceRefreshStatus(status, refreshFailed, refreshActive, refresh)
         }
     }
 }
-
-/** Clears only the loading or refresh-error message after a successful metadata snapshot. */
-private fun restoredWorkspaceStatus(status: String): String =
-    if (status == "Loading workspace…" || status.startsWith("Workspace metadata could not be refreshed.")) "Workspace ready" else status
 
 private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
     try {
