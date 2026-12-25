@@ -5,7 +5,7 @@
 - Build: `./gradlew build` (or `gradle build` after regenerating the wrapper).
 - Run desktop app: `./gradlew :desktop:run` (Compose desktop; starts one embedded non-web Spring context with ANSI-colored Spring logs).
 - Run all tests: `./gradlew test`.
-- Application database and non-database tests share `:application:test`; its default fork count is `min(4, max(1, availableProcessors / 2))` and can be overridden with `-PtestMaxParallelForks=N`.
+- The ordinary `:application:test` partition retains its Gradle forks; four independently verified TLS classes run in a separate bounded Jupiter JVM by default (see [test execution and coverage](docs/build-verification.md#test-execution-and-coverage)); its default fork count is `min(4, max(1, availableProcessors / 2))` and can be overridden with `-PtestMaxParallelForks=N`.
 - Verify executable JARs and the native launcher: `./gradlew verifyPackages`. The root `build` includes this task; `check` does not.
 - Run one test class/method: `./gradlew test --tests "de.heckenmann.danny.<path>.<TestClass>.<method>"`.
 - Run smoke tests against real Ollama: `./gradlew test -Ddanny.ollama.smoke=true` (default `false`).

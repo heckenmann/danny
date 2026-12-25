@@ -23,6 +23,12 @@ gradle.projectsEvaluated {
         moduleProjects.map { modulePath ->
             project(modulePath).layout.buildDirectory.file("jacoco/test.exec")
         }
+    val targetedTests =
+        gradle.startParameter.taskRequests
+            .flatMap { it.args }
+            .any { it == "--tests" || it.startsWith("--tests=") }
+    val isolatedApplicationExecutionData =
+        project(":application").layout.buildDirectory.file("jacoco/isolatedJupiterTest.exec")
     tasks.named<Test>("test") {
         dependsOn(moduleProjects.map { modulePath -> "$modulePath:test" })
         // Native module test tasks execute every suite once and preserve their classpaths.
@@ -50,6 +56,10 @@ gradle.projectsEvaluated {
     tasks.jacocoTestReport {
         dependsOn(tasks.test)
         executionData(moduleTestExecutionData)
+        if (!targetedTests) {
+            dependsOn(":application:isolatedJupiterTest")
+            executionData(isolatedApplicationExecutionData)
+        }
         classDirectories.setFrom(coveredClassFiles)
         reports {
             xml.required.set(true)
@@ -59,6 +69,10 @@ gradle.projectsEvaluated {
     tasks.jacocoTestCoverageVerification {
         dependsOn(tasks.test)
         executionData(moduleTestExecutionData)
+        if (!targetedTests) {
+            dependsOn(":application:isolatedJupiterTest")
+            executionData(isolatedApplicationExecutionData)
+        }
         classDirectories.setFrom(coveredClassFiles)
         violationRules {
             rule {

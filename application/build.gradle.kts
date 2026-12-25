@@ -105,12 +105,62 @@ val testMaxParallelForks =
                 ?: error("testMaxParallelForks must be a positive integer")
         }.getOrElse(minOf(4, maxOf(1, Runtime.getRuntime().availableProcessors() / 2)))
 
-tasks.test {
-    useJUnitPlatform()
-    maxParallelForks = testMaxParallelForks
-    filter {
-        isFailOnNoMatchingTests = false
+// Keep explicit --tests invocations (including native CI) within their existing task and filter.
+val partitionApplicationTests =
+    gradle.startParameter.taskRequests
+        .flatMap { it.args }
+        .none { it == "--tests" || it.startsWith("--tests=") }
+
+val isolatedJupiterClasses =
+    listOf(
+        "OnboardingCertificateTrustTest",
+        "ManagedTlsMaterialServiceTest",
+        "ManagedTlsOutboundClientTest",
+        "ReviewedTlsCertificatesTest",
+    ).map { "de.heckenmann.danny.security.$it" }
+
+// Gradle also schedules other test JVMs. Spend at most half its worker budget inside Jupiter.
+val jupiterClassLanes = minOf(4, maxOf(1, gradle.startParameter.maxWorkerCount / 2))
+val isolatedJupiterTest =
+    tasks.register<Test>("isolatedJupiterTest") {
+        group = "verification"
+        description = "Runs verified isolated application test classes in one bounded JUnit Jupiter JVM."
+        testClassesDirs =
+            sourceSets.test
+                .get()
+                .output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        maxParallelForks = 1
+        mustRunAfter(tasks.test)
+        filter { isolatedJupiterClasses.forEach { includeTestsMatching(it) } }
+        doFirst {
+            // A renamed allowlisted class must not silently vanish from the dedicated suite.
+            isolatedJupiterClasses.forEach { className ->
+                val classFile = className.replace('.', '/') + ".class"
+                check(testClassesDirs.files.any { root -> root.resolve(classFile).isFile }) {
+                    "Missing isolated JUnit test class: $className"
+                }
+            }
+        }
+        systemProperty("junit.jupiter.execution.parallel.enabled", "true")
+        systemProperty("junit.jupiter.execution.parallel.mode.default", "same_thread")
+        systemProperty("junit.jupiter.execution.parallel.mode.classes.default", "concurrent")
+        systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")
+        systemProperty("junit.jupiter.execution.parallel.config.fixed.parallelism", jupiterClassLanes)
+        systemProperty("junit.jupiter.execution.parallel.config.fixed.max-pool-size", jupiterClassLanes)
     }
+
+tasks.test {
+    maxParallelForks = testMaxParallelForks
+    filter { isFailOnNoMatchingTests = false }
+    if (partitionApplicationTests) {
+        filter { isolatedJupiterClasses.forEach { excludeTestsMatching(it) } }
+        finalizedBy(isolatedJupiterTest)
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
     workingDir = rootProject.projectDir
     systemProperty("danny.ollama.smoke", System.getProperty("danny.ollama.smoke", "false"))
     systemProperty("danny.codex.smoke", System.getProperty("danny.codex.smoke", "false"))
@@ -127,6 +177,10 @@ val jacocoExcludedClasses = emptyList<String>()
 tasks.jacocoTestReport {
     dependsOn(tasks.test)
     dependsOn(":tool-standard:test")
+    if (partitionApplicationTests) {
+        dependsOn(isolatedJupiterTest)
+        executionData(layout.buildDirectory.file("jacoco/isolatedJupiterTest.exec"))
+    }
     executionData(
         layout.buildDirectory.file("jacoco/test.exec"),
         project(":tool-standard").layout.buildDirectory.file("jacoco/test.exec"),
@@ -152,6 +206,10 @@ tasks.jacocoTestReport {
 tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.test)
     dependsOn(":tool-standard:test")
+    if (partitionApplicationTests) {
+        dependsOn(isolatedJupiterTest)
+        executionData(layout.buildDirectory.file("jacoco/isolatedJupiterTest.exec"))
+    }
     executionData(
         layout.buildDirectory.file("jacoco/test.exec"),
         project(":tool-standard").layout.buildDirectory.file("jacoco/test.exec"),

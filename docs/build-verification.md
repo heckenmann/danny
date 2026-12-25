@@ -77,6 +77,22 @@ same counts of executed and cached tasks in those runs. Both runs already had
 up-to-date build logic at the start of verification. These independent CI
 samples do not isolate configuration time or establish a performance trend.
 
+## Test execution and coverage
+
+A normal Gradle test run, locally or in CI, runs four isolated application TLS test classes in
+`:application:isolatedJupiterTest`. A single JVM runs eligible classes concurrently, while test methods
+within a class remain sequential. The JUnit pool is capped at four threads and uses at most half the
+configured Gradle worker budget, rounded down to at least one thread. Other application tests keep
+their existing Gradle fork policy. Compose UI and native tests do not adopt this Jupiter pool.
+
+Explicit Gradle `--tests` invocations retain the existing selection in `:application:test`, including
+the isolated classes, without adding the unrequested suite. Normal runs combine both application
+JaCoCo files in module and root coverage reporting and verification.
+
+To benchmark changes, use repeated warm runs at the same commit, JDK, Gradle worker and fork limits.
+Compare elapsed time, memory pressure, and test identities across both application reports to detect
+omitted or duplicate tests.
+
 ## Architecture checks
 
 `verifyModuleDependencies` checks the exact declared production Gradle edges.
