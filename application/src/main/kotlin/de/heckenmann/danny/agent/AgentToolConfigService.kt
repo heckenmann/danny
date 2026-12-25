@@ -321,6 +321,7 @@ class AgentToolConfigService(
                         "workspace:file",
                         "workspace:download",
                         "canvas",
+                        "table",
                     ),
             ),
             SubAgentToolConfig(
@@ -339,6 +340,7 @@ class AgentToolConfigService(
                         "workspace:file",
                         "workspace:download",
                         "canvas",
+                        "table",
                     ),
                 maxTurns = 8,
             ),
@@ -372,6 +374,7 @@ class AgentToolConfigService(
                         "workspace:file",
                         "workspace:download",
                         "canvas",
+                        "table",
                     ),
             ),
         )

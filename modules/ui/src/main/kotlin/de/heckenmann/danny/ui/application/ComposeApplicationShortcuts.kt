@@ -34,6 +34,7 @@ internal fun KeyEvent.workspaceShortcutDigit(): Int? {
         Key.Four -> 4
         Key.Five -> 5
         Key.Six -> 6
+        Key.Eight -> 8
         else -> null
     }
 }

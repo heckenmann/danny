@@ -25,6 +25,24 @@ import kotlin.test.assertFailsWith
 
 /** Exercises the capability read contract without depending on the desktop transport. */
 class GuardedFileContentReadTest {
+    @Test
+    fun `complete read rejects an oversized snapshot without requesting any bytes`() {
+        val oversized =
+            object : FileContentRead {
+                override val sizeBytes = Long.MAX_VALUE
+
+                override fun readRange(
+                    offset: Long,
+                    maximumBytes: Int,
+                ): ByteArray = error("Oversized content must not be read")
+
+                override fun close() = Unit
+            }
+        oversized.use { source ->
+            assertFailsWith<IllegalArgumentException> { source.readCompleteBytes(8L * 1024 * 1024) }
+        }
+    }
+
     @TempDir
     lateinit var root: Path
 

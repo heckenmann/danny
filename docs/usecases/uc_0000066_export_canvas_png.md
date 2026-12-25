@@ -54,3 +54,6 @@ Model-only visual inspection uses the read-only `canvas` `inspect` action in UC-
   drawing. Text wraps to the figure width with a two-line limit and ellipsis.
   Oversized, corrupt or incomplete input returns an actionable error and does not
   mutate the editable document.
+- Imported images are resolved to registered workspace files and read through a
+  single revision-checked session in bounded ranges. The 8 MiB encoded input
+  limit applies before any image buffer is allocated.

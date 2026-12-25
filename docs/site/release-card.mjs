@@ -1,10 +1,3 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { buildReleaseCatalog } from './release-downloads.mjs';
-
-const [destination, metadataFile] = process.argv.slice(2);
-if (!destination) throw new Error('Expected the packaged website directory');
-
 const systems = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
 
 function installerLink({ url, label }, caption, primary = false) {
@@ -28,7 +21,7 @@ function systemInstallers(system, options) {
             : `<div class="installer-options">${alternatives}</div>` : '');
 }
 
-function releaseCard({ tag, notes, platforms }) {
+export function releaseCard({ tag, notes, platforms }) {
     const choices = Object.entries(systems).filter(([system]) => platforms[system].length);
     const radios = choices.map(([system, label]) => `<label class="platform-choice"><input type="radio" name="download-platform" value="${system}" aria-controls="latest-${system}"><span>${label}</span></label>`);
     const panels = choices.map(([system, label]) => `<section class="installer-panel" id="latest-${system}" aria-labelledby="latest-${system}-title" tabindex="-1">
@@ -46,19 +39,3 @@ function releaseCard({ tag, notes, platforms }) {
       <a class="text-link release-notes" href="${notes}">Release notes</a>
     </section>`;
 }
-
-let latest;
-if (metadataFile) {
-    try {
-        [latest] = buildReleaseCatalog(JSON.parse(await readFile(metadataFile, 'utf8')));
-    } catch (error) {
-        if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
-    }
-}
-const source = join(destination, 'index.html');
-const html = await readFile(source, 'utf8');
-if (html.split('<!-- generated-release-card -->').length !== 2) {
-    throw new Error('Expected one release card marker in index.html');
-}
-const fallback = '<p><a class="button secondary" href="https://github.com/heckenmann/danny/releases/latest">View latest release on GitHub</a></p>';
-await writeFile(source, html.replace('<!-- generated-release-card -->', latest ? releaseCard(latest) : fallback));
