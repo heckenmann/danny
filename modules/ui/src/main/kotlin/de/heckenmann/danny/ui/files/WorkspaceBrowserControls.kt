@@ -33,6 +33,8 @@ import de.heckenmann.danny.ui.components.ActionIconButton
 internal fun WorkspaceBrowserControls(
     currentDirectory: String,
     query: String,
+    searchAllFolders: Boolean,
+    onSearchScopeChange: (Boolean) -> Unit,
     typeFilter: String,
     compact: Boolean,
     sort: WorkspaceBrowserSort,
@@ -85,6 +87,7 @@ internal fun WorkspaceBrowserControls(
     }
     WorkspaceBreadcrumbs(currentDirectory, onNavigate)
     WorkspaceFileFilters(query, typeFilter, compact, onQueryChange, onTypeChange)
+    WorkspaceSearchScope(searchAllFolders, onSearchScopeChange)
     Text(
         text = "Folder ${currentDirectory.ifBlank { "/" }} · $totalFiles total · $visibleFiles visible",
         style = MaterialTheme.typography.bodySmall,

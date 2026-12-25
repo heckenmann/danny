@@ -75,6 +75,7 @@ internal fun FilesPanel(
     val openParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) }
     var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
     var query by remember { mutableStateOf("") }
+    var searchAllFolders by remember { mutableStateOf(false) }
     var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
     var status by remember { mutableStateOf("Loading workspace…") }
     var refreshFailed by remember { mutableStateOf(false) }
@@ -124,6 +125,7 @@ internal fun FilesPanel(
         requestedArtifact?.let { path ->
             locations = locations.open(path.replace('\\', '/').substringBeforeLast('/', ""))
             query = path.substringAfterLast('/')
+            searchAllFolders = false
             typeFilter = ALL_FILE_TYPES
             refreshWorkspace()
         }
@@ -137,7 +139,10 @@ internal fun FilesPanel(
         remember(files, currentDirectory, directories, sort) {
             browseWorkspaceFiles(files, currentDirectory, directories, sort)
         }
-    val visibleFiles = remember(listing.files, query, typeFilter) { filterWorkspaceFiles(listing.files, query, typeFilter) }
+    val search = WorkspaceFileSearchScope(query, searchAllFolders)
+    val candidates = search.candidates(files, listing.files)
+    val visibleFiles = remember(candidates, query, typeFilter) { filterWorkspaceFiles(candidates, query, typeFilter) }
+    val matchingDownloads = remember(downloads, search) { search.downloads(downloads) }
 
     var importing by remember { mutableStateOf(false) }
 
@@ -197,6 +202,8 @@ internal fun FilesPanel(
                 WorkspaceBrowserControls(
                     currentDirectory = currentDirectory,
                     query = query,
+                    searchAllFolders = searchAllFolders,
+                    onSearchScopeChange = { searchAllFolders = it },
                     typeFilter = typeFilter,
                     compact = compact,
                     sort = sort,
@@ -246,14 +253,15 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
-                WorkspaceMetadataNotice(query, listing.files)
+                WorkspaceMetadataNotice(query, candidates)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
                 listing = listing,
                 visibleFiles = visibleFiles,
                 currentDirectory = currentDirectory,
-                downloads = downloads,
+                downloads = matchingDownloads,
+                crossFolderSearch = search.crossFolder,
                 downloadControls = downloadControls,
                 sort = sort,
                 workspaceFileService = workspaceFileService,

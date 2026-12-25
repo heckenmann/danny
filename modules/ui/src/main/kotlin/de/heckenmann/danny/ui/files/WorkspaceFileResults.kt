@@ -8,6 +8,7 @@ package de.heckenmann.danny.ui.files
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
@@ -33,6 +34,7 @@ internal fun WorkspaceFileResults(
     visibleFiles: List<WorkspaceFile>,
     currentDirectory: String,
     downloads: List<WorkspaceDownload>,
+    crossFolderSearch: Boolean,
     downloadControls: WorkspaceDownloadControls,
     sort: WorkspaceBrowserSort,
     workspaceFileService: WorkspaceFilePort,
@@ -46,22 +48,18 @@ internal fun WorkspaceFileResults(
     modifier: Modifier = Modifier,
 ) {
     val downloadsByDirectory = downloads.groupBy { it.relativePath.replace('\\', '/').substringBeforeLast('/', "") }
-    val currentDownloads = downloadsByDirectory[currentDirectory].orEmpty()
+    val currentDownloads = if (crossFolderSearch) downloads else downloadsByDirectory[currentDirectory].orEmpty()
+    val shownDirectories = if (crossFolderSearch) emptyList() else listing.directories
     val rows = remember(visibleFiles, currentDownloads, sort) { workspaceTransferRows(visibleFiles, currentDownloads, sort) }
     key(currentDirectory) {
         val state = rememberLazyListState()
         var selectedKey by remember { mutableStateOf<String?>(null) }
         VerticalScrollViewport(rememberScrollbarAdapter(state), "Workspace files scrollbar", modifier) {
             LazyColumn(Modifier.fillMaxSize().testTag("workspace-file-results"), state = state) {
-                if (listing.directories.isEmpty() && rows.isEmpty()) {
-                    item(key = "empty") {
-                        PanelEmptyState(
-                            title = if (listing.files.isEmpty()) "This folder is empty" else "No matching files",
-                            body = "Import a file, sync the workspace directory, or change the current filter.",
-                        )
-                    }
+                if (shownDirectories.isEmpty() && rows.isEmpty()) {
+                    workspaceEmptyResult(!crossFolderSearch && listing.files.isEmpty())
                 }
-                items(listing.directories, key = { "directory:${it.relativePath}" }) { directory ->
+                items(shownDirectories, key = { "directory:${it.relativePath}" }) { directory ->
                     val rowKey = "directory:${directory.relativePath}"
                     WorkspaceDirectoryRow(
                         directory = directory,
@@ -83,6 +81,7 @@ internal fun WorkspaceFileResults(
                             onResume = { downloadControls.run(download.id, "resume") { workspaceFileService.resumeDownload(download.id) } },
                             onCancel = { downloadControls.run(download.id, "cancel") { workspaceFileService.cancelDownload(download.id) } },
                             selected = selectedKey == rowKey,
+                            showRelativePath = crossFolderSearch,
                             onSelect = { selectedKey = rowKey },
                         )
                     } else if (file != null) {
@@ -96,11 +95,21 @@ internal fun WorkspaceFileResults(
                             setStatus = setStatus,
                             saveAs = onSaveAs?.let { callback -> { callback(file) } },
                             selected = selectedKey == rowKey,
+                            showRelativePath = crossFolderSearch,
                             onSelect = { selectedKey = rowKey },
                         )
                     }
                 }
             }
         }
+    }
+}
+
+private fun LazyListScope.workspaceEmptyResult(emptyFolder: Boolean) {
+    item(key = "empty") {
+        PanelEmptyState(
+            title = if (emptyFolder) "This folder is empty" else "No matching files",
+            body = "Import a file, sync the workspace directory, or change the current filter.",
+        )
     }
 }
