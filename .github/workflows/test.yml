@@ -88,7 +88,16 @@ jobs:
           key: ${{ steps.wrapper_jar.outputs.cache-primary-key }}
 
       - name: Run offscreen tests without a display server
-        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=2 -PtestMaxParallelForks=4
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --profile --no-daemon --parallel --max-workers=2 -PtestMaxParallelForks=4
+
+      - name: Retain test Gradle timing report
+        if: ${{ !cancelled() && hashFiles('build/reports/profile/profile-*.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-timing-test
+          path: build/reports/profile/profile-*.html
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Benchmark offscreen UI JVM reuse
         shell: bash
@@ -187,7 +196,16 @@ jobs:
           key: ${{ steps.wrapper_jar.outputs.cache-primary-key }}
 
       - name: Verify packages
-        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew verifyPackages --build-cache --no-daemon --parallel --max-workers=4
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew verifyPackages --build-cache --profile --no-daemon --parallel --max-workers=4
+
+      - name: Retain package Gradle timing report
+        if: ${{ !cancelled() && hashFiles('build/reports/profile/profile-*.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-timing-package
+          path: build/reports/profile/profile-*.html
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Verify desktop run task configuration
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew :desktop:run --dry-run --no-daemon
