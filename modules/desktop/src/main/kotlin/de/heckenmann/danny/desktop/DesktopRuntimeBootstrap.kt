@@ -7,6 +7,7 @@
 package de.heckenmann.danny.desktop
 
 import de.heckenmann.danny.DannyApplication
+import de.heckenmann.danny.desktop.pdf.installedPdfViewer
 import de.heckenmann.danny.protocol.ApplicationConnection
 import de.heckenmann.danny.server.DannyGrpcServer
 import de.heckenmann.danny.ui.application.ComposeApplicationDependencies
@@ -78,6 +79,7 @@ private fun openEmbeddedRuntime(): DesktopRuntimeSession {
                     clientRuntimeDiagnostics = JvmClientRuntimeDiagnosticsPort(),
                     clientProcessInventoryDiagnostics = JvmClientProcessInventoryDiagnosticsPort(),
                     clientDirectoryAccess = connection.clientDirectoryAccess,
+                    pdfViewer = installedPdfViewer(connection.application.workspaceFiles),
                 )
             },
             closeRuntime = context::close,

@@ -25,10 +25,12 @@ class PdfRendererSandboxSmokeTest {
     @Test
     fun `packaged renderer reads and paints an actual PDF in the Linux sandbox`() {
         assumeTrue(System.getenv("DANNY_TEST_PDF_RENDERER_SANDBOX") == "true")
-        val bundle = Path.of(checkNotNull(System.getProperty("danny.test.pdfRendererBundle")))
+        val image = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
+        val bundle = checkNotNull(installedRendererBundle(image.resolve("lib/app/resources")))
+        val javaHome = image.resolve("lib/runtime")
         val input = temporary.root.toPath().resolve("sample.pdf")
         Files.writeString(input, redPagePdf(), Charsets.US_ASCII)
-        val launcher = LinuxPdfRendererLauncher(Path.of(System.getProperty("java.home")), bundle)
+        val launcher = LinuxPdfRendererLauncher(javaHome, bundle)
 
         assertEquals(listOf(PdfPageSize(72f, 72f)), PdfWorkerTransport.metadata(launcher.start(input), 12_000))
         val request = PdfTileRequest(0, 4, 4, 10, 10, 72, 72)

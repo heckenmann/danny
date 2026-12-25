@@ -17,7 +17,7 @@ internal class LinuxPdfRendererLauncher(
 ) : PdfWorkerLauncher {
     /** Starts the restricted renderer only; cannot fall back to a normal JVM. */
     override fun start(snapshot: Path): Process {
-        check(System.getProperty("os.name").equals("Linux", ignoreCase = true) && Files.isExecutable(BUBBLEWRAP)) {
+        check(rendererSandboxAvailable(System.getProperty("os.name"))) {
             "An isolated PDF renderer is unavailable on this system"
         }
         check(Files.isExecutable(javaHome.resolve("bin/java"))) { "The PDF renderer JVM is unavailable" }
@@ -69,8 +69,6 @@ internal class LinuxPdfRendererLauncher(
     }
 
     private companion object {
-        val BUBBLEWRAP = Path.of("/usr/bin/bwrap")
-
         /** Fixed namespace, process and filesystem restrictions before any files are mounted. */
         val ISOLATION_ARGUMENTS =
             listOf(
@@ -98,3 +96,8 @@ internal class LinuxPdfRendererLauncher(
         val SYSTEM_LIBRARIES = listOf("/lib", "/lib64", "/usr/lib", "/usr/lib64")
     }
 }
+
+private val BUBBLEWRAP = Path.of("/usr/bin/bwrap")
+
+/** Checks the fixed Linux sandbox executable without launching a worker or opening a document. */
+internal fun rendererSandboxAvailable(osName: String): Boolean = osName.equals("Linux", ignoreCase = true) && Files.isExecutable(BUBBLEWRAP)

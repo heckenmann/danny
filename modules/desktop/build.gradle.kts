@@ -216,7 +216,7 @@ val preparePdfiumNativeResources =
         }
     }
 
-// Stage the exact bundle expected by the isolated launcher without activating it in installed builds.
+// Stage the exact worker bundle for isolated tests and the Linux application image.
 val pdfRendererBundle = layout.buildDirectory.dir("pdf-renderer-bundle")
 val preparePdfRendererBundle =
     tasks.register<Sync>("preparePdfRendererBundle") {
@@ -226,13 +226,6 @@ val preparePdfRendererBundle =
         from(preparePdfiumNativeResources)
         into(pdfRendererBundle)
     }
-
-tasks.test {
-    if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
-        dependsOn(preparePdfRendererBundle)
-        systemProperty("danny.test.pdfRendererBundle", pdfRendererBundle.get().asFile.absolutePath)
-    }
-}
 
 val desktopDispatcherProbeClasspath = files(sourceSets.main.get().runtimeClasspath, sourceSets.test.get().output)
 
@@ -518,6 +511,11 @@ val prepareRuntimeLegalMaterials =
     }
 
 val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
+prepareDistributionLegalResources.configure {
+    if (pdfiumOs.get() == "linux") {
+        from(preparePdfRendererBundle) { into("linux/pdf-renderer") }
+    }
+}
 
 compose.desktop {
     application {
@@ -592,6 +590,19 @@ val installPackagedKeytool =
             val osName = System.getProperty("os.name")
             val isWindows = osName.startsWith("Windows", ignoreCase = true)
             val launcherName = if (isWindows) "keytool.exe" else "keytool"
+            if (pdfiumOs.get() == "linux") {
+                val java = runtimeHome.resolve("bin/java")
+                java.parentFile.mkdirs()
+                Files.copy(desktopJavaHome.resolve("bin/java").toPath(), java.toPath(), REPLACE_EXISTING)
+                check(java.setExecutable(true, false) || java.canExecute()) { "Could not make packaged java executable." }
+                val result =
+                    ProcessBuilder(java.absolutePath, "-version")
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .start()
+                        .waitFor()
+                check(result == 0) { "The packaged PDF worker launcher failed with exit code $result." }
+            }
             val source = desktopJavaHome.resolve("bin/$launcherName")
             check(source.isFile) { "The configured JDK does not provide $launcherName: $source" }
             val target = runtimeHome.resolve("bin/$launcherName")
@@ -621,6 +632,16 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 
 val linuxApplicationImage =
     layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
+// Exercise the exact image used by DEB, RPM and AppImage, not the developer JDK or build-tree worker.
+tasks.test {
+    if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
+        check(pdfiumOs.get() == "linux") { "The packaged PDF sandbox smoke requires Linux." }
+        dependsOn("createDistributable")
+        inputs.dir(linuxApplicationImage).withPropertyName("pdfSandboxApplicationImage")
+        systemProperty("danny.test.pdfApplicationImage", linuxApplicationImage.get().asFile.absolutePath)
+    }
+}
+
 val linuxJpackageResources = layout.buildDirectory.dir("generated/linux-packaging").get()
 val prepareLinuxPackagingResources =
     tasks.register<Sync>("prepareLinuxPackagingResources") {

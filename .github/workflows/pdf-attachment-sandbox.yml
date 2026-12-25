@@ -25,7 +25,7 @@ jobs:
   pdf-attachment-sandbox:
     name: Packaged PDF workers (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -80,7 +80,7 @@ jobs:
             done
           done
 
-      - name: Verify actual sandboxed PDF rendering
+      - name: Verify PDF rendering from the Linux application image
         if: ${{ !cancelled() && steps.sandbox_packages.outcome == 'success' }}
         shell: bash
         env:

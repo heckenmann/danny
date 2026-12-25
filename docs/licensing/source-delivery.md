@@ -36,6 +36,26 @@ stored as a repository binary. It includes the matching `.sfd` font design sourc
 and the upstream license. Its integrity and inclusion are covered by the release
 source-material test.
 
+## PDFium Linux Viewer
+
+The isolated viewer uses the unmodified native PDFium library from the
+[pdfium-binaries 161.0.8218.0 release](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8218).
+The upstream PDFium source uses the [Chromium 8218 branch](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/8218).
+The release archive reports standalone PDFium with V8 and XFA disabled. The
+desktop build checks the complete archive against the pinned per-platform
+SHA-256 before copying the library and the archive's complete `licenses/`
+directory into the worker resources. The Linux app image makes these notices
+available under `lib/app/resources/pdf-renderer/licenses/`.
+
+| Linux build input | SHA-256 |
+| --- | --- |
+| `pdfium-linux-x64.tgz` | `56a043d7a70a28d990a6dad6a72c84f7587d41c5ed763c830da58e06e3fcbc3b` |
+| `pdfium-linux-arm64.tgz` | `5acb4dcb2110d5e9fbaea2c8ce2b604418e3ad3a2ca56802a880ae47856d3f4a` |
+
+This records the binary inputs and notice delivery only. The branch link and
+pinned archive checksums are not a reproducible build record or an independent
+review of every bundled third-party source obligation.
+
 ## Verified Maven Source Inputs
 
 The following exact-version source archives resolve from the same selected runtime
