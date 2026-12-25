@@ -8,10 +8,6 @@ package de.heckenmann.danny.workspace.pdf
 
 import de.heckenmann.danny.agent.tools.WorkspaceFileTool
 import de.heckenmann.danny.agent.tools.WorkspaceFileToolPortAdapter
-import de.heckenmann.danny.agent.tools.api.ToolPdfAttachment
-import de.heckenmann.danny.agent.tools.api.ToolPdfAttachmentListing
-import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
-import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
 import de.heckenmann.danny.error.WorkspaceFileException
 import de.heckenmann.danny.protocol.FileContentRead
 import de.heckenmann.danny.workspace.FakeWorkspaceFileStore
@@ -20,6 +16,9 @@ import de.heckenmann.danny.workspace.pdf.PdfAttachmentCatalogFixture.createPdf
 import de.heckenmann.danny.workspace.pdf.PdfAttachmentCatalogFixture.file
 import de.heckenmann.danny.workspace.pdf.PdfAttachmentCatalogFixture.launchWorker
 import io.mockk.mockk
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.pdmodel.PDDocument
@@ -162,35 +161,34 @@ class PdfAttachmentCatalogTest {
     fun `attachment tool lists metadata and imports only an explicit valid selection`(
         @TempDir root: Path,
     ) {
-        val files = WorkspaceFileService(FakeWorkspaceFileStore(), root.resolve("data/agent.db").toString())
-        val staging = Files.createDirectory(root.resolve("staging"))
+        verifyAttachmentTool(root, PdfAttachmentProcess(PdfAttachmentCatalogFixture::launchWorker))
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "DANNY_TEST_PDF_ATTACHMENT_IMAGE", matches = ".+")
+    fun `model tool accesses attachments using the installed isolated parser`(
+        @TempDir root: Path,
+    ) {
+        // Use the packaged JDK and aliases. The developer JDK and classpath are not valid substitutes.
+        val image = Path.of(checkNotNull(System.getenv("DANNY_TEST_PDF_ATTACHMENT_IMAGE")))
+        val process =
+            checkNotNull(installedPdfAttachmentProcess(image.resolve("lib/app/resources"), image.resolve("lib/runtime"))) {
+                "The installed Linux image did not provide an isolated PDF attachment parser"
+            }
+        verifyAttachmentTool(root, process)
+    }
+
+    private fun verifyAttachmentTool(
+        root: Path,
+        process: PdfAttachmentProcess,
+    ) {
+        val dataRoot = Files.createDirectory(root.resolve("data"))
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), dataRoot.resolve("agent.db").toString())
         val payload = "An authorized opaque attachment".encodeToByteArray()
         val document = createPdf { pdf -> mapOf("note.txt" to file(pdf, "note.txt", payload)) }
         val record = files.createManagedFile("imports", "fixture.pdf", document, "application/pdf")
-        val process = PdfAttachmentProcess(PdfAttachmentCatalogFixture::launchWorker)
-        val access = files.pdfAttachmentAccess(staging, process)
-        val importer = WorkspacePdfAttachmentImport(files, staging, process)
-        val adapter = WorkspaceFileToolPortAdapter(files, mockk())
-        val port =
-            object : WorkspaceFileToolPort by adapter {
-                override fun listPdfAttachments(file: ToolWorkspaceFile): ToolPdfAttachmentListing {
-                    val listing = access.list(file.id)
-                    return ToolPdfAttachmentListing(
-                        listing.revision,
-                        listing.entries.map { ToolPdfAttachment(it.selectionIndex, it.displayName, it.canRead) },
-                    )
-                }
-
-                override fun importPdfAttachment(
-                    file: ToolWorkspaceFile,
-                    revision: String,
-                    index: Int,
-                ): ToolWorkspaceFile {
-                    val imported = importer.importSelected(file.id, ManagedPdfAttachmentSelection(file.id, revision, index))
-                    return adapter.requireFile(imported.id, null)
-                }
-            }
-        val tool = WorkspaceFileTool(port)
+        val operations = WorkspacePdfAttachmentToolOperations(files, dataRoot) { process }
+        val tool = WorkspaceFileTool(WorkspaceFileToolPortAdapter(files, mockk(), pdfAttachments = operations))
         val listed = tool.execute("""{"action":"listPdfAttachments","id":"${record.id}"}""", emptyMap())
         assertTrue(listed.success, listed.content)
         assertTrue(listed.content.contains("note.txt"))
@@ -201,7 +199,13 @@ class PdfAttachmentCatalogTest {
         assertFalse(tool.execute("$importRequest}", emptyMap()).success)
         assertEquals(1, files.listFiles().size)
 
-        val revision = access.list(record.id).revision
+        val revision =
+            Json
+                .parseToJsonElement(listed.content)
+                .jsonObject
+                .getValue("revision")
+                .jsonPrimitive
+                .content
         val imported = tool.execute("""$importRequest,"attachmentRevision":"$revision"}""", emptyMap())
         assertTrue(imported.success, imported.content)
         assertContentEquals(payload, files.readBytes(files.listFiles().single { it.id != record.id }, 1024))

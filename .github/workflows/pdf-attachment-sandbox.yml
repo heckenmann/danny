@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/pdf-attachment-sandbox.yml'
       - 'application/build.gradle.kts'
+      - 'application/src/main/kotlin/de/heckenmann/danny/agent/tools/WorkspaceToolPortAdapters.kt'
+      - 'modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/WorkspacePdfAttachmentActions.kt'
       - 'application/src/main/kotlin/de/heckenmann/danny/workspace/pdf/**'
       - 'application/src/test/kotlin/de/heckenmann/danny/workspace/pdf/**'
       - 'application/src/test/java/de/heckenmann/danny/workspace/pdf/**'
@@ -90,6 +92,20 @@ jobs:
           gradle :desktop:test --tests '*PdfRendererSandboxSmokeTest' \
             --no-daemon --max-workers=2 -PtestMaxParallelForks=1
           report="modules/desktop/build/test-results/test/TEST-de.heckenmann.danny.desktop.pdf.PdfRendererSandboxSmokeTest.xml"
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+            grep -q "$outcome" "$report"
+          done
+
+      - name: Verify the attachment model tool from the Linux application image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="$(find "$PWD/modules/desktop/build/compose/binaries/main/app" -mindepth 1 -maxdepth 1 -type d)"
+          test -d "$image/lib/app/resources/pdf-attachments"
+          DANNY_TEST_PDF_ATTACHMENT_IMAGE="$image" gradle :application:test \
+            --tests '*PdfAttachmentCatalogTest.model tool accesses attachments using the installed isolated parser' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report="application/build/test-results/test/TEST-de.heckenmann.danny.workspace.pdf.PdfAttachmentCatalogTest.xml"
           for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
             grep -q "$outcome" "$report"
           done

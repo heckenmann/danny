@@ -32,7 +32,7 @@ internal class WorkspacePdfAttachmentImport(
         selection: ManagedPdfAttachmentSelection,
     ): WorkspaceFileRecord {
         val content = access.read(fileId, selection)
-        val partial = Files.createTempFile(privateStaging, "attachment-", ".partial")
+        val partial = Files.createTempFile(privateStaging, ".danny-transfer-", ".part")
         try {
             Files.write(partial, content, WRITE, TRUNCATE_EXISTING)
             return files.importVerifiedFile("imports", "pdf-attachment-${selection.index + 1}.bin", partial)

@@ -434,6 +434,14 @@ val pdfAttachmentWorkerJar =
         }
     }
 
+// Expose the isolated parser and its runtime only, not the application classpath.
+configurations.create("pdfAttachmentWorkerElements") {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+    extendsFrom(pdfAttachmentRuntime)
+    outgoing.artifact(pdfAttachmentWorkerJar)
+}
+
 val pdfAttachmentRuntimeDirectory = layout.buildDirectory.dir("pdf-attachment-runtime")
 val preparePdfAttachmentRuntime =
     tasks.register<Sync>("preparePdfAttachmentRuntime") {
@@ -445,4 +453,8 @@ val preparePdfAttachmentRuntime =
 tasks.test {
     dependsOn(preparePdfAttachmentRuntime)
     systemProperty("danny.test.pdfAttachmentRuntime", pdfAttachmentRuntimeDirectory.get().asFile.absolutePath)
+    providers.environmentVariable("DANNY_TEST_PDF_ATTACHMENT_IMAGE").orNull?.let { image ->
+        // Never reuse a previous smoke result against a different installed image.
+        inputs.dir(image).withPropertyName("pdfAttachmentApplicationImage")
+    }
 }

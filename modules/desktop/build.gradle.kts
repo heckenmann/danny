@@ -14,6 +14,7 @@ import de.heckenmann.danny.gradle.verifyJarProjectLegalMaterials
 import de.heckenmann.danny.gradle.verifyNativeProjectLegalMaterials
 import de.heckenmann.danny.gradle.verifyPackagedRuntimeLegalMaterials
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
@@ -511,10 +512,58 @@ val prepareRuntimeLegalMaterials =
         outputDirectory.set(layout.buildDirectory.dir("generated/runtime-legal-resources"))
     }
 
+// Resolve the exact worker runtime, with stable installed names independent of dependency versions.
+val pdfAttachmentSidecars =
+    configurations.create("pdfAttachmentSidecars") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+dependencies {
+    add(pdfAttachmentSidecars.name, project(path = ":application", configuration = "pdfAttachmentWorkerElements"))
+}
+
+val pdfAttachmentArtifacts =
+    pdfAttachmentSidecars.incoming.artifacts.resolvedArtifacts.map { artifacts ->
+        val declared =
+            artifacts.map { artifact ->
+                when (val component = artifact.id.componentIdentifier) {
+                    is ModuleComponentIdentifier ->
+                        "${component.module}.jar" to
+                            DistributionSidecarJar("${component.group}:${component.module}:${component.version}", artifact.file)
+                    is ProjectComponentIdentifier -> {
+                        check(component.projectPath == ":application" && artifact.file.name == "danny-pdf-attachment-worker.jar")
+                        artifact.file.name to DistributionSidecarJar("project ':application:pdfAttachmentWorkerJar'", artifact.file)
+                    }
+                    else -> error("Unrecognized PDF attachment artifact: ${artifact.id}")
+                }
+            }
+        val expectedAliases =
+            setOf(
+                "annotations.jar",
+                "commons-logging.jar",
+                "danny-pdf-attachment-worker.jar",
+                "fontbox.jar",
+                "kotlin-stdlib.jar",
+                "pdfbox-io.jar",
+                "pdfbox.jar",
+            )
+        check(declared.size == expectedAliases.size && declared.map { it.first }.toSet() == expectedAliases) {
+            "Unexpected PDF attachment runtime; review the installed manifest and inventory."
+        }
+        declared.toMap()
+    }
+
 val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
 prepareDistributionLegalResources.configure {
     if (pdfiumOs.get() == "linux") {
         from(preparePdfRendererBundle) { into("linux/pdf-renderer") }
+        from(pdfAttachmentSidecars) {
+            into("linux/pdf-attachments")
+            rename { sourceName ->
+                val declarations = pdfAttachmentArtifacts.get()
+                declarations.entries.single { (_, artifact) -> artifact.source.name == sourceName }.key
+            }
+        }
     }
 }
 
@@ -793,7 +842,7 @@ registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
         mapOf(
             "$root/danny-pdf-renderer.jar" to DistributionSidecarJar("project ':desktop:pdfRendererWorkerJar'", worker),
             "$root/kotlin-stdlib.jar" to DistributionSidecarJar("${module.group}:${module.module}:${module.version}", stdlib.file),
-        )
+        ) + pdfAttachmentArtifacts.get().mapKeys { (alias, _) -> "$nativeAppName/lib/app/resources/pdf-attachments/$alias" }
     }
 }
 

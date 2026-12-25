@@ -20,7 +20,7 @@ internal class LinuxPdfAttachmentSandbox(
 ) {
     /** Starts only the restricted command; there is no unsandboxed fallback. */
     fun launch(snapshot: Path): Process {
-        check(System.getProperty("os.name").equals("Linux", ignoreCase = true) && Files.isExecutable(BUBBLEWRAP)) {
+        check(isAvailable()) {
             "An isolated PDF attachment worker is unavailable on this system"
         }
         check(Files.isExecutable(javaHome.resolve("bin/java"))) { "The attachment worker JVM is unavailable" }
@@ -86,6 +86,9 @@ internal class LinuxPdfAttachmentSandbox(
     }
 
     companion object {
+        /** Uses only the distribution sandbox executable on Linux. */
+        fun isAvailable(): Boolean = System.getProperty("os.name").equals("Linux", ignoreCase = true) && Files.isExecutable(BUBBLEWRAP)
+
         private val BUBBLEWRAP = Path.of("/usr/bin/bwrap")
         private val SYSTEM_LIBRARIES = listOf("/lib", "/lib64", "/usr/lib", "/usr/lib64")
     }

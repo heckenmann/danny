@@ -56,6 +56,16 @@ This records the binary inputs and notice delivery only. The branch link and
 pinned archive checksums are not a reproducible build record or an independent
 review of every bundled third-party source obligation.
 
+## PDF Attachment Parser
+
+The Linux image includes the isolated attachment worker independently of the
+viewer. The worker uses Apache PDFBox and a dedicated runtime dependency graph,
+not the application classpath. The distribution inventory records the project's
+worker JAR and each exact resolved Maven dependency under its stable installed
+alias in `lib/app/resources/pdf-attachments/`. Each packaged JAR is checked
+byte for byte against its declared build artifact. The upstream notices
+included in the Maven JARs are preserved without repacking.
+
 ## Verified Maven Source Inputs
 
 The following exact-version source archives resolve from the same selected runtime
