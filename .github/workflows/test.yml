@@ -71,7 +71,7 @@ jobs:
         uses: gradle/actions/wrapper-validation@v6.5.0
 
       - name: Run offscreen tests without a display server
-        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=4 -PtestMaxParallelForks=4
+        run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=2 -PtestMaxParallelForks=4
 
       - name: Retain the Detekt complexity report
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/complexity.xml') != '' }}
