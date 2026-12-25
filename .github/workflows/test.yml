@@ -81,7 +81,7 @@ jobs:
           trap 'rm -f "$init_script"' EXIT
           cat >"$init_script" <<'GRADLE'
           gradle.projectsEvaluated {
-              gradle.rootProject.project(':ui').tasks.named('test', Test).configure {
+              gradle.rootProject.findProject(':ui')?.tasks?.named('test', Test)?.configure {
                   forkEvery = Long.parseLong(System.getenv('DANNY_UI_BENCHMARK_FORK_EVERY'))
               }
           }
