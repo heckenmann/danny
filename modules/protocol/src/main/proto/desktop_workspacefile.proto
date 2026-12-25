@@ -25,6 +25,8 @@ service DesktopWorkspaceFileService {
   rpc OpenFileRead(DesktopWorkspaceFileReadOpen) returns (DesktopWorkspaceFileReadTicket);
   rpc ReadFileRange(DesktopWorkspaceFileReadRange) returns (DesktopWorkspaceBytes);
   rpc CloseFileRead(DesktopWorkspaceFileReadClose) returns (DesktopWorkspaceFileReadClosed);
+  rpc ReadEditorText(DesktopWorkspaceFileReadOpen) returns (DesktopWorkspaceEditorText);
+  rpc SaveEditorText(DesktopWorkspaceEditorSave) returns (DesktopWorkspaceEditorSaveResult);
   rpc BeginFileUpload(DesktopWorkspaceUploadBegin) returns (DesktopWorkspaceUploadTicket);
   rpc AppendFileUpload(DesktopWorkspaceUploadChunk) returns (DesktopWorkspaceUploadAck);
   rpc FinishFileUpload(DesktopWorkspaceUploadFinish) returns (DesktopWorkspaceFileValue);
@@ -62,6 +64,37 @@ message DesktopWorkspaceFileReadClose {
   string session_id = 1;
 }
 message DesktopWorkspaceFileReadClosed {}
+
+enum DesktopWorkspaceEditorFormat {
+  EDITOR_FORMAT_UNSPECIFIED = 0;
+  EDITOR_PLAIN_TEXT = 1;
+  EDITOR_MARKDOWN = 2;
+  EDITOR_CSV = 3;
+  EDITOR_JSON = 4;
+  EDITOR_XML = 5;
+  EDITOR_KOTLIN = 6;
+  EDITOR_JAVA = 7;
+}
+
+message DesktopWorkspaceEditorText {
+  DesktopWorkspaceEditorFormat format = 1;
+  string text = 2;
+  // Absent when the text is a bounded read-only preview.
+  optional string revision = 3;
+}
+
+message DesktopWorkspaceEditorSave {
+  string file_id = 1;
+  string text = 2;
+  string expected_revision = 3;
+}
+
+message DesktopWorkspaceEditorSaveResult {
+  oneof outcome {
+    DesktopWorkspaceFileValue saved_file = 1;
+    bool conflict = 2;
+  }
+}
 
 message DesktopWorkspaceUploadBegin {
   string directory = 1;

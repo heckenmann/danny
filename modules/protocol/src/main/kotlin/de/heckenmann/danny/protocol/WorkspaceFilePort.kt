@@ -89,6 +89,16 @@ interface WorkspaceFilePort {
     /** Closes a read session when it is complete or cancelled. */
     fun closeFileRead(sessionId: String)
 
+    /** Reads a complete text document or a bounded read-only preview by managed record ID. */
+    fun readEditorText(fileId: String): WorkspaceEditorText = error("The workspace text editor is not available")
+
+    /** Saves complete UTF-8 text only if it still replaces the specified revision. */
+    fun saveEditorText(
+        fileId: String,
+        text: String,
+        expectedRevision: String,
+    ): WorkspaceEditorSaveResult = error("The workspace text editor is not available")
+
     /** Starts a bounded upload for the supplied workspace-relative destination and returns its opaque handle. */
     fun beginFileUpload(
         directory: String,

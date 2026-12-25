@@ -86,6 +86,12 @@ internal object MainSystemPromptComposer {
                     "Explain the risk of data disclosure, destructive commands and persistent host changes. " +
                     "Only suggest broader access when genuinely needed for the user's task.",
             )
+            if (ToolId("workspace:file") in enabledTools) {
+                appendLine(
+                    "After successfully writing or editing a managed text file, mention its workspace-relative path. " +
+                        "The user can review supported text in the Files panel using Open in text editor; it opens read-only.",
+                )
+            }
             if (ToolId("canvas") in enabledTools) {
                 appendLine(
                     "The canvas is shared with the user; use its changesSince action to catch edits between requests and inspect affected stable IDs before changing them.",

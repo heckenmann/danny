@@ -81,6 +81,7 @@ class WorkspaceFileTool(
                 "copy" -> mutations.transfer(input, move = false)
                 "move" -> mutations.transfer(input, move = true)
                 "info" -> info(file(input))
+                "open-in-editor" -> metadataActions.editorMetadata(input)
                 "sync" -> metadataActions.sync()
                 "delete" -> mutations.delete(input)
                 "deleteDirectory" -> mutations.deleteDirectory(input)
