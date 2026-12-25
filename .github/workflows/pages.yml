@@ -70,9 +70,9 @@ jobs:
       - name: Validate HTML
         working-directory: docs/site-source/checks
         run: npm run check:html
-      - name: Install test browser
+      - name: Install test browsers
         working-directory: docs/site-source/checks
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox
       - name: Verify the deployed website
         working-directory: docs/site-source/checks
         run: npm test
