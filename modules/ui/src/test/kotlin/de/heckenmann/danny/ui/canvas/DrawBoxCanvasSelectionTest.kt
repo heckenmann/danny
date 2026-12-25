@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.CanvasFigureSnapshot
 import de.heckenmann.danny.protocol.CanvasPoint
 import de.heckenmann.danny.protocol.CanvasSnapshot
+import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceFileRead
 import io.ak1.drawbox.domain.model.Mode
 import io.mockk.every
 import io.mockk.mockk
@@ -87,7 +89,14 @@ class DrawBoxCanvasSelectionTest {
     fun `selection leaves alpha image transparency and theme-colored handles visible`() {
         val imageBytes = transparentImageBytes()
         val workspace = mockk<WorkspaceFilePort>()
-        every { workspace.readBytes("alpha.png") } returns imageBytes
+        val size = imageBytes.size.toLong()
+        // Stream the same real PNG the UI renders, without the legacy whole-file RPC.
+        every { workspace.listFiles() } returns
+            listOf(WorkspaceFile("alpha", "alpha.png", "alpha.png", "image/png", size, null, "now", "now"))
+        every { workspace.openFileRead("alpha") } returns WorkspaceFileRead("alpha-ticket", size)
+        every { workspace.readFileRange("alpha-ticket", 0, imageBytes.size) } returns imageBytes
+        every { workspace.readFileRange("alpha-ticket", size, 1) } returns byteArrayOf()
+        every { workspace.closeFileRead("alpha-ticket") } returns Unit
         val scheme = darkColorScheme(primary = Color(0xFF9FC3FF))
         val snapshot =
             CanvasSnapshot(

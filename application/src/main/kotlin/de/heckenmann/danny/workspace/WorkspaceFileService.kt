@@ -19,7 +19,6 @@ import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 import java.util.UUID
-import kotlin.io.path.deleteIfExists
 import kotlin.io.path.fileSize
 
 private const val MAX_GENERATED_TEXT_BYTES = 50 * 1024 * 1024
@@ -49,9 +48,12 @@ class WorkspaceFileService
 
         private val contentOperations = WorkspaceFileContentOperations(store, mimeDetector, ::resolveManagedPath)
         private val syncOperations = WorkspaceFileSyncOperations(store, ::workspaceRoot, mimeDetector, ::recordActivity)
+        private val deletionOperations =
+            WorkspaceFileDeletionOperations(store, syncOperations, ::workspaceRoot, ::resolveManagedPath) { message, path, operation ->
+                recordActivity(message, path, operation)
+            }
         private val importOperations =
             WorkspaceFileImportOperations(
-                workspaceRoot = ::workspaceRoot,
                 dataRoot = { serverDataRoot },
                 resolveDirectory = ::resolveWorkspaceDirectory,
                 recordFile = ::recordManagedFile,
@@ -248,41 +250,19 @@ class WorkspaceFileService
          * @return true when a file was deleted
          * @see docs/usecases/uc_0000024_manage_workspace_files.md
          */
-        fun deleteFile(id: String): Boolean =
-            syncOperations.managedMutation {
-                val record = store.getWorkspaceFile(id) ?: return@managedMutation false
-                val root = workspaceRoot()
-                val relative = WorkspaceFilePaths.normalizeRelativePath(record.relativePath)
-                WorkspaceFilePaths.resolveWorkspacePath(relative, root)
-                if (readDirectWorkspaceAttributes(root, relative, rejectInvalid = true) != null) {
-                    resolveManagedPath(relative).deleteIfExists()
-                }
-                store.deleteWorkspaceFile(id).also { deleted ->
-                    if (deleted) recordActivity("Workspace file deleted: ${record.relativePath}.", record.relativePath, "delete")
-                }
-            }
+        fun deleteFile(id: String): Boolean = deletionOperations.file(id)
+
+        /** Validates a typed document and deletes its record within the same managed mutation as saves. */
+        internal fun deleteStructuredDocument(
+            id: String,
+            verifyCurrent: () -> WorkspaceFileRecord,
+        ): Boolean = deletionOperations.structuredDocument(id, verifyCurrent)
 
         /** Deletes a workspace directory, optionally including all nested files and directories. */
         fun deleteDirectory(
             relativePath: String,
             recursive: Boolean = false,
-        ): WorkspaceDirectoryDeletion =
-            syncOperations.managedMutation {
-                deleteWorkspaceDirectory(
-                    root = workspaceRoot(),
-                    requestedPath = relativePath,
-                    recursive = recursive,
-                    records = store.listWorkspaceFiles(),
-                    deleteMetadata = store::deleteWorkspaceFile,
-                ).also { result ->
-                    recordActivity(
-                        "Workspace directory deleted: ${result.relativePath} " +
-                            "(recursive=${result.recursive}, files=${result.deletedFiles}).",
-                        result.relativePath,
-                        "delete-directory",
-                    )
-                }
-            }
+        ): WorkspaceDirectoryDeletion = deletionOperations.directory(relativePath, recursive)
 
         /**
          * Renames a managed file and updates persisted metadata.
@@ -375,13 +355,33 @@ class WorkspaceFileService
                 require(readForEditor(id, maximumBytes).revision == revision.expectedSha256) {
                     "WRITE_CONFLICT: reopen the current document before saving"
                 }
-                writeOperations
-                    .publishText(expected.relativePath, content, maximumBytes, revision) { destination ->
-                        persistEditorText(expected, destination)
-                    }.also {
-                        recordActivity("Workspace file edited: ${it.relativePath}.", it.relativePath, "write", it.mimeType, it.sizeBytes)
-                    }
+                publishManagedText(expected, content, maximumBytes, revision)
             }
+
+        /** Replaces a typed document without letting a new workspace record inherit an older edit. */
+        internal fun saveStructuredDocument(
+            expected: WorkspaceFileRecord,
+            content: String,
+            maximumBytes: Int,
+            revision: TextFileWriteIntent.Replace,
+        ): WorkspaceFileRecord =
+            syncOperations.managedMutation {
+                require(requireFile(expected.id, null) == expected) { "WRITE_CONFLICT: workspace record changed" }
+                publishManagedText(expected, content, maximumBytes, revision)
+            }
+
+        private fun publishManagedText(
+            expected: WorkspaceFileRecord,
+            content: String,
+            maximumBytes: Int,
+            revision: TextFileWriteIntent.Replace,
+        ): WorkspaceFileRecord =
+            writeOperations
+                .publishText(expected.relativePath, content, maximumBytes, revision) { destination ->
+                    persistEditorText(expected, destination)
+                }.also {
+                    recordActivity("Workspace file edited: ${it.relativePath}.", it.relativePath, "write", it.mimeType, it.sizeBytes)
+                }
 
         private fun persistEditorText(
             expected: WorkspaceFileRecord,
