@@ -64,11 +64,28 @@ jobs:
           cache-cleanup: on-success
           cache-overwrite-existing: true
 
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version "${{ steps.gradle_wrapper.outputs.version }}"
+      - name: Restore Gradle wrapper JAR
+        id: wrapper_jar
+        uses: actions/cache/restore@v5
+        with:
+          path: gradle/wrapper/gradle-wrapper.jar
+          key: gradle-wrapper-jar-v1-${{ runner.os }}-${{ steps.gradle_wrapper.outputs.version }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'scripts/bootstrap-gradle-wrapper.sh') }}
 
-      - name: Validate generated Gradle wrapper
+      - name: Generate Gradle wrapper on cache miss
+        if: steps.wrapper_jar.outputs.cache-hit != 'true'
+        env:
+          WRAPPER_GRADLE_VERSION: ${{ steps.gradle_wrapper.outputs.version }}
+        run: bash scripts/bootstrap-gradle-wrapper.sh "$WRAPPER_GRADLE_VERSION"
+
+      - name: Validate Gradle wrapper JAR
         uses: gradle/actions/wrapper-validation@v6.5.0
+
+      - name: Save validated Gradle wrapper JAR
+        if: steps.wrapper_jar.outputs.cache-hit != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/cache/save@v5
+        with:
+          path: gradle/wrapper/gradle-wrapper.jar
+          key: ${{ steps.wrapper_jar.outputs.cache-primary-key }}
 
       - name: Run offscreen tests without a display server
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew ktlintCheck check test :release-tools:test :release-tools:releaseIntegrationTest --build-cache --no-daemon --parallel --max-workers=2 -PtestMaxParallelForks=4
@@ -146,11 +163,28 @@ jobs:
           gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
           cache-read-only: true
 
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version "${{ steps.gradle_wrapper.outputs.version }}"
+      - name: Restore Gradle wrapper JAR
+        id: wrapper_jar
+        uses: actions/cache/restore@v5
+        with:
+          path: gradle/wrapper/gradle-wrapper.jar
+          key: gradle-wrapper-jar-v1-${{ runner.os }}-${{ steps.gradle_wrapper.outputs.version }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'scripts/bootstrap-gradle-wrapper.sh') }}
 
-      - name: Validate generated Gradle wrapper
+      - name: Generate Gradle wrapper on cache miss
+        if: steps.wrapper_jar.outputs.cache-hit != 'true'
+        env:
+          WRAPPER_GRADLE_VERSION: ${{ steps.gradle_wrapper.outputs.version }}
+        run: bash scripts/bootstrap-gradle-wrapper.sh "$WRAPPER_GRADLE_VERSION"
+
+      - name: Validate Gradle wrapper JAR
         uses: gradle/actions/wrapper-validation@v6.5.0
+
+      - name: Save validated Gradle wrapper JAR
+        if: steps.wrapper_jar.outputs.cache-hit != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/cache/save@v5
+        with:
+          path: gradle/wrapper/gradle-wrapper.jar
+          key: ${{ steps.wrapper_jar.outputs.cache-primary-key }}
 
       - name: Verify packages
         run: env -u DISPLAY -u WAYLAND_DISPLAY ./gradlew verifyPackages --build-cache --no-daemon --parallel --max-workers=4
