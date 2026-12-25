@@ -29,6 +29,8 @@ logback = "1.6.10"
 mockk = "1.14.13"
 junit = "6.1.3"
 reorderable = "3.1.0"
+wwind-table = "3.15.0"
+kotlinx-immutable = "0.5.1"
 drawbox = "2.1.0"
 filekit = "0.17.1"
 commonmark = "0.33.0"
@@ -112,6 +114,8 @@ compose-components-resources = { module = "org.jetbrains.compose.components:comp
 cmp-clipboard = { module = "io.github.mobilebytelabs:cmp-clipboard", version.ref = "cmp-clipboard" }
 compose-ui-test-junit4-desktop = { module = "org.jetbrains.compose.ui:ui-test-junit4-desktop", version.ref = "compose" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+wwind-table = { module = "ua.wwind.table-kmp:table-core", version.ref = "wwind-table" }
+kotlinx-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-immutable" }
 drawbox = { module = "io.ak1:drawbox", version.ref = "drawbox" }
 filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
