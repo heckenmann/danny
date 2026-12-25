@@ -3,6 +3,15 @@
   "redistributionApproved": false,
   "components": [
     {
+      "sourceArtifacts": {"com.h2database:h2:2.6.260": "f56d88d44918981255857ae400f0df7f81cc4b085dd93b0aedccd76f76b9dbc7"},
+      "proposedLicense": "MPL-2.0",
+      "upstreamCommit": "6411dbf3d372560951d3db7d7992181ee7a733af",
+      "materialPaths": ["h2-2.6.260/LICENSE.txt", "h2-2.6.260/license.html", "h2-2.6.260/H2-DISCLAIMER.txt", "h2-2.6.260/SOURCE-AVAILABILITY.txt"],
+      "reviewStatus": "unreviewed",
+      "reviewNotes": "The exact H2 2.6.260 source JAR is included in the generated corresponding-sources candidate alongside the version-specific license, disclaimer, and source-availability material. The candidate archive is not yet a reviewed final asset.",
+      "remaining": ["Confirm that the exact H2 source JAR and license/disclaimer materials remain in the final hash-reviewed corresponding-sources archive and recipient package"]
+    },
+    {
       "sourceArtifacts": {"com.h2database:h2:2.5.252": "90b11dc413da82070ef15fc943282c1408e6ffd34fa68998335fea8603b5ff20"},
       "proposedLicense": "MPL-2.0",
       "upstreamCommit": "f986838bbbf4941d2edcd5298b18c9936d1b7359",
@@ -1226,6 +1235,26 @@
       "path": "h2-2.5.252/LICENSE.txt",
       "sha256": "827b84bb8f84dbd60d1a8955cefab142d65cc17d267e32996db400138a1e0fcf",
       "url": "https://raw.githubusercontent.com/h2database/h2database/f986838bbbf4941d2edcd5298b18c9936d1b7359/LICENSE.txt"
+    },
+    {
+      "path": "h2-2.6.260/LICENSE.txt",
+      "sha256": "827b84bb8f84dbd60d1a8955cefab142d65cc17d267e32996db400138a1e0fcf",
+      "url": "https://raw.githubusercontent.com/h2database/h2database/6411dbf3d372560951d3db7d7992181ee7a733af/LICENSE.txt"
+    },
+    {
+      "path": "h2-2.6.260/license.html",
+      "sha256": "c8924a26500183c3015079c93e1f40f48d05f0b09da40257c558f25c40894e13",
+      "url": "https://raw.githubusercontent.com/h2database/h2database/6411dbf3d372560951d3db7d7992181ee7a733af/h2/src/docsrc/html/license.html"
+    },
+    {
+      "path": "h2-2.6.260/H2-DISCLAIMER.txt",
+      "sha256": "8087176b43a17c2839f4a5f8fc1dc9a271e0e7077870c48002a75afca20a11bd",
+      "url": "https://h2database.com/html/license.html"
+    },
+    {
+      "path": "h2-2.6.260/SOURCE-AVAILABILITY.txt",
+      "sha256": "2324b1fd85c6a3e1af3e83f8de14c0adf952f155b9db9816b4dbce298ee740df",
+      "url": "https://h2database.com/html/license.html"
     },
     {
       "path": "h2-2.5.252/license.html",

@@ -16,8 +16,11 @@ import androidx.compose.ui.unit.IntSize
 import de.heckenmann.danny.protocol.CanvasFigureSnapshot
 import de.heckenmann.danny.protocol.MAX_CANVAS_PREVIEW_SOURCE_BYTES
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.files.readBoundedWorkspaceContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Codec
@@ -86,16 +89,20 @@ internal fun rememberCanvasImageTextures(
     LaunchedEffect(workspace, placements) {
         val paths = placements.mapTo(mutableSetOf(), CanvasImagePlacement::path)
         val sources = cache.sources.filterKeys { it in paths }.toMutableMap()
-        for (path in paths - sources.keys) {
-            val encoded =
-                try {
-                    withContext(Dispatchers.IO) { workspace.readBytes(path) }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    null
+        val missing = paths - sources.keys
+        if (missing.isNotEmpty()) {
+            val fileIds =
+                withContext(Dispatchers.IO) {
+                    preserveCancellation { workspace.listFiles().associate { it.relativePath to it.id } }.orEmpty()
                 }
-            sources[path] = encoded?.let { withContext(Dispatchers.Default) { prepareCanvasImage(it) } }
+            for (path in missing) {
+                val fileId = fileIds[path.replace('\\', '/').trim().removePrefix("/")]
+                val encoded =
+                    fileId?.let {
+                        withContext(Dispatchers.IO) { preserveCancellation { workspace.readCanvasImageSource(it) } }
+                    }
+                sources[path] = encoded?.let { withContext(Dispatchers.Default) { prepareCanvasImage(it) } }
+            }
         }
         val retained = cache.textures.filterKeys { it in placements }
         val textures =
@@ -109,6 +116,28 @@ internal fun rememberCanvasImageTextures(
     }
     return cache.textures
 }
+
+/** Reads a managed image in bounded chunks and closes its read ticket even on cancellation. */
+internal suspend fun WorkspaceFilePort.readCanvasImageSource(fileId: String): ByteArray {
+    val context = currentCoroutineContext()
+    return readBoundedWorkspaceContent(
+        { openFileRead(fileId) },
+        ::readFileRange,
+        ::closeFileRead,
+        MAX_CANVAS_PREVIEW_SOURCE_BYTES,
+        "Canvas image input exceeds the 16 MiB limit.",
+        context::ensureActive,
+    )
+}
+
+private inline fun <T> preserveCancellation(block: () -> T): T? =
+    try {
+        block()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
 
 /** Fully decodes a bounded source on the background dispatcher before it reaches DrawBox. */
 internal fun prepareCanvasImage(encoded: ByteArray): CanvasImageTexture? {

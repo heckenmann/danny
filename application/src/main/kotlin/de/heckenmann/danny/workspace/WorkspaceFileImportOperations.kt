@@ -12,12 +12,10 @@ import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import java.io.File
 import java.io.InterruptedIOException
 import java.nio.file.Path
-import kotlin.io.path.createDirectories
 import kotlin.io.path.writeBytes
 
 /** Keeps workspace import and application-owned file creation separate from the service facade. */
 internal class WorkspaceFileImportOperations(
-    private val workspaceRoot: () -> Path,
     private val dataRoot: () -> Path,
     private val resolveDirectory: (String) -> Path,
     private val recordFile: (Path, String, String?) -> WorkspaceFileRecord,
@@ -80,10 +78,22 @@ internal class WorkspaceFileImportOperations(
         mimeType: String?,
     ): WorkspaceFileRecord {
         requireSize(bytes.size.toLong())
-        val directory = workspaceRoot().resolve(WorkspaceFilePaths.safeDirectoryName(directoryName)).also { it.createDirectories() }
+        val directory = resolveDirectory(WorkspaceFilePaths.safeDirectoryName(directoryName))
         val destination = WorkspaceFilePaths.uniqueDestination(directory, requestedName)
-        destination.writeBytes(bytes)
-        return recordFile(destination, requestedName, mimeType).also {
+        val record =
+            WorkspaceStagingLease.create(dataRoot()).use { staging ->
+                StagedFileWrite.open(staging.directory, bytes.size.toLong()).use { writer ->
+                    var offset = 0
+                    while (offset < bytes.size) {
+                        val count = minOf(bytes.size - offset, MAX_WORKSPACE_UPLOAD_CHUNK_BYTES)
+                        offset = writer.append(offset.toLong(), bytes.copyOfRange(offset, offset + count)).toInt()
+                    }
+                    writer.finish(null) { partial ->
+                        publishStagedWorkspaceFile(partial, destination) { recordFile(it, requestedName, mimeType) }
+                    }
+                }
+            }
+        return record.also {
             recordActivity("Workspace file created: ${it.relativePath}.", it.relativePath, "create", it.mimeType, it.sizeBytes)
         }
     }
