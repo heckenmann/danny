@@ -1,0 +1,11 @@
+H2 database engine 2.6.260 source archive
+
+The source archive corresponding to the unmodified H2 2.6.260 runtime artifact
+is available from Maven Central:
+https://repo.maven.apache.org/maven2/com/h2database/h2/2.6.260/h2-2.6.260-sources.jar
+
+SHA-256:
+accd75be47b51aadadf29ac9d5fffb4a1a904e429d285749f7477decdc3d7552
+
+This source-availability reference identifies the matching published archive; it
+does not claim that this project modified the H2 source or provide legal advice.
