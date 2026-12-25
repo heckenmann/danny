@@ -6,12 +6,21 @@
 
 package de.heckenmann.danny.ui.files
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.status.PanelStatus
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 
@@ -54,4 +63,25 @@ internal fun rememberWorkspaceRefresh(
         }
     }
     return refresh
+}
+
+/** Keeps a recoverable metadata error visible independently of other file operations. */
+@Composable
+internal fun WorkspaceRefreshStatus(
+    status: String,
+    failed: Boolean,
+    refreshing: Boolean,
+    onRetry: () -> Unit,
+) {
+    if (!failed) {
+        PanelStatus(status)
+        return
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            PanelStatus("Workspace metadata could not be refreshed. Synchronize the workspace or retry.")
+        }
+        TextButton(onClick = onRetry, enabled = !refreshing) { Text("Retry refresh", maxLines = 1) }
+    }
 }
