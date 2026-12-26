@@ -155,6 +155,20 @@ jobs:
             grep -q "$outcome" "$report"
           done
 
+      - name: Summarize macOS renderer startup failures
+        if: failure()
+        shell: bash
+        run: |
+          # Keep only operation names and public Apple service identifiers, not arbitrary paths.
+          /usr/bin/log show --last 3m --info --style compact \
+            --predicate 'eventMessage CONTAINS "Sandbox: java(" AND eventMessage CONTAINS "deny" ' |
+            sed -nE 's/.*deny\([0-9]+\) (mach-lookup com\.apple\.[A-Za-z0-9_.-]+)( |$).*/\1/p; s/.*deny\([0-9]+\) ([a-z-]+).*/\1/p' |
+            sort | uniq -c
+          for report in "$HOME"/Library/Logs/DiagnosticReports/java-*.ips; do
+            test -f "$report" || continue
+            tail -n +2 "$report" | jq '{reason: .termination.indicator, namespace: .termination.namespace, code: .termination.code, details: .termination.reasons, type: .exception.type, frames: [.threads[]? | select(.triggered) | .frames[:8][]?.symbol]}'
+          done
+
   pdf-viewer-windows-sandbox:
     name: Packaged PDF viewer (Windows)
     runs-on: windows-latest
@@ -199,18 +213,3 @@ jobs:
           for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
             grep -q "$outcome" "$report"
           done
-
-      - name: Report packaged Windows renderer locations
-        if: ${{ always() }}
-        shell: pwsh
-        run: |
-          $image = Join-Path $PWD 'modules/desktop/build/compose/binaries/main/app'
-          $staged = Join-Path $PWD 'modules/desktop/build/generated/distribution-legal-resources'
-          foreach ($root in @($staged, $image)) {
-            if (Test-Path -LiteralPath $root) {
-              Write-Output "Inspection root: $root"
-              Get-ChildItem -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue |
-                Where-Object { $_.Name -in @('resources', 'win', 'pdf-renderer', 'pdfium.dll', 'danny-pdf-renderer.jar') } |
-                ForEach-Object { $_.FullName.Substring($root.Length).TrimStart('\', '/') }
-            }
-          }

@@ -15,6 +15,7 @@ import java.nio.file.Path
 internal class MacOsPdfRendererLauncher(
     private val javaHome: Path,
     private val bundle: Path,
+    private val workerError: ProcessBuilder.Redirect = ProcessBuilder.Redirect.DISCARD,
 ) : PdfWorkerLauncher {
     /** Starts a worker with access only to its runtime, renderer bundle, staged PDF, and private temp folder. */
     override fun start(snapshot: Path): Process {
@@ -28,8 +29,9 @@ internal class MacOsPdfRendererLauncher(
             Files.writeString(profile, profile(snapshot, workerTemp, java))
             val process =
                 ProcessBuilder(command(snapshot, profile, workerTemp, java))
-                    .redirectError(ProcessBuilder.Redirect.DISCARD)
-                    .also { it.environment().clear() }
+                    .directory(workerTemp.toFile())
+                    .redirectError(workerError)
+                    .also { configureWorkerEnvironment(it.environment(), workerTemp) }
                     .start()
             process.onExit().whenComplete { _, _ -> removeTemporaryArea(area) }
             return process
@@ -37,6 +39,17 @@ internal class MacOsPdfRendererLauncher(
             removeTemporaryArea(area)
             throw failure
         }
+    }
+
+    /** Supplies a sandbox-owned home for HotSpot without inheriting the caller's environment. */
+    internal fun configureWorkerEnvironment(
+        environment: MutableMap<String, String>,
+        workerTemp: Path,
+    ) {
+        val privateHome = workerTemp.toRealPath().toString()
+        environment.clear()
+        // HotSpot's native macOS startup expects HOME if its account lookup fails inside Seatbelt.
+        environment["HOME"] = privateHome
     }
 
     /** Returns the fixed launcher argument vector without a shell or document-controlled options. */
@@ -60,6 +73,8 @@ internal class MacOsPdfRendererLauncher(
             "--",
             java.toString(),
             "-Xmx64m",
+            // This one-shot worker does not need the bundled VM's shared class archive.
+            "-Xshare:off",
             "-XX:-UsePerfData",
             "-Djava.io.tmpdir=${workerTemp.toRealPath()}",
             "--enable-native-access=ALL-UNNAMED",
@@ -78,19 +93,30 @@ internal class MacOsPdfRendererLauncher(
         java: Path = javaHome.resolve("bin/java"),
         systemReadPaths: List<Path> = listOf(Path.of("/System/Library"), Path.of("/usr/lib"), Path.of("/etc")),
     ): String {
-        val readPaths = (listOf(javaHome, bundle) + systemReadPaths).map { profilePath(it.toRealPath()) }
-        val metadataPaths = readPaths.joinToString(" ")
+        val paths = listOf(javaHome, bundle) + systemReadPaths
+        val readPaths = paths.map { profilePath(it.toRealPath()) }
+        val ancestors =
+            (paths + listOf(snapshot, workerTemp))
+                .flatMap { path ->
+                    generateSequence(path.toRealPath().parent) { it.parent }.toList()
+                }.distinct()
+        val runtimePaths = paths.filterNot { it == Path.of("/etc") }.joinToString(" ") { "(subpath ${profilePath(it.toRealPath())})" }
         return buildString {
             appendLine("(version 1)")
             appendLine("(deny default)")
             appendLine("(allow process-exec (literal ${profilePath(java.toRealPath())}))")
             appendLine("(allow process-fork)")
             appendLine("(allow sysctl-read)")
+            // Use the host OS rules for dyld shared cache discovery.
+            appendLine("(import \"dyld-support.sb\")")
+            appendLine("(allow file-read* file-test-existence (literal \"/\"))")
+            appendLine("(allow file-read-metadata ${ancestors.joinToString(" ") { "(literal ${profilePath(it)})" }})")
+            appendLine("(allow file-read* (subpath ${profilePath(workerTemp.toRealPath())}))")
+            appendLine("(allow file-map-executable $runtimePaths)")
             appendLine(
                 "(allow file-read* ${readPaths.joinToString(" ") { "(subpath $it)" }} (literal ${profilePath(snapshot.toRealPath())}))",
             )
             appendLine("(allow file-read* (literal \"/dev/null\") (literal \"/dev/random\") (literal \"/dev/urandom\"))")
-            appendLine("(allow file-read-metadata $metadataPaths)")
             appendLine("(allow file-write* (subpath ${profilePath(workerTemp.toRealPath())}) (literal \"/dev/null\"))")
         }
     }

@@ -32,7 +32,8 @@ internal class PdfiumDocument(
     engine: Path,
     source: Path,
 ) : AutoCloseable {
-    private val library = SymbolLookup.libraryLookup(engine, arena)
+    // The launcher supplies an absolute path. Avoid a second toRealPath walk inside the isolated worker.
+    private val library = SymbolLookup.libraryLookup(engine.toAbsolutePath().toString(), arena)
     private val linker = Linker.nativeLinker()
     private val document: MemorySegment
 

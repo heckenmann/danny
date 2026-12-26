@@ -555,9 +555,14 @@ val pdfAttachmentArtifacts =
 
 val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
 prepareDistributionLegalResources.configure {
-    if (pdfiumOs.get() in setOf("linux", "mac", "win")) {
-        from(preparePdfRendererBundle) { into("${pdfiumOs.get()}/pdf-renderer") }
-    }
+    val resourcePlatform =
+        when (pdfiumOs.get()) {
+            "win" -> "windows"
+            "mac" -> "macos"
+            "linux" -> "linux"
+            else -> null
+        }
+    if (resourcePlatform != null) from(preparePdfRendererBundle) { into("$resourcePlatform/pdf-renderer") }
     if (pdfiumOs.get() == "linux") {
         from(pdfAttachmentSidecars) {
             into("linux/pdf-attachments")
@@ -642,7 +647,7 @@ val installPackagedKeytool =
             val osName = System.getProperty("os.name")
             val isWindows = osName.startsWith("Windows", ignoreCase = true)
             val launcherName = if (isWindows) "keytool.exe" else "keytool"
-            if (pdfiumOs.get() in setOf("linux", "win")) {
+            if (pdfiumOs.get() in setOf("linux", "mac", "win")) {
                 val javaName = if (isWindows) "java.exe" else "java"
                 val java = runtimeHome.resolve("bin/$javaName")
                 java.parentFile.mkdirs()
@@ -686,17 +691,6 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 val linuxApplicationImage =
     layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
 val nativeApplicationImage = layout.buildDirectory.dir("compose/binaries/main/app")
-val stageWindowsPdfRendererInApplicationImage =
-    tasks.register<Sync>("stageWindowsPdfRendererInApplicationImage") {
-        dependsOn("createDistributable")
-        from(prepareDistributionLegalResources) {
-            include("win/pdf-renderer/**")
-        }
-        into(layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName/app/resources"))
-    }
-tasks.matching { it.name == "packageMsi" }.configureEach {
-    dependsOn(stageWindowsPdfRendererInApplicationImage)
-}
 // Exercise the installed native image, not the developer JDK or build-tree worker.
 tasks.test {
     if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
@@ -707,7 +701,7 @@ tasks.test {
             showStandardStreams = true
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         }
-        dependsOn(if (pdfiumOs.get() == "win") stageWindowsPdfRendererInApplicationImage else "createDistributable")
+        dependsOn("createDistributable")
         inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
         systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
     }
@@ -852,10 +846,10 @@ val desktopBootJar =
 
 registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
     val root =
-        if (pdfiumOs.get() == "win") {
-            "$nativeAppName/app/resources/win/pdf-renderer"
-        } else {
-            "$nativeAppName/lib/app/resources/pdf-renderer"
+        when (pdfiumOs.get()) {
+            "win" -> "$nativeAppName/app/resources/pdf-renderer"
+            "mac" -> "$nativeAppName.app/Contents/app/resources/pdf-renderer"
+            else -> "$nativeAppName/lib/app/resources/pdf-renderer"
         }
     val stdlib =
         pdfRendererKotlinRuntime.incoming.artifacts.artifacts
