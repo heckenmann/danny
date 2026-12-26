@@ -51,6 +51,8 @@ class MacOsPdfRendererLauncherTest {
         val profile = MacOsPdfRendererLauncher(javaHome, bundle).profile(snapshot, workerTemp, java, emptyList())
 
         assertTrue("(deny default)" in profile)
+        assertFalse("(allow file-read-metadata \"" in profile)
+        assertTrue("(allow file-map-executable (subpath " in profile)
         assertTrue("(subpath \"${workerTemp.toRealPath()}\")" in profile)
         assertFalse("${unrelated.toRealPath()}\"" in profile)
         assertFalse("mach-lookup" in profile)

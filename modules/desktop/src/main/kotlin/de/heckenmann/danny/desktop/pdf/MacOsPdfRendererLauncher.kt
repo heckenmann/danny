@@ -79,19 +79,20 @@ internal class MacOsPdfRendererLauncher(
         java: Path = javaHome.resolve("bin/java"),
         systemReadPaths: List<Path> = listOf(Path.of("/System/Library"), Path.of("/usr/lib"), Path.of("/etc")),
     ): String {
-        val readPaths = (listOf(javaHome, bundle) + systemReadPaths).map { profilePath(it.toRealPath()) }
-        val metadataPaths = readPaths.joinToString(" ")
+        val paths = listOf(javaHome, bundle) + systemReadPaths
+        val readPaths = paths.map { profilePath(it.toRealPath()) }
+        val runtimePaths = paths.filterNot { it == Path.of("/etc") }.joinToString(" ") { "(subpath ${profilePath(it.toRealPath())})" }
         return buildString {
             appendLine("(version 1)")
             appendLine("(deny default)")
             appendLine("(allow process-exec (literal ${profilePath(java.toRealPath())}))")
             appendLine("(allow process-fork)")
             appendLine("(allow sysctl-read)")
+            appendLine("(allow file-map-executable $runtimePaths)")
             appendLine(
                 "(allow file-read* ${readPaths.joinToString(" ") { "(subpath $it)" }} (literal ${profilePath(snapshot.toRealPath())}))",
             )
             appendLine("(allow file-read* (literal \"/dev/null\") (literal \"/dev/random\") (literal \"/dev/urandom\"))")
-            appendLine("(allow file-read-metadata $metadataPaths)")
             appendLine("(allow file-write* (subpath ${profilePath(workerTemp.toRealPath())}) (literal \"/dev/null\"))")
         }
     }
