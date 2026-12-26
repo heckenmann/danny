@@ -33,7 +33,10 @@ class TaskToolAccess(
             "TASK_SCOPE_DENIED: Tool cannot enforce this task's filesystem resource boundary"
         }
         if (tool != "workspace:file") return
-        require(action !in setOf("list", "listRoots", "search", "sync", "glob", "grep", "renderPdfPage")) {
+        require(
+            action !in
+                setOf("list", "listRoots", "search", "sync", "glob", "grep", "renderPdfPage", "listPdfAttachments", "importPdfAttachment"),
+        ) {
             "TASK_SCOPE_DENIED: Use an explicit path operation that preserves resource boundaries"
         }
         require(

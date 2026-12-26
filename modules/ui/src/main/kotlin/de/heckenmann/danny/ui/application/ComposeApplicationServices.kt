@@ -12,6 +12,7 @@ import de.heckenmann.danny.protocol.ClientImagePort
 import de.heckenmann.danny.protocol.DirectoryChangePort
 import de.heckenmann.danny.protocol.GrantedDirectoryBrowserPort
 import de.heckenmann.danny.protocol.LayoutWindowState
+import de.heckenmann.danny.protocol.PdfViewerPort
 import de.heckenmann.danny.protocol.UpdateStatus
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import de.heckenmann.danny.ui.settings.navigation.SettingsDestination
@@ -79,6 +80,7 @@ fun restoreWorkspaceWindows(
  * @property directoryChanges Optional stream of changes for the visible grant.
  * @property grantedDirectoryBrowser Optional read-only listing of granted folders.
  * @property workspaceTables Optional managed-table access for the desktop panel.
+ * @property pdfViewer Optional isolated preview of managed PDF revisions.
  */
 data class ComposePanelServices(
     val settings: de.heckenmann.danny.protocol.SettingsPort,
@@ -113,6 +115,7 @@ data class ComposePanelServices(
     val directoryChanges: DirectoryChangePort? = null,
     val grantedDirectoryBrowser: GrantedDirectoryBrowserPort? = null,
     val workspaceTables: de.heckenmann.danny.protocol.WorkspaceTablePort? = null,
+    val pdfViewer: PdfViewerPort? = null,
 ) {
     /** Retains the open table and pending edits when its workspace panel is hidden. */
     internal val tableState =

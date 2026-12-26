@@ -24,6 +24,7 @@ import de.heckenmann.danny.ui.settings.*
 import de.heckenmann.danny.ui.status.*
 import de.heckenmann.danny.ui.todo.*
 import de.heckenmann.danny.ui.workspace.*
+import de.heckenmann.danny.ui.workspace.rail.panelIdForShortcutDigit
 
 internal fun KeyEvent.workspaceShortcutDigit(): Int? {
     if (type != KeyEventType.KeyDown || (!isMetaPressed && !isCtrlPressed)) return null
@@ -40,3 +41,18 @@ internal fun KeyEvent.workspaceShortcutDigit(): Int? {
 }
 
 internal fun KeyEvent.isCommandPaletteShortcut(): Boolean = type == KeyEventType.KeyDown && (isMetaPressed || isCtrlPressed) && key == Key.K
+
+/** Routes shell-level key presses without intercepting unrelated composer input. */
+internal fun handleWorkspaceShortcut(
+    event: KeyEvent,
+    openCommandPalette: () -> Unit,
+    toggleWindow: (String) -> Unit,
+): Boolean {
+    if (event.isCommandPaletteShortcut()) {
+        openCommandPalette()
+        return true
+    }
+    val digit = event.workspaceShortcutDigit() ?: return false
+    panelIdForShortcutDigit(digit)?.let(toggleWindow)
+    return true
+}

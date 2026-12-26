@@ -114,6 +114,17 @@ interface WorkspaceFileToolPort {
     /** Extracts PDF text. */
     fun extractPdfText(file: ToolWorkspaceFile): ToolExtractedText
 
+    /** Lists bounded metadata from a managed PDF when a restricted worker is available. */
+    fun listPdfAttachments(file: ToolWorkspaceFile): ToolPdfAttachmentListing =
+        throw UnsupportedOperationException("PDF attachment processing is unavailable")
+
+    /** Imports a single explicitly selected attachment using a previously listed PDF revision. */
+    fun importPdfAttachment(
+        file: ToolWorkspaceFile,
+        revision: String,
+        index: Int,
+    ): ToolWorkspaceFile = throw UnsupportedOperationException("PDF attachment processing is unavailable")
+
     /** Renders one PDF page. */
     fun renderPdfPage(
         file: ToolWorkspaceFile,
@@ -363,4 +374,22 @@ data class ToolWorkspaceEditorMetadata(
     val language: String?,
     /** Whether the server returned a complete editable revision. */
     val isTextEditable: Boolean,
+)
+
+/** A revision-bound catalog with PDF-provided, informational labels. */
+data class ToolPdfAttachmentListing(
+    /** Content revision that must accompany an explicit import. */
+    val revision: String,
+    /** Entries do not contain or execute any attached data. */
+    val entries: List<ToolPdfAttachment>,
+)
+
+/** Metadata for a selectable embedded PDF file. */
+data class ToolPdfAttachment(
+    /** Zero-based index valid only in the listed PDF revision. */
+    val index: Int,
+    /** Untrusted embedded label, never a destination filename. */
+    val displayName: String,
+    /** Whether the parser supports this attachment's encoding. */
+    val canRead: Boolean,
 )

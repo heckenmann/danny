@@ -1,0 +1,216 @@
+name: PDF sandbox smoke
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pdf-attachment-sandbox.yml'
+      - 'application/build.gradle.kts'
+      - 'application/src/main/kotlin/de/heckenmann/danny/agent/tools/WorkspaceToolPortAdapters.kt'
+      - 'modules/tools/src/main/kotlin/de/heckenmann/danny/agent/tools/WorkspacePdfAttachmentActions.kt'
+      - 'application/src/main/kotlin/de/heckenmann/danny/workspace/pdf/**'
+      - 'application/src/test/kotlin/de/heckenmann/danny/workspace/pdf/**'
+      - 'application/src/test/java/de/heckenmann/danny/workspace/pdf/**'
+      - 'modules/desktop/build.gradle.kts'
+      - 'modules/desktop/src/main/kotlin/de/heckenmann/danny/desktop/pdf/**'
+      - 'modules/desktop/src/test/kotlin/de/heckenmann/danny/desktop/pdf/**'
+      - 'modules/protocol/src/main/kotlin/de/heckenmann/danny/protocol/Pdf*.kt'
+      - 'gradle/libs.versions.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: '27.0.1.0.3+1'
+
+jobs:
+  pdf-attachment-sandbox:
+    name: Packaged PDF workers (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Install distribution sandbox package
+        id: sandbox_packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap
+          /usr/bin/bwrap --version
+
+      - name: Verify actual sandboxed list and extraction
+        shell: bash
+        env:
+          DANNY_TEST_PDF_ATTACHMENT_SANDBOX: 'true'
+        run: |
+          set -euo pipefail
+          gradle :application:test \
+            --tests '*PdfAttachmentCatalogTest.packaged parser lists and extracts inside the real Linux sandbox' \
+            --tests '*PdfSandboxIsolationSmokeTest' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          for suite in PdfAttachmentCatalogTest PdfSandboxIsolationSmokeTest; do
+            report="application/build/test-results/test/TEST-de.heckenmann.danny.workspace.pdf.$suite.xml"
+            for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+              grep -q "$outcome" "$report"
+            done
+          done
+
+      - name: Verify PDF rendering from the Linux application image
+        if: ${{ !cancelled() && steps.sandbox_packages.outcome == 'success' }}
+        shell: bash
+        env:
+          DANNY_TEST_PDF_RENDERER_SANDBOX: 'true'
+        run: |
+          set -euo pipefail
+          gradle :desktop:test --tests '*PdfRendererSandboxSmokeTest' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report="modules/desktop/build/test-results/test/TEST-de.heckenmann.danny.desktop.pdf.PdfRendererSandboxSmokeTest.xml"
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+            grep -q "$outcome" "$report"
+          done
+
+      - name: Verify the attachment model tool from the Linux application image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="$(find "$PWD/modules/desktop/build/compose/binaries/main/app" -mindepth 1 -maxdepth 1 -type d)"
+          test -d "$image/lib/app/resources/pdf-attachments"
+          DANNY_TEST_PDF_ATTACHMENT_IMAGE="$image" gradle :application:test \
+            --tests '*PdfAttachmentCatalogTest.model tool accesses attachments using the installed isolated parser' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report="application/build/test-results/test/TEST-de.heckenmann.danny.workspace.pdf.PdfAttachmentCatalogTest.xml"
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+            grep -q "$outcome" "$report"
+          done
+
+  pdf-viewer-macos-sandbox:
+    name: Packaged PDF viewer (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify the packaged PDF renderer under macOS isolation
+        shell: bash
+        env:
+          DANNY_TEST_PDF_RENDERER_SANDBOX: 'true'
+        run: |
+          set -euo pipefail
+          gradle :desktop:test --tests '*PdfRendererSandboxSmokeTest' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report="modules/desktop/build/test-results/test/TEST-de.heckenmann.danny.desktop.pdf.PdfRendererSandboxSmokeTest.xml"
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+            grep -q "$outcome" "$report"
+          done
+
+  pdf-viewer-windows-sandbox:
+    name: Packaged PDF viewer (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify the packaged PDF renderer under Windows isolation
+        shell: bash
+        env:
+          DANNY_TEST_PDF_RENDERER_SANDBOX: 'true'
+        run: |
+          set -euo pipefail
+          gradle :desktop:test --tests '*PdfRendererSandboxSmokeTest' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report="modules/desktop/build/test-results/test/TEST-de.heckenmann.danny.desktop.pdf.PdfRendererSandboxSmokeTest.xml"
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+            grep -q "$outcome" "$report"
+          done
+
+      - name: Report packaged Windows renderer locations
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          $image = Join-Path $PWD 'modules/desktop/build/compose/binaries/main/app'
+          $staged = Join-Path $PWD 'modules/desktop/build/generated/distribution-legal-resources'
+          foreach ($root in @($staged, $image)) {
+            if (Test-Path -LiteralPath $root) {
+              Write-Output "Inspection root: $root"
+              Get-ChildItem -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -in @('resources', 'win', 'pdf-renderer', 'pdfium.dll', 'danny-pdf-renderer.jar') } |
+                ForEach-Object { $_.FullName.Substring($root.Length).TrimStart('\', '/') }
+            }
+          }

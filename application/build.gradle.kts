@@ -22,6 +22,13 @@ repositories {
     maven { url = uri("https://repo.spring.io/milestone") }
 }
 
+// Keep the isolated worker classpath independent from the application and its service dependencies.
+val pdfAttachmentRuntime =
+    configurations.create("pdfAttachmentRuntime") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+
 dependencies {
     implementation(libs.reactor.netty.http)
     implementation(libs.kotlin.stdlib)
@@ -61,6 +68,8 @@ dependencies {
 
     // Workspace document analysis
     implementation(libs.pdfbox)
+    add(pdfAttachmentRuntime.name, libs.pdfbox)
+    add(pdfAttachmentRuntime.name, libs.kotlin.stdlib)
     implementation(libs.tika.core)
     implementation(libs.skiko)
     val skikoPlatform =
@@ -405,5 +414,47 @@ tasks.register("desktopApiUsageCheck") {
                 },
             )
         }
+    }
+}
+
+// Package only the subprocess protocol and parser; do not copy credentials, resources, or the host application JAR.
+val pdfAttachmentWorkerJar =
+    tasks.register<Jar>("pdfAttachmentWorkerJar") {
+        archiveFileName.set("danny-pdf-attachment-worker.jar")
+        from(
+            sourceSets.main
+                .get()
+                .output
+                .classesDirs,
+        ) {
+            include("de/heckenmann/danny/workspace/pdf/PdfAttachmentCatalog*.class")
+            include("de/heckenmann/danny/workspace/pdf/PdfAttachmentInfo.class")
+            include("de/heckenmann/danny/workspace/pdf/PdfAttachmentFrames*.class")
+            include("de/heckenmann/danny/workspace/pdf/PdfAttachmentWorker*.class")
+        }
+    }
+
+// Expose the isolated parser and its runtime only, not the application classpath.
+configurations.create("pdfAttachmentWorkerElements") {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+    extendsFrom(pdfAttachmentRuntime)
+    outgoing.artifact(pdfAttachmentWorkerJar)
+}
+
+val pdfAttachmentRuntimeDirectory = layout.buildDirectory.dir("pdf-attachment-runtime")
+val preparePdfAttachmentRuntime =
+    tasks.register<Sync>("preparePdfAttachmentRuntime") {
+        from(pdfAttachmentWorkerJar)
+        from(pdfAttachmentRuntime)
+        into(pdfAttachmentRuntimeDirectory)
+    }
+
+tasks.test {
+    dependsOn(preparePdfAttachmentRuntime)
+    systemProperty("danny.test.pdfAttachmentRuntime", pdfAttachmentRuntimeDirectory.get().asFile.absolutePath)
+    providers.environmentVariable("DANNY_TEST_PDF_ATTACHMENT_IMAGE").orNull?.let { image ->
+        // Never reuse a previous smoke result against a different installed image.
+        inputs.dir(image).withPropertyName("pdfAttachmentApplicationImage")
     }
 }

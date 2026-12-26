@@ -53,6 +53,7 @@ internal fun WindowBody(
                 modalRequester = panelServices.modalRequester,
                 activityPort = panelServices.activity,
                 canvasWorkspace = canvasWorkspace,
+                pdfViewer = panelServices.pdfViewer,
             )
         "agents" ->
             SubAgentsPanel(

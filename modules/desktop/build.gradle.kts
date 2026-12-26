@@ -1,5 +1,6 @@
 import de.heckenmann.danny.branding.APP_NAME
 import de.heckenmann.danny.gradle.DesktopAppImagePackaging
+import de.heckenmann.danny.gradle.DistributionSidecarJar
 import de.heckenmann.danny.gradle.GenerateBranding
 import de.heckenmann.danny.gradle.PrepareRuntimeLegalMaterials
 import de.heckenmann.danny.gradle.auditHash
@@ -13,6 +14,7 @@ import de.heckenmann.danny.gradle.verifyJarProjectLegalMaterials
 import de.heckenmann.danny.gradle.verifyNativeProjectLegalMaterials
 import de.heckenmann.danny.gradle.verifyPackagedRuntimeLegalMaterials
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
@@ -90,6 +92,142 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(project(":application"))
 }
+
+// Stage only the renderer and its wire-format classes; the subprocess never needs the desktop application or its configuration.
+val pdfRendererProtocol =
+    configurations.create("pdfRendererProtocol") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+val pdfRendererKotlinRuntime =
+    configurations.create("pdfRendererKotlinRuntime") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
+dependencies {
+    add(pdfRendererProtocol.name, project(":protocol"))
+    add(pdfRendererKotlinRuntime.name, libs.kotlin.stdlib)
+}
+
+val pdfRendererWorkerJar =
+    tasks.register<Jar>("pdfRendererWorkerJar") {
+        archiveFileName.set("danny-pdf-renderer.jar")
+        from(
+            sourceSets.main
+                .get()
+                .output
+                .classesDirs,
+        ) {
+            include("de/heckenmann/danny/desktop/pdf/PdfiumWorker.class")
+            include("de/heckenmann/danny/desktop/pdf/PdfiumDocument*.class")
+            include("de/heckenmann/danny/desktop/pdf/PdfMetadataFrame.class")
+            include("de/heckenmann/danny/desktop/pdf/PdfRenderFrame.class")
+        }
+        dependsOn(pdfRendererProtocol)
+        from(pdfRendererProtocol.elements.map { entries -> entries.map { zipTree(it.asFile) } }) {
+            include("de/heckenmann/danny/protocol/PdfPageSize.class")
+            include("de/heckenmann/danny/protocol/PdfTileRequest*.class")
+            include("de/heckenmann/danny/protocol/PdfViewerPortKt.class")
+        }
+    }
+
+val preparePdfRendererRuntime =
+    tasks.register<Sync>("preparePdfRendererRuntime") {
+        group = "distribution"
+        description = "Stages the dedicated PDF raster worker and its Kotlin runtime."
+        from(pdfRendererWorkerJar)
+        from(pdfRendererKotlinRuntime)
+        into(layout.buildDirectory.dir("pdf-renderer-runtime"))
+    }
+
+// Only the matching native library and upstream license texts are staged; no archive is shipped to the app.
+val pdfiumRelease = "chromium%2F8230"
+val pdfiumDigests =
+    mapOf(
+        "linux-arm64" to "2aa7b6864f8640a3d529ccbb9658c57c43a95eb311e0e6eafcf663dd44ae5842",
+        "linux-x64" to "c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8",
+        "mac-arm64" to "ff40366e606f1e8fc60a1bc263794f386ec6ce0c891f714d87f2e7c38e324110",
+        "mac-x64" to "2904d29403216a75542c0aa4e3a93854962f46d1ec5cbbc1dac4dd5a4c817a0d",
+        "win-arm64" to "30d2aa5c8f29a75bb3cb4c722c41231b4c81eb0712125f1fc36a19d08e6d5fe9",
+        "win-x64" to "87e9e231c61305fb571cd18e2fa19f9d95a2f3604bd2214a82153da9bfaebdfa",
+    )
+val pdfiumOs =
+    providers.systemProperty("os.name").map { name ->
+        when {
+            name.startsWith("Linux", ignoreCase = true) -> "linux"
+            name.startsWith("Mac", ignoreCase = true) -> "mac"
+            name.startsWith("Windows", ignoreCase = true) -> "win"
+            else -> error("PDFium is not packaged for $name")
+        }
+    }
+val pdfiumPlatform =
+    pdfiumOs.zip(providers.systemProperty("os.arch")) { os, arch ->
+        val suffix =
+            when (arch.lowercase()) {
+                "amd64", "x86_64" -> "x64"
+                "aarch64", "arm64" -> "arm64"
+                else -> error("PDFium is not packaged for $arch")
+            }
+        "$os-$suffix"
+    }
+val pdfiumArchive = pdfiumPlatform.flatMap { layout.buildDirectory.file("pdfium-archives/pdfium-$it.tgz") }
+val pdfiumDigest = pdfiumPlatform.map { pdfiumDigests.getValue(it) }
+val downloadPinnedPdfium =
+    tasks.register("downloadPinnedPdfium") {
+        group = "distribution"
+        description = "Downloads the platform PDFium archive and verifies the pinned SHA-256."
+        inputs.property("release", pdfiumRelease)
+        inputs.property("sha256", pdfiumDigest)
+        outputs.file(pdfiumArchive)
+        doLast {
+            val archive = pdfiumArchive.get().asFile
+            val url = "https://github.com/bblanchon/pdfium-binaries/releases/download/$pdfiumRelease/${archive.name}"
+            downloadVerifiedFile(url, archive, pdfiumDigest.get())
+        }
+    }
+
+val pdfiumNativeResources = layout.buildDirectory.dir("pdfium-native-resources")
+val preparePdfiumNativeResources =
+    tasks.register("preparePdfiumNativeResources") {
+        group = "distribution"
+        description = "Stages the verified platform PDFium library and its accompanying licenses."
+        dependsOn(downloadPinnedPdfium)
+        inputs.file(pdfiumArchive)
+        inputs.property("sha256", pdfiumDigest)
+        outputs.dir(pdfiumNativeResources)
+        doLast {
+            val archive = pdfiumArchive.get().asFile
+            check(auditHash(archive, "SHA-256") == pdfiumDigest.get()) { "PDFium archive failed verification before extraction." }
+            val libraryEntry =
+                when (pdfiumOs.get()) {
+                    "linux" -> "lib/libpdfium.so"
+                    "mac" -> "lib/libpdfium.dylib"
+                    else -> "bin/pdfium.dll"
+                }
+            val destination = pdfiumNativeResources.get().asFile
+            project.sync {
+                from(tarTree(resources.gzip(archive))) {
+                    include(libraryEntry, "licenses/**")
+                    includeEmptyDirs = false
+                }
+                into(destination)
+            }
+            check(destination.resolve(libraryEntry).isFile) { "PDFium library is missing from the archive." }
+            check(destination.resolve("licenses/pdfium.txt").isFile) { "PDFium license is missing from the archive." }
+        }
+    }
+
+// Stage the exact worker bundle for isolated tests and supported native application images.
+val pdfRendererBundle = layout.buildDirectory.dir("pdf-renderer-bundle")
+val preparePdfRendererBundle =
+    tasks.register<Sync>("preparePdfRendererBundle") {
+        group = "distribution"
+        description = "Combines only the dedicated renderer JARs, verified platform library, and licenses."
+        from(preparePdfRendererRuntime) { rename("kotlin-stdlib-.*[.]jar", "kotlin-stdlib.jar") }
+        from(preparePdfiumNativeResources)
+        into(pdfRendererBundle)
+    }
 
 val desktopDispatcherProbeClasspath = files(sourceSets.main.get().runtimeClasspath, sourceSets.test.get().output)
 
@@ -374,7 +512,62 @@ val prepareRuntimeLegalMaterials =
         outputDirectory.set(layout.buildDirectory.dir("generated/runtime-legal-resources"))
     }
 
+// Resolve the exact worker runtime, with stable installed names independent of dependency versions.
+val pdfAttachmentSidecars =
+    configurations.create("pdfAttachmentSidecars") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+dependencies {
+    add(pdfAttachmentSidecars.name, project(path = ":application", configuration = "pdfAttachmentWorkerElements"))
+}
+
+val pdfAttachmentArtifacts =
+    pdfAttachmentSidecars.incoming.artifacts.resolvedArtifacts.map { artifacts ->
+        val declared =
+            artifacts.map { artifact ->
+                when (val component = artifact.id.componentIdentifier) {
+                    is ModuleComponentIdentifier ->
+                        "${component.module}.jar" to
+                            DistributionSidecarJar("${component.group}:${component.module}:${component.version}", artifact.file)
+                    is ProjectComponentIdentifier -> {
+                        check(component.projectPath == ":application" && artifact.file.name == "danny-pdf-attachment-worker.jar")
+                        artifact.file.name to DistributionSidecarJar("project ':application:pdfAttachmentWorkerJar'", artifact.file)
+                    }
+                    else -> error("Unrecognized PDF attachment artifact: ${artifact.id}")
+                }
+            }
+        val expectedAliases =
+            setOf(
+                "annotations.jar",
+                "commons-logging.jar",
+                "danny-pdf-attachment-worker.jar",
+                "fontbox.jar",
+                "kotlin-stdlib.jar",
+                "pdfbox-io.jar",
+                "pdfbox.jar",
+            )
+        check(declared.size == expectedAliases.size && declared.map { it.first }.toSet() == expectedAliases) {
+            "Unexpected PDF attachment runtime; review the installed manifest and inventory."
+        }
+        declared.toMap()
+    }
+
 val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
+prepareDistributionLegalResources.configure {
+    if (pdfiumOs.get() in setOf("linux", "mac", "win")) {
+        from(preparePdfRendererBundle) { into("${pdfiumOs.get()}/pdf-renderer") }
+    }
+    if (pdfiumOs.get() == "linux") {
+        from(pdfAttachmentSidecars) {
+            into("linux/pdf-attachments")
+            rename { sourceName ->
+                val declarations = pdfAttachmentArtifacts.get()
+                declarations.entries.single { (_, artifact) -> artifact.source.name == sourceName }.key
+            }
+        }
+    }
+}
 
 compose.desktop {
     application {
@@ -449,6 +642,20 @@ val installPackagedKeytool =
             val osName = System.getProperty("os.name")
             val isWindows = osName.startsWith("Windows", ignoreCase = true)
             val launcherName = if (isWindows) "keytool.exe" else "keytool"
+            if (pdfiumOs.get() in setOf("linux", "win")) {
+                val javaName = if (isWindows) "java.exe" else "java"
+                val java = runtimeHome.resolve("bin/$javaName")
+                java.parentFile.mkdirs()
+                Files.copy(desktopJavaHome.resolve("bin/$javaName").toPath(), java.toPath(), REPLACE_EXISTING)
+                check(java.setExecutable(true, false) || java.canExecute()) { "Could not make packaged PDF worker launcher executable." }
+                val result =
+                    ProcessBuilder(java.absolutePath, "-version")
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .start()
+                        .waitFor()
+                check(result == 0) { "The packaged PDF worker launcher failed with exit code $result." }
+            }
             val source = desktopJavaHome.resolve("bin/$launcherName")
             check(source.isFile) { "The configured JDK does not provide $launcherName: $source" }
             val target = runtimeHome.resolve("bin/$launcherName")
@@ -478,6 +685,34 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 
 val linuxApplicationImage =
     layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
+val nativeApplicationImage = layout.buildDirectory.dir("compose/binaries/main/app")
+val stageWindowsPdfRendererInApplicationImage =
+    tasks.register<Sync>("stageWindowsPdfRendererInApplicationImage") {
+        dependsOn("createDistributable")
+        from(prepareDistributionLegalResources) {
+            include("win/pdf-renderer/**")
+        }
+        into(layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName/app/resources"))
+    }
+tasks.matching { it.name == "packageMsi" }.configureEach {
+    dependsOn(stageWindowsPdfRendererInApplicationImage)
+}
+// Exercise the installed native image, not the developer JDK or build-tree worker.
+tasks.test {
+    if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
+        check(pdfiumOs.get() in setOf("linux", "mac", "win")) {
+            "The packaged PDF sandbox smoke requires Linux, macOS, or Windows."
+        }
+        testLogging {
+            showStandardStreams = true
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+        dependsOn(if (pdfiumOs.get() == "win") stageWindowsPdfRendererInApplicationImage else "createDistributable")
+        inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
+        systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
+    }
+}
+
 val linuxJpackageResources = layout.buildDirectory.dir("generated/linux-packaging").get()
 val prepareLinuxPackagingResources =
     tasks.register<Sync>("prepareLinuxPackagingResources") {
@@ -615,7 +850,30 @@ val desktopBootJar =
         from(rootProject.file("docs/licensing/third-party")) { into("META-INF/danny/legal/third-party") }
     }
 
-registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion)
+registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
+    val root =
+        if (pdfiumOs.get() == "win") {
+            "$nativeAppName/app/resources/win/pdf-renderer"
+        } else {
+            "$nativeAppName/lib/app/resources/pdf-renderer"
+        }
+    val stdlib =
+        pdfRendererKotlinRuntime.incoming.artifacts.artifacts
+            .single()
+    val module = stdlib.id.componentIdentifier as ModuleComponentIdentifier
+    val worker = pdfRendererWorkerJar.flatMap { it.archiveFile }.get().asFile
+    val renderer =
+        mapOf(
+            "$root/danny-pdf-renderer.jar" to DistributionSidecarJar("project ':desktop:pdfRendererWorkerJar'", worker),
+            "$root/kotlin-stdlib.jar" to DistributionSidecarJar("${module.group}:${module.module}:${module.version}", stdlib.file),
+        )
+    renderer +
+        if (pdfiumOs.get() == "linux") {
+            pdfAttachmentArtifacts.get().mapKeys { (alias, _) -> "$nativeAppName/lib/app/resources/pdf-attachments/$alias" }
+        } else {
+            emptyMap()
+        }
+}
 
 val stageReleaseJar =
     tasks.register<Copy>("stageReleaseJar") {
