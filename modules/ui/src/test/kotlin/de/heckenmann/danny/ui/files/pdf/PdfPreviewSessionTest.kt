@@ -8,6 +8,7 @@ package de.heckenmann.danny.ui.files.pdf
 
 import de.heckenmann.danny.protocol.PdfPageSize
 import de.heckenmann.danny.protocol.PdfRasterSize
+import de.heckenmann.danny.protocol.PdfScaleMode
 import de.heckenmann.danny.protocol.PdfTileRequest
 import de.heckenmann.danny.protocol.PdfViewerDocument
 import de.heckenmann.danny.protocol.PdfViewerPort
@@ -18,6 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 
 /** Exercises the preview without running a native parser or allocating a full-page bitmap. */
@@ -26,13 +29,32 @@ class PdfPreviewSessionTest {
     fun `large viewport only renders bounded tiles for the requested page`() =
         runBlocking {
             val document = PreviewDocumentFixture()
-            val frame = document.renderFitPage(1, 16_384, 8_192)
+            val frame = document.renderPageViewport(1, 16_384, 8_192, PdfScaleMode.FIT_PAGE, 1.0, 0)
             // A two-to-one page fits in a capped square viewport and needs eight tiles.
             assertEquals(PdfRasterSize(2_048, 1_024), frame.size)
             assertEquals(8, frame.tiles.size)
             val pageIndexes = frame.tiles.keys.map { it.pageIndex }
             assertEquals(setOf(1), pageIndexes.toSet())
             assertEquals(2_048 * 1_024, frame.tiles.values.sumOf { it.size })
+        }
+
+    @Test
+    fun `fit width and manual zoom render only visible page tiles`() =
+        runBlocking {
+            val document = PreviewDocumentFixture()
+            val fitWidth = document.renderPageViewport(1, 800, 200, PdfScaleMode.FIT_WIDTH, 1.0, 0)
+            assertEquals(PdfRasterSize(800, 400), fitWidth.size)
+            assertEquals(2, fitWidth.tiles.size)
+
+            val zoomed = document.renderPageViewport(1, 800, 200, PdfScaleMode.MANUAL, 100.0, 600)
+            assertEquals(PdfRasterSize(1_600, 800), zoomed.size)
+            assertEquals(
+                setOf(512),
+                zoomed.tiles.keys
+                    .map { it.top }
+                    .toSet(),
+            )
+            assertEquals(4, zoomed.tiles.size)
         }
 
     @Test
@@ -59,6 +81,28 @@ class PdfPreviewSessionTest {
                 assertEquals("selected-file", opened.await())
             }
             preview.cancelAndJoin()
+            assertEquals(1, document.closeCount)
+        }
+
+    @Test
+    fun `cancelling while opening closes the document after open returns`() =
+        runBlocking {
+            val document = PreviewDocumentFixture()
+            val opening = CountDownLatch(1)
+            val releaseOpen = CountDownLatch(1)
+            val port =
+                PdfViewerPort {
+                    opening.countDown()
+                    check(releaseOpen.await(5, TimeUnit.SECONDS))
+                    document
+                }
+            val preview = launch { port.withPreviewDocument("selected-file") { error("Cancelled preview must not render") } }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                check(opening.await(5, TimeUnit.SECONDS))
+            }
+            preview.cancel()
+            releaseOpen.countDown()
+            preview.join()
             assertEquals(1, document.closeCount)
         }
 

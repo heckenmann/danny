@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.agent.tools
 
+import de.heckenmann.danny.agent.tools.api.ToolResult
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceFile
 import de.heckenmann.danny.agent.tools.api.WorkspaceFileToolPort
 import kotlinx.serialization.json.JsonObject
@@ -17,6 +18,11 @@ import kotlinx.serialization.json.put
 internal class WorkspacePdfAttachmentActions(
     private val workspaceFiles: WorkspaceFileToolPort,
 ) {
+    fun renderPage(
+        file: ToolWorkspaceFile,
+        page: Int,
+    ): ToolResult = success("workspace:file", workspaceFileJson(workspaceFiles.renderPdfPage(file, page)).toString())
+
     fun list(input: JsonObject): JsonObject {
         val file = pdfAttachmentFile(input)
         val listing = workspaceFiles.listPdfAttachments(file)

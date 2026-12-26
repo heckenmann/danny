@@ -19,6 +19,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.PdfPageSize
 import de.heckenmann.danny.protocol.PdfTileRequest
@@ -65,6 +67,15 @@ class ComposePdfPreviewTest {
         assertPaintedPage(1, Color.Red)
         compose.onNodeWithText("Next page").performClick()
         assertPaintedPage(2, Color.Green)
+        compose.onNodeWithText("Fit width").performClick()
+        assertPaintedPage(2, Color.Green)
+        compose.onNodeWithText("Zoom in").performClick()
+        compose.onNodeWithText("125%").assertExists()
+        val pageInput = compose.onNodeWithContentDescription("Page number")
+        pageInput.performTextClearance()
+        pageInput.performTextInput("1")
+        compose.onNodeWithText("Go").performClick()
+        assertPaintedPage(1, Color.Red)
         compose.runOnIdle { visible.value = false }
         compose.waitUntil(5_000) { closed.get() }
     }

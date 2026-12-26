@@ -289,16 +289,7 @@ internal fun FilesPanel(
                 },
                 onSaveAs = saveAs.open,
                 onOpenWith = rememberWorkspaceOpenWith(workspaceFileService, modalRequester) { status = it },
-                onPreviewPdf =
-                    pdfViewer?.let { viewer ->
-                        { file ->
-                            modalRequester.request(
-                                ComposeContentModal(title = file.originalName) {
-                                    ComposePdfPreview(viewer, file.id)
-                                },
-                            )
-                        }
-                    },
+                onPreviewPdf = workspacePdfPreviewAction(pdfViewer, modalRequester),
                 modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
@@ -306,6 +297,20 @@ internal fun FilesPanel(
         }
     }
 }
+
+private fun workspacePdfPreviewAction(
+    viewer: PdfViewerPort?,
+    modalRequester: ComposeModalRequester,
+): ((WorkspaceFile) -> Unit)? =
+    viewer?.let { availableViewer ->
+        { file ->
+            modalRequester.request(
+                ComposeContentModal(title = file.originalName) {
+                    ComposePdfPreview(availableViewer, file.id)
+                },
+            )
+        }
+    }
 
 private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
     try {

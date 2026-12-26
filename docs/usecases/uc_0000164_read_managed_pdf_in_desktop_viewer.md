@@ -2,7 +2,7 @@
 
 ## Goal
 
-Read a PDF from the Files panel and explicitly access embedded files without running document actions.
+Read a managed PDF from the Files panel, navigate its pages, and explicitly access embedded files without running document actions.
 
 ## Primary Actor
 
@@ -11,26 +11,28 @@ Desktop user; the main agent for explicit attachment operations.
 ## Preconditions
 
 - The PDF is a readable, managed workspace file.
-- Rendering and attachment decoding run in separate, bounded workers.
+- The installed Linux application includes the PDFium renderer bundle and an available isolation launcher.
 
 ## Main Flow
 
 1. The user opens a managed PDF from Files.
 2. The viewer stages a private snapshot using the managed file ID.
-3. The native renderer returns page dimensions and draws visible tiles on demand.
-4. The user navigates, zooms, fits the page, or closes the viewer. Closing deletes the snapshot.
+3. PDFium returns page dimensions and draws visible tiles on demand through the toolkit-neutral viewer port.
+4. The user navigates with previous/next or a page number, zooms, fits the page or width, scrolls the zoomed page, or closes the viewer. Closing deletes the snapshot.
 5. To access embedded files, the model requests a metadata list and explicitly selects one attachment.
 6. The server verifies the source revision and permission before copying a selected attachment to a new managed file. It never uses an embedded name as a filesystem path or launches an attachment.
 
 ## Alternative Flow
 
 - Unknown, corrupt or encrypted input fails with a bounded error; metadata and page renders do not execute actions.
+- If the staged revision changes or disappears, opening a new viewer session fails cleanly instead of retaining a workspace file handle.
 - Unsupported attachment filters, external streams and oversized bodies are rejected. Nested files are not expanded automatically.
 
 ## Tool Calls
 
 - None for viewing and navigation.
-- Planned: explicit model list and managed import actions. Worker operations alone do not expose an agent tool.
+- `workspace:file listPdfAttachments` lists embedded attachment metadata after an explicit model request.
+- `workspace:file importPdfAttachment` imports one explicitly selected attachment after an explicit model request.
 
 ## Code Entry Points
 
@@ -38,8 +40,12 @@ Desktop user; the main agent for explicit attachment operations.
 - `PdfiumWorker` provides native rendering without form actions or scripting.
 - `PdfAttachmentWorker` lists and reads attachments independently with PDFBox and an 8 MiB body limit.
 
+## Library Decision
+
+PDFium is the page parser and raster renderer because it provides native, multi-platform PDF rendering behind the narrow `PdfViewerPort` and `PdfViewerDocument` boundary. The viewer UI only plans visible tiles and displays their pixels. Existing PDFBox use remains for text extraction and attachment metadata; issue #15 does not provide an interactive page renderer to reuse. The Linux application package currently ships the PDFium viewer bundle; Windows and macOS viewer integration remain incomplete.
+
 ## Acceptance Criteria
 
-- Opening, navigation and cleanup work through the actual Files workflow on supported platforms.
+- Opening, navigation and cleanup work through the actual Files workflow on Linux.
 - Explicit model attachment access preserves the existing authorization and revision boundaries.
-- Product UI integration, platform packaging and OS isolation, and model tool plumbing are outstanding in the initial worker foundation.
+- Windows and macOS viewer integration and verification remain open.

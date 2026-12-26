@@ -36,21 +36,26 @@ stored as a repository binary. It includes the matching `.sfd` font design sourc
 and the upstream license. Its integrity and inclusion are covered by the release
 source-material test.
 
-## PDFium Linux Viewer
+## PDFium Viewer Runtime Inputs
 
-The isolated viewer uses the unmodified native PDFium library from the
-[pdfium-binaries 161.0.8218.0 release](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8218).
-The upstream PDFium source uses the [Chromium 8218 branch](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/8218).
+The viewer uses the unmodified native PDFium library from the
+[pdfium-binaries 162.0.8230.0 release](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8230), based on the [Chromium 8230 branch](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/8230).
 The release archive reports standalone PDFium with V8 and XFA disabled. The
-desktop build checks the complete archive against the pinned per-platform
+desktop build checks the complete archive against a pinned per-platform
 SHA-256 before copying the library and the archive's complete `licenses/`
 directory into the worker resources. The Linux app image makes these notices
-available under `lib/app/resources/pdf-renderer/licenses/`.
+available under `lib/app/resources/pdf-renderer/licenses/`. The macOS and
+Windows inputs are pinned for platform integration; the interactive viewer is
+currently packaged and verified only on Linux.
 
-| Linux build input | SHA-256 |
+| Build input | SHA-256 |
 | --- | --- |
-| `pdfium-linux-x64.tgz` | `56a043d7a70a28d990a6dad6a72c84f7587d41c5ed763c830da58e06e3fcbc3b` |
-| `pdfium-linux-arm64.tgz` | `5acb4dcb2110d5e9fbaea2c8ce2b604418e3ad3a2ca56802a880ae47856d3f4a` |
+| `pdfium-linux-x64.tgz` | `c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8` |
+| `pdfium-linux-arm64.tgz` | `2aa7b6864f8640a3d529ccbb9658c57c43a95eb311e0e6eafcf663dd44ae5842` |
+| `pdfium-mac-x64.tgz` | `2904d29403216a75542c0aa4e3a93854962f46d1ec5cbbc1dac4dd5a4c817a0d` |
+| `pdfium-mac-arm64.tgz` | `ff40366e606f1e8fc60a1bc263794f386ec6ce0c891f714d87f2e7c38e324110` |
+| `pdfium-win-x64.tgz` | `87e9e231c61305fb571cd18e2fa19f9d95a2f3604bd2214a82153da9bfaebdfa` |
+| `pdfium-win-arm64.tgz` | `30d2aa5c8f29a75bb3cb4c722c41231b4c81eb0712125f1fc36a19d08e6d5fe9` |
 
 This records the binary inputs and notice delivery only. The branch link and
 pinned archive checksums are not a reproducible build record or an independent
