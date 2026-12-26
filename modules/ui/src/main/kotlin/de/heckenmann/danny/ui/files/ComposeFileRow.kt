@@ -77,6 +77,7 @@ internal fun WorkspaceFileRow(
     selected: Boolean = false,
     showRelativePath: Boolean = false,
     onSelect: () -> Unit = {},
+    previewPdf: (() -> Unit)? = null,
 ) {
     val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
     val fileName = workspaceFileRowBaseName(file.relativePath)
@@ -159,6 +160,7 @@ internal fun WorkspaceFileRow(
                 openWith,
                 rename,
                 delete,
+                previewPdf,
             )
         }
     }
@@ -189,6 +191,7 @@ private fun WorkspaceFileActionsMenu(
     openWith: (() -> Unit)?,
     rename: () -> Unit,
     delete: () -> Unit,
+    previewPdf: (() -> Unit)?,
 ) {
     var expanded by remember(file.id) { mutableStateOf(false) }
 
@@ -206,6 +209,9 @@ private fun WorkspaceFileActionsMenu(
             }
             if (file.mimeType == "image/svg+xml" || name.endsWith(".svg", ignoreCase = true)) {
                 FileMenuItem("Import SVG into canvas", enabled = !locked) { perform(importSvg) }
+            }
+            if (previewPdf != null && file.mimeType == "application/pdf" && file.sha256 != null) {
+                FileMenuItem("Preview PDF", enabled = !locked) { perform(previewPdf) }
             }
             saveAs?.let { save ->
                 FileMenuItem("Save workspace file as", enabled = !locked) { perform(save) }
@@ -282,15 +288,6 @@ private fun FileMenuItem(
 ) {
     DropdownMenuItem(text = { Text(title) }, enabled = enabled, onClick = onClick)
 }
-
-/** Formats the complete file metadata used by the copy action. */
-internal fun WorkspaceFile.toClipboardMetadata(): String =
-    buildString {
-        appendLine("path=$relativePath")
-        appendLine("mimeType=${if (sha256 == null) "not checked" else mimeType}")
-        appendLine("sizeBytes=$sizeBytes")
-        appendLine("sha256=${sha256 ?: "not calculated"}")
-    }.trimEnd()
 
 @Composable
 private fun RenameFileDialog(

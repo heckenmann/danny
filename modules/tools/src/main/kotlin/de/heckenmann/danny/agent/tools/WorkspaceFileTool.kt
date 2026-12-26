@@ -34,6 +34,7 @@ class WorkspaceFileTool(
 
     private val grantedDirectories = WorkspaceGrantedDirectoryActions(directories)
     private val attributeActions = WorkspaceGrantedAttributeActions(directories)
+    private val pdfAttachments = WorkspacePdfAttachmentActions(workspaceFiles)
     private val mediaActions = WorkspaceFileToolMediaActions(workspaceFiles)
     private val mutations = WorkspaceFileToolMutationActions(workspaceFiles, grantedDirectories)
     private val metadataActions = WorkspaceFileToolMetadataActions(workspaceFiles, grantedDirectories)
@@ -89,8 +90,10 @@ class WorkspaceFileTool(
                 "readText" -> readText(input)
                 "mime" -> metadataActions.mime(input)
                 "extractPdfText" -> metadataActions.extractPdfText(file(input))
-                "renderPdfPage" -> renderPdfPage(file(input), input.int("page") ?: workspaceFileInput.default("page").toInt())
-                "imageInfo" -> imageInfo(boundedFile(input))
+                "listPdfAttachments" -> success(TOOL_ID, pdfAttachments.list(input).toString())
+                "importPdfAttachment" -> success(TOOL_ID, pdfAttachments.importSelected(input).toString())
+                "renderPdfPage" -> pdfAttachments.renderPage(file(input), input.int("page") ?: workspaceFileInput.default("page").toInt())
+                "imageInfo" -> success(TOOL_ID, mediaActions.imageInfo(boundedFile(input)).toString())
                 "imageBytes" -> success(TOOL_ID, mediaActions.imageBytes(boundedFile(input)).toString())
                 "analyzeFile" -> analyze(input, context, image = false)
                 "analyzeImage" -> analyze(input, context, image = true)
@@ -311,13 +314,6 @@ class WorkspaceFileTool(
                 }
             }.toString(),
         )
-
-    private fun renderPdfPage(
-        record: ToolWorkspaceFile,
-        page: Int,
-    ): ToolResult = success(TOOL_ID, workspaceFileJson(workspaceFiles.renderPdfPage(record, page)).toString())
-
-    private fun imageInfo(record: ToolWorkspaceFile): ToolResult = success(TOOL_ID, mediaActions.imageInfo(record).toString())
 
     private fun file(input: kotlinx.serialization.json.JsonObject): ToolWorkspaceFile =
         workspaceFiles.requireFile(input.string("id"), input.string("path"))

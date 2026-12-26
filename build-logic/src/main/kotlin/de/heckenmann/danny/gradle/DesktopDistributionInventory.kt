@@ -15,10 +15,17 @@ import java.io.OutputStream
 import java.security.DigestInputStream
 import java.security.MessageDigest
 
+/** Declares the exact source file and component identity of an independently installed worker JAR. */
+data class DistributionSidecarJar(
+    val coordinate: String,
+    val source: File,
+)
+
 /** Registers the inventory mapping the native package's actual JARs to resolved desktop runtime artifacts. */
 fun Project.registerDistributionArtifactInventory(
     desktopJavaHome: File,
     desktopJavaVersion: Int,
+    sidecarJars: () -> Map<String, DistributionSidecarJar> = { emptyMap() },
 ) {
     tasks.register("generateDistributionArtifactInventory") {
         group = "reporting"
@@ -49,11 +56,25 @@ fun Project.registerDistributionArtifactInventory(
                     .dir("compose/binaries/main/app")
                     .get()
                     .asFile
+            val declaredSidecars = sidecarJars()
+            for ((relativePath, declared) in declaredSidecars) {
+                val packaged = packageRoot.resolve(relativePath)
+                check(packaged.isFile && declared.source.isFile) { "Declared worker JAR is missing: $relativePath" }
+                check(auditHash(packaged, "SHA-256") == auditHash(declared.source, "SHA-256")) {
+                    "Packaged worker JAR differs from its declared artifact: $relativePath"
+                }
+            }
             val rows =
                 packageRoot
                     .walkTopDown()
                     .filter { file -> file.isFile && file.extension == "jar" }
                     .map { file ->
+                        val packagedPath = file.relativeTo(packageRoot).invariantSeparatorsPath
+                        val sidecar = declaredSidecars[packagedPath]
+                        if (sidecar != null) {
+                            val hash = auditHash(sidecar.source, "SHA-256")
+                            return@map "$packagedPath,${sidecar.coordinate},${sidecar.source.name},$hash,$hash"
+                        }
                         val packagingHash = file.name.removeSuffix(".jar").substringAfterLast('-')
                         val artifacts =
                             artifactsByPackagingHash[packagingHash].orEmpty().filter { artifact ->

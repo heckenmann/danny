@@ -14,6 +14,7 @@ import de.heckenmann.danny.protocol.ClientProcessInventoryDiagnosticsPort
 import de.heckenmann.danny.protocol.ClientRuntimeDiagnosticsPort
 import de.heckenmann.danny.protocol.ConversationImageResolution
 import de.heckenmann.danny.protocol.DirectoryAccessMode
+import de.heckenmann.danny.protocol.PdfViewerPort
 
 /** Protocol-only dependencies supplied by the desktop host to the Compose shell. */
 data class ComposeApplicationDependencies(
@@ -29,6 +30,8 @@ data class ComposeApplicationDependencies(
     val clientRuntimeDiagnostics: ClientRuntimeDiagnosticsPort = ClientRuntimeDiagnosticsPort { null },
     /** Optional request-scoped client process inventory diagnostics provider. */
     val clientProcessInventoryDiagnostics: ClientProcessInventoryDiagnosticsPort = ClientProcessInventoryDiagnosticsPort { null },
+    /** Optional managed PDF preview backed by an isolated desktop worker. */
+    val pdfViewer: PdfViewerPort? = null,
 )
 
 private object UnavailableClientImagePort : ClientImagePort {

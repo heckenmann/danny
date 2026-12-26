@@ -70,6 +70,10 @@ private fun workspaceTextEditorHelp(): String =
 /** Describes media actions without changing the order of the workspace reference. */
 private fun workspaceFileMediaHelp(): String =
     "- extractPdfText: {\"action\":\"extractPdfText\",\"id\":\"...\"}. Extract PDF text; warns if none is extractable.\n" +
+        "- listPdfAttachments: {\"action\":\"listPdfAttachments\",\"id\":\"...\"}. List embedded file metadata only.\n" +
+        "- importPdfAttachment: {\"action\":\"importPdfAttachment\",\"id\":\"...\"," +
+        "\"attachmentRevision\":\"...\",\"attachmentIndex\":0}. " +
+        "Import only the selected attachment as an opaque managed file; never opens or executes it.\n" +
         "- renderPdfPage: {\"action\":\"renderPdfPage\",\"id\":\"...\",\"page\":1}. Render PDF page as image.\n" +
         "- imageInfo: {\"action\":\"imageInfo\",\"id\":\"...\"}. Image dimensions and type.\n" +
         "- imageBytes: {\"action\":\"imageBytes\",\"id\":\"...\"}. Base64-encoded image bytes.\n" +

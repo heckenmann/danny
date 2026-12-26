@@ -47,6 +47,7 @@ internal fun WorkspaceFileResults(
     onSaveAs: ((WorkspaceFile) -> Unit)?,
     onOpenWith: ((WorkspaceFile) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onPreviewPdf: ((WorkspaceFile) -> Unit)? = null,
 ) {
     val downloadsByDirectory = downloads.groupBy { it.relativePath.replace('\\', '/').substringBeforeLast('/', "") }
     val currentDownloads = if (crossFolderSearch) downloads else downloadsByDirectory[currentDirectory].orEmpty()
@@ -91,6 +92,7 @@ internal fun WorkspaceFileResults(
                             workspaceFileService = workspaceFileService,
                             openCanvas = { onOpenCanvas(file) },
                             importSvg = { onImportSvg(file) },
+                            previewPdf = onPreviewPdf?.let { callback -> { callback(file) } },
                             modalRequester = modalRequester,
                             refresh = refresh,
                             setStatus = setStatus,

@@ -93,6 +93,7 @@ fun DannyComposeApp(
                 activity = deps.applicationPort.activity,
                 workspaceFiles = deps.applicationPort.workspaceFiles,
                 workspaceTables = deps.applicationPort.workspaceTables,
+                pdfViewer = deps.pdfViewer,
                 directoryAccess = deps.applicationPort.directoryAccess,
                 directoryChanges = deps.applicationPort.directoryChanges,
                 grantedDirectoryBrowser = deps.applicationPort.grantedDirectoryBrowser,
@@ -194,17 +195,11 @@ fun DannyComposeApp(
                                         .testTag("workspace-shell")
                                         .focusRequester(workspaceFocusRequester)
                                         .onPreviewKeyEvent { event ->
-                                            when {
-                                                event.isCommandPaletteShortcut() -> {
-                                                    commandPaletteVisible = true
-                                                    true
-                                                }
-                                                event.workspaceShortcutDigit() != null -> {
-                                                    panelIdForShortcutDigit(event.workspaceShortcutDigit()!!)?.let(toggleWindow)
-                                                    true
-                                                }
-                                                else -> false
-                                            }
+                                            handleWorkspaceShortcut(
+                                                event = event,
+                                                openCommandPalette = { commandPaletteVisible = true },
+                                                toggleWindow = toggleWindow,
+                                            )
                                         }.focusable(),
                             ) {
                                 ComposeRail(

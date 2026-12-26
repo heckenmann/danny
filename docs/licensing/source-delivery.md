@@ -36,6 +36,42 @@ stored as a repository binary. It includes the matching `.sfd` font design sourc
 and the upstream license. Its integrity and inclusion are covered by the release
 source-material test.
 
+## PDFium Viewer Runtime Inputs
+
+The viewer uses the unmodified native PDFium library from the
+[pdfium-binaries 162.0.8230.0 release](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8230), based on the [Chromium 8230 branch](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/8230).
+The release archive reports standalone PDFium with V8 and XFA disabled. The
+desktop build checks the complete archive against a pinned per-platform
+SHA-256 before copying the library and the archive's complete `licenses/`
+directory into the worker resources. Linux, macOS, and Windows app images
+include the matching PDFium library and make these notices available under the
+platform's `resources/pdf-renderer/licenses/` directory. The interactive
+viewer uses bubblewrap on Linux, Seatbelt on macOS, and AppContainer on
+Windows; the packaged renderer smoke runs on all three platforms.
+
+| Build input | SHA-256 |
+| --- | --- |
+| `pdfium-linux-x64.tgz` | `c6574db9540041abed514ec5ab51a764a281b9c36bee764b81397ac39ead63a8` |
+| `pdfium-linux-arm64.tgz` | `2aa7b6864f8640a3d529ccbb9658c57c43a95eb311e0e6eafcf663dd44ae5842` |
+| `pdfium-mac-x64.tgz` | `2904d29403216a75542c0aa4e3a93854962f46d1ec5cbbc1dac4dd5a4c817a0d` |
+| `pdfium-mac-arm64.tgz` | `ff40366e606f1e8fc60a1bc263794f386ec6ce0c891f714d87f2e7c38e324110` |
+| `pdfium-win-x64.tgz` | `87e9e231c61305fb571cd18e2fa19f9d95a2f3604bd2214a82153da9bfaebdfa` |
+| `pdfium-win-arm64.tgz` | `30d2aa5c8f29a75bb3cb4c722c41231b4c81eb0712125f1fc36a19d08e6d5fe9` |
+
+This records the binary inputs and notice delivery only. The branch link and
+pinned archive checksums are not a reproducible build record or an independent
+review of every bundled third-party source obligation.
+
+## PDF Attachment Parser
+
+The Linux image includes the isolated attachment worker independently of the
+viewer. The worker uses Apache PDFBox and a dedicated runtime dependency graph,
+not the application classpath. The distribution inventory records the project's
+worker JAR and each exact resolved Maven dependency under its stable installed
+alias in `lib/app/resources/pdf-attachments/`. Each packaged JAR is checked
+byte for byte against its declared build artifact. The upstream notices
+included in the Maven JARs are preserved without repacking.
+
 ## Verified Maven Source Inputs
 
 The following exact-version source archives resolve from the same selected runtime

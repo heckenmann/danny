@@ -19,6 +19,7 @@ import de.heckenmann.danny.agent.tools.api.ToolImageAnalysis
 import de.heckenmann.danny.agent.tools.api.ToolImageBytes
 import de.heckenmann.danny.agent.tools.api.ToolImageInfo
 import de.heckenmann.danny.agent.tools.api.ToolMimeType
+import de.heckenmann.danny.agent.tools.api.ToolPdfAttachmentListing
 import de.heckenmann.danny.agent.tools.api.ToolTextWriteIntent
 import de.heckenmann.danny.agent.tools.api.ToolWindowState
 import de.heckenmann.danny.agent.tools.api.ToolWorkspaceDirectoryDeletion
@@ -40,6 +41,7 @@ import de.heckenmann.danny.workspace.globFiles
 import de.heckenmann.danny.workspace.grepText
 import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
 import de.heckenmann.danny.workspace.layout.WorkspaceWindowState
+import de.heckenmann.danny.workspace.pdf.WorkspacePdfAttachmentToolOperations
 import de.heckenmann.danny.workspace.rangeSource
 import de.heckenmann.danny.workspace.readCompleteBytes
 import de.heckenmann.danny.workspace.readEditableText
@@ -65,6 +67,7 @@ class WorkspaceFileToolPortAdapter(
     private val downloads: WorkspaceDownloadService? = null,
     @param:Lazy private val agents: AgentManager? = null,
     private val textEditor: WorkspaceTextEditorService = WorkspaceTextEditorService(files),
+    private val pdfAttachments: WorkspacePdfAttachmentToolOperations? = null,
 ) : WorkspaceFileToolPort {
     private val managedImages = ProviderManagedImageAnalysis(llmProvider, agents)
 
@@ -126,6 +129,17 @@ class WorkspaceFileToolPortAdapter(
     override fun hash(file: ToolWorkspaceFile): String = files.hash(files.requireFileWithoutContent(file.id, null))
 
     override fun readText(file: ToolWorkspaceFile): String = files.readText(files.requireFileWithoutContent(file.id, null))
+
+    override fun listPdfAttachments(file: ToolWorkspaceFile): ToolPdfAttachmentListing = requirePdfAttachments().list(file.id)
+
+    override fun importPdfAttachment(
+        file: ToolWorkspaceFile,
+        revision: String,
+        index: Int,
+    ): ToolWorkspaceFile = toToolFile(requirePdfAttachments().importSelected(file.id, revision, index))
+
+    private fun requirePdfAttachments(): WorkspacePdfAttachmentToolOperations =
+        checkNotNull(pdfAttachments) { "PDF attachment processing is unavailable" }
 
     override fun readEditableText(file: ToolWorkspaceFile): ToolEditableText =
         files.rangeSource(file.id).openFileRead().use {

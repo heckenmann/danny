@@ -113,6 +113,16 @@ class TaskToolAccessTest {
         }
     }
 
+    @Test
+    fun `PDF attachment actions fail closed in a resource-scoped task`() {
+        val access = TaskToolAccess(TaskPolicy(resources = listOf("work")), { setOf("workspace:file") }, { true })
+        for (action in listOf("listPdfAttachments", "importPdfAttachment")) {
+            assertFailsWith<IllegalArgumentException> {
+                access.requireAllowed("workspace:file", input("""{"action":"$action","path":"work/a.pdf"}"""))
+            }
+        }
+    }
+
     private fun input(text: String) = Json.parseToJsonElement(text).jsonObject
 
     @Test
