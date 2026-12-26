@@ -685,6 +685,17 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 val linuxApplicationImage =
     layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
 val nativeApplicationImage = layout.buildDirectory.dir("compose/binaries/main/app")
+val stageWindowsPdfRendererInApplicationImage =
+    tasks.register<Sync>("stageWindowsPdfRendererInApplicationImage") {
+        dependsOn("createDistributable")
+        from(prepareDistributionLegalResources) {
+            include("win/pdf-renderer/**")
+        }
+        into(layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName/app/resources"))
+    }
+tasks.matching { it.name == "packageMsi" }.configureEach {
+    dependsOn(stageWindowsPdfRendererInApplicationImage)
+}
 // Exercise the installed native image, not the developer JDK or build-tree worker.
 tasks.test {
     if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
@@ -695,7 +706,7 @@ tasks.test {
             showStandardStreams = true
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         }
-        dependsOn("createDistributable")
+        dependsOn(if (pdfiumOs.get() == "win") stageWindowsPdfRendererInApplicationImage else "createDistributable")
         inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
         systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
     }
