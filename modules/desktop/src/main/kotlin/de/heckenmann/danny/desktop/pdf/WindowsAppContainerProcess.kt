@@ -245,8 +245,8 @@ internal class WindowsAppContainerProcess private constructor(
             startupInfo: MemorySegment,
         ): ProcessInfo {
             val processInfo = arena.allocate(pointerSize * 2L + 8L, pointerSize.toLong())
-            val started =
-                invoke(
+            val (started, error) =
+                invokeWithLastError(
                     "CreateProcessW",
                     FunctionDescriptor.of(
                         ValueLayout.JAVA_INT,
@@ -271,8 +271,8 @@ internal class WindowsAppContainerProcess private constructor(
                     arena.allocateFrom(workingDirectory.toString(), UTF_16LE),
                     startupInfo,
                     processInfo,
-                ) as Int
-            if (started == 0) throw lastError("The isolated PDF worker could not be started")
+                )
+            if (started == 0) throw IOException("The isolated PDF worker could not be started (Windows error $error)")
             return ProcessInfo(
                 processInfo.get(ValueLayout.ADDRESS, 0),
                 processInfo.get(ValueLayout.ADDRESS, pointerSize.toLong()),
@@ -332,8 +332,8 @@ internal class WindowsAppContainerProcess private constructor(
             Arena.ofConfined().use { memory ->
                 val buffer = memory.allocate(length.toLong())
                 val count = memory.allocate(ValueLayout.JAVA_INT)
-                val succeeded =
-                    invoke(
+                val (succeeded, error) =
+                    invokeWithLastError(
                         "ReadFile",
                         FunctionDescriptor.of(
                             ValueLayout.JAVA_INT,
@@ -348,9 +348,8 @@ internal class WindowsAppContainerProcess private constructor(
                         length,
                         count,
                         MemorySegment.NULL,
-                    ) as Int
+                    )
                 if (succeeded == 0) {
-                    val error = lastErrorCode()
                     if (error == ERROR_BROKEN_PIPE) return@use -1
                     throw IOException("Reading the isolated PDF worker pipe failed (Windows error $error)")
                 }
@@ -770,20 +769,21 @@ internal class WindowsAppContainerProcess private constructor(
             name: String,
             descriptor: FunctionDescriptor,
             vararg arguments: Any,
-        ): Pair<Int, Int> {
-            val captureLayout = Linker.Option.captureStateLayout()
-            val lastError = captureLayout.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"))
-            val capturedState = arena.allocate(captureLayout)
-            val result =
-                linker
-                    .downcallHandle(
-                        kernel32.find(name).orElseThrow { IOException("Windows API $name is unavailable") },
-                        descriptor,
-                        Linker.Option.captureCallState("GetLastError"),
-                    ).invokeWithArguments(capturedState, *arguments) as Int
-            val error = lastError.get(capturedState, 0L) as Int
-            return result to error
-        }
+        ): Pair<Int, Int> =
+            Arena.ofConfined().use { stateArena ->
+                val captureLayout = Linker.Option.captureStateLayout()
+                val lastError = captureLayout.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"))
+                val capturedState = stateArena.allocate(captureLayout)
+                val result =
+                    linker
+                        .downcallHandle(
+                            kernel32.find(name).orElseThrow { IOException("Windows API $name is unavailable") },
+                            descriptor,
+                            Linker.Option.captureCallState("GetLastError"),
+                        ).invokeWithArguments(capturedState, *arguments) as Int
+                val error = lastError.get(capturedState, 0L) as Int
+                result to error
+            }
 
         private fun lastError(message: String): IOException = IOException("$message (Windows error ${lastErrorCode()})")
 
