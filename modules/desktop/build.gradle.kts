@@ -850,7 +850,12 @@ val desktopBootJar =
     }
 
 registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
-    val root = "$nativeAppName/lib/app/resources/pdf-renderer"
+    val root =
+        if (pdfiumOs.get() == "win") {
+            "$nativeAppName/app/resources/win/pdf-renderer"
+        } else {
+            "$nativeAppName/lib/app/resources/pdf-renderer"
+        }
     val stdlib =
         pdfRendererKotlinRuntime.incoming.artifacts.artifacts
             .single()
