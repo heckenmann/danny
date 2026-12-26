@@ -21,6 +21,9 @@ import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 
 /** Starts one Java worker with a private AppContainer token and inherited standard-stream pipes. */
 internal class WindowsAppContainerProcess private constructor(
@@ -31,6 +34,7 @@ internal class WindowsAppContainerProcess private constructor(
     private val processId: Int,
 ) : Process() {
     private val exitCode = AtomicInteger(NO_EXIT_CODE)
+    private val processLock = ReentrantReadWriteLock()
     private val processHandleClosed = AtomicBoolean()
     private val inputHandleClosed = AtomicBoolean()
     private val outputHandleClosed = AtomicBoolean()
@@ -45,8 +49,10 @@ internal class WindowsAppContainerProcess private constructor(
     override fun getErrorStream(): InputStream = InputStream.nullInputStream()
 
     override fun waitFor(): Int {
-        if (exitCode.get() != NO_EXIT_CODE) return exitCode.get()
-        api.waitFor(processHandle, INFINITE)
+        processLock.read {
+            if (exitCode.get() != NO_EXIT_CODE) return exitCode.get()
+            api.waitFor(processHandle, INFINITE)
+        }
         return captureExitCode()
     }
 
@@ -54,8 +60,10 @@ internal class WindowsAppContainerProcess private constructor(
         timeout: Long,
         unit: TimeUnit,
     ): Boolean {
-        if (exitCode.get() != NO_EXIT_CODE) return true
-        if (!api.waitFor(processHandle, unit.toMillis(timeout).coerceIn(0, MAX_WAIT_MILLIS).toInt())) return false
+        processLock.read {
+            if (exitCode.get() != NO_EXIT_CODE) return true
+            if (!api.waitFor(processHandle, unit.toMillis(timeout).coerceIn(0, MAX_WAIT_MILLIS).toInt())) return false
+        }
         captureExitCode()
         return true
     }
@@ -66,7 +74,9 @@ internal class WindowsAppContainerProcess private constructor(
     }
 
     override fun destroy() {
-        if (isAlive) api.terminate(processHandle)
+        processLock.read {
+            if (exitCode.get() == NO_EXIT_CODE && api.isRunning(processHandle)) api.terminate(processHandle)
+        }
     }
 
     override fun destroyForcibly(): Process {
@@ -76,23 +86,26 @@ internal class WindowsAppContainerProcess private constructor(
     }
 
     override fun isAlive(): Boolean {
-        if (exitCode.get() != NO_EXIT_CODE) return false
-        if (!api.isRunning(processHandle)) {
-            captureExitCode()
-            return false
+        processLock.read {
+            if (exitCode.get() != NO_EXIT_CODE) return false
+            if (api.isRunning(processHandle)) return true
         }
-        return true
+        captureExitCode()
+        return false
     }
 
     override fun pid(): Long = processId.toLong()
 
-    private fun captureExitCode(): Int {
-        val code = api.exitCode(processHandle)
-        exitCode.compareAndSet(NO_EXIT_CODE, code)
-        if (processHandleClosed.compareAndSet(false, true)) api.closeHandle(processHandle)
-        closeApiIfFinished()
-        return exitCode.get()
-    }
+    private fun captureExitCode(): Int =
+        processLock.write {
+            if (exitCode.get() == NO_EXIT_CODE) {
+                exitCode.set(api.exitCode(processHandle))
+                api.closeHandle(processHandle)
+                processHandleClosed.set(true)
+                closeApiIfFinished()
+            }
+            exitCode.get()
+        }
 
     private fun closeApiIfFinished() {
         if (processHandleClosed.get() && inputHandleClosed.get() && outputHandleClosed.get() && apiClosed.compareAndSet(false, true)) {

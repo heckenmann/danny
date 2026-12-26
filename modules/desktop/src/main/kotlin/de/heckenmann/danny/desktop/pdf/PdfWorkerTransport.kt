@@ -41,20 +41,32 @@ internal object PdfWorkerTransport {
         readReply: (DataInputStream) -> T,
     ): T {
         var transaction: FutureTask<T>? = null
+        var transactionFailure: Throwable? = null
         try {
             require(timeoutMillis > 0) { "Invalid PDF worker timeout" }
             val exchange = FutureTask { exchange(worker, writeRequest, readReply) }
             transaction = exchange
             Thread.ofVirtual().name("danny-pdf-worker-io").start(exchange)
             return exchange.get(timeoutMillis, TimeUnit.MILLISECONDS)
-        } catch (_: TimeoutException) {
-            throw IOException("PDF worker exceeded its deadline")
-        } catch (failure: ExecutionException) {
-            throw failure.cause ?: failure
+        } catch (failure: Throwable) {
+            val cause =
+                when (failure) {
+                    is TimeoutException -> IOException("PDF worker exceeded its deadline")
+                    is ExecutionException -> failure.cause ?: failure
+                    else -> failure
+                }
+            transactionFailure = cause
+            throw cause
         } finally {
-            // Kill before cancelling pipe I/O; closing a pipe from this thread can block.
-            if (worker.isAlive) worker.destroyForcibly()
-            transaction?.cancel(true)
+            try {
+                // Kill before cancelling pipe I/O; closing a pipe from this thread can block.
+                if (worker.isAlive) worker.destroyForcibly()
+            } catch (cleanup: Exception) {
+                val cause = transactionFailure ?: throw cleanup
+                cause.addSuppressed(cleanup)
+            } finally {
+                transaction?.cancel(true)
+            }
         }
     }
 
