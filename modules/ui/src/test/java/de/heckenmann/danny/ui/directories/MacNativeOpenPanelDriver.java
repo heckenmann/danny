@@ -23,7 +23,7 @@ final class MacNativeOpenPanelDriver {
     private MacNativeOpenPanelDriver() {}
 
     static void attempt(
-            Path fixture, String message, boolean accept, boolean confirm, BooleanSupplier observed, Consumer<String> evidence) {
+            Path fixture, String message, boolean accept, int stage, BooleanSupplier observed, Consumer<String> evidence) {
         Path selected = fixture.resolve("danny-native-selected");
         var appKit = Foundation.INSTANCE;
         appKit.executeOnMainThread(true, false, () -> {
@@ -50,9 +50,9 @@ final class MacNativeOpenPanelDriver {
                 }
                 return;
             }
-            int dispatch = Confirm.ACTIVATE_PANEL.invokeInt(new Object[] {new Pointer(panel.longValue()), selected.toString(), confirm ? 1 : 0});
+            int dispatch = Confirm.ACTIVATE_PANEL.invokeInt(new Object[] {new Pointer(panel.longValue()), selected.toString(), stage});
             evidence.accept(state + ", selectionDispatch=" + dispatch);
-            if (dispatch == 8 || dispatch == 9) {
+            if (dispatch == stage + 5) {
                 observed.getAsBoolean();
             }
         });

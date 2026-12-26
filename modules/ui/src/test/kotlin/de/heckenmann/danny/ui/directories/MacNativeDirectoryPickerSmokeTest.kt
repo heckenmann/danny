@@ -80,19 +80,20 @@ class MacNativeDirectoryPickerSmokeTest {
         val driver =
             Thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
-                var confirmAt = 0L
+                var nextInputAt = 0L
+                var stage = 0
                 while (!finished.get() && System.nanoTime() < deadline) {
-                    if (!observed.get() && System.nanoTime() >= confirmAt) {
-                        val confirm = confirmAt != 0L
+                    if (!observed.get() && System.nanoTime() >= nextInputAt) {
                         MacNativeOpenPanelDriver.attempt(
                             path,
                             message,
                             accept,
-                            confirm,
+                            stage,
                             {
-                                if (accept && !confirm) {
-                                    // Let type selection reach the remote file list before Return.
-                                    confirmAt = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(750)
+                                if (accept && stage < 3) {
+                                    // The remote sheet must process each input before the next one.
+                                    stage++
+                                    nextInputAt = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(850)
                                     true
                                 } else {
                                     observed.compareAndSet(false, true)
@@ -106,7 +107,7 @@ class MacNativeDirectoryPickerSmokeTest {
                 if (!finished.get()) {
                     // Dismiss only the identified fixture panel, and never accept this run as a pass.
                     timedOut.set(true)
-                    MacNativeOpenPanelDriver.attempt(path, message, false, false, { true }, { })
+                    MacNativeOpenPanelDriver.attempt(path, message, false, 0, { true }, { })
                 }
             }.apply {
                 name = "native-folder-smoke-driver"

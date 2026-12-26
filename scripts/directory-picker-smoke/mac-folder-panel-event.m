@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  * Repository: https://github.com/heckenmann/danny
  *
- * Select the fixture child in the actual native list, then confirm the selection.
+ * Navigate through the real system path field, then confirm the selection.
  */
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
@@ -13,12 +13,7 @@ static NSURL *canonicalDirectory(NSURL *url) {
     return url.URLByResolvingSymlinksInPath.URLByStandardizingPath;
 }
 
-static BOOL postNativeKey(NSOpenPanel *panel, CGKeyCode code) {
-    // The visible file list belongs to a remote AppKit view. Use authorized
-    // desktop input, and only while this fixture modal retains focus.
-    if (!CGPreflightPostEventAccess() || !NSApp.isActive || !panel.isOnActiveSpace) {
-        return NO;
-    }
+static BOOL postNativeKey(CGKeyCode code, CGEventFlags flags, NSString *text) {
     CGEventRef down = CGEventCreateKeyboardEvent(NULL, code, true);
     CGEventRef up = CGEventCreateKeyboardEvent(NULL, code, false);
     if (down == NULL || up == NULL) {
@@ -26,8 +21,14 @@ static BOOL postNativeKey(NSOpenPanel *panel, CGKeyCode code) {
         if (up != NULL) CFRelease(up);
         return NO;
     }
-    CGEventSetFlags(down, 0);
+    CGEventSetFlags(down, flags);
     CGEventSetFlags(up, 0);
+    if (text != nil) {
+        UniChar buffer[16];
+        NSCAssert(text.length <= 16, @"Expected a bounded fixture path segment");
+        [text getCharacters:buffer range:NSMakeRange(0, text.length)];
+        CGEventKeyboardSetUnicodeString(down, text.length, buffer);
+    }
     CGEventPost(kCGHIDEventTap, down);
     CGEventPost(kCGHIDEventTap, up);
     CFRelease(down);
@@ -35,26 +36,44 @@ static BOOL postNativeKey(NSOpenPanel *panel, CGKeyCode code) {
     return YES;
 }
 
-int danny_confirm_folder_panel(void *candidate, const char *selectedPath, int confirm) {
-    if (![NSThread isMainThread] || selectedPath == NULL) {
-        return 0;
+static BOOL typeFixturePath(NSString *path) {
+    if (!postNativeKey(kVK_ANSI_A, kCGEventFlagMaskCommand, nil)) return NO;
+    for (NSUInteger i = 0; i < path.length;) {
+        NSRange range = [path rangeOfComposedCharacterSequenceAtIndex:i];
+        if (range.length > 16 || !postNativeKey(kVK_ANSI_A, 0, [path substringWithRange:range])) return NO;
+        i = NSMaxRange(range);
     }
+    return YES;
+}
+
+int danny_confirm_folder_panel(void *candidate, const char *selectedPath, int stage) {
+    if (![NSThread isMainThread] || selectedPath == NULL) return 0;
     NSOpenPanel *panel = (__bridge NSOpenPanel *)candidate;
-    if (panel == nil || panel != NSApp.modalWindow || !panel.isVisible || !panel.isKeyWindow ||
-        ![panel isKindOfClass:NSOpenPanel.class] || panel.windowNumber <= 0) {
+    if (panel == nil || panel != NSApp.modalWindow || !panel.isVisible ||
+        ![panel isKindOfClass:NSOpenPanel.class] || panel.windowNumber <= 0 ||
+        !CGPreflightPostEventAccess() || !NSApp.isActive || !panel.isOnActiveSpace) {
         return 0;
     }
+    // A remote Go to Folder sheet may hold keyboard focus during stages 1–2.
+    if ((stage == 0 || stage == 3) && !panel.isKeyWindow) return 0;
     NSString *path = [NSString stringWithUTF8String:selectedPath];
-    if (path == nil) {
-        return 0;
-    }
+    if (path == nil) return 0;
     NSURL *target = canonicalDirectory([NSURL fileURLWithPath:path isDirectory:YES]);
     NSURL *current = canonicalDirectory(panel.directoryURL);
-    if (![current.path isEqualToString:target.URLByDeletingLastPathComponent.path]) {
-        return 4;
+    BOOL inParent = [current.path isEqualToString:target.URLByDeletingLastPathComponent.path];
+    BOOL inTarget = [current.path isEqualToString:target.path];
+    if (!(inParent || (stage == 3 && inTarget))) return 4;
+
+    switch (stage) {
+        case 0:
+            return postNativeKey(kVK_ANSI_G, kCGEventFlagMaskCommand | kCGEventFlagMaskShift, nil) ? 5 : 3;
+        case 1:
+            return typeFixturePath(target.path) ? 6 : 3;
+        case 2:
+            return postNativeKey(kVK_Return, 0, nil) ? 7 : 3;
+        case 3:
+            return postNativeKey(kVK_Return, 0, nil) ? 8 : 3;
+        default:
+            return 0;
     }
-    // The fixture contains one child, named danny-native-selected. Select it
-    // in the actual file list via type selection before confirming.
-    CGKeyCode key = confirm ? kVK_Return : kVK_ANSI_D;
-    return postNativeKey(panel, key) ? (confirm ? 8 : 9) : 3;
 }
