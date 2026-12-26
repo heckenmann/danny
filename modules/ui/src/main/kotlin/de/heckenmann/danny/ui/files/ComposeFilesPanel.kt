@@ -36,7 +36,6 @@ import de.heckenmann.danny.ui.files.*
 import de.heckenmann.danny.ui.modal.*
 import de.heckenmann.danny.ui.settings.*
 import de.heckenmann.danny.ui.status.*
-import de.heckenmann.danny.ui.status.PanelStatus
 import de.heckenmann.danny.ui.todo.*
 import de.heckenmann.danny.ui.workspace.*
 import io.github.vinceglb.filekit.PlatformFile
@@ -73,10 +72,14 @@ internal fun FilesPanel(
     var directories by remember { mutableStateOf(emptyList<String>()) }
     var locations by remember { mutableStateOf(WorkspaceLocationHistory()) }
     val currentDirectory = locations.current
+    val openParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) }
     var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
     var query by remember { mutableStateOf("") }
+    var searchAllFolders by remember { mutableStateOf(false) }
     var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
     var status by remember { mutableStateOf("Loading workspace…") }
+    var refreshFailed by remember { mutableStateOf(false) }
+    var refreshActive by remember { mutableStateOf(false) }
     var downloads by remember { mutableStateOf(emptyList<WorkspaceDownload>()) }
     val scope = rememberCoroutineScope()
     val refreshLock = remember { Mutex() }
@@ -85,19 +88,25 @@ internal fun FilesPanel(
     /** Refreshes workspace metadata and active download state off the UI thread. */
     suspend fun refreshWorkspace() =
         refreshLock.withLock {
-            val snapshot =
-                workspaceIo {
-                    // Read transfers first: completed transfers disappear only after file metadata is registered.
-                    val active = workspaceFileService.activeDownloads()
-                    WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
-                }.getOrElse {
-                    status = "Workspace metadata could not be refreshed. Synchronize the workspace or retry."
-                    return@withLock
-                }
-            files = snapshot.files
-            directories = snapshot.directories
-            downloads = snapshot.downloads
-            status = restoredWorkspaceStatus(status)
+            refreshActive = true
+            try {
+                val snapshot =
+                    workspaceIo {
+                        // Read transfers first: completed transfers disappear only after file metadata is registered.
+                        val active = workspaceFileService.activeDownloads()
+                        WorkspaceBrowserSnapshot(workspaceFileService.listFiles(), workspaceFileService.listDirectories(), active)
+                    }.getOrElse {
+                        refreshFailed = true
+                        return@withLock
+                    }
+                files = snapshot.files
+                directories = snapshot.directories
+                downloads = snapshot.downloads
+                refreshFailed = false
+                if (status == "Loading workspace…") status = "Workspace ready"
+            } finally {
+                refreshActive = false
+            }
         }
 
     /** Reads transfer progress without reloading files or folders for each progress hint. */
@@ -116,6 +125,7 @@ internal fun FilesPanel(
         requestedArtifact?.let { path ->
             locations = locations.open(path.replace('\\', '/').substringBeforeLast('/', ""))
             query = path.substringAfterLast('/')
+            searchAllFolders = false
             typeFilter = ALL_FILE_TYPES
             refreshWorkspace()
         }
@@ -129,7 +139,10 @@ internal fun FilesPanel(
         remember(files, currentDirectory, directories, sort) {
             browseWorkspaceFiles(files, currentDirectory, directories, sort)
         }
-    val visibleFiles = remember(listing.files, query, typeFilter) { filterWorkspaceFiles(listing.files, query, typeFilter) }
+    val search = WorkspaceFileSearchScope(query, searchAllFolders)
+    val candidates = search.candidates(files, listing.files)
+    val visibleFiles = remember(candidates, query, typeFilter) { filterWorkspaceFiles(candidates, query, typeFilter) }
+    val matchingDownloads = remember(downloads, search) { search.downloads(downloads) }
 
     var importing by remember { mutableStateOf(false) }
 
@@ -189,6 +202,8 @@ internal fun FilesPanel(
                 WorkspaceBrowserControls(
                     currentDirectory = currentDirectory,
                     query = query,
+                    searchAllFolders = searchAllFolders,
+                    onSearchScopeChange = { searchAllFolders = it },
                     typeFilter = typeFilter,
                     compact = compact,
                     sort = sort,
@@ -218,7 +233,7 @@ internal fun FilesPanel(
                             },
                         )
                     },
-                    onOpenParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) },
+                    onOpenParent = openParent,
                     canGoBack = locations.canGoBack,
                     canGoForward = locations.canGoForward,
                     onGoBack = { locations = locations.back() },
@@ -238,14 +253,15 @@ internal fun FilesPanel(
                     onQueryChange = { query = it },
                     onTypeChange = { typeFilter = it },
                 )
-                WorkspaceMetadataNotice(query, listing.files)
+                WorkspaceMetadataNotice(query, candidates)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
                 listing = listing,
                 visibleFiles = visibleFiles,
                 currentDirectory = currentDirectory,
-                downloads = downloads,
+                downloads = matchingDownloads,
+                crossFolderSearch = search.crossFolder,
                 downloadControls = downloadControls,
                 sort = sort,
                 workspaceFileService = workspaceFileService,
@@ -268,17 +284,14 @@ internal fun FilesPanel(
                     canvasWorkspace?.reveal?.invoke()
                 },
                 onSaveAs = saveAs.open,
-                modifier = Modifier.weight(1f),
+                onOpenWith = rememberWorkspaceOpenWith(workspaceFileService, modalRequester) { status = it },
+                modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
-            PanelStatus(status)
+            WorkspaceRefreshStatus(status, refreshFailed, refreshActive, refresh)
         }
     }
 }
-
-/** Clears only the loading or refresh-error message after a successful metadata snapshot. */
-private fun restoredWorkspaceStatus(status: String): String =
-    if (status == "Loading workspace…" || status.startsWith("Workspace metadata could not be refreshed.")) "Workspace ready" else status
 
 private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
     try {

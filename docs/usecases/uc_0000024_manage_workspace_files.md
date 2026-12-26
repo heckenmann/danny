@@ -16,9 +16,11 @@ Desktop user.
 ## Main Flow
 
 1. The user opens the files panel.
-2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and reports that sync or retry is needed.
+2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and offers Retry refresh without running an explicit filesystem synchronization.
 3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or supported Canvas file.
-4. The user filters the visible files by search query and file type when needed. The sort menu orders by name, size, type or modification time; folders stay grouped above files.
+4. The user filters the visible files by search query and file type when needed.
+   **Search all folders** searches the current workspace snapshot without navigating away.
+   Cross-folder matches show workspace-relative paths, including matching active downloads. The sort menu orders by name, size, type or modification time; folders stay grouped above files.
 5. The user selects a file action such as rename, delete, copy metadata, or open in Canvas from the row menu. The toolbar provides synchronization.
 6. Rename opens an internal dialog instead of showing inline rename fields on every row.
 7. Copy metadata places path, MIME type, size, and the SHA-256 when calculated on the clipboard. The panel marks files whose content type and digest have not yet been checked.
@@ -56,12 +58,19 @@ Workspace files can be managed without leaving the application.
 
 ## Acceptance Criteria
 
+- Alt+Up opens the parent folder from a focused result and keeps it in the navigation history. It does not intercept keys in the search field.
 - Rename preserves extensions unless explicitly changed.
+- With a workspace file row selected and focused, F2 opens its rename dialog and Delete (or Command+Backspace) opens its deletion confirmation. These shortcuts do not act on locked rows or while focus is in search or another control.
 - Canvas documents can be reopened from the files panel.
 - Delete removes both managed file and metadata after internal modal confirmation, or removes stale metadata when the physical file is already absent. Directory deletion rejects non-empty directories unless `recursive=true` is explicit and never accepts the workspace root.
+- File properties show the stored name, type, size, and timestamps without reading contents or exposing the original source path.
 - Copy actions never expose raw secret values.
 - Search and type filters only affect the visible list; they do not mutate workspace metadata.
+  Type categories include Images, Documents, Text / code, Archives, Audio, Video, Canvas, and Other.
+  Categories use stored MIME metadata; files with pending content metadata are not hidden by category.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
+- **Open with…** hands a temporary copy of a completed document to an explicitly chosen desktop application.
+  See [Open a Workspace File With a Desktop Application](uc_0000163_open_workspace_file_with_desktop_application.md).
 - Save As uses the native dialog for a new client-local destination. The workspace
   file is streamed in bounded ranges with progress and cancellation. The completed
   file is published without replacing existing files; if the destination does not

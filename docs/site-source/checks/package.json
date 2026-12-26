@@ -6,7 +6,7 @@
     "check:html": "html-validate --config .htmlvalidate.json ../../../build/pages/danny/*.html",
     "test": "playwright test",
     "check:operator": "node --test operator.test.mjs",
-    "check:downloads": "node --test release-downloads.test.mjs download-recommendation.test.mjs render-releases.test.mjs"
+    "check:downloads": "node --test release-downloads.test.mjs download-recommendation.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

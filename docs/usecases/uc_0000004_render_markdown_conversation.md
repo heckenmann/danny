@@ -27,6 +27,7 @@ Desktop user.
    - Nested lists render with per-level left indentation.
    - Image nodes request validated media through the server-owned conversation port; the UI never performs a direct network or server-filesystem request.
    - Managed workspace images (`workspace:`), server-managed files (`server-file:`), HTTP(S) images, and bounded model-generated image data URLs render with preserved aspect ratio.
+   - Managed and granted files are read in bounded ranges. The image preview limit is checked against the opened file before reading or hashing image contents.
    - Explicit client-local files (`client-file:`) are the only images loaded by the desktop process, through its client-image port; these sources are never sent to the server. Unprefixed paths remain server-managed for deterministic routing.
    - Validated canvas snapshots persisted with conversation metadata render as image attachments.
    - Loading, unsupported, missing, and failed images render an accessible local fallback while the surrounding message remains visible.

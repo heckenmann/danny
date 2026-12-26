@@ -53,6 +53,11 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.cmp.clipboard)
     implementation(libs.reorderable)
+    implementation(libs.wwind.table) {
+        // Keep Danny’s existing Logback backend as the only SLF4J provider.
+        exclude(group = "org.slf4j", module = "slf4j-log4j12")
+    }
+    implementation(libs.kotlinx.immutable)
     implementation(libs.drawbox)
     implementation(libs.color.picker.material3)
     implementation(libs.filekit.dialogs.compose)

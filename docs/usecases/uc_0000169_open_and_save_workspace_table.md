@@ -1,0 +1,39 @@
+# UC-0000169: Open and Save a Workspace Table
+
+## Goal
+
+Reopen managed tables and save changes without overwriting a newer edit.
+
+## Primary Actor
+
+Desktop user.
+
+## Preconditions
+
+- The **Tables** panel is open.
+
+## Main Flow
+
+1. Select **Open** and choose a saved table.
+2. If the current table has unsaved changes, choose whether to save, discard, or stay on the current table.
+3. Select **Save** to commit edits to the managed workspace.
+4. If the model saves the same table while the panel is clean, the panel reloads it. If there are unsaved local edits, the panel retains them and flags the conflict.
+
+## Result
+
+Saved tables can be reopened after restarting Danny.
+
+## Tool Calls
+
+- `table` actions: `list`, `get`, `create`, and revision-guarded edits such as `update`.
+
+## Code Entry Points
+
+- `de.heckenmann.danny.ui.tables.ComposeTablePanel`
+- `de.heckenmann.danny.table.WorkspaceTableService`
+
+## Acceptance Criteria
+
+- The panel has at most one open table and opening another never silently discards a draft.
+- A stale revision cannot overwrite a newer save.
+- An update to a different table does not replace the open table.

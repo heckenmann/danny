@@ -65,19 +65,26 @@ internal class StagedFileWrite private constructor(
     fun <T> finish(
         expectedSha256: ByteArray?,
         publish: (Path) -> T,
+    ): T = finishWithDigest(expectedSha256) { path, _ -> publish(path) }
+
+    /** Publishes the verified file and its incrementally computed digest. */
+    fun <T> finishWithDigest(
+        expectedSha256: ByteArray?,
+        publish: (Path, ByteArray) -> T,
     ): T {
         check(!closed) { "File write session is unavailable" }
         return use {
             if (expectedSha256 != null) require(expectedSha256.size == SHA_256_BYTES) { "Invalid file checksum" }
             if (position != expectedSize) throw StagedFileWriteException(StagedFileWriteFailure.TRANSFER_INTERRUPTED)
-            if (expectedSha256 != null && !MessageDigest.isEqual(expectedSha256, digest.digest())) {
+            val actualSha256 = digest.digest()
+            if (expectedSha256 != null && !MessageDigest.isEqual(expectedSha256, actualSha256)) {
                 throw StagedFileWriteException(StagedFileWriteFailure.CHECKSUM_MISMATCH)
             }
             FileChannel.open(partial, WRITE, NOFOLLOW_LINKS).use { channel ->
                 if (channel.size() != expectedSize) throw IOException("The staged file changed during the operation")
                 channel.force(true)
             }
-            publish(partial)
+            publish(partial, actualSha256)
         }
     }
 

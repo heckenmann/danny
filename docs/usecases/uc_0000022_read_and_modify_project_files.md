@@ -18,7 +18,7 @@ Enabled agent.
 1. The model calls `workspace:file` with a list, readText, glob, grep, writeText, edit, copy, or move action.
 2. The filesystem-owning server or client capability validates the opaque root ID and relative path.
 3. A copy or move identifies both source and target with separate root IDs and relative paths.
-4. For a move, the target is copied and verified before the source is deleted.
+4. Local copies read a pinned source revision in bounded chunks and publish only a completed file without overwriting an existing target. Same-volume managed moves reuse the original file without copying its contents. For a cross-volume move, the source is deleted only after verified target publication; cancellation before publication leaves the source intact.
 5. Write operations create new content by default. Replacements explicitly refer to a complete earlier text revision; a conflict leaves a competing destination unchanged.
 6. The result is returned as text or structured metadata.
 

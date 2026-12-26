@@ -41,6 +41,7 @@ import de.heckenmann.danny.workspace.grepText
 import de.heckenmann.danny.workspace.layout.WorkspaceLayoutService
 import de.heckenmann.danny.workspace.layout.WorkspaceWindowState
 import de.heckenmann.danny.workspace.rangeSource
+import de.heckenmann.danny.workspace.readCompleteBytes
 import de.heckenmann.danny.workspace.readEditableText
 import de.heckenmann.danny.workspace.replaceText
 import de.heckenmann.danny.workspace.searchFiles
@@ -122,9 +123,9 @@ class WorkspaceFileToolPortAdapter(
             ToolWorkspaceDirectoryDeletion(it.relativePath, it.recursive, it.deletedFiles, it.deletedMetadata)
         }
 
-    override fun hash(file: ToolWorkspaceFile): String = files.hash(requireRecord(file))
+    override fun hash(file: ToolWorkspaceFile): String = files.hash(files.requireFileWithoutContent(file.id, null))
 
-    override fun readText(file: ToolWorkspaceFile): String = files.readText(requireRecord(file))
+    override fun readText(file: ToolWorkspaceFile): String = files.readText(files.requireFileWithoutContent(file.id, null))
 
     override fun readEditableText(file: ToolWorkspaceFile): ToolEditableText =
         files.rangeSource(file.id).openFileRead().use {
@@ -184,10 +185,17 @@ class WorkspaceFileToolPortAdapter(
     ): ToolWorkspaceFile = toToolFile(files.renderPdfPage(requireRecord(file), page))
 
     override fun imageInfo(file: ToolWorkspaceFile): ToolImageInfo =
-        files.imageInfo(requireRecord(file)).let { ToolImageInfo(it.mimeType, it.width, it.height, it.sizeBytes, it.sha256) }
+        files.imageInfo(files.requireFileWithoutContent(file.id, null)).let {
+            ToolImageInfo(it.mimeType, it.width, it.height, it.sizeBytes, it.sha256)
+        }
 
     override fun imageBytes(file: ToolWorkspaceFile): ToolImageBytes =
-        files.imageBytes(requireRecord(file)).let { ToolImageBytes(it.mimeType, it.base64) }
+        files.imageBytes(files.requireFileWithoutContent(file.id, null)).let { ToolImageBytes(it.mimeType, it.base64) }
+
+    override fun requireFileWithoutContent(
+        id: String?,
+        path: String?,
+    ): ToolWorkspaceFile = toToolFile(files.requireFileWithoutContent(id, path))
 
     override fun analyzeFileReactive(
         file: ToolWorkspaceFile,
@@ -196,7 +204,6 @@ class WorkspaceFileToolPortAdapter(
     ): Mono<ToolFileAnalysis> =
         Mono
             .fromCallable {
-                val record = requireRecord(file)
                 val selection =
                     if (agentId == null) {
                         ModelSelection()
@@ -205,12 +212,13 @@ class WorkspaceFileToolPortAdapter(
                             agents?.getSubAgent(agentId),
                         ) { "Expert is not available for file analysis" }.config.modelSelection()
                     }
+                val bytes = files.rangeSource(file.id).openFileRead().use { it.readCompleteBytes(8 * 1024 * 1024L) }
                 val media =
                     Media
                         .builder()
-                        .mimeType(MimeType.valueOf(files.detectMimeType(record).detectedMimeType))
-                        .data(ByteArrayResource(files.readBytes(record, 8 * 1024 * 1024L)))
-                        .name(record.relativePath.substringAfterLast('/'))
+                        .mimeType(MimeType.valueOf(files.detectNativeAnalysisMime(bytes)))
+                        .data(ByteArrayResource(bytes))
+                        .name(file.relativePath.substringAfterLast('/'))
                         .build()
                 media to
                     ChatRequestContext(
@@ -248,7 +256,7 @@ class WorkspaceFileToolPortAdapter(
         prompt: String,
         agentId: String?,
     ): Mono<ToolImageAnalysis> {
-        val bytes = files.imageBytes(requireRecord(file))
+        val bytes = files.imageBytes(files.requireFileWithoutContent(file.id, null))
         return managedImages.analyze(Base64.getDecoder().decode(bytes.base64), prompt, agentId)
     }
 

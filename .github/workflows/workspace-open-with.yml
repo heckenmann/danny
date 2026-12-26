@@ -1,0 +1,94 @@
+name: Workspace Open With platform smoke
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/workspace-open-with.yml'
+      - 'scripts/workspace-open-smoke/**'
+      - 'modules/desktop/src/main/kotlin/**/DesktopWorkspaceApplicationChooser.kt'
+      - 'modules/desktop/src/main/kotlin/**/*WorkspaceApplications.kt'
+      - 'modules/desktop/src/test/kotlin/**/WorkspaceNativeOpenSmokeTest.kt'
+      - 'modules/ui/src/main/kotlin/**/WorkspaceOpenWith.kt'
+      - 'modules/ui/src/main/kotlin/**/WorkspaceApplicationPicker.kt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ZULU_JDK_VERSION: '27.0.1.0.3+1'
+  JDK_JAVA_OPTIONS: '--enable-native-access=ALL-UNNAMED'
+
+jobs:
+  native:
+    name: Open With (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Check out the tested source
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify the selected macOS application receives the synthetic copy
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DANNY_MAC_OPEN_SMOKE_ROOT
+          DANNY_MAC_OPEN_SMOKE_ROOT="$(bash scripts/workspace-open-smoke/prepare-mac-open-fixture.sh)"
+          clear_fixture() {
+            local registrar=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+            for bundle in "$DANNY_MAC_OPEN_SMOKE_ROOT"/DannySmoke{First,Second}.app; do
+              "$registrar" -u "$bundle" || true
+            done
+            rm -rf -- "$DANNY_MAC_OPEN_SMOKE_ROOT"
+          }
+          trap clear_fixture EXIT
+          gradle :desktop:test --rerun --tests '*MacWorkspaceNativeOpenSmokeTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report=modules/desktop/build/test-results/test/TEST-de.heckenmann.danny.desktop.MacWorkspaceNativeOpenSmokeTest.xml
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do grep -q "$outcome" "$report"; done
+          test -f "$DANNY_MAC_OPEN_SMOKE_ROOT/DannySmokeSecond.opened"
+
+      - name: Verify the selected Windows association receives the synthetic copy
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $gradle = (Get-Command gradle.bat -CommandType Application).Source
+          ./scripts/workspace-open-smoke/smoke-workspace-open-windows.ps1 -GradleExecutable $gradle
+
+      - name: Verify the selected GIO association receives the synthetic copy
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          if ! command -v update-desktop-database >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y desktop-file-utils
+          fi
+          bash scripts/workspace-open-smoke/smoke-workspace-open-linux.sh

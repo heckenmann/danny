@@ -30,7 +30,7 @@ class CanvasToolValidationAndCaptureTest {
     @Test
     fun `insert image rejects paths outside workspace`() {
         val workspaceFiles = mockk<WorkspaceFileService>()
-        every { workspaceFiles.requireFile(null, "../outside.png") } throws
+        every { workspaceFiles.requireFileWithoutContent(null, "../outside.png") } throws
             IllegalArgumentException("Workspace path escapes the workspace")
         val tool =
             CanvasTool(

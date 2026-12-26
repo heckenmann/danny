@@ -9,13 +9,32 @@ package de.heckenmann.danny.workspace
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.io.InterruptedIOException
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class WorkspaceFilePathsTest {
+    @Test
+    fun `read only hashing honors interruption before opening a file`(
+        @TempDir root: Path,
+    ) {
+        val file = Files.writeString(root.resolve("sample.txt"), "abc")
+        val expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        assertEquals(expected, WorkspaceFilePaths.sha256(file, cancellable = true))
+
+        Thread.currentThread().interrupt()
+        try {
+            assertFailsWith<InterruptedIOException> { WorkspaceFilePaths.sha256(root.resolve("absent.txt"), cancellable = true) }
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
     @Test
     fun `managed paths persist with slash separators on every platform`(
         @TempDir root: Path,

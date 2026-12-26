@@ -6,10 +6,13 @@ export default defineConfig({
     outputDir: '../../../build/pages-test-results',
     use: {
         baseURL: 'http://127.0.0.1:4173',
-        browserName: 'chromium',
         reducedMotion: 'reduce',
         trace: 'retain-on-failure',
     },
+    projects: [
+        { name: 'chromium', use: { browserName: 'chromium' } },
+        { name: 'firefox-downloads', grep: /@download-dialog/, use: { browserName: 'firefox' } },
+    ],
     webServer: [
         {
             command: 'http-server ../../../build/pages -a 127.0.0.1 -p 4173 -c-1',

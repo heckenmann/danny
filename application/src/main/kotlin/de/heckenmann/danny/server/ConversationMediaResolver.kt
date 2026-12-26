@@ -8,6 +8,7 @@ package de.heckenmann.danny.server
 
 import de.heckenmann.danny.agent.provider.ServerTrustManagerProvider
 import de.heckenmann.danny.branding.APP_NAME
+import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.protocol.ConversationImageResolution
 import de.heckenmann.danny.protocol.ConversationImageSources
 import de.heckenmann.danny.protocol.FileReference
@@ -19,6 +20,7 @@ import de.heckenmann.danny.workspace.ImageHeaderReader
 import de.heckenmann.danny.workspace.SpringHttpClientFactory
 import de.heckenmann.danny.workspace.UnifiedFileService
 import de.heckenmann.danny.workspace.WorkspaceFileService
+import de.heckenmann.danny.workspace.rangeSource
 import org.apache.tika.Tika
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
@@ -159,19 +161,31 @@ class ConversationMediaResolver(
         val path = source.removePrefix(ConversationImageSources.WORKSPACE_PREFIX).removePrefix("./").removePrefix("/")
         if (path.isBlank() || path.split('/', '\\').any { it == ".." }) return rejected("Workspace image path is invalid")
         val record =
-            runCatching { workspaceFiles.requireFile(null, path) }
+            runCatching { workspaceFiles.requireFileWithoutContent(null, path) }
                 .getOrNull()
                 ?: return rejected("Workspace image was not found")
-        if (record.sizeBytes > MAX_MARKDOWN_IMAGE_BYTES) return rejected("Image is too large")
-        val bytes =
-            runCatching { workspaceFiles.readBytes(record, MAX_MARKDOWN_IMAGE_BYTES) }
-                .getOrNull() ?: return rejected("Workspace image could not be read")
-        return validatePayload(record.mimeType.lowercase(), bytes)
+        return resolveWorkspaceRecord(record)
     }
 
     private fun resolveWorkspaceId(id: String): ConversationImageResolution {
-        val record = runCatching { workspaceFiles.requireFile(id, null) }.getOrNull() ?: return rejected("Workspace image was not found")
-        return resolveWorkspace(record.relativePath)
+        val record =
+            runCatching { workspaceFiles.requireFileWithoutContent(id, null) }.getOrNull()
+                ?: return rejected("Workspace image was not found")
+        return resolveWorkspaceRecord(record)
+    }
+
+    private fun resolveWorkspaceRecord(record: WorkspaceFileRecord): ConversationImageResolution {
+        val content =
+            runCatching { workspaceFiles.rangeSource(record.id).openFileRead().use { it.readConversationImage() } }
+                .getOrElse { return rejected("Workspace image could not be read") }
+                ?: return rejected("Image is too large")
+        val contentType =
+            if (record.sha256 == null) {
+                runCatching { mimeDetector.detect(content).lowercase() }.getOrNull()
+            } else {
+                record.mimeType.lowercase()
+            }
+        return validatePayload(contentType, content)
     }
 
     private fun resolveGrantedFile(source: String): ConversationImageResolution {
@@ -182,11 +196,9 @@ class ConversationMediaResolver(
             return rejected("Granted image reference is invalid")
         }
         val bytes =
-            (
-                runCatching { unifiedFiles.readBytes(FileReference(rootId, relativePath), MAX_MARKDOWN_IMAGE_BYTES) }
-                    .getOrNull()
-                    ?: return rejected("Granted image could not be read")
-            )
+            runCatching { unifiedFiles.openFileRead(FileReference(rootId, relativePath)).use { it.readConversationImage() } }
+                .getOrElse { return rejected("Granted image could not be read") }
+                ?: return rejected("Image is too large")
         val contentType = runCatching { mimeDetector.detect(bytes).lowercase() }.getOrNull()
         return validatePayload(contentType, bytes)
     }

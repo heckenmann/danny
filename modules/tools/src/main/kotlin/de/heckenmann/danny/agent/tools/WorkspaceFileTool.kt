@@ -85,35 +85,37 @@ class WorkspaceFileTool(
                 "sync" -> metadataActions.sync()
                 "delete" -> mutations.delete(input)
                 "deleteDirectory" -> mutations.deleteDirectory(input)
-                "hash" -> metadataActions.hash(file(input))
+                "hash" -> metadataActions.hash(boundedFile(input))
                 "readText" -> readText(input)
                 "mime" -> metadataActions.mime(input)
                 "extractPdfText" -> metadataActions.extractPdfText(file(input))
                 "renderPdfPage" -> renderPdfPage(file(input), input.int("page") ?: workspaceFileInput.default("page").toInt())
-                "imageInfo" -> imageInfo(file(input))
-                "imageBytes" -> success(TOOL_ID, mediaActions.imageBytes(file(input)).toString())
-                "analyzeFile" ->
-                    success(
-                        TOOL_ID,
-                        requireNotNull(
-                            mediaActions
-                                .analyzeFileReactive(
-                                    file(input),
-                                    input.requiredString("prompt"),
-                                    context["agentId"] as? String,
-                                ).block(),
-                        ).toString(),
-                    )
-                "analyzeImage" ->
-                    success(
-                        TOOL_ID,
-                        mediaActions.analyzeImage(file(input), input.requiredString("prompt"), context["agentId"] as? String).toString(),
-                    )
+                "imageInfo" -> imageInfo(boundedFile(input))
+                "imageBytes" -> success(TOOL_ID, mediaActions.imageBytes(boundedFile(input)).toString())
+                "analyzeFile" -> analyze(input, context, image = false)
+                "analyzeImage" -> analyze(input, context, image = true)
                 else -> failure(TOOL_ID, "Unsupported workspace file action")
             }
         }.getOrElse { error ->
             failure(TOOL_ID, error.message ?: error::class.simpleName.orEmpty())
         }
+    }
+
+    private fun analyze(
+        input: kotlinx.serialization.json.JsonObject,
+        context: Map<String, Any>,
+        image: Boolean,
+    ): ToolResult {
+        val file = boundedFile(input)
+        val prompt = input.requiredString("prompt")
+        val agentId = context["agentId"] as? String
+        val response =
+            if (image) {
+                mediaActions.analyzeImage(file, prompt, agentId)
+            } else {
+                requireNotNull(mediaActions.analyzeFileReactive(file, prompt, agentId).block())
+            }
+        return success(TOOL_ID, response.toString())
     }
 
     private fun listRequested(input: kotlinx.serialization.json.JsonObject): ToolResult =
@@ -288,7 +290,7 @@ class WorkspaceFileTool(
                 }.toString(),
             )
         }
-        return readWorkspaceText(file(input), includeRevision)
+        return readWorkspaceText(boundedFile(input), includeRevision)
     }
 
     private fun readWorkspaceText(
@@ -319,6 +321,9 @@ class WorkspaceFileTool(
 
     private fun file(input: kotlinx.serialization.json.JsonObject): ToolWorkspaceFile =
         workspaceFiles.requireFile(input.string("id"), input.string("path"))
+
+    private fun boundedFile(input: kotlinx.serialization.json.JsonObject): ToolWorkspaceFile =
+        workspaceFiles.requireFileWithoutContent(input.string("id"), input.string("path"))
 
     private companion object {
         const val TOOL_ID = "workspace:file"

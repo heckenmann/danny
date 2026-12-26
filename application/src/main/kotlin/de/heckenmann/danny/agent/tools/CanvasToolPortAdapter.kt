@@ -35,7 +35,6 @@ import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
 import org.springframework.stereotype.Component
 import java.util.Base64
-import kotlin.io.path.inputStream
 
 /** Application adapter for canvas operations and snapshot persistence consumed by tools. */
 @Component
@@ -159,17 +158,13 @@ class CanvasToolPortAdapter(
         require(listOfNotNull(svg, id, path).size == 1) { "Provide exactly one SVG source: inline svg or a workspace file id/path." }
         val source =
             svg ?: run {
-                val record = workspaceFiles.requireFile(id, path)
-                require(record.relativePath.endsWith(".svg", ignoreCase = true) || record.mimeType == "image/svg+xml") {
-                    "Choose a managed SVG workspace file."
-                }
-                val bytes =
-                    workspaceFiles.resolveManagedPath(record.relativePath).inputStream().use {
-                        it.readNBytes(
-                            MAX_CANVAS_SVG_IMPORT_BYTES + 1,
-                        )
-                    }
-                require(bytes.size <= MAX_CANVAS_SVG_IMPORT_BYTES) { "SVG input exceeds the 1 MiB limit." }
+                val record = workspaceFiles.requireFileWithoutContent(id, path)
+                require(record.sizeBytes <= MAX_CANVAS_SVG_IMPORT_BYTES) { "SVG input exceeds the 1 MiB limit." }
+                val bytes = workspaceFiles.readBytes(record, MAX_CANVAS_SVG_IMPORT_BYTES.toLong())
+                require(
+                    record.relativePath.endsWith(".svg", ignoreCase = true) ||
+                        workspaceFiles.mimeForBoundedBytes(record, bytes) == "image/svg+xml",
+                ) { "Choose a managed SVG workspace file." }
                 bytes.decodeToString()
             }
         val imported = svgImportService.importSvg(source)
@@ -184,7 +179,7 @@ class CanvasToolPortAdapter(
         id: String?,
         path: String?,
     ): String {
-        val record = workspaceFiles.requireFile(id, path)
+        val record = workspaceFiles.requireFileWithoutContent(id, path)
         workspaceFiles.resolveManagedPath(record.relativePath)
         return modelChange("insertImage") { encode(canvas.insertImage(record.relativePath)) }
     }

@@ -39,7 +39,7 @@ class UnifiedFileService(
     /** Reads bounded text through the filesystem owner's authorization boundary. */
     fun readText(reference: FileReference): String =
         if (reference.rootId == WORKSPACE_ROOT_ID) {
-            workspaceFiles.readText(workspaceFiles.requireFile(null, reference.relativePath))
+            workspaceFiles.readText(workspaceFiles.requireFileWithoutContent(null, reference.relativePath))
         } else {
             directoryGrants.readText(reference.rootId, reference.relativePath)
         }
@@ -47,7 +47,7 @@ class UnifiedFileService(
     /** Opens a bounded positional read using the owning filesystem without staging a full copy. */
     internal fun openFileRead(reference: FileReference): FileContentRead =
         if (reference.rootId == WORKSPACE_ROOT_ID) {
-            val file = workspaceFiles.requireFile(null, reference.relativePath)
+            val file = workspaceFiles.requireFileWithoutContent(null, reference.relativePath)
             workspaceFiles.rangeSource(file.id).openFileRead()
         } else {
             directoryGrants.openFileRead(reference.rootId, reference.relativePath)
@@ -65,7 +65,7 @@ class UnifiedFileService(
         maximumBytes: Long,
     ): ByteArray =
         if (reference.rootId == WORKSPACE_ROOT_ID) {
-            val record = workspaceFiles.requireFile(null, reference.relativePath)
+            val record = workspaceFiles.requireFileWithoutContent(null, reference.relativePath)
             workspaceFiles.readBytes(record, maximumBytes)
         } else {
             directoryGrants.readBytes(reference.rootId, reference.relativePath, maximumBytes)

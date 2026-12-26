@@ -29,14 +29,14 @@ class TaskArtifactVerifier(
                     val file = root.resolve(artifact.path).normalize()
                     require(file.startsWith(root) && file.toRealPath().startsWith(root)) { "Artifact escapes the workspace" }
                     require(Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) { "Artifact is not a regular file" }
-                    val record = workspace.requireFile(null, artifact.path)
+                    val record = workspace.requireFileWithoutContent(null, artifact.path)
                     val content = workspace.readBytes(record, 1_048_576)
                     bytes[artifact.id] = content
                     ObservedArtifact(
                         artifact.id,
                         artifact.path,
                         MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) },
-                        record.mimeType,
+                        workspace.mimeForBoundedBytes(record, content),
                         content.size.toLong(),
                         TaskCheckState.PASSED,
                         "Current artifact bytes captured",
@@ -96,7 +96,8 @@ class TaskArtifactVerifier(
             val root = workspace.workspaceRoot().toRealPath()
             val path = root.resolve(input.path!!).toRealPath()
             require(path.startsWith(root))
-            workspace.readBytes(workspace.requireFile(null, input.path), 1_048_576).toString(Charsets.UTF_8).contains(criterion.expected!!)
+            val record = workspace.requireFileWithoutContent(null, input.path)
+            workspace.readBytes(record, 1_048_576).toString(Charsets.UTF_8).contains(criterion.expected!!)
         }.getOrDefault(false)
 
     /** Supplies bounded current artifact and selected input content to an independent reviewer. */
@@ -137,7 +138,8 @@ class TaskArtifactVerifier(
             input.id to
                 runCatching {
                     requireResource(contract, input.path!!)
-                    val bytes = workspace.readBytes(workspace.requireFile(null, input.path), 1_048_576)
+                    val record = workspace.requireFileWithoutContent(null, input.path)
+                    val bytes = workspace.readBytes(record, 1_048_576)
                     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
                 }.getOrNull()
         }

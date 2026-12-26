@@ -24,10 +24,12 @@ import org.springframework.ai.content.Media
 import org.springframework.beans.factory.ObjectProvider
 import reactor.core.publisher.Mono
 import reactor.test.StepVerifier
+import java.io.RandomAccessFile
 import java.nio.file.Path
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WorkspaceNativeFileAnalysisTest {
@@ -121,6 +123,56 @@ class WorkspaceNativeFileAnalysisTest {
             .create(tool.executeReactive("""{"action":"analyzeFile","id":"${record.id}","prompt":"read"}""", emptyMap()))
             .assertNext { assertFalse(it.success) }
             .verifyComplete()
+        verify(exactly = 0) { source.getObject() }
+    }
+
+    @Test
+    fun `workspace tool reads a large text prefix and rejects image payload without computing a digest`() {
+        val store = FakeWorkspaceFileStore()
+        val files = WorkspaceFileService(store, directory.resolve("data/db").toString())
+        val path = files.workspaceRoot().resolve("large.txt")
+        // Sparse input provides a real prefix while exercising limits beyond Int-sized files.
+        RandomAccessFile(path.toFile(), "rw").use {
+            it.write("known prefix".toByteArray())
+            it.setLength(Int.MAX_VALUE.toLong() + 1)
+        }
+        val tool = WorkspaceFileTool(WorkspaceFileToolPortAdapter(files, mockk<ObjectProvider<LLMProvider>>()))
+
+        val text = tool.execute("""{"action":"readText","path":"large.txt"}""")
+        assertTrue(text.success)
+        assertTrue("known prefix" in text.content)
+        val image = tool.execute("""{"action":"imageBytes","path":"large.txt"}""")
+        assertFalse(image.success)
+        assertTrue(image.error.orEmpty().contains("limit"))
+        assertNull(files.requireFileWithoutContent(null, "large.txt").sha256)
+    }
+
+    @Test
+    fun `oversized direct workspace files are registered without hashing before rejection`() {
+        val store = FakeWorkspaceFileStore()
+        val files = WorkspaceFileService(store, directory.resolve("data/db").toString())
+        val logicalSize = Int.MAX_VALUE.toLong() + 1
+        // Sparse input exceeds both the payload limit and Int offsets without allocating the file.
+        RandomAccessFile(files.workspaceRoot().resolve("large.bin").toFile(), "rw").use { it.setLength(logicalSize) }
+        val source = mockk<ObjectProvider<LLMProvider>>()
+        val tool = WorkspaceFileTool(WorkspaceFileToolPortAdapter(files, source))
+        val byPath = """{"action":"analyzeFile","path":"large.bin","prompt":"read"}"""
+
+        StepVerifier
+            .create(tool.executeReactive(byPath, emptyMap()))
+            .assertNext {
+                assertFalse(it.success)
+                assertTrue(it.error?.contains("8388608-byte limit") == true, it.error)
+            }.verifyComplete()
+        val record = store.listWorkspaceFiles().single()
+        assertEquals(logicalSize, record.sizeBytes)
+        assertNull(record.sha256)
+
+        val byId = """{"action":"analyzeFile","id":"${record.id}","prompt":"read"}"""
+        val synchronous = tool.execute(byId, emptyMap())
+        assertFalse(synchronous.success)
+        assertTrue(synchronous.error?.contains("8388608-byte limit") == true, synchronous.error)
+        assertNull(store.listWorkspaceFiles().single().sha256)
         verify(exactly = 0) { source.getObject() }
     }
 }
