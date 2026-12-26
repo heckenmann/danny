@@ -199,3 +199,14 @@ jobs:
           for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
             grep -q "$outcome" "$report"
           done
+
+      - name: Report packaged Windows renderer locations
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          $image = Join-Path $PWD 'modules/desktop/build/compose/binaries/main/app'
+          if (Test-Path -LiteralPath $image) {
+            Get-ChildItem -LiteralPath $image -Recurse -Force -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -in @('resources', 'pdf-renderer', 'pdfium.dll') } |
+              ForEach-Object { $_.FullName.Substring($image.Length).TrimStart('\', '/') }
+          }
