@@ -113,7 +113,7 @@ jobs:
           if (( result != 0 )); then
             # Emit bounded fixture evidence, not the full test XML or machine-specific paths.
             if [[ -f "$report" ]]; then
-              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=cancel|selectionDispatch=[0-9]))|Selection returned (no directory|a different directory: (fixture parent|unexpected directory))|Cancellation returned a directory' "$report" | sort -u || true
+              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|stage=(cancel|[0-3]), directory=(none|parent|target|other), appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=(cancel|not-at-fixture)|selectionDispatch=[0-9]))|Selection returned (no directory|a different directory: (fixture parent|unexpected directory))|Cancellation returned a directory' "$report" | sort -u || true
             fi
             exit "$result"
           fi

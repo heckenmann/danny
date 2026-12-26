@@ -35,14 +35,23 @@ final class MacNativeOpenPanelDriver {
                 return;
             }
             ID label = appKit.invoke(panel, "message");
-            if (label.longValue() == 0L
-                    || !message.equals(appKit.toStringViaUTF8(label))
-                    || (!matchesFixture(appKit, panel, fixture) && !matchesFixture(appKit, panel, selected))) {
+            if (label.longValue() == 0L || !message.equals(appKit.toStringViaUTF8(label))) {
                 return;
             }
-            String state = "appActive=" + appKit.invoke(app, "isActive").booleanValue()
+            Path directory = currentDirectory(appKit, panel);
+            String location = directory == null ? "none"
+                    : matchesFixture(fixture, directory) ? "parent"
+                    : matchesFixture(selected, directory) ? "target" : "other";
+            String state = "stage=" + (accept ? stage : "cancel")
+                    + ", directory=" + location
+                    + ", appActive=" + appKit.invoke(app, "isActive").booleanValue()
                     + ", keyWindow=" + appKit.invoke(panel, "isKeyWindow").booleanValue()
                     + ", canChooseDirectories=" + appKit.invoke(panel, "canChooseDirectories").booleanValue();
+            // Report the tagged panel even when its directory is not safe to drive.
+            if (!location.equals("parent") && !location.equals("target")) {
+                evidence.accept(state + ", dispatch=not-at-fixture");
+                return;
+            }
             if (!accept) {
                 if (observed.getAsBoolean()) {
                     evidence.accept(state + ", dispatch=cancel");
@@ -64,14 +73,18 @@ final class MacNativeOpenPanelDriver {
                         .getFunction("danny_confirm_folder_panel");
     }
 
-    private static boolean matchesFixture(Foundation appKit, ID panel, Path fixture) {
+    private static Path currentDirectory(Foundation appKit, ID panel) {
         ID directory = appKit.invoke(panel, "directoryURL");
         if (directory.longValue() == 0L) {
-            return false;
+            return null;
         }
         ID path = appKit.invoke(directory, "path");
+        return path.longValue() == 0L ? null : Path.of(appKit.toStringViaUTF8(path));
+    }
+
+    private static boolean matchesFixture(Path fixture, Path directory) {
         try {
-            return path.longValue() != 0L && Files.isSameFile(fixture, Path.of(appKit.toStringViaUTF8(path)));
+            return Files.isSameFile(fixture, directory);
         } catch (IOException ignored) {
             return false;
         }
