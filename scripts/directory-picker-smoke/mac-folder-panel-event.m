@@ -54,15 +54,22 @@ int danny_confirm_folder_panel(void *candidate, const char *selectedPath, int st
         !CGPreflightPostEventAccess() || !NSApp.isActive || !panel.isOnActiveSpace) {
         return 0;
     }
-    // A remote Go to Folder sheet may hold keyboard focus during stages 1–2.
-    if ((stage == 0 || stage == 3) && !panel.isKeyWindow) return 0;
     NSString *path = [NSString stringWithUTF8String:selectedPath];
     if (path == nil) return 0;
     NSURL *target = canonicalDirectory([NSURL fileURLWithPath:path isDirectory:YES]);
     NSURL *current = canonicalDirectory(panel.directoryURL);
     BOOL inParent = [current.path isEqualToString:target.URLByDeletingLastPathComponent.path];
     BOOL inTarget = [current.path isEqualToString:target.path];
-    if (!(inParent || (stage == 3 && inTarget))) return 4;
+    // Do not submit a final Return until AppKit has reached the selected fixture directory.
+    if (stage == 3 ? !inTarget : !inParent) return 4;
+
+    // Cancellation may leave the owner key. Ask the verified fixture panel to take focus,
+    // then wait for AppKit to acknowledge it before posting any native keyboard events.
+    // The remote Go to Folder sheet may hold keyboard focus during stages 1–2.
+    if ((stage == 0 || stage == 3) && !panel.isKeyWindow) {
+        if (panel.canBecomeKeyWindow) [panel makeKeyWindow];
+        return 2;
+    }
 
     switch (stage) {
         case 0:
