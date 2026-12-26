@@ -21,6 +21,9 @@ import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 
 /** Starts one Java worker with a private AppContainer token and inherited standard-stream pipes. */
 internal class WindowsAppContainerProcess private constructor(
@@ -31,6 +34,7 @@ internal class WindowsAppContainerProcess private constructor(
     private val processId: Int,
 ) : Process() {
     private val exitCode = AtomicInteger(NO_EXIT_CODE)
+    private val processLock = ReentrantReadWriteLock()
     private val processHandleClosed = AtomicBoolean()
     private val inputHandleClosed = AtomicBoolean()
     private val outputHandleClosed = AtomicBoolean()
@@ -45,8 +49,10 @@ internal class WindowsAppContainerProcess private constructor(
     override fun getErrorStream(): InputStream = InputStream.nullInputStream()
 
     override fun waitFor(): Int {
-        if (exitCode.get() != NO_EXIT_CODE) return exitCode.get()
-        api.waitFor(processHandle, INFINITE)
+        processLock.read {
+            if (exitCode.get() != NO_EXIT_CODE) return exitCode.get()
+            api.waitFor(processHandle, INFINITE)
+        }
         return captureExitCode()
     }
 
@@ -54,8 +60,10 @@ internal class WindowsAppContainerProcess private constructor(
         timeout: Long,
         unit: TimeUnit,
     ): Boolean {
-        if (exitCode.get() != NO_EXIT_CODE) return true
-        if (!api.waitFor(processHandle, unit.toMillis(timeout).coerceIn(0, MAX_WAIT_MILLIS).toInt())) return false
+        processLock.read {
+            if (exitCode.get() != NO_EXIT_CODE) return true
+            if (!api.waitFor(processHandle, unit.toMillis(timeout).coerceIn(0, MAX_WAIT_MILLIS).toInt())) return false
+        }
         captureExitCode()
         return true
     }
@@ -66,7 +74,9 @@ internal class WindowsAppContainerProcess private constructor(
     }
 
     override fun destroy() {
-        if (isAlive) api.terminate(processHandle)
+        processLock.read {
+            if (exitCode.get() == NO_EXIT_CODE && api.isRunning(processHandle)) api.terminate(processHandle)
+        }
     }
 
     override fun destroyForcibly(): Process {
@@ -76,23 +86,26 @@ internal class WindowsAppContainerProcess private constructor(
     }
 
     override fun isAlive(): Boolean {
-        if (exitCode.get() != NO_EXIT_CODE) return false
-        if (!api.isRunning(processHandle)) {
-            captureExitCode()
-            return false
+        processLock.read {
+            if (exitCode.get() != NO_EXIT_CODE) return false
+            if (api.isRunning(processHandle)) return true
         }
-        return true
+        captureExitCode()
+        return false
     }
 
     override fun pid(): Long = processId.toLong()
 
-    private fun captureExitCode(): Int {
-        val code = api.exitCode(processHandle)
-        exitCode.compareAndSet(NO_EXIT_CODE, code)
-        if (processHandleClosed.compareAndSet(false, true)) api.closeHandle(processHandle)
-        closeApiIfFinished()
-        return exitCode.get()
-    }
+    private fun captureExitCode(): Int =
+        processLock.write {
+            if (exitCode.get() == NO_EXIT_CODE) {
+                exitCode.set(api.exitCode(processHandle))
+                api.closeHandle(processHandle)
+                processHandleClosed.set(true)
+                closeApiIfFinished()
+            }
+            exitCode.get()
+        }
 
     private fun closeApiIfFinished() {
         if (processHandleClosed.get() && inputHandleClosed.get() && outputHandleClosed.get() && apiClosed.compareAndSet(false, true)) {
@@ -161,7 +174,8 @@ internal class WindowsAppContainerProcess private constructor(
             arguments: List<String>,
             workingDirectory: Path,
             appContainerSid: MemorySegment,
-        ): Process = WindowsProcessApi().start(java, arguments, workingDirectory, appContainerSid)
+            errorFile: Path?,
+        ): Process = WindowsProcessApi().start(java, arguments, workingDirectory, appContainerSid, errorFile)
     }
 
     private class WindowsProcessApi : AutoCloseable {
@@ -177,11 +191,12 @@ internal class WindowsAppContainerProcess private constructor(
             arguments: List<String>,
             workingDirectory: Path,
             appContainerSid: MemorySegment,
+            errorFile: Path?,
         ): Process {
             require(java.isAbsolute && workingDirectory.isAbsolute)
             var stdinPipe: Pipe? = null
             var stdoutPipe: Pipe? = null
-            var nullHandle = MemorySegment.NULL
+            var errorHandle = MemorySegment.NULL
             var startupInfo: MemorySegment? = null
             var processHandle: MemorySegment? = null
             var threadHandle: MemorySegment? = null
@@ -190,12 +205,12 @@ internal class WindowsAppContainerProcess private constructor(
                 val securityAttributes = securityAttributes()
                 stdinPipe = createPipe(securityAttributes)
                 stdoutPipe = createPipe(securityAttributes)
-                nullHandle = openNullDevice(securityAttributes)
+                errorHandle = openErrorStream(securityAttributes, errorFile)
                 val inputPipe = checkNotNull(stdinPipe)
                 val outputPipe = checkNotNull(stdoutPipe)
                 clearInheritance(inputPipe.write)
                 clearInheritance(outputPipe.read)
-                val attributes = initializeStartupInfo(appContainerSid, inputPipe.read, outputPipe.write, nullHandle)
+                val attributes = initializeStartupInfo(appContainerSid, inputPipe.read, outputPipe.write, errorHandle)
                 startupInfo = attributes
                 val processInfo = createSuspendedProcess(java, arguments, workingDirectory, attributes)
                 processHandle = processInfo.processHandle
@@ -206,8 +221,8 @@ internal class WindowsAppContainerProcess private constructor(
                 resumeThread(checkNotNull(threadHandle))
                 closeHandle(inputPipe.read)
                 closeHandle(outputPipe.write)
-                closeHandle(nullHandle)
-                nullHandle = MemorySegment.NULL
+                closeHandle(errorHandle)
+                errorHandle = MemorySegment.NULL
                 closeHandle(checkNotNull(threadHandle))
                 threadHandle = null
                 return WindowsAppContainerProcess(
@@ -229,7 +244,7 @@ internal class WindowsAppContainerProcess private constructor(
                     stdinPipe?.write,
                     stdoutPipe?.read,
                     stdoutPipe?.write,
-                    nullHandle.takeUnless { it == MemorySegment.NULL },
+                    errorHandle.takeUnless { it == MemorySegment.NULL },
                 ).forEach {
                     quietly { closeHandle(it) }
                 }
@@ -245,8 +260,8 @@ internal class WindowsAppContainerProcess private constructor(
             startupInfo: MemorySegment,
         ): ProcessInfo {
             val processInfo = arena.allocate(pointerSize * 2L + 8L, pointerSize.toLong())
-            val started =
-                invoke(
+            val (started, error) =
+                invokeWithLastError(
                     "CreateProcessW",
                     FunctionDescriptor.of(
                         ValueLayout.JAVA_INT,
@@ -271,8 +286,8 @@ internal class WindowsAppContainerProcess private constructor(
                     arena.allocateFrom(workingDirectory.toString(), UTF_16LE),
                     startupInfo,
                     processInfo,
-                ) as Int
-            if (started == 0) throw lastError("The isolated PDF worker could not be started")
+                )
+            if (started == 0) throw IOException("The isolated PDF worker could not be started (Windows error $error)")
             return ProcessInfo(
                 processInfo.get(ValueLayout.ADDRESS, 0),
                 processInfo.get(ValueLayout.ADDRESS, pointerSize.toLong()),
@@ -332,8 +347,8 @@ internal class WindowsAppContainerProcess private constructor(
             Arena.ofConfined().use { memory ->
                 val buffer = memory.allocate(length.toLong())
                 val count = memory.allocate(ValueLayout.JAVA_INT)
-                val succeeded =
-                    invoke(
+                val (succeeded, error) =
+                    invokeWithLastError(
                         "ReadFile",
                         FunctionDescriptor.of(
                             ValueLayout.JAVA_INT,
@@ -348,9 +363,8 @@ internal class WindowsAppContainerProcess private constructor(
                         length,
                         count,
                         MemorySegment.NULL,
-                    ) as Int
+                    )
                 if (succeeded == 0) {
-                    val error = lastErrorCode()
                     if (error == ERROR_BROKEN_PIPE) return@use -1
                     throw IOException("Reading the isolated PDF worker pipe failed (Windows error $error)")
                 }
@@ -436,9 +450,9 @@ internal class WindowsAppContainerProcess private constructor(
                     MemorySegment.NULL,
                 ) as MemorySegment
             if (job == INVALID_HANDLE_VALUE || job == MemorySegment.NULL) throw lastError("The isolated PDF worker job is unavailable")
-            val limitSize = if (pointerSize == Long.SIZE_BYTES) 64 else 44
-            val limits = arena.allocate(limitSize.toLong(), pointerSize.toLong())
-            limits.fill(0)
+            // Kill-on-close requires the extended structure. Its first member holds the basic limits.
+            val limitSize = if (pointerSize == Long.SIZE_BYTES) 144L else 112L
+            val limits = arena.allocate(limitSize, ValueLayout.JAVA_LONG.byteAlignment())
             limits.set(ValueLayout.JAVA_INT, 16, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE or JOB_OBJECT_LIMIT_ACTIVE_PROCESS)
             val activeProcessLimitOffset = if (pointerSize == Long.SIZE_BYTES) 40L else 28L
             limits.set(ValueLayout.JAVA_INT, activeProcessLimitOffset, 1)
@@ -453,7 +467,7 @@ internal class WindowsAppContainerProcess private constructor(
                         ValueLayout.JAVA_INT,
                     ),
                     job,
-                    JOB_OBJECT_BASIC_LIMIT_INFORMATION,
+                    JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
                     limits,
                     limits.byteSize().toInt(),
                 )
@@ -512,7 +526,10 @@ internal class WindowsAppContainerProcess private constructor(
             return Pipe(read.get(ValueLayout.ADDRESS, 0), write.get(ValueLayout.ADDRESS, 0))
         }
 
-        private fun openNullDevice(attributes: MemorySegment): MemorySegment {
+        private fun openErrorStream(
+            attributes: MemorySegment,
+            errorFile: Path?,
+        ): MemorySegment {
             val handle =
                 invoke(
                     "CreateFileW",
@@ -526,7 +543,7 @@ internal class WindowsAppContainerProcess private constructor(
                         ValueLayout.JAVA_INT,
                         ValueLayout.ADDRESS,
                     ),
-                    arena.allocateFrom("NUL", UTF_16LE),
+                    arena.allocateFrom(errorFile?.toString() ?: "NUL", UTF_16LE),
                     GENERIC_WRITE,
                     FILE_SHARE_READ or FILE_SHARE_WRITE,
                     attributes,
@@ -722,8 +739,11 @@ internal class WindowsAppContainerProcess private constructor(
 
         private fun environment(workingDirectory: Path): MemorySegment {
             val systemRoot = System.getenv("SystemRoot") ?: throw IOException("The Windows system directory is unavailable")
+            // Windows resolves the AppContainer profile through this variable and redirects it for the child.
+            val localAppData = System.getenv("LOCALAPPDATA") ?: throw IOException("The Windows local application directory is unavailable")
             val entries =
                 listOf(
+                    "LOCALAPPDATA=$localAppData",
                     "SystemRoot=$systemRoot",
                     "WINDIR=$systemRoot",
                     "TEMP=$workingDirectory",
@@ -770,20 +790,21 @@ internal class WindowsAppContainerProcess private constructor(
             name: String,
             descriptor: FunctionDescriptor,
             vararg arguments: Any,
-        ): Pair<Int, Int> {
-            val captureLayout = Linker.Option.captureStateLayout()
-            val lastError = captureLayout.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"))
-            val capturedState = arena.allocate(captureLayout)
-            val result =
-                linker
-                    .downcallHandle(
-                        kernel32.find(name).orElseThrow { IOException("Windows API $name is unavailable") },
-                        descriptor,
-                        Linker.Option.captureCallState("GetLastError"),
-                    ).invokeWithArguments(capturedState, *arguments) as Int
-            val error = lastError.get(capturedState, 0L) as Int
-            return result to error
-        }
+        ): Pair<Int, Int> =
+            Arena.ofConfined().use { stateArena ->
+                val captureLayout = Linker.Option.captureStateLayout()
+                val lastError = captureLayout.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"))
+                val capturedState = stateArena.allocate(captureLayout)
+                val result =
+                    linker
+                        .downcallHandle(
+                            kernel32.find(name).orElseThrow { IOException("Windows API $name is unavailable") },
+                            descriptor,
+                            Linker.Option.captureCallState("GetLastError"),
+                        ).invokeWithArguments(capturedState, *arguments) as Int
+                val error = lastError.get(capturedState, 0L) as Int
+                result to error
+            }
 
         private fun lastError(message: String): IOException = IOException("$message (Windows error ${lastErrorCode()})")
 
@@ -825,7 +846,7 @@ internal class WindowsAppContainerProcess private constructor(
             private const val CREATE_SUSPENDED = 0x0000_0004
             private const val PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES = 0x0002_0009L
             private const val PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x0002_0002L
-            private const val JOB_OBJECT_BASIC_LIMIT_INFORMATION = 2
+            private const val JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
             private const val JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x0000_0008
             private const val JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x0000_2000
             private const val STARTF_USESTDHANDLES = 0x0000_0100

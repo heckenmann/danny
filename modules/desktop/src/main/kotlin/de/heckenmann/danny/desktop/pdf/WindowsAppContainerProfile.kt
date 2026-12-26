@@ -21,7 +21,7 @@ import java.nio.file.Path
 internal class WindowsAppContainerProfile(
     private val profileName: String,
 ) : AutoCloseable {
-    private val arena = Arena.ofConfined()
+    private val arena = Arena.ofShared()
     private val linker = Linker.nativeLinker()
     private val userenv = SymbolLookup.libraryLookup("userenv", arena)
     private val ole32 = SymbolLookup.libraryLookup("ole32", arena)
@@ -72,7 +72,8 @@ internal class WindowsAppContainerProfile(
         java: Path,
         arguments: List<String>,
         workingDirectory: Path,
-    ): Process = WindowsAppContainerProcess.start(java, arguments, workingDirectory, appContainerSid())
+        errorFile: Path?,
+    ): Process = WindowsAppContainerProcess.start(java, arguments, workingDirectory, appContainerSid(), errorFile)
 
     private fun appContainerSid(): MemorySegment {
         sid?.let { return it }

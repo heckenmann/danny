@@ -33,9 +33,21 @@ class MacOsPdfRendererLauncherTest {
         val command = MacOsPdfRendererLauncher(javaHome, bundle).command(snapshot, profile, workerTemp, java)
 
         assertEquals(listOf("/usr/bin/sandbox-exec", "-f", profile.toString(), "--"), command.take(4))
+        assertTrue("-Xshare:off" in command.takeWhile { it != "-cp" })
         assertEquals(PdfiumWorker::class.java.name, command[command.lastIndex - 2])
         assertEquals(bundle.resolve("lib/libpdfium.dylib").toRealPath().toString(), command[command.lastIndex - 1])
         assertEquals(snapshot.toRealPath().toString(), command.last())
+    }
+
+    @Test
+    fun `worker gets only a private home without inheriting the callers environment`() {
+        val root = temporary.root.toPath()
+        val workerTemp = Files.createDirectory(root.resolve("worker temp"))
+        val environment = mutableMapOf("HOME" to "/outside-sandbox", "DUMMY_TOKEN" to "fixture")
+
+        MacOsPdfRendererLauncher(root, root).configureWorkerEnvironment(environment, workerTemp)
+
+        assertEquals(mapOf("HOME" to workerTemp.toRealPath().toString()), environment)
     }
 
     @Test
@@ -51,6 +63,10 @@ class MacOsPdfRendererLauncherTest {
         val profile = MacOsPdfRendererLauncher(javaHome, bundle).profile(snapshot, workerTemp, java, emptyList())
 
         assertTrue("(deny default)" in profile)
+        assertFalse("(allow file-read-metadata \"" in profile)
+        assertTrue("(allow file-read-metadata (literal " in profile)
+        assertTrue("(allow file-map-executable (subpath " in profile)
+        assertTrue("(import \"dyld-support.sb\")" in profile)
         assertTrue("(subpath \"${workerTemp.toRealPath()}\")" in profile)
         assertFalse("${unrelated.toRealPath()}\"" in profile)
         assertFalse("mach-lookup" in profile)
