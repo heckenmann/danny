@@ -9,6 +9,7 @@ on:
       - "modules/ui/src/test/kotlin/**/*NativeDirectoryPickerSmokeTest.kt"
       - "modules/ui/src/test/java/**/MacNativeOpenPanelDriver.java"
       - "gradle/libs.versions.toml"
+      - "build-logic/src/main/kotlin/danny.test-conventions.gradle.kts"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,8 @@ jobs:
             runner: windows-latest
           - platform: macOS
             runner: macos-latest
+          - platform: Linux
+            runner: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -57,6 +60,30 @@ jobs:
           gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
           cache-read-only: true
 
+      - name: Install Linux native chooser smoke dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes dbus-daemon libglib2.0-bin xvfb xauth xdotool openbox xdg-desktop-portal-gtk
+
+      - name: Verify selection and cancellation in the Linux desktop portal
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          session="$(mktemp -d "$RUNNER_TEMP/danny-xdg-portal.XXXXXXXX")"
+          export XDG_RUNTIME_DIR="$session/runtime" XDG_CONFIG_HOME="$session/config"
+          trap 'rm -f -- "$XDG_CONFIG_HOME/xdg-desktop-portal/portals.conf"; rmdir -- "$XDG_CONFIG_HOME/xdg-desktop-portal" "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR" "$session" 2>/dev/null || true' EXIT
+          mkdir -m 700 -- "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME"
+          mkdir -- "$XDG_CONFIG_HOME/xdg-desktop-portal"
+          printf '[preferred]\ndefault=gtk\norg.freedesktop.impl.portal.FileChooser=gtk\n' > "$XDG_CONFIG_HOME/xdg-desktop-portal/portals.conf"
+          xvfb-run -a dbus-run-session -- bash -c '
+            openbox &
+            wm=$!
+            trap "kill $wm 2>/dev/null || true; wait $wm 2>/dev/null || true" EXIT
+            bash scripts/directory-picker-smoke/verify-linux-native-folder.sh
+          '
+
       - name: Verify selection and cancellation in the Windows folder picker
         if: runner.os == 'Windows'
         shell: pwsh
@@ -70,8 +97,9 @@ jobs:
         run: |
           set -euo pipefail
           fixture="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder.XXXXXXXX")"
+          mkdir -- "$fixture/danny-native-selected"
           driver_dir=""
-          trap 'if [[ -n "$driver_dir" ]]; then rm -f -- "$driver_dir/panel-event.dylib"; rmdir -- "$driver_dir"; fi; rmdir -- "$fixture"' EXIT
+          trap 'if [[ -n "$driver_dir" ]]; then rm -f -- "$driver_dir/panel-event.dylib"; rmdir -- "$driver_dir"; fi; rmdir -- "$fixture/danny-native-selected" "$fixture"' EXIT
           driver_dir="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder-driver.XXXXXXXX")"
           export DANNY_NATIVE_MAC_FOLDER_DRIVER="$driver_dir/panel-event.dylib"
           xcrun clang -dynamiclib -fobjc-arc -Wall -Wextra -Werror -framework AppKit \
@@ -81,11 +109,11 @@ jobs:
           export DANNY_NATIVE_FOLDER_TITLE="Danny folder smoke $(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')"
           report=modules/ui/build/test-results/test/TEST-de.heckenmann.danny.ui.directories.MacNativeDirectoryPickerSmokeTest.xml
           result=0
-          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --no-daemon --max-workers=2 -PtestMaxParallelForks=1 || result=$?
+          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --rerun --no-daemon --max-workers=2 -PtestMaxParallelForks=1 || result=$?
           if (( result != 0 )); then
             # Emit bounded fixture evidence, not the full test XML or machine-specific paths.
             if [[ -f "$report" ]]; then
-              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=cancel|keyDispatch=[012]))' "$report" | sort -u || true
+              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=cancel|selectionDispatch=[0123]))' "$report" | sort -u || true
             fi
             exit "$result"
           fi

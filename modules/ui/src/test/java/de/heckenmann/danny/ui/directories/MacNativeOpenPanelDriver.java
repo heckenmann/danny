@@ -49,16 +49,16 @@ final class MacNativeOpenPanelDriver {
                 }
                 return;
             }
-            int dispatch = Confirm.RETURN_KEY.invokeInt(new Object[] {new Pointer(panel.longValue())});
-            evidence.accept(state + ", keyDispatch=" + dispatch);
-            if (dispatch > 0) {
+            int dispatch = Confirm.ACTIVATE_PANEL.invokeInt(new Object[] {new Pointer(panel.longValue())});
+            evidence.accept(state + ", selectionDispatch=" + dispatch);
+            if (dispatch == 1) {
                 observed.getAsBoolean();
             }
         });
     }
 
     private static final class Confirm {
-        private static final Function RETURN_KEY =
+        private static final Function ACTIVATE_PANEL =
                 NativeLibrary.getInstance(Objects.requireNonNull(System.getenv("DANNY_NATIVE_MAC_FOLDER_DRIVER")))
                         .getFunction("danny_confirm_folder_panel");
     }

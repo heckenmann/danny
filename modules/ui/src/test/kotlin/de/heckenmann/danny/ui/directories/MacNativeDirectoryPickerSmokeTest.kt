@@ -37,7 +37,8 @@ class MacNativeDirectoryPickerSmokeTest {
         check(System.getProperty("os.name").startsWith("Mac"))
         val fixture = Path.of(checkNotNull(System.getenv("DANNY_NATIVE_FOLDER_FIXTURE")))
         val title = checkNotNull(System.getenv("DANNY_NATIVE_FOLDER_TITLE"))
-        check(Files.isDirectory(fixture))
+        val expected = fixture.resolve("danny-native-selected")
+        check(Files.isDirectory(expected))
         check(title.matches(Regex("Danny folder smoke [a-f0-9]{32}")))
         val outcome = CompletableFuture<Result<Unit>>()
         application(exitProcessOnExit = false) {
@@ -51,7 +52,7 @@ class MacNativeDirectoryPickerSmokeTest {
                                     assertNull(open(fixture, "$title cancel", accept = false), "Cancellation returned a directory")
                                     val selection = open(fixture, "$title select", accept = true)
                                     val chosen = assertNotNull(selection, "Selection returned no directory")
-                                    assertTrue(Files.isSameFile(fixture, chosen.file.toPath()), "Selection returned a different directory")
+                                    assertTrue(Files.isSameFile(expected, chosen.file.toPath()), "Selection returned a different directory")
                                 }
                             },
                         )

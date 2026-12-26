@@ -3,36 +3,85 @@
  * SPDX-License-Identifier: MIT
  * Repository: https://github.com/heckenmann/danny
  *
- * Dispatch a Return key to the test process's validated AppKit panel only.
+ * Select the fixture child and click the enabled default button in the validated AppKit panel.
  */
 #import <AppKit/AppKit.h>
-#import <Carbon/Carbon.h>
+
+static NSRect fixtureItemFrame(id element, NSUInteger depth, NSUInteger *remaining) {
+    if (element == nil || depth == 0 || *remaining == 0) {
+        return NSZeroRect;
+    }
+    --*remaining;
+    NSString *expected = @"danny-native-selected";
+    if ([element respondsToSelector:@selector(accessibilityFrame)]) {
+        id title = [element respondsToSelector:@selector(accessibilityTitle)] ? [element accessibilityTitle] : nil;
+        id label = [element respondsToSelector:@selector(accessibilityLabel)] ? [element accessibilityLabel] : nil;
+        id value = [element respondsToSelector:@selector(accessibilityValue)] ? [element accessibilityValue] : nil;
+        if ([expected isEqual:title] || [expected isEqual:label] || [expected isEqual:value]) {
+            NSRect frame = [element accessibilityFrame];
+            if (!NSIsEmptyRect(frame)) {
+                return frame;
+            }
+        }
+    }
+    if ([element respondsToSelector:@selector(accessibilityChildren)]) {
+        for (id child in [element accessibilityChildren]) {
+            NSRect frame = fixtureItemFrame(child, depth - 1, remaining);
+            if (!NSIsEmptyRect(frame)) {
+                return frame;
+            }
+        }
+    }
+    return NSZeroRect;
+}
+
+static BOOL queueClick(NSOpenPanel *panel, NSPoint location) {
+    if (!NSPointInRect(location, panel.contentLayoutRect)) {
+        return NO;
+    }
+    NSTimeInterval timestamp = NSProcessInfo.processInfo.systemUptime;
+    NSEvent *down = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:location modifierFlags:0
+                                    timestamp:timestamp windowNumber:panel.windowNumber context:nil
+                                  eventNumber:0 clickCount:1 pressure:1.0];
+    NSEvent *up = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:location modifierFlags:0
+                                  timestamp:timestamp windowNumber:panel.windowNumber context:nil
+                                eventNumber:0 clickCount:1 pressure:0.0];
+    if (down == nil || up == nil) {
+        return NO;
+    }
+    [NSApp postEvent:down atStart:NO];
+    [NSApp postEvent:up atStart:NO];
+    return YES;
+}
 
 int danny_confirm_folder_panel(void *candidate) {
     if (![NSThread isMainThread]) {
         return 0;
     }
-    NSWindow *panel = (__bridge NSWindow *)candidate;
-    if (panel == nil || panel != NSApp.modalWindow || !panel.isVisible ||
+    NSOpenPanel *panel = (__bridge NSOpenPanel *)candidate;
+    if (panel == nil || panel != NSApp.modalWindow || !panel.isVisible || !panel.isKeyWindow ||
         ![panel isKindOfClass:NSOpenPanel.class] || panel.windowNumber <= 0) {
         return 0;
     }
-    NSEvent *event = [NSEvent keyEventWithType:NSEventTypeKeyDown
-                                     location:NSZeroPoint
-                                modifierFlags:0
-                                    timestamp:NSProcessInfo.processInfo.systemUptime
-                                 windowNumber:panel.windowNumber
-                                      context:nil
-                                   characters:@"\r"
-                  charactersIgnoringModifiers:@"\r"
-                                    isARepeat:NO
-                                      keyCode:kVK_Return];
-    if (event == nil) {
+    static __weak NSOpenPanel *panelWithSelectedChild;
+    if (panelWithSelectedChild != panel) {
+        NSUInteger remaining = 240;
+        NSRect screenFrame = fixtureItemFrame(panel, 12, &remaining);
+        if (NSIsEmptyRect(screenFrame)) {
+            return 0;
+        }
+        NSPoint screenCenter = NSMakePoint(NSMidX(screenFrame), NSMidY(screenFrame));
+        if (queueClick(panel, [panel convertPointFromScreen:screenCenter])) {
+            panelWithSelectedChild = panel;
+            return 2;
+        }
         return 0;
     }
-    // Let the modal run loop route this key to the panel's responder. Calling
-    // sendEvent directly from our main-thread callback can bypass that routing.
-    // This queues an input event; it does not force the modal result.
-    [NSApp postEvent:event atStart:NO];
-    return 1;
+    NSButtonCell *defaultCell = panel.defaultButtonCell;
+    NSView *button = defaultCell.controlView;
+    if (!defaultCell.isEnabled || button == nil || button.window != panel || button.isHiddenOrHasHiddenAncestor) {
+        return 3;
+    }
+    NSRect rect = [button convertRect:button.bounds toView:nil];
+    return queueClick(panel, NSMakePoint(NSMidX(rect), NSMidY(rect))) ? 1 : 3;
 }
