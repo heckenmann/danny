@@ -30,10 +30,9 @@ int danny_confirm_folder_panel(void *candidate) {
     if (event == nil) {
         return 0;
     }
-    // Normal AppKit key handling on this window, not a system-wide injected key or modal result.
-    if ([panel performKeyEquivalent:event]) {
-        return 1;
-    }
-    [panel sendEvent:event];
-    return 2;
+    // Let the modal run loop route this key to the panel's responder. Calling
+    // sendEvent directly from our main-thread callback can bypass that routing.
+    // This queues an input event; it does not force the modal result.
+    [NSApp postEvent:event atStart:NO];
+    return 1;
 }
