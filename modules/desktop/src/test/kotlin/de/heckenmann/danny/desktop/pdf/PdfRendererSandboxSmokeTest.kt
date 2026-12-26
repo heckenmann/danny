@@ -13,11 +13,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
+import java.nio.file.FileVisitOption.FOLLOW_LINKS
 import java.nio.file.Path
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
-/** Positive packaged-path smoke for supported Linux and macOS application images. */
+/** Positive packaged-path smoke for supported Linux, macOS, and Windows application images. */
 class PdfRendererSandboxSmokeTest {
     @get:Rule
     val temporary = TemporaryFolder()
@@ -26,17 +27,19 @@ class PdfRendererSandboxSmokeTest {
     fun `packaged renderer reads and paints an actual PDF in the platform sandbox`() {
         assumeTrue(System.getenv("DANNY_TEST_PDF_RENDERER_SANDBOX") == "true")
         val imageRoot = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
-        val resources = findPath(imageRoot) { path -> path.fileName.toString() == "pdf-renderer" }
+        val resources = findPath(imageRoot, "platform PDF renderer bundle") { path -> path.fileName.toString() == "pdf-renderer" }
         val bundle = checkNotNull(installedRendererBundle(resources.parent))
-        val java = findPath(imageRoot) { path -> path.fileName.toString() == "java" }
+        val javaName = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) "java.exe" else "java"
+        val java = findPath(imageRoot, "packaged Java launcher") { path -> path.fileName.toString() == javaName }
         val javaHome = java.parent.parent
         val input = temporary.root.toPath().resolve("sample.pdf")
         Files.writeString(input, redPagePdf(), Charsets.US_ASCII)
+        val osName = System.getProperty("os.name")
         val launcher =
-            if (System.getProperty("os.name").startsWith("Linux", ignoreCase = true)) {
-                LinuxPdfRendererLauncher(javaHome, bundle)
-            } else {
-                MacOsPdfRendererLauncher(javaHome, bundle)
+            when {
+                osName.startsWith("Linux", ignoreCase = true) -> LinuxPdfRendererLauncher(javaHome, bundle)
+                osName.startsWith("Windows", ignoreCase = true) -> WindowsPdfRendererLauncher(javaHome, bundle)
+                else -> MacOsPdfRendererLauncher(javaHome, bundle)
             }
 
         assertEquals(listOf(PdfPageSize(72f, 72f)), PdfWorkerTransport.metadata(launcher.start(input), 12_000))
@@ -51,10 +54,15 @@ class PdfRendererSandboxSmokeTest {
 
     private fun findPath(
         root: Path,
+        description: String,
         matches: (Path) -> Boolean,
     ): Path =
-        Files.walk(root).use { paths ->
-            paths.filter(matches).findFirst().orElseThrow { AssertionError("Packaged PDF renderer input is missing") }
+        Files.walk(root, FOLLOW_LINKS).use { paths ->
+            paths
+                .filter(
+                    matches,
+                ).findFirst()
+                .orElseThrow { AssertionError("The $description is missing from the application image at $root") }
         }
 
     /** Keeps the package smoke independent from any other parser, document, or external test input. */

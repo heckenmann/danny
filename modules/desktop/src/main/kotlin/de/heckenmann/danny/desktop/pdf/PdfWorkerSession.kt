@@ -16,6 +16,9 @@ import java.util.concurrent.CompletionStage
 internal fun interface PdfWorkerLauncher {
     /** Starts a single child with binary stdin/stdout pipes and no captured stderr. */
     fun start(snapshot: Path): Process
+
+    /** Releases launcher-owned resources after every worker for this snapshot has exited. */
+    fun close(snapshot: Path) = Unit
 }
 
 /** Owns one staged file; its lifetime extends through the last worker's actual exit. */
@@ -75,11 +78,17 @@ internal class PdfWorkerSession(
     }
 
     private fun removeSnapshot() {
+        var failure: Exception? = null
+        try {
+            launcher.close(lease.workerInput)
+        } catch (closeFailure: Exception) {
+            failure = closeFailure
+        }
         try {
             lease.close()
-            cleanup.complete(Unit)
-        } catch (failure: Exception) {
-            cleanup.completeExceptionally(failure)
+        } catch (leaseFailure: Exception) {
+            if (failure == null) failure = leaseFailure else failure.addSuppressed(leaseFailure)
         }
+        if (failure == null) cleanup.complete(Unit) else cleanup.completeExceptionally(failure)
     }
 }

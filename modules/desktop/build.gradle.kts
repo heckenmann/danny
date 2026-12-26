@@ -555,7 +555,7 @@ val pdfAttachmentArtifacts =
 
 val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
 prepareDistributionLegalResources.configure {
-    if (pdfiumOs.get() == "linux" || pdfiumOs.get() == "mac") {
+    if (pdfiumOs.get() in setOf("linux", "mac", "win")) {
         from(preparePdfRendererBundle) { into("${pdfiumOs.get()}/pdf-renderer") }
     }
     if (pdfiumOs.get() == "linux") {
@@ -688,7 +688,9 @@ val nativeApplicationImage = layout.buildDirectory.dir("compose/binaries/main/ap
 // Exercise the installed native image, not the developer JDK or build-tree worker.
 tasks.test {
     if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
-        check(pdfiumOs.get() == "linux" || pdfiumOs.get() == "mac") { "The packaged PDF sandbox smoke requires Linux or macOS." }
+        check(pdfiumOs.get() in setOf("linux", "mac", "win")) {
+            "The packaged PDF sandbox smoke requires Linux, macOS, or Windows."
+        }
         dependsOn("createDistributable")
         inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
         systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
@@ -833,20 +835,23 @@ val desktopBootJar =
     }
 
 registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
-    if (pdfiumOs.get() != "linux") {
-        emptyMap()
-    } else {
-        val root = "$nativeAppName/lib/app/resources/pdf-renderer"
-        val stdlib =
-            pdfRendererKotlinRuntime.incoming.artifacts.artifacts
-                .single()
-        val module = stdlib.id.componentIdentifier as ModuleComponentIdentifier
-        val worker = pdfRendererWorkerJar.flatMap { it.archiveFile }.get().asFile
+    val root = "$nativeAppName/lib/app/resources/pdf-renderer"
+    val stdlib =
+        pdfRendererKotlinRuntime.incoming.artifacts.artifacts
+            .single()
+    val module = stdlib.id.componentIdentifier as ModuleComponentIdentifier
+    val worker = pdfRendererWorkerJar.flatMap { it.archiveFile }.get().asFile
+    val renderer =
         mapOf(
             "$root/danny-pdf-renderer.jar" to DistributionSidecarJar("project ':desktop:pdfRendererWorkerJar'", worker),
             "$root/kotlin-stdlib.jar" to DistributionSidecarJar("${module.group}:${module.module}:${module.version}", stdlib.file),
-        ) + pdfAttachmentArtifacts.get().mapKeys { (alias, _) -> "$nativeAppName/lib/app/resources/pdf-attachments/$alias" }
-    }
+        )
+    renderer +
+        if (pdfiumOs.get() == "linux") {
+            pdfAttachmentArtifacts.get().mapKeys { (alias, _) -> "$nativeAppName/lib/app/resources/pdf-attachments/$alias" }
+        } else {
+            emptyMap()
+        }
 }
 
 val stageReleaseJar =

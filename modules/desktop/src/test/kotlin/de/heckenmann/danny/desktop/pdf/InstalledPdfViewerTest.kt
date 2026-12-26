@@ -35,6 +35,9 @@ class InstalledPdfViewerTest {
         Files.createFile(bundle.resolve("lib/libpdfium.dylib"))
         assertEquals(bundle, installedRendererBundle(resources, "Mac OS X"))
         assertNull(installedRendererBundle(resources, "Windows 11"))
+        Files.createDirectory(bundle.resolve("bin"))
+        Files.createFile(bundle.resolve("bin/pdfium.dll"))
+        assertEquals(bundle, installedRendererBundle(resources, "Windows 11"))
         assertNull(installedRendererBundle(Path.of(".")))
     }
 }

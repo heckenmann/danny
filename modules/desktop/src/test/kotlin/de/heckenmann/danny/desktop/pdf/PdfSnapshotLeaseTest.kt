@@ -77,12 +77,23 @@ class PdfSnapshotLeaseTest {
         withRoot { root ->
             val source = Source(32) { _, limit -> ByteArray(limit) }
             val snapshot = PdfSnapshotLease.stage(source.port, "persistent-file-id", root)
+            val expectedSnapshot = snapshot
             val started = CompletableFuture<Process>()
+            val releasedSnapshot = CompletableFuture<Path>()
             val session =
-                PdfWorkerSession(snapshot) { path ->
-                    assertEquals(snapshot.workerInput, path)
-                    startPdfFixture("hang").also { started.complete(it) }
-                }
+                PdfWorkerSession(
+                    snapshot,
+                    object : PdfWorkerLauncher {
+                        override fun start(snapshot: Path): Process {
+                            assertEquals(expectedSnapshot.workerInput, snapshot)
+                            return startPdfFixture("hang").also { started.complete(it) }
+                        }
+
+                        override fun close(snapshot: Path) {
+                            releasedSnapshot.complete(snapshot)
+                        }
+                    },
+                )
             val request = PdfTileRequest(0, 4, 3, 0, 0, 8, 8)
             val attempt = FutureTask { runCatching { session.render(request, 30_000) } }
             Thread.ofVirtual().start(attempt)
@@ -91,6 +102,7 @@ class PdfSnapshotLeaseTest {
                 assertFailsWith<IllegalStateException> { session.render(request, 5_000) }
                 session.close()
                 session.released.toCompletableFuture().get(5, TimeUnit.SECONDS)
+                assertEquals(snapshot.workerInput, releasedSnapshot.get(5, TimeUnit.SECONDS))
                 assertFalse(child.isAlive)
                 assertFalse(Files.exists(snapshot.workerInput))
                 assertEquals(true, attempt.get(5, TimeUnit.SECONDS).isFailure)
