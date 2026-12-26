@@ -15,6 +15,7 @@ import org.junit.rules.TemporaryFolder
 import java.nio.file.FileVisitOption.FOLLOW_LINKS
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
@@ -74,10 +75,72 @@ class PdfRendererSandboxSmokeTest {
             for (offset in pixels.indices step 4) {
                 assertContentEquals(byteArrayOf(0, 0, -1), pixels.copyOfRange(offset, offset + 3))
             }
+        } catch (failure: Throwable) {
+            reportMacJvmStartup(osName, javaHome, bundle, input, failure)
+            throw failure
         } finally {
             worker?.takeUnless { it.isAlive }?.let { println("Last PDF worker exit code: ${it.exitValue()}") }
             launcher.close(input)
             if (errorFile.length() > 0) println(errorFile.inputStream().use { it.readNBytes(4096).decodeToString() })
+        }
+    }
+
+    private fun reportMacJvmStartup(
+        osName: String,
+        javaHome: Path,
+        bundle: Path,
+        snapshot: Path,
+        failure: Throwable,
+    ) {
+        if (!osName.startsWith("Mac", ignoreCase = true)) return
+        try {
+            diagnoseMacJvmStartup(javaHome, bundle, snapshot)
+        } catch (diagnosticFailure: Exception) {
+            failure.addSuppressed(diagnosticFailure)
+            if (diagnosticFailure is InterruptedException) Thread.currentThread().interrupt()
+        }
+    }
+
+    /** Separates final-image JVM startup from the sandboxed PDFium transaction using only Java's version command. */
+    private fun diagnoseMacJvmStartup(
+        javaHome: Path,
+        bundle: Path,
+        snapshot: Path,
+    ) {
+        val folder = temporary.newFolder("mac-jvm-startup").toPath()
+        val workerTemp = Files.createDirectory(folder.resolve("tmp"))
+        val profile = folder.resolve("renderer.sb")
+        val java = javaHome.resolve("bin/java").toRealPath()
+        val launcher = MacOsPdfRendererLauncher(javaHome, bundle)
+        Files.writeString(profile, launcher.profile(snapshot, workerTemp, java))
+        // Keep the worker's JVM flags; omit its classpath, main class, and all document arguments.
+        val sandboxed = launcher.command(snapshot, profile, workerTemp, java).takeWhile { it != "-cp" } + "-version"
+        val javaIndex = sandboxed.indexOf(java.toString())
+        check(javaIndex >= 0)
+        logJvmStartup("unrestricted", sandboxed.drop(javaIndex), workerTemp)
+        logJvmStartup("under Seatbelt", sandboxed, workerTemp)
+    }
+
+    private fun logJvmStartup(
+        label: String,
+        command: List<String>,
+        workerTemp: Path,
+    ) {
+        val process =
+            ProcessBuilder(command)
+                .directory(workerTemp.toFile())
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .also { it.environment().clear() }
+                .start()
+        try {
+            if (process.waitFor(5, TimeUnit.SECONDS)) {
+                println("Packaged Java -version ($label) exited with ${process.exitValue()}.")
+            } else {
+                println("Packaged Java -version ($label) timed out.")
+            }
+        } finally {
+            if (process.isAlive) process.destroyForcibly()
         }
     }
 
