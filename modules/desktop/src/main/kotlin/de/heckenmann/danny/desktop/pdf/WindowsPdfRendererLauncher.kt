@@ -10,7 +10,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption.COPY_ATTRIBUTES
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
@@ -44,7 +43,8 @@ internal class WindowsPdfRendererLauncher(
             area = Files.createTempDirectory(profile.storageDirectory(), "pdf-renderer-")
             areas.add(area)
             val input = area.resolve("document.pdf")
-            Files.copy(snapshot.toRealPath(), input, COPY_ATTRIBUTES)
+            // Create a fresh file in the profile so it inherits the destination directory attributes.
+            Files.newInputStream(snapshot, NOFOLLOW_LINKS).use { Files.copy(it, input) }
             val process =
                 profile.start(
                     java,
