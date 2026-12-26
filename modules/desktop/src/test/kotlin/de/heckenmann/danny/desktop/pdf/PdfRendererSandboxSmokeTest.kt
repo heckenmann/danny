@@ -117,21 +117,22 @@ class PdfRendererSandboxSmokeTest {
         val sandboxed = launcher.command(snapshot, profile, workerTemp, java).takeWhile { it != "-cp" } + "-version"
         val javaIndex = sandboxed.indexOf(java.toString())
         check(javaIndex >= 0)
-        logJvmStartup("unrestricted", sandboxed.drop(javaIndex), workerTemp)
-        logJvmStartup("under Seatbelt", sandboxed, workerTemp)
+        logJvmStartup("unrestricted", sandboxed.drop(javaIndex), workerTemp, launcher)
+        logJvmStartup("under Seatbelt", sandboxed, workerTemp, launcher)
     }
 
     private fun logJvmStartup(
         label: String,
         command: List<String>,
         workerTemp: Path,
+        launcher: MacOsPdfRendererLauncher,
     ) {
         val process =
             ProcessBuilder(command)
                 .directory(workerTemp.toFile())
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .also { it.environment().clear() }
+                .also { launcher.configureWorkerEnvironment(it.environment(), workerTemp) }
                 .start()
         try {
             if (process.waitFor(5, TimeUnit.SECONDS)) {

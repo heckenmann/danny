@@ -31,7 +31,7 @@ internal class MacOsPdfRendererLauncher(
                 ProcessBuilder(command(snapshot, profile, workerTemp, java))
                     .directory(workerTemp.toFile())
                     .redirectError(workerError)
-                    .also { it.environment().clear() }
+                    .also { configureWorkerEnvironment(it.environment(), workerTemp) }
                     .start()
             process.onExit().whenComplete { _, _ -> removeTemporaryArea(area) }
             return process
@@ -39,6 +39,17 @@ internal class MacOsPdfRendererLauncher(
             removeTemporaryArea(area)
             throw failure
         }
+    }
+
+    /** Supplies a sandbox-owned home for HotSpot without inheriting the caller's environment. */
+    internal fun configureWorkerEnvironment(
+        environment: MutableMap<String, String>,
+        workerTemp: Path,
+    ) {
+        val privateHome = workerTemp.toRealPath().toString()
+        environment.clear()
+        // HotSpot's native macOS startup expects HOME if its account lookup fails inside Seatbelt.
+        environment["HOME"] = privateHome
     }
 
     /** Returns the fixed launcher argument vector without a shell or document-controlled options. */

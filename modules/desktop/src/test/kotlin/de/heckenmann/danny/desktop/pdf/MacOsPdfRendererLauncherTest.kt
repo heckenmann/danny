@@ -40,6 +40,17 @@ class MacOsPdfRendererLauncherTest {
     }
 
     @Test
+    fun `worker gets only a private home without inheriting the callers environment`() {
+        val root = temporary.root.toPath()
+        val workerTemp = Files.createDirectory(root.resolve("worker temp"))
+        val environment = mutableMapOf("HOME" to "/outside-sandbox", "DUMMY_TOKEN" to "fixture")
+
+        MacOsPdfRendererLauncher(root, root).configureWorkerEnvironment(environment, workerTemp)
+
+        assertEquals(mapOf("HOME" to workerTemp.toRealPath().toString()), environment)
+    }
+
+    @Test
     fun `profile denies by default and confines writes to worker temp`() {
         val root = temporary.root.toPath()
         val javaHome = Files.createDirectory(root.resolve("runtime"))
