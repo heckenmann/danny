@@ -52,7 +52,9 @@ class MacNativeDirectoryPickerSmokeTest {
                                     assertNull(open(fixture, "$title cancel", accept = false), "Cancellation returned a directory")
                                     val selection = open(fixture, "$title select", accept = true)
                                     val chosen = assertNotNull(selection, "Selection returned no directory")
-                                    assertTrue(Files.isSameFile(expected, chosen.file.toPath()), "Selection returned a different directory")
+                                    val returned = chosen.file.toPath()
+                                    val kind = if (Files.isSameFile(fixture, returned)) "fixture parent" else "unexpected directory"
+                                    assertTrue(Files.isSameFile(expected, returned), "Selection returned a different directory: $kind")
                                 }
                             },
                         )
@@ -78,16 +80,33 @@ class MacNativeDirectoryPickerSmokeTest {
         val driver =
             Thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+                var confirmAt = 0L
                 while (!finished.get() && System.nanoTime() < deadline) {
-                    if (!observed.get()) {
-                        MacNativeOpenPanelDriver.attempt(path, message, accept, { observed.compareAndSet(false, true) }, evidence::set)
+                    if (!observed.get() && System.nanoTime() >= confirmAt) {
+                        val confirm = confirmAt != 0L
+                        MacNativeOpenPanelDriver.attempt(
+                            path,
+                            message,
+                            accept,
+                            confirm,
+                            {
+                                if (accept && !confirm) {
+                                    // Let type selection reach the remote file list before Return.
+                                    confirmAt = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(750)
+                                    true
+                                } else {
+                                    observed.compareAndSet(false, true)
+                                }
+                            },
+                            evidence::set,
+                        )
                     }
                     Thread.sleep(250)
                 }
                 if (!finished.get()) {
                     // Dismiss only the identified fixture panel, and never accept this run as a pass.
                     timedOut.set(true)
-                    MacNativeOpenPanelDriver.attempt(path, message, false, { true }, { })
+                    MacNativeOpenPanelDriver.attempt(path, message, false, false, { true }, { })
                 }
             }.apply {
                 name = "native-folder-smoke-driver"

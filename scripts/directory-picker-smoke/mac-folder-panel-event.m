@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  * Repository: https://github.com/heckenmann/danny
  *
- * Navigate the uniquely identified test panel, then confirm via native input.
+ * Select the fixture child in the actual native list, then confirm the selection.
  */
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
@@ -13,34 +13,14 @@ static NSURL *canonicalDirectory(NSURL *url) {
     return url.URLByResolvingSymlinksInPath.URLByStandardizingPath;
 }
 
-static BOOL queueClick(NSOpenPanel *panel, NSPoint location) {
-    if (!NSPointInRect(location, panel.contentLayoutRect)) {
-        return NO;
-    }
-    NSTimeInterval timestamp = NSProcessInfo.processInfo.systemUptime;
-    NSEvent *down = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:location modifierFlags:0
-                                    timestamp:timestamp windowNumber:panel.windowNumber context:nil
-                                  eventNumber:0 clickCount:1 pressure:1.0];
-    NSEvent *up = [NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:location modifierFlags:0
-                                  timestamp:timestamp windowNumber:panel.windowNumber context:nil
-                                eventNumber:0 clickCount:1 pressure:0.0];
-    if (down == nil || up == nil) {
-        return NO;
-    }
-    [NSApp postEvent:down atStart:NO];
-    [NSApp postEvent:up atStart:NO];
-    return YES;
-}
-
-static BOOL postConfirmationKey(NSOpenPanel *panel) {
-    // On recent macOS versions the actual panel is hosted out of process.
-    // Send Return through the authorized desktop input path to the focused
-    // modal instead of estimating the position of its confirmation button.
+static BOOL postNativeKey(NSOpenPanel *panel, CGKeyCode code) {
+    // The visible file list belongs to a remote AppKit view. Use authorized
+    // desktop input, and only while this fixture modal retains focus.
     if (!CGPreflightPostEventAccess() || !NSApp.isActive || !panel.isOnActiveSpace) {
         return NO;
     }
-    CGEventRef down = CGEventCreateKeyboardEvent(NULL, kVK_Return, true);
-    CGEventRef up = CGEventCreateKeyboardEvent(NULL, kVK_Return, false);
+    CGEventRef down = CGEventCreateKeyboardEvent(NULL, code, true);
+    CGEventRef up = CGEventCreateKeyboardEvent(NULL, code, false);
     if (down == NULL || up == NULL) {
         if (down != NULL) CFRelease(down);
         if (up != NULL) CFRelease(up);
@@ -55,23 +35,7 @@ static BOOL postConfirmationKey(NSOpenPanel *panel) {
     return YES;
 }
 
-static BOOL queueReturn(NSOpenPanel *panel) {
-    NSTimeInterval timestamp = NSProcessInfo.processInfo.systemUptime;
-    NSEvent *down = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0
-                                  timestamp:timestamp windowNumber:panel.windowNumber context:nil
-                                 characters:@"\r" charactersIgnoringModifiers:@"\r" isARepeat:NO keyCode:kVK_Return];
-    NSEvent *up = [NSEvent keyEventWithType:NSEventTypeKeyUp location:NSZeroPoint modifierFlags:0
-                                timestamp:timestamp windowNumber:panel.windowNumber context:nil
-                               characters:@"\r" charactersIgnoringModifiers:@"\r" isARepeat:NO keyCode:kVK_Return];
-    if (down == nil || up == nil) {
-        return NO;
-    }
-    [NSApp postEvent:down atStart:NO];
-    [NSApp postEvent:up atStart:NO];
-    return YES;
-}
-
-int danny_confirm_folder_panel(void *candidate, const char *selectedPath) {
+int danny_confirm_folder_panel(void *candidate, const char *selectedPath, int confirm) {
     if (![NSThread isMainThread] || selectedPath == NULL) {
         return 0;
     }
@@ -86,27 +50,11 @@ int danny_confirm_folder_panel(void *candidate, const char *selectedPath) {
     }
     NSURL *target = canonicalDirectory([NSURL fileURLWithPath:path isDirectory:YES]);
     NSURL *current = canonicalDirectory(panel.directoryURL);
-    if (![current.path isEqualToString:target.path]) {
-        if (![current.path isEqualToString:target.URLByDeletingLastPathComponent.path]) {
-            return 4;
-        }
-        // The contents of the system panel may live in a remote view, so navigate via
-        // the public panel API rather than depending on its accessibility view tree.
-        // Leave the modal open: success still requires the real button and picker result.
-        panel.directoryURL = target;
-        return 2;
+    if (![current.path isEqualToString:target.URLByDeletingLastPathComponent.path]) {
+        return 4;
     }
-    NSButtonCell *defaultCell = panel.defaultButtonCell;
-    NSView *button = defaultCell.controlView;
-    if (defaultCell.isEnabled && button != nil && button.window == panel && !button.isHiddenOrHasHiddenAncestor) {
-        NSRect rect = [button convertRect:button.bounds toView:nil];
-        if (queueClick(panel, NSMakePoint(NSMidX(rect), NSMidY(rect)))) {
-            return 1;
-        }
-    }
-    if (postConfirmationKey(panel)) {
-        return 8;
-    }
-    // With no desktop input permission, only target the modal's own event queue.
-    return queueReturn(panel) ? 7 : 3;
+    // The fixture contains one child, named danny-native-selected. Select it
+    // in the actual file list via type selection before confirming.
+    CGKeyCode key = confirm ? kVK_Return : kVK_ANSI_D;
+    return postNativeKey(panel, key) ? (confirm ? 8 : 9) : 3;
 }
