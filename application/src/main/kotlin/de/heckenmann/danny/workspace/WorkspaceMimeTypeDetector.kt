@@ -26,6 +26,12 @@ class WorkspaceMimeTypeDetector(
     /** Detects a MIME type from already authorization-bounded content bytes. */
     fun detect(bytes: ByteArray): String = tika.detect(bytes).trim().ifBlank { "application/octet-stream" }
 
+    /** Applies the ordinary sniffing limit to an already-read native analysis payload. */
+    internal fun detectNativeAnalysisMime(bytes: ByteArray): String {
+        require(bytes.isNotEmpty()) { "Workspace file is empty" }
+        return detect(if (bytes.size > MAX_DETECTION_BYTES) bytes.copyOf(MAX_DETECTION_BYTES) else bytes)
+    }
+
     /** Builds content-derived metadata for a managed workspace file. */
     fun metadata(
         path: Path,
@@ -37,7 +43,7 @@ class WorkspaceMimeTypeDetector(
             detectedMimeType = tika.detect(bytes).trim().ifBlank { "application/octet-stream" },
             storedMimeType = storedMimeType,
             sizeBytes = path.fileSize(),
-            sha256 = WorkspaceFilePaths.sha256(path),
+            sha256 = WorkspaceFilePaths.sha256(path, cancellable = true),
         )
     }
 

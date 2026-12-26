@@ -30,6 +30,8 @@ Agents can work with imported files while content access remains explicit and au
 - `renderPdfPage` writes a generated PNG preview into the managed workspace and returns its metadata.
 - `analyzeFile`: `{"action":"analyzeFile","id":"<managed-file-id>","prompt":"Summarize this file"}`.
   Sends up to 8 MiB of native file content to the calling agent's selected provider/model.
+  The tool resolves metadata without hashing and checks the pinned read size before reading
+  any payload bytes. MIME detection and native inference use the same bounded snapshot.
   The tool returns the analysis, not base64 input bytes. Native file support is currently
   implemented by Codex (direct), independently for OAuth and API-key mode; unsupported
   adapters fail explicitly without fallback. Audio/video are not supported.
@@ -44,7 +46,9 @@ Agents can work with imported files while content access remains explicit and au
 ## Acceptance Criteria
 
 - Raw file contents are not injected into every model request.
-- Hash action supports SHA-256.
+- Hash action streams SHA-256 and stops when the tool worker is interrupted.
+- Text previews read a bounded prefix. Image payload actions enforce their own size limit before reading file contents; neither calculates a whole-file digest as a prerequisite.
+- Workspace grep streams UTF-8 lines beyond the preview limit, with file-count, result, and time budgets.
 - Content, hash, image, MIME and PDF operations reject symlinked files and ancestors
   before reading. Cached PDF text does not bypass current managed-path authorization.
 - PDF page previews are stored as immutable generated workspace files with size and SHA-256 metadata.

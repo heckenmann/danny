@@ -17,7 +17,7 @@ Enabled agent with the Canvas tool.
 
 1. The agent generates or selects a complete SVG drawing.
 2. The agent calls `canvas` with `action=importSvg` and exactly one of inline `svg`, managed workspace `id`, or managed workspace `path`.
-3. The server validates and converts supported SVG elements using the same importer as the desktop UI.
+3. The server checks the managed file size before reading or hashing its contents, then validates and converts supported SVG elements using the same importer as the desktop UI.
 4. The server appends the figures in one persisted mutation and returns the new snapshot and fidelity warnings.
 5. The agent may call `inspect` to review a transient rendered preview when its selected model supports vision, then use low-level Canvas actions for targeted edits.
 

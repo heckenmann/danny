@@ -26,7 +26,10 @@ internal class WorkspaceFileToolReactiveActions(
         return Mono
             .fromCallable {
                 trackedToolWork(context) {
-                    workspaceFiles.requireFile(input.string("id"), input.string("path")) to input.requiredString("prompt")
+                    val id = input.string("id")
+                    val path = input.string("path")
+                    val record = workspaceFiles.requireFileWithoutContent(id, path)
+                    record to input.requiredString("prompt")
                 }
             }.flatMap { (record, prompt) ->
                 if (action == "analyzeFile") {

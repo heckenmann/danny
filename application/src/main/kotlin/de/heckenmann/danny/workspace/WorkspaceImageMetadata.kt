@@ -17,7 +17,7 @@ internal object WorkspaceImageMetadata {
             height = dimensions.height,
             mimeType = WorkspaceFilePaths.detectMimeType(path),
             sizeBytes = path.fileSize(),
-            sha256 = WorkspaceFilePaths.sha256(path),
+            sha256 = WorkspaceFilePaths.sha256(path, cancellable = true),
         )
     }
 

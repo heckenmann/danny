@@ -9,6 +9,7 @@ package de.heckenmann.danny.workspace
 import de.heckenmann.danny.agent.tools.api.ManagedDirectoryScope
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.protocol.TextFileWriteIntent
+import java.io.InterruptedIOException
 import java.nio.file.FileSystems
 import java.nio.file.Path
 
@@ -43,23 +44,24 @@ internal fun WorkspaceFileService.grepText(
     query: String,
     path: String,
 ): List<WorkspaceTextMatch> {
-    require(query.isNotBlank()) { "Search query must not be blank" }
+    require(query.isNotBlank() && query.length <= MAX_WORKSPACE_SEARCH_QUERY_CHARS) { "Invalid workspace search query length" }
     val scope = ManagedDirectoryScope.parse(path)
+    val deadline = System.nanoTime() + STREAMING_GREP_BUDGET_NANOS
     val matches = mutableListOf<WorkspaceTextMatch>()
-    listFiles()
-        .asSequence()
-        .filter { scope.contains(it.relativePath) }
-        .take(MAX_SEARCH_FILES)
-        .forEach { record ->
-            runCatching { readText(record) }
-                .getOrNull()
-                ?.lineSequence()
-                ?.forEachIndexed { index, line ->
-                    if (matches.size < MAX_TEXT_MATCHES && line.contains(query, ignoreCase = true)) {
-                        matches += WorkspaceTextMatch(record.relativePath, index + 1, line.take(MAX_SNIPPET_LENGTH))
-                    }
-                }
-        }
+    val records = listFiles().asSequence().filter { scope.contains(it.relativePath) }.take(MAX_STREAMING_GREP_FILES)
+    for (record in records) {
+        if (matches.size == MAX_STREAMING_GREP_MATCHES) break
+        val lines =
+            try {
+                scanFileTextLines(query, MAX_STREAMING_GREP_MATCHES - matches.size, deadline) { rangeSource(record.id).openFileRead() }
+            } catch (cancelled: InterruptedIOException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // An unavailable or concurrently replaced record is not a verified match.
+                emptyList()
+            }
+        lines.forEach { (line, snippet) -> matches += WorkspaceTextMatch(record.relativePath, line, snippet) }
+    }
     return matches
 }
 
@@ -70,7 +72,7 @@ internal fun WorkspaceFileService.replaceText(
     newText: String,
 ): WorkspaceFileRecord {
     require(oldText.isNotEmpty()) { "oldText must not be empty" }
-    val record = requireFile(null, path)
+    val record = requireFileWithoutContent(null, path)
     val observed = rangeSource(record.id).openFileRead().use { it.readEditableText(MAX_EDITABLE_WORKSPACE_BYTES) }
     val current = observed.text
     val firstIndex = current.indexOf(oldText)
@@ -85,8 +87,5 @@ internal fun WorkspaceFileService.replaceText(
 }
 
 private const val MAX_GLOB_MATCHES = 500
-private const val MAX_SEARCH_FILES = 1_000
-private const val MAX_TEXT_MATCHES = 200
-private const val MAX_SNIPPET_LENGTH = 240
 
 private const val MAX_EDITABLE_WORKSPACE_BYTES = 256 * 1024

@@ -14,6 +14,7 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.font.PDType1Font
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import org.junit.jupiter.api.Test
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -25,6 +26,7 @@ import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WorkspaceFileServiceTest {
@@ -92,6 +94,21 @@ class WorkspaceFileServiceTest {
                 writer.read("reports/large.txt", 4)
             }
             assertEquals("0123456789", writer.read("reports/large.txt", 10).content)
+        }
+
+    @Test
+    fun `javascript rejects oversized direct files without computing their digest`() =
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
+            val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
+            val writer = WorkspaceJavaScriptWriter(service)
+            val logicalSize = Int.MAX_VALUE.toLong() + 1
+            // Use a sparse file to exercise the size gate without allocating gigabytes.
+            RandomAccessFile(service.workspaceRoot().resolve("large.txt").toFile(), "rw").use { it.setLength(logicalSize) }
+
+            assertFailsWith<JavaScriptWorkspaceReadLimitExceededException> { writer.read("large.txt", 1024) }
+            val record = service.requireFileWithoutContent(null, "large.txt")
+            assertEquals(logicalSize, record.sizeBytes)
+            assertNull(record.sha256)
         }
 
     @Test

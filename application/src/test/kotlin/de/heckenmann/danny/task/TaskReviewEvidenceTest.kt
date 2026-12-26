@@ -21,17 +21,51 @@ import io.mockk.mockk
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import reactor.core.publisher.Mono
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.util.Base64
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A scripted approval cannot promote unsupported, truncated or changed content into inspected evidence. */
 @DatabaseTest
 class TaskReviewEvidenceTest {
+    @Test
+    fun `review evidence sniffs bounded direct text and rejects oversized direct files without hashing`() {
+        KnowledgeDbTestFactory.create("jdbc:h2:mem:review-evidence-${UUID.randomUUID()}").use { db ->
+            val root = Files.createTempDirectory("review-evidence")
+            try {
+                val workspace = WorkspaceFileService(db.workspaceFileStore, root)
+                val verifier = TaskArtifactVerifier(workspace)
+                Files.writeString(workspace.workspaceRoot().resolve("direct.txt"), "Direct text evidence")
+                // A sparse file exercises the gate without materializing its contents.
+                RandomAccessFile(workspace.workspaceRoot().resolve("large.txt").toFile(), "rw").use {
+                    it.setLength(Int.MAX_VALUE.toLong() + 1)
+                }
+                val contract =
+                    TaskContract(
+                        objective = "Inspect direct files",
+                        deliverables =
+                            listOf(
+                                TaskDeliverable("direct", "Direct", "direct.txt"),
+                                TaskDeliverable("large", "Large", "large.txt"),
+                            ),
+                    )
+                val snapshot = verifier.reviewSnapshot(contract)
+                assertTrue("Direct text evidence" in snapshot.text)
+                assertTrue("direct" in snapshot.artifactHashes)
+                assertFalse("large" in snapshot.artifactHashes)
+                assertNull(workspace.requireFileWithoutContent(null, "large.txt").sha256)
+            } finally {
+                root.toFile().deleteRecursively()
+            }
+        }
+    }
+
     @Test
     fun `manual review accepts only complete supported text with a matching observed digest`() {
         KnowledgeDbTestFactory.create("jdbc:h2:mem:review-evidence-${UUID.randomUUID()}").use { db ->

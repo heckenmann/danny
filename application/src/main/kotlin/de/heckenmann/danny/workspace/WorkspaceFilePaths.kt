@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import java.io.InterruptedIOException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -247,17 +248,27 @@ internal object WorkspaceFilePaths {
                 else -> "application/octet-stream"
             }
 
-    /** Computes the SHA-256 hash of file bytes. */
-    fun sha256(path: Path): String {
+    /** Computes a streamed digest; read-only callers can opt into cooperative interruption. */
+    fun sha256(
+        path: Path,
+        cancellable: Boolean = false,
+    ): String {
+        if (cancellable) checkHashCancellation()
         val digest = MessageDigest.getInstance("SHA-256")
         Files.newInputStream(path).use { input ->
             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
             while (true) {
+                if (cancellable) checkHashCancellation()
                 val read = input.read(buffer)
                 if (read < 0) break
                 digest.update(buffer, 0, read)
             }
         }
+        if (cancellable) checkHashCancellation()
         return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun checkHashCancellation() {
+        if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Workspace file hashing cancelled.")
     }
 }

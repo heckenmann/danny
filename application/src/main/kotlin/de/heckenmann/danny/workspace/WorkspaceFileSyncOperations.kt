@@ -38,14 +38,21 @@ internal class WorkspaceFileSyncOperations(
         }
     }
 
+    /** Rejects an interrupted transfer before waiting for the mutation lock or resolving metadata. */
+    fun <T> managedTransfer(operation: () -> T): T {
+        checkLocalCopyCancellation()
+        return managedMutation(operation)
+    }
+
     /** Preserve an ID lookup's identity even if a concurrent writer replaces the row. */
     fun resolveFile(
         id: String?,
         path: String?,
+        readContent: Boolean = true,
     ): WorkspaceFileRecord? {
         val byId = id?.let(store::getWorkspaceFile)
         val relative = byId?.relativePath ?: path ?: return null
-        val refreshed = refreshFile(relative)
+        val refreshed = refreshFile(relative, readContent = readContent)
         return refreshed?.takeIf { byId == null || it.id == byId.id }
     }
 

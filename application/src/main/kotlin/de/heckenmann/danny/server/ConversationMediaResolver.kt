@@ -161,14 +161,16 @@ class ConversationMediaResolver(
         val path = source.removePrefix(ConversationImageSources.WORKSPACE_PREFIX).removePrefix("./").removePrefix("/")
         if (path.isBlank() || path.split('/', '\\').any { it == ".." }) return rejected("Workspace image path is invalid")
         val record =
-            runCatching { workspaceFiles.requireFile(null, path) }
+            runCatching { workspaceFiles.requireFileWithoutContent(null, path) }
                 .getOrNull()
                 ?: return rejected("Workspace image was not found")
         return resolveWorkspaceRecord(record)
     }
 
     private fun resolveWorkspaceId(id: String): ConversationImageResolution {
-        val record = runCatching { workspaceFiles.requireFile(id, null) }.getOrNull() ?: return rejected("Workspace image was not found")
+        val record =
+            runCatching { workspaceFiles.requireFileWithoutContent(id, null) }.getOrNull()
+                ?: return rejected("Workspace image was not found")
         return resolveWorkspaceRecord(record)
     }
 
@@ -177,7 +179,13 @@ class ConversationMediaResolver(
             runCatching { workspaceFiles.rangeSource(record.id).openFileRead().use { it.readConversationImage() } }
                 .getOrElse { return rejected("Workspace image could not be read") }
                 ?: return rejected("Image is too large")
-        return validatePayload(record.mimeType.lowercase(), content)
+        val contentType =
+            if (record.sha256 == null) {
+                runCatching { mimeDetector.detect(content).lowercase() }.getOrNull()
+            } else {
+                record.mimeType.lowercase()
+            }
+        return validatePayload(contentType, content)
     }
 
     private fun resolveGrantedFile(source: String): ConversationImageResolution {
