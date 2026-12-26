@@ -642,11 +642,12 @@ val installPackagedKeytool =
             val osName = System.getProperty("os.name")
             val isWindows = osName.startsWith("Windows", ignoreCase = true)
             val launcherName = if (isWindows) "keytool.exe" else "keytool"
-            if (pdfiumOs.get() == "linux") {
-                val java = runtimeHome.resolve("bin/java")
+            if (pdfiumOs.get() in setOf("linux", "win")) {
+                val javaName = if (isWindows) "java.exe" else "java"
+                val java = runtimeHome.resolve("bin/$javaName")
                 java.parentFile.mkdirs()
-                Files.copy(desktopJavaHome.resolve("bin/java").toPath(), java.toPath(), REPLACE_EXISTING)
-                check(java.setExecutable(true, false) || java.canExecute()) { "Could not make packaged java executable." }
+                Files.copy(desktopJavaHome.resolve("bin/$javaName").toPath(), java.toPath(), REPLACE_EXISTING)
+                check(java.setExecutable(true, false) || java.canExecute()) { "Could not make packaged PDF worker launcher executable." }
                 val result =
                     ProcessBuilder(java.absolutePath, "-version")
                         .redirectError(ProcessBuilder.Redirect.DISCARD)
