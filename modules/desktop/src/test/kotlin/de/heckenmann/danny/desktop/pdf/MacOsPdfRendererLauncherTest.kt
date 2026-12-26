@@ -54,6 +54,8 @@ class MacOsPdfRendererLauncherTest {
         assertFalse("(allow file-read-metadata \"" in profile)
         assertTrue("(allow file-read-metadata (literal " in profile)
         assertTrue("(allow file-map-executable (subpath " in profile)
+        assertTrue("(subpath \"/System/Volumes/Preboot/Cryptexes/OS\")" in profile)
+        assertTrue("(subpath \"/System/Cryptexes/OS\")" in profile)
         assertTrue("(subpath \"${workerTemp.toRealPath()}\")" in profile)
         assertFalse("${unrelated.toRealPath()}\"" in profile)
         assertFalse("mach-lookup" in profile)
