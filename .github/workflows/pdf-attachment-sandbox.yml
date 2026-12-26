@@ -199,3 +199,18 @@ jobs:
           for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
             grep -q "$outcome" "$report"
           done
+
+      - name: Report packaged Windows renderer locations
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          $image = Join-Path $PWD 'modules/desktop/build/compose/binaries/main/app'
+          $staged = Join-Path $PWD 'modules/desktop/build/generated/distribution-legal-resources'
+          foreach ($root in @($staged, $image)) {
+            if (Test-Path -LiteralPath $root) {
+              Write-Output "Inspection root: $root"
+              Get-ChildItem -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -in @('resources', 'win', 'pdf-renderer', 'pdfium.dll', 'danny-pdf-renderer.jar') } |
+                ForEach-Object { $_.FullName.Substring($root.Length).TrimStart('\', '/') }
+            }
+          }

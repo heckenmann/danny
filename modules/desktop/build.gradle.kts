@@ -642,11 +642,12 @@ val installPackagedKeytool =
             val osName = System.getProperty("os.name")
             val isWindows = osName.startsWith("Windows", ignoreCase = true)
             val launcherName = if (isWindows) "keytool.exe" else "keytool"
-            if (pdfiumOs.get() == "linux") {
-                val java = runtimeHome.resolve("bin/java")
+            if (pdfiumOs.get() in setOf("linux", "win")) {
+                val javaName = if (isWindows) "java.exe" else "java"
+                val java = runtimeHome.resolve("bin/$javaName")
                 java.parentFile.mkdirs()
-                Files.copy(desktopJavaHome.resolve("bin/java").toPath(), java.toPath(), REPLACE_EXISTING)
-                check(java.setExecutable(true, false) || java.canExecute()) { "Could not make packaged java executable." }
+                Files.copy(desktopJavaHome.resolve("bin/$javaName").toPath(), java.toPath(), REPLACE_EXISTING)
+                check(java.setExecutable(true, false) || java.canExecute()) { "Could not make packaged PDF worker launcher executable." }
                 val result =
                     ProcessBuilder(java.absolutePath, "-version")
                         .redirectError(ProcessBuilder.Redirect.DISCARD)
@@ -685,13 +686,28 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 val linuxApplicationImage =
     layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
 val nativeApplicationImage = layout.buildDirectory.dir("compose/binaries/main/app")
+val stageWindowsPdfRendererInApplicationImage =
+    tasks.register<Sync>("stageWindowsPdfRendererInApplicationImage") {
+        dependsOn("createDistributable")
+        from(prepareDistributionLegalResources) {
+            include("win/pdf-renderer/**")
+        }
+        into(layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName/app/resources"))
+    }
+tasks.matching { it.name == "packageMsi" }.configureEach {
+    dependsOn(stageWindowsPdfRendererInApplicationImage)
+}
 // Exercise the installed native image, not the developer JDK or build-tree worker.
 tasks.test {
     if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
         check(pdfiumOs.get() in setOf("linux", "mac", "win")) {
             "The packaged PDF sandbox smoke requires Linux, macOS, or Windows."
         }
-        dependsOn("createDistributable")
+        testLogging {
+            showStandardStreams = true
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+        dependsOn(if (pdfiumOs.get() == "win") stageWindowsPdfRendererInApplicationImage else "createDistributable")
         inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
         systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
     }
@@ -835,7 +851,12 @@ val desktopBootJar =
     }
 
 registerDistributionArtifactInventory(desktopJavaHome, desktopJavaVersion) {
-    val root = "$nativeAppName/lib/app/resources/pdf-renderer"
+    val root =
+        if (pdfiumOs.get() == "win") {
+            "$nativeAppName/app/resources/win/pdf-renderer"
+        } else {
+            "$nativeAppName/lib/app/resources/pdf-renderer"
+        }
     val stdlib =
         pdfRendererKotlinRuntime.incoming.artifacts.artifacts
             .single()
