@@ -12,6 +12,7 @@ import java.io.OutputStream
 import java.lang.foreign.Arena
 import java.lang.foreign.FunctionDescriptor
 import java.lang.foreign.Linker
+import java.lang.foreign.MemoryLayout
 import java.lang.foreign.MemorySegment
 import java.lang.foreign.SymbolLookup
 import java.lang.foreign.ValueLayout
@@ -441,8 +442,8 @@ internal class WindowsAppContainerProcess private constructor(
             limits.set(ValueLayout.JAVA_INT, 16, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE or JOB_OBJECT_LIMIT_ACTIVE_PROCESS)
             val activeProcessLimitOffset = if (pointerSize == Long.SIZE_BYTES) 40L else 28L
             limits.set(ValueLayout.JAVA_INT, activeProcessLimitOffset, 1)
-            val configured =
-                invoke(
+            val (configured, error) =
+                invokeWithLastError(
                     "SetInformationJobObject",
                     FunctionDescriptor.of(
                         ValueLayout.JAVA_INT,
@@ -455,9 +456,8 @@ internal class WindowsAppContainerProcess private constructor(
                     JOB_OBJECT_BASIC_LIMIT_INFORMATION,
                     limits,
                     limits.byteSize().toInt(),
-                ) as Int
+                )
             if (configured == 0) {
-                val error = lastErrorCode()
                 closeHandle(job)
                 throw IOException("The isolated PDF worker job could not be configured (Windows error $error)")
             }
@@ -765,6 +765,25 @@ internal class WindowsAppContainerProcess private constructor(
             linker
                 .downcallHandle(kernel32.find(name).orElseThrow { IOException("Windows API $name is unavailable") }, descriptor)
                 .invokeWithArguments(*arguments)
+
+        private fun invokeWithLastError(
+            name: String,
+            descriptor: FunctionDescriptor,
+            vararg arguments: Any,
+        ): Pair<Int, Int> {
+            val captureLayout = Linker.Option.captureStateLayout()
+            val lastError = captureLayout.varHandle(MemoryLayout.PathElement.groupElement("GetLastError"))
+            val capturedState = arena.allocate(captureLayout)
+            val result =
+                linker
+                    .downcallHandle(
+                        kernel32.find(name).orElseThrow { IOException("Windows API $name is unavailable") },
+                        descriptor,
+                        Linker.Option.captureCallState("GetLastError"),
+                    ).invokeWithArguments(capturedState, *arguments) as Int
+            val error = lastError.get(capturedState, 0L) as Int
+            return result to error
+        }
 
         private fun lastError(message: String): IOException = IOException("$message (Windows error ${lastErrorCode()})")
 
