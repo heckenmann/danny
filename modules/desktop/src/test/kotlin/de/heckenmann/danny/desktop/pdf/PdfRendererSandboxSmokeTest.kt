@@ -12,8 +12,8 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.nio.file.Files
 import java.nio.file.FileVisitOption.FOLLOW_LINKS
+import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -28,9 +28,11 @@ class PdfRendererSandboxSmokeTest {
         assumeTrue(System.getenv("DANNY_TEST_PDF_RENDERER_SANDBOX") == "true")
         val imageRoot = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
         val resources = findPath(imageRoot, "platform PDF renderer bundle") { path -> path.fileName.toString() == "pdf-renderer" }
+        println("Packaged PDF smoke located the renderer bundle.")
         val bundle = checkNotNull(installedRendererBundle(resources.parent))
         val javaName = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) "java.exe" else "java"
         val java = findPath(imageRoot, "packaged Java launcher") { path -> path.fileName.toString() == javaName }
+        println("Packaged PDF smoke located the Java launcher.")
         val javaHome = java.parent.parent
         val input = temporary.root.toPath().resolve("sample.pdf")
         Files.writeString(input, redPagePdf(), Charsets.US_ASCII)
