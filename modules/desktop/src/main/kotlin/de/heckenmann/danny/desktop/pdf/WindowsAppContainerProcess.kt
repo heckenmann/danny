@@ -436,9 +436,9 @@ internal class WindowsAppContainerProcess private constructor(
                     MemorySegment.NULL,
                 ) as MemorySegment
             if (job == INVALID_HANDLE_VALUE || job == MemorySegment.NULL) throw lastError("The isolated PDF worker job is unavailable")
-            val limitSize = if (pointerSize == Long.SIZE_BYTES) 64 else 44
-            val limits = arena.allocate(limitSize.toLong(), pointerSize.toLong())
-            limits.fill(0)
+            // Kill-on-close requires the extended structure. Its first member holds the basic limits.
+            val limitSize = if (pointerSize == Long.SIZE_BYTES) 144L else 112L
+            val limits = arena.allocate(limitSize, ValueLayout.JAVA_LONG.byteAlignment())
             limits.set(ValueLayout.JAVA_INT, 16, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE or JOB_OBJECT_LIMIT_ACTIVE_PROCESS)
             val activeProcessLimitOffset = if (pointerSize == Long.SIZE_BYTES) 40L else 28L
             limits.set(ValueLayout.JAVA_INT, activeProcessLimitOffset, 1)
@@ -453,7 +453,7 @@ internal class WindowsAppContainerProcess private constructor(
                         ValueLayout.JAVA_INT,
                     ),
                     job,
-                    JOB_OBJECT_BASIC_LIMIT_INFORMATION,
+                    JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
                     limits,
                     limits.byteSize().toInt(),
                 )
@@ -825,7 +825,7 @@ internal class WindowsAppContainerProcess private constructor(
             private const val CREATE_SUSPENDED = 0x0000_0004
             private const val PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES = 0x0002_0009L
             private const val PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x0002_0002L
-            private const val JOB_OBJECT_BASIC_LIMIT_INFORMATION = 2
+            private const val JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
             private const val JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x0000_0008
             private const val JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x0000_2000
             private const val STARTF_USESTDHANDLES = 0x0000_0100
