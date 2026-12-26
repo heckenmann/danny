@@ -72,7 +72,8 @@ internal class WindowsAppContainerProfile(
         java: Path,
         arguments: List<String>,
         workingDirectory: Path,
-    ): Process = WindowsAppContainerProcess.start(java, arguments, workingDirectory, appContainerSid())
+        errorFile: Path?,
+    ): Process = WindowsAppContainerProcess.start(java, arguments, workingDirectory, appContainerSid(), errorFile)
 
     private fun appContainerSid(): MemorySegment {
         sid?.let { return it }

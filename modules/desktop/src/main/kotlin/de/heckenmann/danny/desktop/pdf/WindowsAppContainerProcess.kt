@@ -174,7 +174,8 @@ internal class WindowsAppContainerProcess private constructor(
             arguments: List<String>,
             workingDirectory: Path,
             appContainerSid: MemorySegment,
-        ): Process = WindowsProcessApi().start(java, arguments, workingDirectory, appContainerSid)
+            errorFile: Path?,
+        ): Process = WindowsProcessApi().start(java, arguments, workingDirectory, appContainerSid, errorFile)
     }
 
     private class WindowsProcessApi : AutoCloseable {
@@ -190,11 +191,12 @@ internal class WindowsAppContainerProcess private constructor(
             arguments: List<String>,
             workingDirectory: Path,
             appContainerSid: MemorySegment,
+            errorFile: Path?,
         ): Process {
             require(java.isAbsolute && workingDirectory.isAbsolute)
             var stdinPipe: Pipe? = null
             var stdoutPipe: Pipe? = null
-            var nullHandle = MemorySegment.NULL
+            var errorHandle = MemorySegment.NULL
             var startupInfo: MemorySegment? = null
             var processHandle: MemorySegment? = null
             var threadHandle: MemorySegment? = null
@@ -203,12 +205,12 @@ internal class WindowsAppContainerProcess private constructor(
                 val securityAttributes = securityAttributes()
                 stdinPipe = createPipe(securityAttributes)
                 stdoutPipe = createPipe(securityAttributes)
-                nullHandle = openNullDevice(securityAttributes)
+                errorHandle = openErrorStream(securityAttributes, errorFile)
                 val inputPipe = checkNotNull(stdinPipe)
                 val outputPipe = checkNotNull(stdoutPipe)
                 clearInheritance(inputPipe.write)
                 clearInheritance(outputPipe.read)
-                val attributes = initializeStartupInfo(appContainerSid, inputPipe.read, outputPipe.write, nullHandle)
+                val attributes = initializeStartupInfo(appContainerSid, inputPipe.read, outputPipe.write, errorHandle)
                 startupInfo = attributes
                 val processInfo = createSuspendedProcess(java, arguments, workingDirectory, attributes)
                 processHandle = processInfo.processHandle
@@ -219,8 +221,8 @@ internal class WindowsAppContainerProcess private constructor(
                 resumeThread(checkNotNull(threadHandle))
                 closeHandle(inputPipe.read)
                 closeHandle(outputPipe.write)
-                closeHandle(nullHandle)
-                nullHandle = MemorySegment.NULL
+                closeHandle(errorHandle)
+                errorHandle = MemorySegment.NULL
                 closeHandle(checkNotNull(threadHandle))
                 threadHandle = null
                 return WindowsAppContainerProcess(
@@ -242,7 +244,7 @@ internal class WindowsAppContainerProcess private constructor(
                     stdinPipe?.write,
                     stdoutPipe?.read,
                     stdoutPipe?.write,
-                    nullHandle.takeUnless { it == MemorySegment.NULL },
+                    errorHandle.takeUnless { it == MemorySegment.NULL },
                 ).forEach {
                     quietly { closeHandle(it) }
                 }
@@ -524,7 +526,10 @@ internal class WindowsAppContainerProcess private constructor(
             return Pipe(read.get(ValueLayout.ADDRESS, 0), write.get(ValueLayout.ADDRESS, 0))
         }
 
-        private fun openNullDevice(attributes: MemorySegment): MemorySegment {
+        private fun openErrorStream(
+            attributes: MemorySegment,
+            errorFile: Path?,
+        ): MemorySegment {
             val handle =
                 invoke(
                     "CreateFileW",
@@ -538,7 +543,7 @@ internal class WindowsAppContainerProcess private constructor(
                         ValueLayout.JAVA_INT,
                         ValueLayout.ADDRESS,
                     ),
-                    arena.allocateFrom("NUL", UTF_16LE),
+                    arena.allocateFrom(errorFile?.toString() ?: "NUL", UTF_16LE),
                     GENERIC_WRITE,
                     FILE_SHARE_READ or FILE_SHARE_WRITE,
                     attributes,

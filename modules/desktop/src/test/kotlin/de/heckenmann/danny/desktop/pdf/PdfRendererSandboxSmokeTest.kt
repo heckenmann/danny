@@ -56,10 +56,11 @@ class PdfRendererSandboxSmokeTest {
         val input = temporary.root.toPath().resolve("sample.pdf")
         Files.writeString(input, redPagePdf(), Charsets.US_ASCII)
         val osName = System.getProperty("os.name")
+        val errorFile = temporary.newFile("worker-stderr.txt")
         val launcher =
             when {
                 osName.startsWith("Linux", ignoreCase = true) -> LinuxPdfRendererLauncher(javaHome, bundle)
-                osName.startsWith("Windows", ignoreCase = true) -> WindowsPdfRendererLauncher(javaHome, bundle)
+                osName.startsWith("Windows", ignoreCase = true) -> WindowsPdfRendererLauncher(javaHome, bundle, errorFile.toPath())
                 else -> MacOsPdfRendererLauncher(javaHome, bundle, ProcessBuilder.Redirect.INHERIT)
             }
 
@@ -76,6 +77,7 @@ class PdfRendererSandboxSmokeTest {
         } finally {
             worker?.takeUnless { it.isAlive }?.let { println("Last PDF worker exit code: ${it.exitValue()}") }
             launcher.close(input)
+            if (errorFile.length() > 0) println(errorFile.inputStream().use { it.readNBytes(4096).decodeToString() })
         }
     }
 

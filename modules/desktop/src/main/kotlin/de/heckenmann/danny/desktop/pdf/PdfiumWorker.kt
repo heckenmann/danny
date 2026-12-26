@@ -47,7 +47,9 @@ internal object PdfiumWorker {
             }
             output.flush()
             0
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            val location = failure.stackTrace.firstOrNull { it.className.startsWith("de.heckenmann.danny.") }
+            System.err.println("PDF worker failed: ${failure.javaClass.simpleName} at $location")
             1
         }
     }

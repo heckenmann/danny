@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 internal class WindowsPdfRendererLauncher(
     private val javaHome: Path,
     private val bundle: Path,
+    private val errorFile: Path? = null,
 ) : PdfWorkerLauncher {
     private val profiles = ConcurrentHashMap<Path, WindowsAppContainerProfile>()
     private val workerAreas = ConcurrentHashMap<Path, MutableSet<Path>>()
@@ -49,6 +50,7 @@ internal class WindowsPdfRendererLauncher(
                     java,
                     arguments(area, library, input),
                     area,
+                    errorFile,
                 )
             val temporaryArea = area
             process.onExit().whenComplete { _, _ -> removeWorkerArea(areas, temporaryArea) }
