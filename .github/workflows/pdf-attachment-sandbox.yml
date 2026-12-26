@@ -205,8 +205,12 @@ jobs:
         shell: pwsh
         run: |
           $image = Join-Path $PWD 'modules/desktop/build/compose/binaries/main/app'
-          if (Test-Path -LiteralPath $image) {
-            Get-ChildItem -LiteralPath $image -Recurse -Force -ErrorAction SilentlyContinue |
-              Where-Object { $_.Name -in @('resources', 'pdf-renderer', 'pdfium.dll') } |
-              ForEach-Object { $_.FullName.Substring($image.Length).TrimStart('\', '/') }
+          $staged = Join-Path $PWD 'modules/desktop/build/generated/distribution-legal-resources'
+          foreach ($root in @($staged, $image)) {
+            if (Test-Path -LiteralPath $root) {
+              Write-Output "Inspection root: $root"
+              Get-ChildItem -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -in @('resources', 'win', 'pdf-renderer', 'pdfium.dll', 'danny-pdf-renderer.jar') } |
+                ForEach-Object { $_.FullName.Substring($root.Length).TrimStart('\', '/') }
+            }
           }
