@@ -17,20 +17,27 @@ import java.nio.file.Path
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
-/** Positive packaged-path smoke for an intended Linux runner that supports bubblewrap. */
+/** Positive packaged-path smoke for supported Linux and macOS application images. */
 class PdfRendererSandboxSmokeTest {
     @get:Rule
     val temporary = TemporaryFolder()
 
     @Test
-    fun `packaged renderer reads and paints an actual PDF in the Linux sandbox`() {
+    fun `packaged renderer reads and paints an actual PDF in the platform sandbox`() {
         assumeTrue(System.getenv("DANNY_TEST_PDF_RENDERER_SANDBOX") == "true")
-        val image = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
-        val bundle = checkNotNull(installedRendererBundle(image.resolve("lib/app/resources")))
-        val javaHome = image.resolve("lib/runtime")
+        val imageRoot = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
+        val resources = findPath(imageRoot) { path -> path.fileName.toString() == "pdf-renderer" }
+        val bundle = checkNotNull(installedRendererBundle(resources.parent))
+        val java = findPath(imageRoot) { path -> path.fileName.toString() == "java" }
+        val javaHome = java.parent.parent
         val input = temporary.root.toPath().resolve("sample.pdf")
         Files.writeString(input, redPagePdf(), Charsets.US_ASCII)
-        val launcher = LinuxPdfRendererLauncher(javaHome, bundle)
+        val launcher =
+            if (System.getProperty("os.name").startsWith("Linux", ignoreCase = true)) {
+                LinuxPdfRendererLauncher(javaHome, bundle)
+            } else {
+                MacOsPdfRendererLauncher(javaHome, bundle)
+            }
 
         assertEquals(listOf(PdfPageSize(72f, 72f)), PdfWorkerTransport.metadata(launcher.start(input), 12_000))
         val request = PdfTileRequest(0, 4, 4, 10, 10, 72, 72)
@@ -41,6 +48,14 @@ class PdfRendererSandboxSmokeTest {
             assertContentEquals(byteArrayOf(0, 0, -1), pixels.copyOfRange(offset, offset + 3))
         }
     }
+
+    private fun findPath(
+        root: Path,
+        matches: (Path) -> Boolean,
+    ): Path =
+        Files.walk(root).use { paths ->
+            paths.filter(matches).findFirst().orElseThrow { AssertionError("Packaged PDF renderer input is missing") }
+        }
 
     /** Keeps the package smoke independent from any other parser, document, or external test input. */
     private fun redPagePdf(): String {

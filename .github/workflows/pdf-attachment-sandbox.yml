@@ -96,6 +96,51 @@ jobs:
             grep -q "$outcome" "$report"
           done
 
+  pdf-viewer-macos-sandbox:
+    name: Packaged PDF viewer (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: ${{ env.ZULU_JDK_VERSION }}
+
+      - name: Read Gradle wrapper version
+        id: gradle_wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-[^/]*\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: ${{ steps.gradle_wrapper.outputs.version }}
+          cache-read-only: true
+
+      - name: Verify the packaged PDF renderer under macOS isolation
+        shell: bash
+        env:
+          DANNY_TEST_PDF_RENDERER_SANDBOX: 'true'
+        run: |
+          set -euo pipefail
+          gradle :desktop:test --tests '*PdfRendererSandboxSmokeTest' \
+            --no-daemon --max-workers=2 -PtestMaxParallelForks=1
+          report="modules/desktop/build/test-results/test/TEST-de.heckenmann.danny.desktop.pdf.PdfRendererSandboxSmokeTest.xml"
+          for outcome in 'tests="1"' 'skipped="0"' 'failures="0"' 'errors="0"'; do
+            grep -q "$outcome" "$report"
+          done
+
       - name: Verify the attachment model tool from the Linux application image
         shell: bash
         run: |

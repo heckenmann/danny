@@ -218,7 +218,7 @@ val preparePdfiumNativeResources =
         }
     }
 
-// Stage the exact worker bundle for isolated tests and the Linux application image.
+// Stage the exact worker bundle for isolated tests and supported native application images.
 val pdfRendererBundle = layout.buildDirectory.dir("pdf-renderer-bundle")
 val preparePdfRendererBundle =
     tasks.register<Sync>("preparePdfRendererBundle") {
@@ -555,8 +555,10 @@ val pdfAttachmentArtifacts =
 
 val prepareDistributionLegalResources = registerDistributionLegalResources(prepareRuntimeLegalMaterials)
 prepareDistributionLegalResources.configure {
+    if (pdfiumOs.get() == "linux" || pdfiumOs.get() == "mac") {
+        from(preparePdfRendererBundle) { into("${pdfiumOs.get()}/pdf-renderer") }
+    }
     if (pdfiumOs.get() == "linux") {
-        from(preparePdfRendererBundle) { into("linux/pdf-renderer") }
         from(pdfAttachmentSidecars) {
             into("linux/pdf-attachments")
             rename { sourceName ->
@@ -682,13 +684,14 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
 
 val linuxApplicationImage =
     layout.buildDirectory.dir("compose/binaries/main/app/$nativeAppName")
-// Exercise the exact image used by DEB, RPM and AppImage, not the developer JDK or build-tree worker.
+val nativeApplicationImage = layout.buildDirectory.dir("compose/binaries/main/app")
+// Exercise the installed native image, not the developer JDK or build-tree worker.
 tasks.test {
     if (providers.environmentVariable("DANNY_TEST_PDF_RENDERER_SANDBOX").orNull == "true") {
-        check(pdfiumOs.get() == "linux") { "The packaged PDF sandbox smoke requires Linux." }
+        check(pdfiumOs.get() == "linux" || pdfiumOs.get() == "mac") { "The packaged PDF sandbox smoke requires Linux or macOS." }
         dependsOn("createDistributable")
-        inputs.dir(linuxApplicationImage).withPropertyName("pdfSandboxApplicationImage")
-        systemProperty("danny.test.pdfApplicationImage", linuxApplicationImage.get().asFile.absolutePath)
+        inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
+        systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
     }
 }
 

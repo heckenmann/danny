@@ -43,10 +43,12 @@ The viewer uses the unmodified native PDFium library from the
 The release archive reports standalone PDFium with V8 and XFA disabled. The
 desktop build checks the complete archive against a pinned per-platform
 SHA-256 before copying the library and the archive's complete `licenses/`
-directory into the worker resources. The Linux app image makes these notices
-available under `lib/app/resources/pdf-renderer/licenses/`. The macOS and
-Windows inputs are pinned for platform integration; the interactive viewer is
-currently packaged and verified only on Linux.
+directory into the worker resources. The Linux and macOS app images include
+the matching PDFium library and make these notices available under the
+platform's `resources/pdf-renderer/licenses/` directory. The interactive
+viewer is available on Linux and macOS when the platform sandbox launcher is
+present. Windows remains unintegrated because the current worker does not have
+a verified Windows isolation launcher.
 
 | Build input | SHA-256 |
 | --- | --- |

@@ -11,7 +11,7 @@ Desktop user; the main agent for explicit attachment operations.
 ## Preconditions
 
 - The PDF is a readable, managed workspace file.
-- The installed Linux application includes the PDFium renderer bundle and an available isolation launcher.
+- The installed Linux or macOS application includes the PDFium renderer bundle and an available isolation launcher.
 
 ## Main Flow
 
@@ -42,10 +42,11 @@ Desktop user; the main agent for explicit attachment operations.
 
 ## Library Decision
 
-PDFium is the page parser and raster renderer because it provides native, multi-platform PDF rendering behind the narrow `PdfViewerPort` and `PdfViewerDocument` boundary. The viewer UI only plans visible tiles and displays their pixels. Existing PDFBox use remains for text extraction and attachment metadata; issue #15 does not provide an interactive page renderer to reuse. The Linux application package currently ships the PDFium viewer bundle; Windows and macOS viewer integration remain incomplete.
+PDFium is the page parser and raster renderer because it provides native, multi-platform PDF rendering behind the narrow `PdfViewerPort` and `PdfViewerDocument` boundary. The viewer UI only plans visible tiles and displays their pixels. Existing PDFBox use remains for text extraction and attachment metadata; issue #15 does not provide an interactive page renderer to reuse. Linux and macOS application packages ship the matching PDFium viewer bundle behind platform-specific process launchers. Windows viewer integration remains incomplete because a supported and verified isolated worker launcher is not available yet.
 
 ## Acceptance Criteria
 
 - Opening, navigation and cleanup work through the actual Files workflow on Linux.
 - Explicit model attachment access preserves the existing authorization and revision boundaries.
-- Windows and macOS viewer integration and verification remain open.
+- macOS viewer packaging and launcher are implemented; the native package smoke remains to be verified.
+- Windows viewer integration and verification remain open.
