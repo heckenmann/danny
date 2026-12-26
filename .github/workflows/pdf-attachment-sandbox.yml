@@ -155,6 +155,18 @@ jobs:
             grep -q "$outcome" "$report"
           done
 
+      - name: Summarize macOS renderer startup failures
+        if: failure()
+        shell: bash
+        run: |
+          /usr/bin/log show --last 3m --style compact \
+            --predicate 'eventMessage CONTAINS "Sandbox: java(" AND eventMessage CONTAINS "deny" ' |
+            sed -nE 's/.*deny\([0-9]+\) ([a-z-]+).*/\1/p' | sort | uniq -c
+          for report in "$HOME"/Library/Logs/DiagnosticReports/java-*.ips; do
+            test -f "$report" || continue
+            tail -n +2 "$report" | jq '{reason: .termination.indicator, type: .exception.type, frames: [.threads[]? | select(.triggered) | .frames[:8][]?.symbol]}'
+          done
+
   pdf-viewer-windows-sandbox:
     name: Packaged PDF viewer (Windows)
     runs-on: windows-latest

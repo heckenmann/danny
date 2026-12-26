@@ -29,6 +29,7 @@ internal class MacOsPdfRendererLauncher(
             Files.writeString(profile, profile(snapshot, workerTemp, java))
             val process =
                 ProcessBuilder(command(snapshot, profile, workerTemp, java))
+                    .directory(workerTemp.toFile())
                     .redirectError(workerError)
                     .also { it.environment().clear() }
                     .start()
@@ -81,6 +82,11 @@ internal class MacOsPdfRendererLauncher(
     ): String {
         val paths = listOf(javaHome, bundle) + systemReadPaths
         val readPaths = paths.map { profilePath(it.toRealPath()) }
+        val ancestors =
+            (paths + listOf(snapshot, workerTemp))
+                .flatMap { path ->
+                    generateSequence(path.toRealPath().parent) { it.parent }.toList()
+                }.distinct()
         val runtimePaths = paths.filterNot { it == Path.of("/etc") }.joinToString(" ") { "(subpath ${profilePath(it.toRealPath())})" }
         return buildString {
             appendLine("(version 1)")
@@ -88,6 +94,8 @@ internal class MacOsPdfRendererLauncher(
             appendLine("(allow process-exec (literal ${profilePath(java.toRealPath())}))")
             appendLine("(allow process-fork)")
             appendLine("(allow sysctl-read)")
+            appendLine("(allow file-read-metadata ${ancestors.joinToString(" ") { "(literal ${profilePath(it)})" }})")
+            appendLine("(allow file-read* (subpath ${profilePath(workerTemp.toRealPath())}))")
             appendLine("(allow file-map-executable $runtimePaths)")
             appendLine(
                 "(allow file-read* ${readPaths.joinToString(" ") { "(subpath $it)" }} (literal ${profilePath(snapshot.toRealPath())}))",
