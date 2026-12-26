@@ -33,6 +33,7 @@ class MacOsPdfRendererLauncherTest {
         val command = MacOsPdfRendererLauncher(javaHome, bundle).command(snapshot, profile, workerTemp, java)
 
         assertEquals(listOf("/usr/bin/sandbox-exec", "-f", profile.toString(), "--"), command.take(4))
+        assertTrue("-Xshare:off" in command.takeWhile { it != "-cp" })
         assertEquals(PdfiumWorker::class.java.name, command[command.lastIndex - 2])
         assertEquals(bundle.resolve("lib/libpdfium.dylib").toRealPath().toString(), command[command.lastIndex - 1])
         assertEquals(snapshot.toRealPath().toString(), command.last())

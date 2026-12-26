@@ -62,6 +62,8 @@ internal class MacOsPdfRendererLauncher(
             "--",
             java.toString(),
             "-Xmx64m",
+            // This one-shot worker does not need the bundled VM's shared class archive.
+            "-Xshare:off",
             "-XX:-UsePerfData",
             "-Djava.io.tmpdir=${workerTemp.toRealPath()}",
             "--enable-native-access=ALL-UNNAMED",
