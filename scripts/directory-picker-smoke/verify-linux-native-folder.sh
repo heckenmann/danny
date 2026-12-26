@@ -55,7 +55,8 @@ find_dialog() {
   [[ $(xdotool getactivewindow) == "$wid" ]]
 }
 find_dialog cancel
-xdotool key --clearmodifiers Escape
+# Activate the GTK Cancel control, not a window-manager dismissal or synthetic dialog close.
+xdotool key --clearmodifiers alt+c
 find_dialog select
 xdotool key --clearmodifiers ctrl+l
 xdotool type --clearmodifiers "$fixture/selected"

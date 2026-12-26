@@ -24,8 +24,16 @@ static NSRect fixtureItemFrame(id element, NSUInteger depth, NSUInteger *remaini
             }
         }
     }
-    if ([element respondsToSelector:@selector(accessibilityChildren)]) {
-        for (id child in [element accessibilityChildren]) {
+    NSArray *children = [element respondsToSelector:@selector(accessibilityVisibleChildren)]
+        ? [element accessibilityVisibleChildren] : nil;
+    if (children.count == 0 && [element respondsToSelector:@selector(accessibilityChildren)]) {
+        children = [element accessibilityChildren];
+    }
+    if (children.count == 0 && [element respondsToSelector:@selector(accessibilityContents)]) {
+        children = [element accessibilityContents];
+    }
+    if (children.count != 0) {
+        for (id child in children) {
             NSRect frame = fixtureItemFrame(child, depth - 1, remaining);
             if (!NSIsEmptyRect(frame)) {
                 return frame;
@@ -68,14 +76,14 @@ int danny_confirm_folder_panel(void *candidate) {
         NSUInteger remaining = 240;
         NSRect screenFrame = fixtureItemFrame(panel, 12, &remaining);
         if (NSIsEmptyRect(screenFrame)) {
-            return 0;
+            return 4;
         }
         NSPoint screenCenter = NSMakePoint(NSMidX(screenFrame), NSMidY(screenFrame));
         if (queueClick(panel, [panel convertPointFromScreen:screenCenter])) {
             panelWithSelectedChild = panel;
             return 2;
         }
-        return 0;
+        return 5;
     }
     NSButtonCell *defaultCell = panel.defaultButtonCell;
     NSView *button = defaultCell.controlView;
