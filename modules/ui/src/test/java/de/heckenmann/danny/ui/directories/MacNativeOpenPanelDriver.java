@@ -24,6 +24,7 @@ final class MacNativeOpenPanelDriver {
 
     static void attempt(
             Path fixture, String message, boolean accept, BooleanSupplier observed, Consumer<String> evidence) {
+        Path selected = fixture.resolve("danny-native-selected");
         var appKit = Foundation.INSTANCE;
         appKit.executeOnMainThread(true, false, () -> {
             ID app = appKit.invoke("NSApplication", "sharedApplication");
@@ -36,7 +37,7 @@ final class MacNativeOpenPanelDriver {
             ID label = appKit.invoke(panel, "message");
             if (label.longValue() == 0L
                     || !message.equals(appKit.toStringViaUTF8(label))
-                    || !matchesFixture(appKit, panel, fixture)) {
+                    || (!matchesFixture(appKit, panel, fixture) && !matchesFixture(appKit, panel, selected))) {
                 return;
             }
             String state = "appActive=" + appKit.invoke(app, "isActive").booleanValue()
@@ -49,7 +50,7 @@ final class MacNativeOpenPanelDriver {
                 }
                 return;
             }
-            int dispatch = Confirm.ACTIVATE_PANEL.invokeInt(new Object[] {new Pointer(panel.longValue())});
+            int dispatch = Confirm.ACTIVATE_PANEL.invokeInt(new Object[] {new Pointer(panel.longValue()), selected.toString()});
             evidence.accept(state + ", selectionDispatch=" + dispatch);
             if (dispatch == 1) {
                 observed.getAsBoolean();

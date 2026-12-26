@@ -3,44 +3,12 @@
  * SPDX-License-Identifier: MIT
  * Repository: https://github.com/heckenmann/danny
  *
- * Select the fixture child and click the enabled default button in the validated AppKit panel.
+ * Navigate the uniquely identified test panel, then click its real Choose button.
  */
 #import <AppKit/AppKit.h>
 
-static NSRect fixtureItemFrame(id element, NSUInteger depth, NSUInteger *remaining) {
-    if (element == nil || depth == 0 || *remaining == 0) {
-        return NSZeroRect;
-    }
-    --*remaining;
-    NSString *expected = @"danny-native-selected";
-    if ([element respondsToSelector:@selector(accessibilityFrame)]) {
-        id title = [element respondsToSelector:@selector(accessibilityTitle)] ? [element accessibilityTitle] : nil;
-        id label = [element respondsToSelector:@selector(accessibilityLabel)] ? [element accessibilityLabel] : nil;
-        id value = [element respondsToSelector:@selector(accessibilityValue)] ? [element accessibilityValue] : nil;
-        if ([expected isEqual:title] || [expected isEqual:label] || [expected isEqual:value]) {
-            NSRect frame = [element accessibilityFrame];
-            if (!NSIsEmptyRect(frame)) {
-                return frame;
-            }
-        }
-    }
-    NSArray *children = [element respondsToSelector:@selector(accessibilityVisibleChildren)]
-        ? [element accessibilityVisibleChildren] : nil;
-    if (children.count == 0 && [element respondsToSelector:@selector(accessibilityChildren)]) {
-        children = [element accessibilityChildren];
-    }
-    if (children.count == 0 && [element respondsToSelector:@selector(accessibilityContents)]) {
-        children = [element accessibilityContents];
-    }
-    if (children.count != 0) {
-        for (id child in children) {
-            NSRect frame = fixtureItemFrame(child, depth - 1, remaining);
-            if (!NSIsEmptyRect(frame)) {
-                return frame;
-            }
-        }
-    }
-    return NSZeroRect;
+static NSURL *canonicalDirectory(NSURL *url) {
+    return url.URLByResolvingSymlinksInPath.URLByStandardizingPath;
 }
 
 static BOOL queueClick(NSOpenPanel *panel, NSPoint location) {
@@ -62,8 +30,8 @@ static BOOL queueClick(NSOpenPanel *panel, NSPoint location) {
     return YES;
 }
 
-int danny_confirm_folder_panel(void *candidate) {
-    if (![NSThread isMainThread]) {
+int danny_confirm_folder_panel(void *candidate, const char *selectedPath) {
+    if (![NSThread isMainThread] || selectedPath == NULL) {
         return 0;
     }
     NSOpenPanel *panel = (__bridge NSOpenPanel *)candidate;
@@ -71,19 +39,21 @@ int danny_confirm_folder_panel(void *candidate) {
         ![panel isKindOfClass:NSOpenPanel.class] || panel.windowNumber <= 0) {
         return 0;
     }
-    static __weak NSOpenPanel *panelWithSelectedChild;
-    if (panelWithSelectedChild != panel) {
-        NSUInteger remaining = 240;
-        NSRect screenFrame = fixtureItemFrame(panel, 12, &remaining);
-        if (NSIsEmptyRect(screenFrame)) {
+    NSString *path = [NSString stringWithUTF8String:selectedPath];
+    if (path == nil) {
+        return 0;
+    }
+    NSURL *target = canonicalDirectory([NSURL fileURLWithPath:path isDirectory:YES]);
+    NSURL *current = canonicalDirectory(panel.directoryURL);
+    if (![current.path isEqualToString:target.path]) {
+        if (![current.path isEqualToString:target.URLByDeletingLastPathComponent.path]) {
             return 4;
         }
-        NSPoint screenCenter = NSMakePoint(NSMidX(screenFrame), NSMidY(screenFrame));
-        if (queueClick(panel, [panel convertPointFromScreen:screenCenter])) {
-            panelWithSelectedChild = panel;
-            return 2;
-        }
-        return 5;
+        // The contents of the system panel may live in a remote view, so navigate via
+        // the public panel API rather than depending on its accessibility view tree.
+        // Leave the modal open: success still requires the real button and picker result.
+        panel.directoryURL = target;
+        return 2;
     }
     NSButtonCell *defaultCell = panel.defaultButtonCell;
     NSView *button = defaultCell.controlView;
