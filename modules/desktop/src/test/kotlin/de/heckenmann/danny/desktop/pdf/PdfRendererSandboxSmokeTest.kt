@@ -23,10 +23,29 @@ class PdfRendererSandboxSmokeTest {
     @get:Rule
     val temporary = TemporaryFolder()
 
+    @get:Rule
+    val installation =
+        TemporaryFolder(
+            System
+                .getenv("ProgramFiles")
+                ?.takeIf {
+                    System.getenv("DANNY_TEST_PDF_RENDERER_SANDBOX") == "true" && System.getenv("RUNNER_OS") == "Windows"
+                }?.let { Path.of(it).toFile() },
+        )
+
     @Test
     fun `packaged renderer reads and paints an actual PDF in the platform sandbox`() {
         assumeTrue(System.getenv("DANNY_TEST_PDF_RENDERER_SANDBOX") == "true")
-        val imageRoot = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
+        val builtImage = Path.of(checkNotNull(System.getProperty("danny.test.pdfApplicationImage")))
+        // Exercise the same inherited filesystem permissions as a machine-wide Windows installation.
+        val imageRoot =
+            if (System.getenv("RUNNER_OS") == "Windows") {
+                val target = installation.newFolder("Danny PDF smoke")
+                check(builtImage.toFile().copyRecursively(target))
+                target.toPath()
+            } else {
+                builtImage
+            }
         val resources = findPath(imageRoot, "platform PDF renderer bundle") { path -> path.fileName.toString() == "pdf-renderer" }
         println("Packaged PDF smoke located the renderer bundle.")
         val bundle = checkNotNull(installedRendererBundle(resources.parent))
@@ -44,13 +63,19 @@ class PdfRendererSandboxSmokeTest {
                 else -> MacOsPdfRendererLauncher(javaHome, bundle, ProcessBuilder.Redirect.INHERIT)
             }
 
-        assertEquals(listOf(PdfPageSize(72f, 72f)), PdfWorkerTransport.metadata(launcher.start(input), 12_000))
-        val request = PdfTileRequest(0, 4, 4, 10, 10, 72, 72)
-        val pixels = PdfWorkerTransport.render(launcher.start(input), request, 12_000)
-        assertEquals(request.byteCount, pixels.size)
-        // The entire page is painted red. PDFium returns the color as B, G, R, unused.
-        for (offset in pixels.indices step 4) {
-            assertContentEquals(byteArrayOf(0, 0, -1), pixels.copyOfRange(offset, offset + 3))
+        var worker: Process? = null
+        try {
+            assertEquals(listOf(PdfPageSize(72f, 72f)), PdfWorkerTransport.metadata(launcher.start(input).also { worker = it }, 12_000))
+            val request = PdfTileRequest(0, 4, 4, 10, 10, 72, 72)
+            val pixels = PdfWorkerTransport.render(launcher.start(input).also { worker = it }, request, 12_000)
+            assertEquals(request.byteCount, pixels.size)
+            // The entire page is painted red. PDFium returns the color as B, G, R, unused.
+            for (offset in pixels.indices step 4) {
+                assertContentEquals(byteArrayOf(0, 0, -1), pixels.copyOfRange(offset, offset + 3))
+            }
+        } finally {
+            worker?.takeUnless { it.isAlive }?.let { println("Last PDF worker exit code: ${it.exitValue()}") }
+            launcher.close(input)
         }
     }
 
