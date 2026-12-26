@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  * Repository: https://github.com/heckenmann/danny
  *
- * Navigate the uniquely identified test panel, then click its real Choose button.
+ * Navigate the uniquely identified test panel, then confirm via native input.
  */
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
@@ -32,30 +32,22 @@ static BOOL queueClick(NSOpenPanel *panel, NSPoint location) {
     return YES;
 }
 
-static BOOL postConfirmationClick(NSOpenPanel *panel) {
-    // The remote AppKit view may not expose an in-process NSButton. In an
-    // authorized CI desktop, click inside the active panel's lower-right footer.
+static BOOL postConfirmationKey(NSOpenPanel *panel) {
+    // On recent macOS versions the actual panel is hosted out of process.
+    // Send Return through the authorized desktop input path to the focused
+    // modal instead of estimating the position of its confirmation button.
     if (!CGPreflightPostEventAccess() || !NSApp.isActive || !panel.isOnActiveSpace) {
         return NO;
     }
-    NSRect frame = panel.frame;
-    NSPoint location = NSMakePoint(NSMaxX(frame) - 48.0, NSMinY(frame) + 22.0);
-    if (!NSPointInRect(location, frame)) {
-        return NO;
-    }
-    NSScreen *screen = NSScreen.screens.firstObject;
-    if (screen == nil || panel.screen != screen || !NSPointInRect(location, screen.frame)) {
-        return NO;
-    }
-    NSRect mainDisplay = screen.frame;
-    CGPoint point = CGPointMake(location.x, NSMaxY(mainDisplay) - location.y);
-    CGEventRef down = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseDown, point, kCGMouseButtonLeft);
-    CGEventRef up = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseUp, point, kCGMouseButtonLeft);
+    CGEventRef down = CGEventCreateKeyboardEvent(NULL, kVK_Return, true);
+    CGEventRef up = CGEventCreateKeyboardEvent(NULL, kVK_Return, false);
     if (down == NULL || up == NULL) {
         if (down != NULL) CFRelease(down);
         if (up != NULL) CFRelease(up);
         return NO;
     }
+    CGEventSetFlags(down, 0);
+    CGEventSetFlags(up, 0);
     CGEventPost(kCGHIDEventTap, down);
     CGEventPost(kCGHIDEventTap, up);
     CFRelease(down);
@@ -112,8 +104,8 @@ int danny_confirm_folder_panel(void *candidate, const char *selectedPath) {
             return 1;
         }
     }
-    if (postConfirmationClick(panel)) {
-        return 6;
+    if (postConfirmationKey(panel)) {
+        return 8;
     }
     // With no desktop input permission, only target the modal's own event queue.
     return queueReturn(panel) ? 7 : 3;
