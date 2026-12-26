@@ -224,13 +224,15 @@ internal fun ComposeMainWindow(
             }
         }
         CompositionLocalProvider(LocalManipulationPointerIcons provides desktopManipulationPointerIcons) {
-            DannyComposeApp(
-                deps = dependencies,
-                onCloseApplication = requestClose,
-                persistedWindows = persistedWindows,
-                onRunOnboarding = onRunOnboarding,
-                layoutPersistence = layoutPersistence,
-            )
+            DesktopWorkspaceApplicationChooser {
+                DannyComposeApp(
+                    deps = dependencies,
+                    onCloseApplication = requestClose,
+                    persistedWindows = persistedWindows,
+                    onRunOnboarding = onRunOnboarding,
+                    layoutPersistence = layoutPersistence,
+                )
+            }
         }
     }
 }

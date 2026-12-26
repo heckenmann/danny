@@ -73,6 +73,7 @@ internal fun WorkspaceFileRow(
     setStatus: (String) -> Unit,
     locked: Boolean = false,
     saveAs: (() -> Unit)? = null,
+    openWith: (() -> Unit)? = null,
     selected: Boolean = false,
     showRelativePath: Boolean = false,
     onSelect: () -> Unit = {},
@@ -155,6 +156,7 @@ internal fun WorkspaceFileRow(
                 refresh,
                 setStatus,
                 saveAs,
+                openWith,
                 rename,
                 delete,
             )
@@ -184,6 +186,7 @@ private fun WorkspaceFileActionsMenu(
     refresh: () -> Unit,
     setStatus: (String) -> Unit,
     saveAs: (() -> Unit)?,
+    openWith: (() -> Unit)?,
     rename: () -> Unit,
     delete: () -> Unit,
 ) {
@@ -206,6 +209,9 @@ private fun WorkspaceFileActionsMenu(
             }
             saveAs?.let { save ->
                 FileMenuItem("Save workspace file as", enabled = !locked) { perform(save) }
+            }
+            openWith?.let { choose ->
+                FileMenuItem("Open with…", enabled = !locked) { perform(choose) }
             }
             FileMenuItem("File properties") {
                 perform { modalRequester.request(workspaceFileProperties(file, name)) }

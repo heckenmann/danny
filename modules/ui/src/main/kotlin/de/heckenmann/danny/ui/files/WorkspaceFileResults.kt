@@ -45,6 +45,7 @@ internal fun WorkspaceFileResults(
     onOpenCanvas: (WorkspaceFile) -> Unit,
     onImportSvg: (WorkspaceFile) -> Unit,
     onSaveAs: ((WorkspaceFile) -> Unit)?,
+    onOpenWith: ((WorkspaceFile) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val downloadsByDirectory = downloads.groupBy { it.relativePath.replace('\\', '/').substringBeforeLast('/', "") }
@@ -94,6 +95,7 @@ internal fun WorkspaceFileResults(
                             refresh = refresh,
                             setStatus = setStatus,
                             saveAs = onSaveAs?.let { callback -> { callback(file) } },
+                            openWith = onOpenWith?.let { callback -> { callback(file) } },
                             selected = selectedKey == rowKey,
                             showRelativePath = crossFolderSearch,
                             onSelect = { selectedKey = rowKey },

@@ -69,6 +69,8 @@ Workspace files can be managed without leaving the application.
   Type categories include Images, Documents, Text / code, Archives, Audio, Video, Canvas, and Other.
   Categories use stored MIME metadata; files with pending content metadata are not hidden by category.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
+- **Open with…** hands a temporary copy of a completed document to an explicitly chosen desktop application.
+  See [Open a Workspace File With a Desktop Application](uc_0000163_open_workspace_file_with_desktop_application.md).
 - Save As uses the native dialog for a new client-local destination. The workspace
   file is streamed in bounded ranges with progress and cancellation. The completed
   file is published without replacing existing files; if the destination does not
