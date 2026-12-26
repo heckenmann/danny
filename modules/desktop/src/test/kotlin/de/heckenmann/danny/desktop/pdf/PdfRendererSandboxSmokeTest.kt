@@ -41,7 +41,7 @@ class PdfRendererSandboxSmokeTest {
             when {
                 osName.startsWith("Linux", ignoreCase = true) -> LinuxPdfRendererLauncher(javaHome, bundle)
                 osName.startsWith("Windows", ignoreCase = true) -> WindowsPdfRendererLauncher(javaHome, bundle)
-                else -> MacOsPdfRendererLauncher(javaHome, bundle)
+                else -> MacOsPdfRendererLauncher(javaHome, bundle, ProcessBuilder.Redirect.INHERIT)
             }
 
         assertEquals(listOf(PdfPageSize(72f, 72f)), PdfWorkerTransport.metadata(launcher.start(input), 12_000))

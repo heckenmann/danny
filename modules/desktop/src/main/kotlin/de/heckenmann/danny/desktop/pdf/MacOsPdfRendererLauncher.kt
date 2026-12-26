@@ -15,6 +15,7 @@ import java.nio.file.Path
 internal class MacOsPdfRendererLauncher(
     private val javaHome: Path,
     private val bundle: Path,
+    private val workerError: ProcessBuilder.Redirect = ProcessBuilder.Redirect.DISCARD,
 ) : PdfWorkerLauncher {
     /** Starts a worker with access only to its runtime, renderer bundle, staged PDF, and private temp folder. */
     override fun start(snapshot: Path): Process {
@@ -28,7 +29,7 @@ internal class MacOsPdfRendererLauncher(
             Files.writeString(profile, profile(snapshot, workerTemp, java))
             val process =
                 ProcessBuilder(command(snapshot, profile, workerTemp, java))
-                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(workerError)
                     .also { it.environment().clear() }
                     .start()
             process.onExit().whenComplete { _, _ -> removeTemporaryArea(area) }

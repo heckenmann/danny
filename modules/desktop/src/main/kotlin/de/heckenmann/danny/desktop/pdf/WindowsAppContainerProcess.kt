@@ -721,8 +721,11 @@ internal class WindowsAppContainerProcess private constructor(
 
         private fun environment(workingDirectory: Path): MemorySegment {
             val systemRoot = System.getenv("SystemRoot") ?: throw IOException("The Windows system directory is unavailable")
+            // Windows resolves the AppContainer profile through this variable and redirects it for the child.
+            val localAppData = System.getenv("LOCALAPPDATA") ?: throw IOException("The Windows local application directory is unavailable")
             val entries =
                 listOf(
+                    "LOCALAPPDATA=$localAppData",
                     "SystemRoot=$systemRoot",
                     "WINDIR=$systemRoot",
                     "TEMP=$workingDirectory",
