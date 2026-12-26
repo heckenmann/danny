@@ -691,6 +691,10 @@ tasks.test {
         check(pdfiumOs.get() in setOf("linux", "mac", "win")) {
             "The packaged PDF sandbox smoke requires Linux, macOS, or Windows."
         }
+        testLogging {
+            showStandardStreams = true
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
         dependsOn("createDistributable")
         inputs.dir(nativeApplicationImage).withPropertyName("pdfSandboxApplicationImage")
         systemProperty("danny.test.pdfApplicationImage", nativeApplicationImage.get().asFile.absolutePath)
