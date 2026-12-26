@@ -34,7 +34,7 @@ class WorkspaceJavaScriptWriter(
         maxBytes: Long,
     ): JavaScriptWorkspaceReadResult {
         require(maxBytes > 0) { "Workspace read limit must be positive" }
-        val record = workspaceFiles.requireFile(null, relativePath)
+        val record = workspaceFiles.requireFileWithoutContent(null, relativePath)
         val bytes =
             try {
                 workspaceFiles.readBytes(record, maxBytes)

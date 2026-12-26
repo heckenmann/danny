@@ -14,9 +14,9 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 
-private const val MAX_FILES = 1_000
-private const val MAX_MATCHES = 200
-private const val MAX_SEARCH_NANOS = 60_000_000_000L
+internal const val MAX_STREAMING_GREP_FILES = 1_000
+internal const val MAX_STREAMING_GREP_MATCHES = 200
+internal const val STREAMING_GREP_BUDGET_NANOS = 60_000_000_000L
 private const val BLOCK_CHARS = 8_192
 private const val MAX_SNIPPET_CHARS = 240
 
@@ -28,28 +28,29 @@ internal fun <T> searchGrantedDirectoryText(
     match: (Path, Int, String) -> T,
 ): List<T> {
     require(query.isNotBlank() && query.length <= MAX_WORKSPACE_SEARCH_QUERY_CHARS) { "Invalid directory search query length" }
-    val deadline = System.nanoTime() + MAX_SEARCH_NANOS
+    val deadline = System.nanoTime() + STREAMING_GREP_BUDGET_NANOS
     val matches = mutableListOf<T>()
     Files.walk(root).use { paths ->
-        val files = paths.filter { Files.isRegularFile(it, NOFOLLOW_LINKS) }.limit(MAX_FILES.toLong()).iterator()
-        while (matches.size < MAX_MATCHES && files.hasNext()) {
+        val files = paths.filter { Files.isRegularFile(it, NOFOLLOW_LINKS) }.limit(MAX_STREAMING_GREP_FILES.toLong()).iterator()
+        while (matches.size < MAX_STREAMING_GREP_MATCHES && files.hasNext()) {
             val file = files.next()
-            val scanner = GrantLineScanner(query, MAX_MATCHES - matches.size)
-            scanGrantedFile(file, open, scanner, deadline)
+            scanFileTextLines(query, MAX_STREAMING_GREP_MATCHES - matches.size, deadline) { open(file) }
                 .forEach { (line, snippet) -> matches += match(file, line, snippet) }
         }
     }
     return matches
 }
 
-private fun scanGrantedFile(
-    file: Path,
-    open: (Path) -> FileContentRead,
-    scanner: GrantLineScanner,
+/** Streams matching lines from one bounded owner-scoped file session. */
+internal fun scanFileTextLines(
+    query: String,
+    maximumMatches: Int,
     deadline: Long,
+    open: () -> FileContentRead,
 ): List<Pair<Int, String>> =
     try {
-        open(file).use { content ->
+        val scanner = StreamingLineScanner(query, maximumMatches)
+        open().use { content ->
             InputStreamReader(RangeTextInput(content), Charsets.UTF_8.newDecoder()).use {
                 scanner.scan(it, deadline)
             }
@@ -62,7 +63,7 @@ private fun scanGrantedFile(
         emptyList()
     }
 
-private class GrantLineScanner(
+private class StreamingLineScanner(
     private val query: String,
     private val maximumMatches: Int,
 ) {
@@ -79,8 +80,8 @@ private class GrantLineScanner(
     ) {
         val buffer = CharArray(BLOCK_CHARS)
         while (matches.size < maximumMatches) {
-            if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Directory search cancelled.")
-            if (System.nanoTime() - deadline >= 0) throw InterruptedIOException("Directory search exceeded its time budget.")
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException("File search cancelled.")
+            if (System.nanoTime() - deadline >= 0) throw InterruptedIOException("File search exceeded its time budget.")
             val count = reader.read(buffer)
             if (count < 0) break
             accept(buffer, count)

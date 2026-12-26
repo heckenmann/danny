@@ -51,6 +51,12 @@ interface WorkspaceFileToolPort {
         path: String?,
     ): ToolWorkspaceFile
 
+    /** Resolves metadata without computing a digest before bounded or streaming content work. */
+    fun requireFileWithoutContent(
+        id: String?,
+        path: String?,
+    ): ToolWorkspaceFile = requireFile(id, path)
+
     /** Deletes one managed file and its persisted metadata. */
     fun delete(file: ToolWorkspaceFile): Boolean
 

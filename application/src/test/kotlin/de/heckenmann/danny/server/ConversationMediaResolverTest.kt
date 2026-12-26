@@ -15,6 +15,7 @@ import de.heckenmann.danny.protocol.FileReference
 import de.heckenmann.danny.protocol.MAX_MARKDOWN_IMAGE_BYTES
 import de.heckenmann.danny.protocol.ProjectMetadata
 import de.heckenmann.danny.testsupport.TestPng
+import de.heckenmann.danny.workspace.FakeWorkspaceFileStore
 import de.heckenmann.danny.workspace.UnifiedFileService
 import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.mockk.every
@@ -23,6 +24,7 @@ import io.mockk.verify
 import org.apache.tika.Tika
 import org.junit.jupiter.api.io.TempDir
 import org.springframework.web.client.RestClient
+import java.io.RandomAccessFile
 import java.net.InetSocketAddress
 import java.net.URI
 import java.nio.file.Files
@@ -34,6 +36,7 @@ import javax.net.ssl.X509TrustManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Verifies server-owned Markdown media validation and source restrictions. */
@@ -236,8 +239,8 @@ class ConversationMediaResolverTest {
                 importedAt = Instant.EPOCH,
                 updatedAt = Instant.EPOCH,
             )
-        every { workspace.requireFile(null, "imports/plot..final.png") } returns record
-        every { workspace.requireFile("image-1", null) } returns record
+        every { workspace.requireFileWithoutContent(null, "imports/plot..final.png") } returns record
+        every { workspace.requireFileWithoutContent("image-1", null) } returns record
         val path = Files.write(directory.resolve("managed.png"), bytes)
         every { workspace.resolveRangePath(record.id) } returns path
 
@@ -246,7 +249,7 @@ class ConversationMediaResolverTest {
         assertIs<ConversationImageResolution.Loaded>(result.resolve("workspace:imports/plot..final.png"))
         assertIs<ConversationImageResolution.Loaded>(result.resolve("workspace-id:image-1"))
         // The ID-based request must not resolve the same name again as a different record.
-        verify(exactly = 1) { workspace.requireFile(null, record.relativePath) }
+        verify(exactly = 1) { workspace.requireFileWithoutContent(null, record.relativePath) }
     }
 
     @Test
@@ -264,13 +267,37 @@ class ConversationMediaResolverTest {
                 importedAt = Instant.EPOCH,
                 updatedAt = Instant.EPOCH,
             )
-        every { workspace.requireFile(null, "generated/chart.png") } returns record
+        every { workspace.requireFileWithoutContent(null, "generated/chart.png") } returns record
         val path = Files.write(directory.resolve("managed.png"), bytes)
         every { workspace.resolveRangePath(record.id) } returns path
 
         val result = newResolver { error("remote fetch must not be called") }
 
         assertIs<ConversationImageResolution.Loaded>(result.resolve("server-file:generated/chart.png"))
+    }
+
+    @Test
+    fun `workspace preview validates bounded direct images without hashing oversized files`() {
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), directory.resolve("db/danny").toString())
+        val root = files.workspaceRoot()
+        Files.write(root.resolve("direct.png"), pngBytes())
+        // Bypass managed writes to exercise metadata discovery over genuinely large logical sizes.
+        RandomAccessFile(root.resolve("large.png").toFile(), "rw").use { it.setLength(Int.MAX_VALUE.toLong() + 1) }
+        val resolver =
+            ConversationMediaResolver(
+                files,
+                UnifiedFileService(files, mockk()),
+                ConversationImageFetcher { error("Not a remote URL") },
+                Tika(),
+            )
+        assertIs<ConversationImageResolution.Loaded>(resolver.resolve("workspace:direct.png"))
+        assertIs<ConversationImageResolution.Loaded>(resolver.resolve("danny-file:workspace/direct.png"))
+        assertIs<ConversationImageResolution.Rejected>(resolver.resolve("workspace:large.png"))
+        val large = files.requireFileWithoutContent(null, "large.png")
+        assertNull(large.sha256)
+        assertIs<ConversationImageResolution.Rejected>(resolver.resolve("workspace-id:${large.id}"))
+        assertIs<ConversationImageResolution.Rejected>(resolver.resolve("danny-file:workspace/large.png"))
+        assertNull(files.requireFileWithoutContent(large.id, null).sha256)
     }
 
     @Test

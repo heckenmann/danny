@@ -35,9 +35,9 @@ internal fun readTaskReviewEvidence(
             content.append(header)
             runCatching {
                 requireResource(contract, path)
-                val record = workspace.requireFile(null, path)
-                require(textReviewMime(record.mimeType)) { "Unsupported binary evidence" }
+                val record = workspace.requireFileWithoutContent(null, path)
                 val bytes = workspace.readBytes(record, 1_048_576)
+                require(textReviewMime(workspace.mimeForBoundedBytes(record, bytes))) { "Unsupported binary evidence" }
                 val text =
                     Charsets.UTF_8
                         .newDecoder()

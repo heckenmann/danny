@@ -18,7 +18,7 @@ internal class WorkspaceFileContentOperations(
     private val resolvePath: (String) -> Path,
 ) {
     /** Computes the current SHA-256 hash for a managed file. */
-    fun hash(record: WorkspaceFileRecord): String = WorkspaceFilePaths.sha256(resolvePath(record.relativePath))
+    fun hash(record: WorkspaceFileRecord): String = WorkspaceFilePaths.sha256(resolvePath(record.relativePath), cancellable = true)
 
     /** Reads bounded UTF-8 text from a managed file. */
     fun readText(record: WorkspaceFileRecord): String = readWorkspaceTextPrefix(resolvePath(record.relativePath), MAX_TEXT_CHARS)
