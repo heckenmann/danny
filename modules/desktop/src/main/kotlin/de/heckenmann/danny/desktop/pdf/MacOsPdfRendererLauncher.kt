@@ -94,10 +94,9 @@ internal class MacOsPdfRendererLauncher(
             appendLine("(allow process-exec (literal ${profilePath(java.toRealPath())}))")
             appendLine("(allow process-fork)")
             appendLine("(allow sysctl-read)")
-            // Mirror the OS loader locations in macOS dyld-support.sb, including the mounted Cryptex.
-            appendLine("(allow file-read* file-map-executable")
-            appendLine("  (subpath \"/System/Cryptexes/OS\") (subpath \"/System/Cryptexes/App\")")
-            appendLine("  (subpath \"/System/Volumes/Preboot/Cryptexes/OS\") (subpath \"/System/Volumes/Preboot/Cryptexes/App/System\"))")
+            // Use the host OS rules for dyld shared cache discovery.
+            appendLine("(import \"dyld-support.sb\")")
+            appendLine("(allow file-read* file-test-existence (literal \"/\"))")
             appendLine("(allow file-read-metadata ${ancestors.joinToString(" ") { "(literal ${profilePath(it)})" }})")
             appendLine("(allow file-read* (subpath ${profilePath(workerTemp.toRealPath())}))")
             appendLine("(allow file-map-executable $runtimePaths)")

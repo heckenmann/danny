@@ -164,7 +164,7 @@ jobs:
             sed -nE 's/.*deny\([0-9]+\) ([a-z-]+).*/\1/p' | sort | uniq -c
           for report in "$HOME"/Library/Logs/DiagnosticReports/java-*.ips; do
             test -f "$report" || continue
-            tail -n +2 "$report" | jq '{reason: .termination.indicator, type: .exception.type, frames: [.threads[]? | select(.triggered) | .frames[:8][]?.symbol]}'
+            tail -n +2 "$report" | jq '{reason: .termination.indicator, namespace: .termination.namespace, code: .termination.code, details: .termination.reasons, type: .exception.type, frames: [.threads[]? | select(.triggered) | .frames[:8][]?.symbol]}'
           done
 
   pdf-viewer-windows-sandbox:
