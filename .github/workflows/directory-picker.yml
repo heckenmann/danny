@@ -102,7 +102,7 @@ jobs:
           trap 'if [[ -n "$driver_dir" ]]; then rm -f -- "$driver_dir/panel-event.dylib"; rmdir -- "$driver_dir"; fi; rmdir -- "$fixture/danny-native-selected" "$fixture"' EXIT
           driver_dir="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder-driver.XXXXXXXX")"
           export DANNY_NATIVE_MAC_FOLDER_DRIVER="$driver_dir/panel-event.dylib"
-          xcrun clang -dynamiclib -fobjc-arc -Wall -Wextra -Werror -framework AppKit \
+          xcrun clang -dynamiclib -fobjc-arc -Wall -Wextra -Werror -framework AppKit -framework ApplicationServices \
             scripts/directory-picker-smoke/mac-folder-panel-event.m -o "$DANNY_NATIVE_MAC_FOLDER_DRIVER"
           export DANNY_NATIVE_MAC_FOLDER_SMOKE=true
           export DANNY_NATIVE_FOLDER_FIXTURE="$fixture"
@@ -113,7 +113,7 @@ jobs:
           if (( result != 0 )); then
             # Emit bounded fixture evidence, not the full test XML or machine-specific paths.
             if [[ -f "$report" ]]; then
-              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=cancel|selectionDispatch=[012345]))' "$report" | sort -u || true
+              grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (no matching fixture panel|appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=cancel|selectionDispatch=[0-7]))' "$report" | sort -u || true
             fi
             exit "$result"
           fi

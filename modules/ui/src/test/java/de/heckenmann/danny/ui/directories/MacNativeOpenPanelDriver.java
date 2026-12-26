@@ -52,7 +52,7 @@ final class MacNativeOpenPanelDriver {
             }
             int dispatch = Confirm.ACTIVATE_PANEL.invokeInt(new Object[] {new Pointer(panel.longValue()), selected.toString()});
             evidence.accept(state + ", selectionDispatch=" + dispatch);
-            if (dispatch == 1) {
+            if (dispatch == 1 || dispatch == 6 || dispatch == 7) {
                 observed.getAsBoolean();
             }
         });
