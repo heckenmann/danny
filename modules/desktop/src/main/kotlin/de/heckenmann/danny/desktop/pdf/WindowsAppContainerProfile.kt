@@ -26,6 +26,7 @@ internal class WindowsAppContainerProfile(
     private val userenv = SymbolLookup.libraryLookup("userenv", arena)
     private val ole32 = SymbolLookup.libraryLookup("ole32", arena)
     private val advapi32 = SymbolLookup.libraryLookup("advapi32", arena)
+    private val kernel32 = SymbolLookup.libraryLookup("kernel32", arena)
     private var sid: MemorySegment? = null
     private var directory: Path? = null
 
@@ -34,14 +35,29 @@ internal class WindowsAppContainerProfile(
         directory?.let { return it }
         val profileSid = appContainerSid()
         val folderAddress = arena.allocate(ValueLayout.ADDRESS)
-        val result =
+        val sidTextAddress = arena.allocate(ValueLayout.ADDRESS)
+        val converted =
             call(
-                userenv,
-                "GetAppContainerFolderPath",
+                advapi32,
+                "ConvertSidToStringSidW",
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
                 profileSid,
-                folderAddress,
+                sidTextAddress,
             ) as Int
+        if (converted == 0) throw IOException("The isolated PDF worker profile SID is invalid")
+        val sidText = sidTextAddress.get(ValueLayout.ADDRESS, 0)
+        val result =
+            try {
+                call(
+                    userenv,
+                    "GetAppContainerFolderPath",
+                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                    sidText,
+                    folderAddress,
+                ) as Int
+            } finally {
+                call(kernel32, "LocalFree", FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS), sidText)
+            }
         if (result < 0) throw IOException("The isolated PDF worker storage is unavailable (HRESULT 0x${result.toUInt().toString(16)})")
         val folder = folderAddress.get(ValueLayout.ADDRESS, 0)
         return try {
