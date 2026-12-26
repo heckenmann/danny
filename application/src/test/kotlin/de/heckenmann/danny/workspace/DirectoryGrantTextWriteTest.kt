@@ -26,13 +26,15 @@ class DirectoryGrantTextWriteTest {
 
     private lateinit var capabilities: ClientDirectoryCapabilityRegistry
     private lateinit var service: DirectoryGrantService
+    private lateinit var store: MemoryDirectoryGrantStore
 
     @BeforeEach
     fun setUp() {
         capabilities = ClientDirectoryCapabilityRegistry()
+        store = MemoryDirectoryGrantStore()
         service =
             DirectoryGrantService(
-                MemoryDirectoryGrantStore(),
+                store,
                 capabilities,
                 DannyProtectedDirectoryPolicy(temp.resolve("protected/database").toString()),
             )
@@ -40,7 +42,7 @@ class DirectoryGrantTextWriteTest {
 
     @Test
     fun `conditional server writes reject stale revisions and respect read-only mode`() {
-        val grant = service.addServerGrant(temp.toString(), "Project", DirectoryAccessMode.READ_WRITE)
+        val grant = store.seedLegacyServerGrant(temp, "Project", DirectoryAccessMode.READ_WRITE)
         val create = TextFileWriteIntent.CreateOnly
         val replace = TextFileWriteIntent.Replace(textContentDigest("original".encodeToByteArray()))
         assertEquals("note.txt", service.publishText(grant.id, "note.txt", "original", create))

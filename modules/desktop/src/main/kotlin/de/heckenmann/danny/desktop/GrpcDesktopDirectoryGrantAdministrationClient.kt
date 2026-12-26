@@ -9,15 +9,12 @@ package de.heckenmann.danny.desktop
 import de.heckenmann.danny.protocol.ClientDirectoryCapabilityRegistration
 import de.heckenmann.danny.protocol.ClientDirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DesktopClientGrant
-import de.heckenmann.danny.protocol.DesktopDirectoryChildren
 import de.heckenmann.danny.protocol.DesktopPrepareGrant
 import de.heckenmann.danny.protocol.DesktopReactivateGrant
-import de.heckenmann.danny.protocol.DesktopServerGrant
 import de.heckenmann.danny.protocol.DesktopUpdateGrant
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantView
-import de.heckenmann.danny.protocol.ServerDirectoryPickerPage
 import de.heckenmann.danny.protocol.fromDesktopRpcFailure
 import de.heckenmann.danny.protocol.v1.DesktopDirectoryGrantAdministrationServiceGrpc
 import de.heckenmann.danny.protocol.v1.DesktopDirectoryGrantAdministrationValue
@@ -34,22 +31,6 @@ internal class GrpcDesktopDirectoryGrantAdministrationClient(
     private val empty = DesktopDirectoryGrantAdministrationValue.getDefaultInstance()
 
     override fun listGrants(): List<DirectoryGrantView> = Json.decodeFromString(call { it.listGrants(empty).json })
-
-    override fun listServerDirectoryRoots(pageToken: String?): ServerDirectoryPickerPage =
-        Json.decodeFromString(call { it.listServerDirectoryRoots(payload(pageToken)).json })
-
-    override fun listServerDirectoryChildren(
-        selectionId: String,
-        pageToken: String?,
-    ): ServerDirectoryPickerPage =
-        Json.decodeFromString(call { it.listServerDirectoryChildren(payload(DesktopDirectoryChildren(selectionId, pageToken))).json })
-
-    override fun addServerGrant(
-        selectionId: String,
-        displayName: String,
-        mode: DirectoryAccessMode,
-    ): DirectoryGrantView =
-        Json.decodeFromString(call { it.addServerGrant(payload(DesktopServerGrant(selectionId, displayName, mode))).json })
 
     override fun addClientGrant(
         registration: ClientDirectoryCapabilityRegistration,

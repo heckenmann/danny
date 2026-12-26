@@ -10,9 +10,6 @@ service DesktopDirectoryGrantAdministrationService {
   rpc ListGrants(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc WatchDirectoryChanges(DesktopDirectoryWatchRequest) returns (stream DesktopDirectoryChangeBatch);
   rpc ListGrantedDirectory(DesktopGrantedDirectoryRequest) returns (DesktopGrantedDirectoryListing);
-  rpc ListServerDirectoryRoots(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
-  rpc ListServerDirectoryChildren(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
-  rpc AddServerGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc AddClientGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc ReactivateClientGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);
   rpc UpdateGrant(DesktopDirectoryGrantAdministrationValue) returns (DesktopDirectoryGrantAdministrationValue);

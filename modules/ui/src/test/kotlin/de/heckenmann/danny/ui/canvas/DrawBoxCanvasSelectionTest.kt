@@ -11,6 +11,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -20,7 +21,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.CanvasFigureSnapshot
-import de.heckenmann.danny.protocol.CanvasPoint
 import de.heckenmann.danny.protocol.CanvasSnapshot
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
@@ -73,10 +73,13 @@ class DrawBoxCanvasSelectionTest {
                     ),
             )
 
+        // Keep the Compose host mounted when switching theme or selection.
+        val content = mutableStateOf(snapshot to lightScheme)
+        show { content.value }
         listOf(lightScheme, darkScheme).forEach { scheme ->
-            show(snapshot, scheme) { _, _, _ -> error("Unexpected stroke") }
+            compose.runOnIdle { content.value = snapshot to scheme }
             val selectedPixels = compose.onNodeWithTag("DrawBox canvas").captureToImage().toPixelMap()
-            show(snapshot.copy(selectedFigureIndices = emptySet()), scheme) { _, _, _ -> error("Unexpected stroke") }
+            compose.runOnIdle { content.value = snapshot.copy(selectedFigureIndices = emptySet()) to scheme }
             val unselectedPixels = compose.onNodeWithTag("DrawBox canvas").captureToImage().toPixelMap()
             assertEquals(unselectedPixels[80, 80], selectedPixels[80, 80], "Selection must preserve the overlapping red figure")
             assertEquals(unselectedPixels[155, 85], selectedPixels[155, 85], "Selection must preserve the filled figure")
@@ -112,12 +115,13 @@ class DrawBoxCanvasSelectionTest {
                     ),
             )
 
-        show(snapshot, scheme, workspace) { _, _, _ -> error("Unexpected stroke") }
+        val content = mutableStateOf(snapshot to scheme)
+        show(workspace) { content.value }
         compose.waitUntil(5_000) {
             compose.onNodeWithTag("DrawBox canvas").captureToImage().toPixelMap()[60, 80] == Color.Green
         }
         val selectedPixels = compose.onNodeWithTag("DrawBox canvas").captureToImage().toPixelMap()
-        show(snapshot.copy(selectedFigureIndices = emptySet()), scheme, workspace) { _, _, _ -> error("Unexpected stroke") }
+        compose.runOnIdle { content.value = snapshot.copy(selectedFigureIndices = emptySet()) to scheme }
         val unselectedPixels = compose.onNodeWithTag("DrawBox canvas").captureToImage().toPixelMap()
 
         assertEquals(unselectedPixels[110, 80], selectedPixels[110, 80], "The transparent image region must reveal the red figure")
@@ -126,14 +130,21 @@ class DrawBoxCanvasSelectionTest {
     }
 
     private fun show(
-        snapshot: CanvasSnapshot,
-        colorScheme: ColorScheme,
         workspace: WorkspaceFilePort = mockk(),
-        onStroke: (List<CanvasPoint>, Float, Long) -> Unit,
+        content: () -> Pair<CanvasSnapshot, ColorScheme>,
     ) {
         compose.setContent {
+            val (snapshot, colorScheme) = content()
             MaterialTheme(colorScheme = colorScheme) {
-                CanvasSurface(snapshot, workspace, Mode.SELECT, true, {}, onStroke, Modifier.size(260.dp, 240.dp))
+                CanvasSurface(
+                    snapshot,
+                    workspace,
+                    Mode.SELECT,
+                    true,
+                    {},
+                    { _, _, _ -> error("Unexpected stroke") },
+                    Modifier.size(260.dp, 240.dp),
+                )
             }
         }
         compose.waitForIdle()

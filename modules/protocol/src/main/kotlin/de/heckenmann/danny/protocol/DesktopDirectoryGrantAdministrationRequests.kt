@@ -8,26 +8,6 @@ package de.heckenmann.danny.protocol
 
 import kotlinx.serialization.Serializable
 
-/** Explicit desktop RPC arguments for DesktopDirectoryChildren. */
-@Serializable
-data class DesktopDirectoryChildren(
-    /** Opaque selection issued for the directory whose children are requested. */
-    val selectionId: String,
-    /** Continuation token from the previous page, or null for the first page. */
-    val pageToken: String?,
-)
-
-/** Explicit desktop RPC arguments for DesktopServerGrant. */
-@Serializable
-data class DesktopServerGrant(
-    /** Opaque server-side directory selection being granted. */
-    val selectionId: String,
-    /** User-facing label for the new server grant. */
-    val displayName: String,
-    /** Read-only or read-write permission requested for the directory. */
-    val mode: DirectoryAccessMode,
-)
-
 /** Explicit desktop RPC arguments for DesktopClientGrant. */
 @Serializable
 data class DesktopClientGrant(
