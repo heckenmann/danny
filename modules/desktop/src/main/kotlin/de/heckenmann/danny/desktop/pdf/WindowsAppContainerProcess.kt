@@ -437,6 +437,7 @@ internal class WindowsAppContainerProcess private constructor(
             if (job == INVALID_HANDLE_VALUE || job == MemorySegment.NULL) throw lastError("The isolated PDF worker job is unavailable")
             val limitSize = if (pointerSize == Long.SIZE_BYTES) 64 else 44
             val limits = arena.allocate(limitSize.toLong(), pointerSize.toLong())
+            limits.fill(0)
             limits.set(ValueLayout.JAVA_INT, 16, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE or JOB_OBJECT_LIMIT_ACTIVE_PROCESS)
             val activeProcessLimitOffset = if (pointerSize == Long.SIZE_BYTES) 40L else 28L
             limits.set(ValueLayout.JAVA_INT, activeProcessLimitOffset, 1)
