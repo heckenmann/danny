@@ -80,20 +80,18 @@ class MacNativeDirectoryPickerSmokeTest {
         val driver =
             Thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
-                var nextInputAt = 0L
                 var stage = 0
                 while (!finished.get() && System.nanoTime() < deadline) {
-                    if (!observed.get() && System.nanoTime() >= nextInputAt) {
+                    if (!observed.get()) {
                         MacNativeOpenPanelDriver.attempt(
                             path,
                             message,
                             accept,
                             stage,
                             {
-                                if (accept && stage < 3) {
-                                    // The remote sheet must process each input before the next one.
-                                    stage++
-                                    nextInputAt = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(850)
+                                if (accept && stage == 0) {
+                                    // The next poll requires the actual target and a focused panel.
+                                    stage = 3
                                     true
                                 } else {
                                     observed.compareAndSet(false, true)
