@@ -17,13 +17,13 @@ Let a user explicitly approve an additional local directory with a persistent, l
 ## Main Flow
 
 1. The user opens **Directory access** and chooses **Browse local directories**.
-2. The embedded runtime validates folder selections through the existing paged picker. The desktop does not offer a remote host.
+2. The desktop opens the native FileKit folder picker. Cancelling leaves the grant unchanged; a chosen directory is not granted until the user confirms.
 3. The filesystem owner rejects missing, relative, unreadable, non-directory, duplicate, traversal, symlink-escaping, Danny-data, Danny-configuration, and ancestor roots.
 4. The user supplies a display name and chooses **Read only** or **Read and write**.
-5. The runtime persists an opaque grant ID, validated canonical root, and mode. Existing local grants retain their IDs and modes. Legacy client grants with no retained root remain unavailable until the user expressly reselects the directory. Explicit reselection retains the approved canonical path on the same desktop while preserving the original ID, mode and client-only access; it does not grant terminal access.
+5. The owning desktop registers the validated local root, and the runtime persists a client-owned grant with an opaque ID and the selected mode. This never creates a server-owned grant. Existing local grants retain their IDs and modes. Legacy client grants with no retained root remain unavailable until the user expressly reselects the directory. Explicit reselection retains the approved canonical path on the same desktop while preserving the original ID, mode and client-only access; it does not grant terminal access.
 6. The panel shows its origin, access mode, display name, and current availability without exposing a native root path.
 7. The user may explicitly save a new name or mode and may revoke access through a confirmation modal.
-8. When a client grant becomes unavailable after reconnect or restart, the card offers **Reconnect directory**. The owning desktop persists the explicitly selected local root for the existing grant ID and validates it on subsequent restarts. It never recreates a missing folder or follows a replacement root symlink.
+8. When a client grant becomes unavailable after reconnect or restart, the card offers **Reselect directory**. The owning desktop persists the explicitly selected local root for the existing grant ID and validates it on subsequent restarts. It never recreates a missing folder or follows a replacement root symlink.
 
 ## Result
 

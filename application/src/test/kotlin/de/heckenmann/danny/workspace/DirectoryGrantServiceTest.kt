@@ -51,7 +51,7 @@ class DirectoryGrantServiceTest {
     @Test
     fun `canonical grant supports bounded relative reads and listing`() {
         Files.writeString(temp.resolve("README.md"), "hello grant")
-        val grant = service.addServerGrant(temp.toString(), "Project", DirectoryAccessMode.READ_ONLY)
+        val grant = store.seedLegacyServerGrant(temp, "Project", DirectoryAccessMode.READ_ONLY)
 
         assertEquals("hello grant", service.readText(grant.id, "README.md"))
         assertEquals(listOf("README.md"), service.list(grant.id, "").map { it.path })
@@ -62,7 +62,7 @@ class DirectoryGrantServiceTest {
     fun `rejects absolute traversal and symlink escape`() {
         val outside = Files.createTempDirectory("directory-grant-outside")
         Files.writeString(outside.resolve("secret.txt"), "secret")
-        val grant = service.addServerGrant(temp.toString(), "Project", DirectoryAccessMode.READ_ONLY)
+        val grant = store.seedLegacyServerGrant(temp, "Project", DirectoryAccessMode.READ_ONLY)
 
         assertThrows(IllegalArgumentException::class.java) { service.readText(grant.id, "../secret.txt") }
         assertThrows(IllegalArgumentException::class.java) { service.readText(grant.id, outside.resolve("secret.txt").toString()) }
@@ -75,7 +75,7 @@ class DirectoryGrantServiceTest {
     @Test
     fun `read only denies writes and revocation denies future reads`() {
         Files.writeString(temp.resolve("note.txt"), "before")
-        val grant = service.addServerGrant(temp.toString(), "Project", DirectoryAccessMode.READ_ONLY)
+        val grant = store.seedLegacyServerGrant(temp, "Project", DirectoryAccessMode.READ_ONLY)
 
         val denied = assertThrows(IllegalArgumentException::class.java) { service.writeText(grant.id, "note.txt", "after") }
         assertEquals("ACCESS_DENIED: directory is read-only", denied.message)
@@ -86,7 +86,7 @@ class DirectoryGrantServiceTest {
 
     @Test
     fun `read write rechecks the persisted mode before mutation`() {
-        val grant = service.addServerGrant(temp.toString(), "Project", DirectoryAccessMode.READ_WRITE)
+        val grant = store.seedLegacyServerGrant(temp, "Project", DirectoryAccessMode.READ_WRITE)
         service.writeText(grant.id, "new.txt", "created")
         service.updateGrant(grant.id, "Project", DirectoryAccessMode.READ_ONLY)
 
@@ -98,7 +98,7 @@ class DirectoryGrantServiceTest {
     fun `server grant supports bounded bytes search and glob`() {
         Files.writeString(temp.resolve("notes.txt"), "Needle in a text file")
         Files.writeString(temp.resolve("other.md"), "No match")
-        val grant = service.addServerGrant(temp.toString(), "Project", DirectoryAccessMode.READ_ONLY)
+        val grant = store.seedLegacyServerGrant(temp, "Project", DirectoryAccessMode.READ_ONLY)
 
         assertEquals("Needle in a text file", service.readBytes(grant.id, "notes.txt", 100).decodeToString())
         assertEquals("notes.txt", service.glob(grant.id, "", "*.txt").single().path)
@@ -116,9 +116,9 @@ class DirectoryGrantServiceTest {
         Files.createDirectories(targetDirectory)
         Files.writeString(sourceDirectory.resolve("report.md"), "copy me")
         Files.writeString(sourceDirectory.resolve("draft.md"), "move me")
-        val readOnlySource = service.addServerGrant(sourceDirectory.toString(), "Source", DirectoryAccessMode.READ_ONLY)
-        val readWriteSource = service.addServerGrant(temp.toString(), "Parent", DirectoryAccessMode.READ_WRITE)
-        val target = service.addServerGrant(targetDirectory.toString(), "Target", DirectoryAccessMode.READ_WRITE)
+        val readOnlySource = store.seedLegacyServerGrant(sourceDirectory, "Source", DirectoryAccessMode.READ_ONLY)
+        val readWriteSource = store.seedLegacyServerGrant(temp, "Parent", DirectoryAccessMode.READ_WRITE)
+        val target = store.seedLegacyServerGrant(targetDirectory, "Target", DirectoryAccessMode.READ_WRITE)
 
         assertEquals("report-copy.md", service.copy(readOnlySource.id, "report.md", target.id, "report-copy.md"))
         assertEquals("copy me", Files.readString(targetDirectory.resolve("report-copy.md")))
@@ -171,7 +171,7 @@ class DirectoryGrantServiceTest {
         val existingRoot = Files.createDirectory(temp.resolve("existing"))
         val workspaceRoot = Files.createDirectory(temp.resolve("workspace"))
         val createdRoot = workspaceRoot.resolve("created")
-        val (legacy, workspace) =
+        val (local, workspace) =
             KnowledgeDbTestFactory.create(databasePath).use { db ->
                 val registry = ClientDirectoryCapabilityRegistry { "desktop-a" }
                 val grants = DirectoryGrantService(db.directoryGrantStore, registry, policy)
@@ -182,7 +182,7 @@ class DirectoryGrantServiceTest {
                         "Existing folder",
                         DirectoryAccessMode.READ_ONLY,
                     )
-                val second = grants.addServerGrant(workspaceRoot.toString(), "Workspace", DirectoryAccessMode.READ_WRITE)
+                val second = db.directoryGrantStore.seedLegacyServerGrant(workspaceRoot, "Workspace", DirectoryAccessMode.READ_WRITE)
                 grants.createDirectory(second.id, "created")
                 grants.writeText(second.id, "created/sentinel.txt", "created by Danny")
                 first to second
@@ -191,25 +191,27 @@ class DirectoryGrantServiceTest {
         assertTrue(Files.isDirectory(existingRoot))
         assertEquals("created by Danny", Files.readString(createdRoot.resolve("sentinel.txt")))
 
-        KnowledgeDbTestFactory.create(databasePath).use { db ->
-            val registry = ClientDirectoryCapabilityRegistry { "desktop-a" }
-            val grants = DirectoryGrantService(db.directoryGrantStore, registry, policy)
-            val picker = LocalClientDirectoryGrantAdministrationPort(registry, policy)
-            assertFalse(grants.isAvailable(legacy))
-            grants.reactivateClientGrant(picker.reactivateDirectoryGrant(legacy.id, existingRoot.toString(), legacy.mode))
-        }
-
-        repeat(2) {
+        // Confirm both grant variants survive a fresh registry, then revoke the local one.
+        repeat(2) { attempt ->
             KnowledgeDbTestFactory.create(databasePath).use { db ->
                 val grants = DirectoryGrantService(db.directoryGrantStore, ClientDirectoryCapabilityRegistry { "desktop-a" }, policy)
                 val restored = grants.listGrants().associateBy { it.id }
-                assertEquals(legacy.mode, restored.getValue(legacy.id).mode)
+                assertEquals(DirectoryGrantOrigin.CLIENT, restored.getValue(local.id).origin)
+                assertEquals(local.mode, restored.getValue(local.id).mode)
+                assertEquals(existingRoot.toRealPath().toString(), restored.getValue(local.id).canonicalRoot)
                 assertEquals(workspace.mode, restored.getValue(workspace.id).mode)
-                assertTrue(grants.isAvailable(restored.getValue(legacy.id)))
+                assertTrue(grants.isAvailable(restored.getValue(local.id)))
                 assertTrue(Files.isDirectory(existingRoot))
                 assertEquals("created by Danny", Files.readString(createdRoot.resolve("sentinel.txt")))
                 assertEquals("created by Danny", grants.readText(workspace.id, "created/sentinel.txt"))
+                if (attempt == 1) assertTrue(grants.removeGrant(local.id))
             }
+        }
+        // The selected folder stays on disk, but its permission must not return after restart.
+        KnowledgeDbTestFactory.create(databasePath).use { db ->
+            val grants = DirectoryGrantService(db.directoryGrantStore, ClientDirectoryCapabilityRegistry { "desktop-a" }, policy)
+            assertFalse(grants.listGrants().any { it.id == local.id })
+            assertTrue(Files.isDirectory(existingRoot))
         }
     }
 
@@ -218,17 +220,19 @@ class DirectoryGrantServiceTest {
         val protectedData = temp.resolve("data")
         Files.createDirectories(protectedData)
         val protectedPolicy = DannyProtectedDirectoryPolicy(protectedData.resolve("danny.db").toString())
-        val protectedService = DirectoryGrantService(store, capabilities, protectedPolicy)
+        val picker = LocalClientDirectoryGrantAdministrationPort(capabilities, protectedPolicy)
         val sibling = temp.resolve("project")
         Files.createDirectory(sibling)
 
         assertThrows(IllegalArgumentException::class.java) {
-            protectedService.addServerGrant(protectedData.toString(), "Data", DirectoryAccessMode.READ_ONLY)
+            picker.prepareDirectoryGrant(protectedData.toString(), DirectoryAccessMode.READ_ONLY)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            protectedService.addServerGrant(temp.toString(), "Parent", DirectoryAccessMode.READ_ONLY)
+            picker.prepareDirectoryGrant(temp.toString(), DirectoryAccessMode.READ_ONLY)
         }
-        assertEquals("Project", protectedService.addServerGrant(sibling.toString(), "Project", DirectoryAccessMode.READ_ONLY).displayName)
+        // The rejected paths must not prevent a legitimate sibling from being selected.
+        val registration = picker.prepareDirectoryGrant(sibling.toString(), DirectoryAccessMode.READ_ONLY)
+        assertTrue(capabilities.isAvailable(registration))
     }
 }
 

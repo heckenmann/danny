@@ -271,7 +271,8 @@ class CanvasPanelAsyncTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Pan mode").assertIsSelected()
         verify(exactly = 1) { workspace.readFileRange("slow-ticket", 0, 1) }
-        verify(exactly = 1) { workspace.closeFileRead("slow-ticket") }
+        // Compose idleness does not synchronize with the background read-ticket cleanup.
+        verify(timeout = 5_000, exactly = 1) { workspace.closeFileRead("slow-ticket") }
     }
 
     @Test
