@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -27,8 +28,11 @@ final class MacNativeOpenPanelDriver {
     }
 
     static AccessibleSelection selectAccessibleFixture(String message) {
-        int result = Confirm.SELECT_ACCESSIBLE_FIXTURE.invokeInt(new Object[] {message});
-        return switch (result) {
+        var result = new AtomicInteger();
+        // Same-process AX queries call into Cocoa AWT on the caller's thread.
+        Foundation.INSTANCE.executeOnMainThread(true, true,
+                () -> result.set(Confirm.SELECT_ACCESSIBLE_FIXTURE.invokeInt(new Object[] {message})));
+        return switch (result.get()) {
             case 1 -> AccessibleSelection.WAITING;
             case 2 -> AccessibleSelection.SELECTED;
             case 3 -> AccessibleSelection.CONFIRMED;

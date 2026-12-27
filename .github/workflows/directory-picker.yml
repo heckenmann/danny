@@ -99,7 +99,7 @@ jobs:
           fixture="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder.XXXXXXXX")"
           mkdir -- "$fixture/danny-native-selected"
           driver_dir=""
-          trap 'if [[ -n "$driver_dir" ]]; then rm -f -- "$driver_dir/panel-event.dylib"; rmdir -- "$driver_dir"; fi; rmdir -- "$fixture/danny-native-selected" "$fixture"' EXIT
+          trap 'if [[ -n "$driver_dir" ]]; then rm -f -- "$driver_dir/panel-event.dylib" "$driver_dir/gradle.log"; rmdir -- "$driver_dir"; fi; rmdir -- "$fixture/danny-native-selected" "$fixture"' EXIT
           driver_dir="$(mktemp -d "${RUNNER_TEMP}/danny-native-folder-driver.XXXXXXXX")"
           export DANNY_NATIVE_MAC_FOLDER_DRIVER="$driver_dir/panel-event.dylib"
           xcrun clang -dynamiclib -fobjc-arc -Wall -Wextra -Werror -framework AppKit -framework ApplicationServices \
@@ -109,9 +109,14 @@ jobs:
           export DANNY_NATIVE_FOLDER_TITLE="Danny folder smoke $(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')"
           report=modules/ui/build/test-results/test/TEST-de.heckenmann.danny.ui.directories.MacNativeDirectoryPickerSmokeTest.xml
           result=0
-          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --rerun --no-daemon --max-workers=2 -PtestMaxParallelForks=1 || result=$?
+          rm -f -- "$report"
+          gradle :ui:test --tests '*MacNativeDirectoryPickerSmokeTest' --rerun --no-daemon --max-workers=2 -PtestMaxParallelForks=1 > "$driver_dir/gradle.log" 2>&1 || result=$?
           if (( result != 0 )); then
             # Emit bounded fixture evidence, not the full test XML or machine-specific paths.
+            if grep -Fq 'A fatal error has been detected by the Java Runtime Environment' "$driver_dir/gradle.log"; then
+              printf '%s\n' 'The macOS picker test JVM terminated with a native error.'
+            fi
+            grep -Eo '^> Task :[A-Za-z0-9:_-]+ FAILED$' "$driver_dir/gradle.log" | sort -u || true
             if [[ -f "$report" ]]; then
               grep -Eo 'AppKit (cancel|select) (did not finish after dispatch|did not dispatch on the fixture panel): (accessibility fixture selection|no matching fixture panel|stage=(cancel|[0-3]), directory=(none|parent|target|other), appActive=(true|false), keyWindow=(true|false), canChooseDirectories=(true|false), (dispatch=(cancel|not-at-fixture)|selectionDispatch=[0-9]))|Selection returned (no directory|a different directory: (fixture parent|unexpected directory))|Cancellation returned a directory' "$report" | sort -u || true
             fi

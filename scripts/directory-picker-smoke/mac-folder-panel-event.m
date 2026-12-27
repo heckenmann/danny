@@ -59,14 +59,21 @@ static void findFixtureRow(AXUIElementRef element, id enclosingRow, NSString *ta
 }
 
 int danny_accessible_folder_selection(const char *message) {
-    // AX can send requests to this application's main thread; never block that thread here.
-    if ([NSThread isMainThread] || message == NULL ||
+    // Same-process AX requests can synchronously reach AWTView, which requires the AppKit thread.
+    if (![NSThread isMainThread] || message == NULL ||
         ![NSProcessInfo.processInfo.environment[@"GITHUB_ACTIONS"] isEqualToString:@"true"] ||
         !AXIsProcessTrusted()) return FixtureAXUnavailable;
     @autoreleasepool {
-        if (!NSRunningApplication.currentApplication.isActive) return FixtureAXWaiting;
         NSString *tag = [NSString stringWithUTF8String:message];
-        if (tag == nil || ![tag hasSuffix:@" select"]) return FixtureAXWaiting;
+        // Do not traverse the owner window's accessibility tree before the tagged panel opens.
+        NSOpenPanel *panel = (NSOpenPanel *)NSApp.modalWindow;
+        if (tag == nil || ![tag hasSuffix:@" select"] || !NSApp.isActive ||
+            ![panel isKindOfClass:NSOpenPanel.class] || !panel.isVisible || !panel.isOnActiveSpace ||
+            !panel.canChooseDirectories || ![panel.message isEqualToString:tag]) return FixtureAXWaiting;
+        if (!panel.isKeyWindow) {
+            if (panel.canBecomeKeyWindow) [panel makeKeyWindow];
+            return FixtureAXWaiting;
+        }
         AXUIElementRef app = AXUIElementCreateApplication(getpid());
         AXUIElementSetMessagingTimeout(app, 0.25f);
         id focusedWindow = axAttribute(app, kAXFocusedWindowAttribute);
