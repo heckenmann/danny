@@ -80,6 +80,7 @@ class MacNativeDirectoryPickerSmokeTest {
         val driver =
             Thread {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+                if (accept && selectAccessibleFixture(message, finished, deadline, evidence)) observed.set(true)
                 var nextInputAt = 0L
                 var stage = 0
                 while (!finished.get() && System.nanoTime() < deadline) {
@@ -122,10 +123,30 @@ class MacNativeDirectoryPickerSmokeTest {
             } finally {
                 finished.set(true)
                 driver.join(TimeUnit.SECONDS.toMillis(22))
-                if (accept) MacNativeOpenPanelDriver.clearFixturePasteboard()
             }
         assertTrue(observed.get(), "AppKit $phase did not dispatch on the fixture panel: ${evidence.get()}")
         assertTrue(!timedOut.get(), "AppKit $phase did not finish after dispatch: ${evidence.get()}")
         return result
+    }
+
+    /** Drives only the tagged fixture dialog using the runner's existing accessibility permission. */
+    private fun selectAccessibleFixture(
+        message: String,
+        finished: AtomicBoolean,
+        deadline: Long,
+        evidence: AtomicReference<String>,
+    ): Boolean {
+        var accessibilityDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(4)
+        while (!finished.get() && System.nanoTime() < accessibilityDeadline) {
+            when (checkNotNull(MacNativeOpenPanelDriver.selectAccessibleFixture(message))) {
+                MacNativeOpenPanelDriver.AccessibleSelection.CONFIRMED -> return true
+                MacNativeOpenPanelDriver.AccessibleSelection.SELECTED -> accessibilityDeadline = deadline
+                MacNativeOpenPanelDriver.AccessibleSelection.UNAVAILABLE -> return false
+                MacNativeOpenPanelDriver.AccessibleSelection.WAITING -> Unit
+            }
+            evidence.set("accessibility fixture selection")
+            Thread.sleep(250)
+        }
+        return false
     }
 }

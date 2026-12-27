@@ -22,6 +22,20 @@ import java.util.function.Consumer;
 final class MacNativeOpenPanelDriver {
     private MacNativeOpenPanelDriver() {}
 
+    enum AccessibleSelection {
+        UNAVAILABLE, WAITING, SELECTED, CONFIRMED
+    }
+
+    static AccessibleSelection selectAccessibleFixture(String message) {
+        int result = Confirm.SELECT_ACCESSIBLE_FIXTURE.invokeInt(new Object[] {message});
+        return switch (result) {
+            case 1 -> AccessibleSelection.WAITING;
+            case 2 -> AccessibleSelection.SELECTED;
+            case 3 -> AccessibleSelection.CONFIRMED;
+            default -> AccessibleSelection.UNAVAILABLE;
+        };
+    }
+
     static void attempt(
             Path fixture, String message, boolean accept, int stage, BooleanSupplier observed, Consumer<String> evidence) {
         Path selected = fixture.resolve("danny-native-selected");
@@ -72,13 +86,8 @@ final class MacNativeOpenPanelDriver {
                 NativeLibrary.getInstance(Objects.requireNonNull(System.getenv("DANNY_NATIVE_MAC_FOLDER_DRIVER")));
         private static final Function ACTIVATE_PANEL =
                 LIBRARY.getFunction("danny_confirm_folder_panel");
-        private static final Function CLEAR_FIXTURE_PASTEBOARD =
-                LIBRARY.getFunction("danny_clear_folder_fixture_pasteboard");
-    }
-
-    static void clearFixturePasteboard() {
-        Foundation.INSTANCE.executeOnMainThread(true, false,
-                () -> Confirm.CLEAR_FIXTURE_PASTEBOARD.invokeVoid(new Object[0]));
+        private static final Function SELECT_ACCESSIBLE_FIXTURE =
+                LIBRARY.getFunction("danny_accessible_folder_selection");
     }
 
     private static Path currentDirectory(Foundation appKit, ID panel) {
