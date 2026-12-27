@@ -68,9 +68,17 @@ final class MacNativeOpenPanelDriver {
     }
 
     private static final class Confirm {
+        private static final NativeLibrary LIBRARY =
+                NativeLibrary.getInstance(Objects.requireNonNull(System.getenv("DANNY_NATIVE_MAC_FOLDER_DRIVER")));
         private static final Function ACTIVATE_PANEL =
-                NativeLibrary.getInstance(Objects.requireNonNull(System.getenv("DANNY_NATIVE_MAC_FOLDER_DRIVER")))
-                        .getFunction("danny_confirm_folder_panel");
+                LIBRARY.getFunction("danny_confirm_folder_panel");
+        private static final Function CLEAR_FIXTURE_PASTEBOARD =
+                LIBRARY.getFunction("danny_clear_folder_fixture_pasteboard");
+    }
+
+    static void clearFixturePasteboard() {
+        Foundation.INSTANCE.executeOnMainThread(true, false,
+                () -> Confirm.CLEAR_FIXTURE_PASTEBOARD.invokeVoid(new Object[0]));
     }
 
     private static Path currentDirectory(Foundation appKit, ID panel) {
