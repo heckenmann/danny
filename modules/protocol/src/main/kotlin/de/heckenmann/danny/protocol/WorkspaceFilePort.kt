@@ -73,6 +73,10 @@ interface WorkspaceFilePort {
         recursive: Boolean = false,
     ): WorkspaceDirectoryDeletion
 
+    /** Applies a bounded server-owned batch and returns one outcome per input, in the same order. */
+    fun applyMutations(mutations: List<WorkspaceMutation>): List<WorkspaceMutationOutcome> =
+        error("Workspace batch mutations are not available")
+
     /** Reads a complete payload only for bounded previews; use a read session for arbitrary files. */
     fun readBytes(relativePath: String): ByteArray
 

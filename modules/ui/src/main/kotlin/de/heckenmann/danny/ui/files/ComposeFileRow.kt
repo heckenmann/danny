@@ -7,7 +7,6 @@
 package de.heckenmann.danny.ui.files
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -76,7 +75,8 @@ internal fun WorkspaceFileRow(
     openWith: (() -> Unit)? = null,
     selected: Boolean = false,
     showRelativePath: Boolean = false,
-    onSelect: () -> Unit = {},
+    onSelect: (WorkspaceSelectionGesture) -> Unit = {},
+    singleSelection: Boolean = true,
     previewPdf: (() -> Unit)? = null,
 ) {
     val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
@@ -102,7 +102,7 @@ internal fun WorkspaceFileRow(
                         .heightIn(min = 48.dp)
                         .semantics { this.selected = selected }
                         .onPreviewKeyEvent { event ->
-                            if (selected && !locked && event.dispatchWorkspaceMutation(rename, delete)) {
+                            if (selected && singleSelection && !locked && event.dispatchWorkspaceMutation(rename, delete)) {
                                 true
                             } else if (canOpen && event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
                                 openCanvas()
@@ -110,7 +110,7 @@ internal fun WorkspaceFileRow(
                             } else {
                                 false
                             }
-                        }.combinedClickable(onClick = onSelect, onDoubleClick = if (canOpen) openCanvas else null)
+                        }.workspaceSelectionClickable(onSelect, if (canOpen) openCanvas else null)
                         .padding(start = 8.dp, end = 4.dp),
             ) {
                 Icon(Icons.Filled.Description, contentDescription = null, tint = colors.onSurfaceVariant)

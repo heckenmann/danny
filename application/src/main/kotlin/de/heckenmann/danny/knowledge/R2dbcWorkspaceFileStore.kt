@@ -29,6 +29,42 @@ internal class R2dbcWorkspaceFileStore(
         saveWorkspaceFileReactive(record).blockCompletion()
     }
 
+    override fun relocateWorkspaceFiles(relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>) {
+        transactionOperator
+            .transactional(Flux.fromIterable(relocations).concatMap { (expected, updated) -> relocate(expected, updated) })
+            .then()
+            .blockCompletion()
+    }
+
+    override fun insertWorkspaceFiles(records: List<WorkspaceFileRecord>) {
+        transactionOperator
+            .transactional(
+                Flux.fromIterable(records).concatMap { record ->
+                    insertDiscovered(record).doOnNext { check(it) { "Workspace destination already has metadata" } }
+                },
+            ).then()
+            .blockCompletion()
+    }
+
+    private fun relocate(
+        expected: WorkspaceFileRecord,
+        updated: WorkspaceFileRecord,
+    ): Mono<Void> =
+        databaseClient
+            .sql(
+                """
+                UPDATE workspace_files
+                SET relative_path = :destination, updated_at = :updated
+                WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 IS NOT DISTINCT FROM :oldHash
+                """.trimIndent(),
+            ).bind("destination", updated.relativePath)
+            .bind("updated", updated.updatedAt.toString())
+            .bindRevision(expected)
+            .fetch()
+            .rowsUpdated()
+            .doOnNext { check(it == 1L) { "Workspace row changed during relocation" } }
+            .then()
+
     override fun updateWorkspaceFileContent(
         expected: WorkspaceFileRecord,
         updated: WorkspaceFileRecord,

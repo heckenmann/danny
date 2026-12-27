@@ -1,0 +1,85 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
+package de.heckenmann.danny.ui.files
+
+import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Covers the UI batch policy independently of opening an actual modal. */
+class WorkspaceBatchConflictTest {
+    @Test
+    fun `keep both retries only the conflict under the explicitly chosen name`() =
+        runBlocking {
+            val port = mockk<WorkspaceFilePort>()
+            val mutations = listOf(transfer("first"), transfer("second"))
+            val applied = WorkspaceMutationOutcome.Applied("target/second.txt")
+            val retry = mutations.first().copy(requestedName = "first (copy).txt")
+            val copied = WorkspaceMutationOutcome.Applied("target/first (copy).txt")
+            every { port.applyMutations(mutations) } returns
+                listOf(WorkspaceMutationOutcome.Conflict("target/first.txt"), applied)
+            every { port.applyMutations(listOf(retry)) } returns listOf(copied)
+            val outcomes = mutableMapOf<Int, WorkspaceMutationOutcome>()
+            val status = mutableListOf<String>()
+
+            WorkspaceBatchActions().run(port, mutations, { i, outcome -> outcomes[i] = outcome }, {}, { status += it }) { transfer, path ->
+                assertEquals(mutations.first(), transfer)
+                assertEquals("target/first.txt", path)
+                WorkspaceConflictDecision.KeepBoth("first (copy).txt")
+            }
+
+            assertEquals(mapOf<Int, WorkspaceMutationOutcome>(0 to copied, 1 to applied), outcomes)
+            assertTrue(status.single().startsWith("Completed 2 of 2."))
+            verify(exactly = 1) { port.applyMutations(mutations) }
+            verify(exactly = 1) { port.applyMutations(listOf(retry)) }
+        }
+
+    @Test
+    fun `cancel remaining leaves completed transfers and avoids presenting the next collision`() =
+        runBlocking {
+            val port = mockk<WorkspaceFilePort>()
+            val mutations = listOf(transfer("first"), transfer("second"), transfer("third"))
+            val committed = WorkspaceMutationOutcome.Applied("target/third.txt")
+            every { port.applyMutations(mutations) } returns
+                listOf(
+                    WorkspaceMutationOutcome.Conflict("target/first.txt"),
+                    WorkspaceMutationOutcome.Conflict("target/second.txt"),
+                    committed,
+                )
+            val resolved = mutableListOf<String>()
+            val outcomes = mutableMapOf<Int, WorkspaceMutationOutcome>()
+            val status = mutableListOf<String>()
+
+            WorkspaceBatchActions().run(port, mutations, { i, outcome -> outcomes[i] = outcome }, {}, { status += it }) { _, path ->
+                resolved += path
+                WorkspaceConflictDecision.CancelRemaining
+            }
+
+            assertEquals(listOf("target/first.txt"), resolved)
+            assertEquals(committed, outcomes[2])
+            assertTrue(status.single().contains("Completed 1 of 3."))
+            verify(exactly = 1) { port.applyMutations(any()) }
+        }
+
+    @Test
+    fun `alternate names preserve extensions but do not split directory names or dotfiles`() {
+        assertEquals("data (copy).csv", suggestAlternateWorkspaceName("data.csv", directory = false))
+        assertEquals(".env (copy)", suggestAlternateWorkspaceName(".env", directory = false))
+        assertEquals("logs.old (copy)", suggestAlternateWorkspaceName("logs.old", directory = true))
+    }
+
+    private fun transfer(id: String): WorkspaceMutation.Transfer =
+        WorkspaceMutation.Transfer(WorkspaceMutationSource.File(id), "target", move = false)
+}

@@ -109,7 +109,7 @@ internal fun WorkspaceDirectoryRow(
     activeDownloads: Int,
     onOpen: () -> Unit,
     selected: Boolean = false,
-    onSelect: () -> Unit = {},
+    onSelect: (WorkspaceSelectionGesture) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val isSelected = selected
@@ -133,7 +133,7 @@ internal fun WorkspaceDirectoryRow(
                         } else {
                             false
                         }
-                    }.combinedClickable(onClick = onSelect, onDoubleClick = onOpen)
+                    }.workspaceSelectionClickable(onSelect, onOpen)
                     .padding(start = 8.dp, end = 4.dp),
         ) {
             Icon(Icons.Filled.Folder, contentDescription = null, tint = colors.onSurfaceVariant)

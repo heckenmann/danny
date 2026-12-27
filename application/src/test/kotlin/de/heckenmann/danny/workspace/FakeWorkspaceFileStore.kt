@@ -16,6 +16,16 @@ internal class FakeWorkspaceFileStore : WorkspaceFileStore {
         records[record.id] = record
     }
 
+    override fun relocateWorkspaceFiles(relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>) {
+        check(relocations.all { (before, after) -> records[before.id] == before && before.id == after.id })
+        relocations.forEach { (_, after) -> saveWorkspaceFile(after) }
+    }
+
+    override fun insertWorkspaceFiles(records: List<WorkspaceFileRecord>) {
+        check(records.all { getWorkspaceFile(it.id) == null && getWorkspaceFileByPath(it.relativePath) == null })
+        records.forEach(::saveWorkspaceFile)
+    }
+
     override fun listWorkspaceFiles(): List<WorkspaceFileRecord> = records.values.sortedByDescending(WorkspaceFileRecord::importedAt)
 
     override fun getWorkspaceFile(id: String): WorkspaceFileRecord? = records[id]

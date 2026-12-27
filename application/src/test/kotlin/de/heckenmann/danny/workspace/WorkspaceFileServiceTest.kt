@@ -7,6 +7,10 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.agent.javascript.JavaScriptWorkspaceReadLimitExceededException
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationFailure
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
 import de.heckenmann.danny.testsupport.TestPng
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
@@ -81,6 +85,60 @@ class WorkspaceFileServiceTest {
             assertEquals("content", service.resolveManagedPath(moved.relativePath).readText())
             assertTrue(!service.workspaceRoot().resolve("reports/source.md").exists())
             assertEquals(setOf("archive/copied.md", "published/moved.md"), service.listFiles().map { it.relativePath }.toSet())
+        }
+
+    @Test
+    fun `selected file transfer follows the record after rename and never overwrites`() =
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
+            val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
+            val selected = service.createManagedFile("source", "notes.txt", "selected".toByteArray(), "text/plain")
+            service.renameFile(selected.id, "renamed.txt")
+            service.createManagedFile("source", "notes.txt", "replacement".toByteArray(), "text/plain")
+            service.createManagedFile("destination", "renamed.txt", "keep".toByteArray(), "text/plain")
+
+            assertFailsWith<IllegalArgumentException> { service.transferSelectedFile(selected.id, "destination", move = true) }
+            assertEquals("keep", service.workspaceRoot().resolve("destination/renamed.txt").readText())
+            assertFailsWith<IllegalArgumentException> {
+                service.transferSelectedFile(selected.id, "destination", move = false, requestedName = "../escape.txt")
+            }
+            val moved = service.transferSelectedFile(selected.id, "destination", move = true, requestedName = "chosen.txt")
+
+            assertEquals(selected.id, moved.id)
+            assertEquals("selected", service.workspaceRoot().resolve(moved.relativePath).readText())
+            assertEquals("replacement", service.workspaceRoot().resolve("source/notes.txt").readText())
+            assertTrue(!service.workspaceRoot().resolve("source/renamed.txt").exists())
+        }
+
+    @Test
+    fun `workspace mutations report independent results without overwriting existing files`() =
+        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
+            val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
+            val batch = WorkspaceBatchMutations(service)
+            val colliding = service.createManagedFile("source", "notes.txt", "selected".toByteArray(), "text/plain")
+            val other = service.createManagedFile("source", "other.txt", "move".toByteArray(), "text/plain")
+            service.createManagedFile("target", "notes.txt", "keep".toByteArray(), "text/plain")
+
+            val results =
+                batch.apply(
+                    listOf(
+                        WorkspaceMutation.Transfer(WorkspaceMutationSource.File(colliding.id), "target", move = true),
+                        WorkspaceMutation.Transfer(WorkspaceMutationSource.File(other.id), "target", move = true),
+                        WorkspaceMutation.Delete(WorkspaceMutationSource.Directory("source")),
+                        WorkspaceMutation.Delete(WorkspaceMutationSource.File(other.id)),
+                    ),
+                )
+
+            assertEquals(
+                listOf(
+                    WorkspaceMutationOutcome.Conflict("target/notes.txt"),
+                    WorkspaceMutationOutcome.Applied("target/other.txt"),
+                    WorkspaceMutationOutcome.Rejected(WorkspaceMutationFailure.RECURSIVE_CONFIRMATION_REQUIRED),
+                    WorkspaceMutationOutcome.Applied(null),
+                ),
+                results,
+            )
+            assertEquals(setOf("source/notes.txt", "target/notes.txt"), service.listFiles().map { it.relativePath }.toSet())
+            assertEquals("keep", service.workspaceRoot().resolve("target/notes.txt").readText())
         }
 
     @Test

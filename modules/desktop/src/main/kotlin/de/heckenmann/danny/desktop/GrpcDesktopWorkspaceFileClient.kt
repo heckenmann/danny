@@ -17,6 +17,8 @@ import de.heckenmann.danny.protocol.WorkspaceEditorText
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceFileRead
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
 import de.heckenmann.danny.protocol.WorkspaceSyncResult
 import de.heckenmann.danny.protocol.WorkspaceTextEditorFormat
 import de.heckenmann.danny.protocol.fromDesktopRpcFailure
@@ -81,6 +83,9 @@ internal class GrpcDesktopWorkspaceFileClient(
         recursive: Boolean,
     ): WorkspaceDirectoryDeletion =
         Json.decodeFromString(call { it.deleteDirectory(payload(DesktopWorkspaceDeleteDirectory(relativePath, recursive))).json })
+
+    override fun applyMutations(mutations: List<WorkspaceMutation>): List<WorkspaceMutationOutcome> =
+        Json.decodeFromString(call { it.applyMutations(payload(mutations)).json })
 
     override fun addListener(listener: () -> Unit): AutoCloseable = watch(async::watchFiles) { listener() }
 

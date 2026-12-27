@@ -15,9 +15,51 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class WorkspaceFilePathsTest {
+    @Test
+    fun `mutation directory must already exist and only destinations may use the root`(
+        @TempDir root: Path,
+    ) {
+        val canonical = root.toRealPath()
+        val folder = canonical.resolve("reports/old").createDirectories()
+        Files.writeString(canonical.resolve("notes.txt"), "test")
+
+        assertEquals(canonical, WorkspaceFileDirectories.existing("", canonical, asSource = false))
+        assertEquals(folder, WorkspaceFileDirectories.existing("reports/old", canonical, asSource = true))
+        assertFailsWith<IllegalArgumentException> { WorkspaceFileDirectories.existing("", canonical, asSource = true) }
+        for (invalid in listOf(
+            "reports/missing",
+            "reports/../reports",
+            "/reports",
+            "reports//old",
+            "reports\\old",
+            "C:/reports",
+            "notes.txt",
+        )) {
+            assertFailsWith<IllegalArgumentException> { WorkspaceFileDirectories.existing(invalid, canonical, asSource = false) }
+        }
+        assertFalse(Files.exists(canonical.resolve("reports/missing")))
+    }
+
+    @Test
+    fun `mutation directory does not follow links or include private skill revisions`(
+        @TempDir root: Path,
+    ) {
+        val canonical = root.toRealPath()
+        val target = canonical.resolve("reports").createDirectories()
+        canonical.resolve("skills/.revisions").createDirectories()
+
+        assertFailsWith<IllegalArgumentException> { WorkspaceFileDirectories.existing("skills", canonical, asSource = true) }
+        assertFailsWith<IllegalArgumentException> { WorkspaceFileDirectories.existing("skills/.revisions", canonical, asSource = false) }
+        assertEquals(canonical.resolve("skills"), WorkspaceFileDirectories.existing("skills", canonical, asSource = false))
+
+        assumeTrue(runCatching { Files.createSymbolicLink(canonical.resolve("alias"), target) }.isSuccess)
+        assertFailsWith<IllegalArgumentException> { WorkspaceFileDirectories.existing("alias", canonical, asSource = false) }
+    }
+
     @Test
     fun `read only hashing honors interruption before opening a file`(
         @TempDir root: Path,

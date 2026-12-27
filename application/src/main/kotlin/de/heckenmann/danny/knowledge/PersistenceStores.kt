@@ -211,6 +211,16 @@ interface WorkspaceFileStore {
     /** Inserts or replaces one workspace file record. */
     fun saveWorkspaceFile(record: WorkspaceFileRecord)
 
+    /** Changes paths as one transaction, aborting if any expected workspace row changed. */
+    fun relocateWorkspaceFiles(relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>) {
+        require(relocations.isEmpty()) { "Transactional workspace relocation is not supported" }
+    }
+
+    /** Publishes metadata for new files in one transaction without updating existing rows. */
+    fun insertWorkspaceFiles(records: List<WorkspaceFileRecord>) {
+        require(records.isEmpty()) { "Transactional workspace insertion is not supported" }
+    }
+
     /** Updates only content metadata on the same recorded file revision; never inserts a missing record. */
     fun updateWorkspaceFileContent(
         expected: WorkspaceFileRecord,

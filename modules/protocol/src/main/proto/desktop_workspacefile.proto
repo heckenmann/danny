@@ -19,6 +19,7 @@ service DesktopWorkspaceFileService {
   rpc RenameFile(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc DeleteFile(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc DeleteDirectory(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
+  rpc ApplyMutations(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc ImportFile(DesktopWorkspaceUpload) returns (DesktopWorkspaceFileValue);
   rpc CreateManagedFile(DesktopWorkspaceUpload) returns (DesktopWorkspaceFileValue);
   rpc ReadBytes(DesktopWorkspaceFileValue) returns (DesktopWorkspaceBytes);

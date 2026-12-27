@@ -13,6 +13,7 @@ import de.heckenmann.danny.protocol.DesktopWorkspaceRename
 import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import de.heckenmann.danny.protocol.WorkspaceEditorSaveResult
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceMutation
 import de.heckenmann.danny.protocol.toDesktopRpcFailure
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceBytes
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceEditorFormat
@@ -117,6 +118,11 @@ class GrpcDesktopWorkspaceFileService(
         val input = Json.decodeFromString<DesktopWorkspaceDeleteDirectory>(request.json)
         port.deleteDirectory(input.relativePath, input.recursive)
     }
+
+    override fun applyMutations(
+        request: DesktopWorkspaceFileValue,
+        responseObserver: StreamObserver<DesktopWorkspaceFileValue>,
+    ) = respond(responseObserver) { port.applyMutations(Json.decodeFromString<List<WorkspaceMutation>>(request.json)) }
 
     override fun watchFiles(
         request: DesktopWorkspaceFileValue,
