@@ -6,18 +6,11 @@
 
 package de.heckenmann.danny.ui.files
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.CanvasPort
@@ -44,11 +37,9 @@ class ComposeFilesPanelTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `filter matches metadata and type`() {
+    fun `search matches workspace metadata`() {
         val files = sampleFiles()
-        assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "def", ALL_FILE_TYPES).map { it.relativePath })
-        assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "", CANVAS_FILE_TYPE).map { it.relativePath })
-        assertEquals(listOf("data/notes.txt"), filterWorkspaceFiles(files, "", "text").map { it.relativePath })
+        assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "def").map { it.relativePath })
     }
 
     @Test
@@ -72,6 +63,7 @@ class ComposeFilesPanelTest {
                     download = WorkspaceDownload("download", "downloads/report.bin", WorkspaceDownloadState.DOWNLOADING, 50, 100),
                     onPause = { paused = true },
                     onResume = {},
+                    onRetry = {},
                     onCancel = { cancelled = true },
                 )
             }
@@ -91,6 +83,7 @@ class ComposeFilesPanelTest {
                     download = WorkspaceDownload("download", "downloads/report.bin", WorkspaceDownloadState.PAUSED, 50, 100),
                     onPause = {},
                     onResume = { resumed = true },
+                    onRetry = {},
                     onCancel = {},
                 )
             }
@@ -99,6 +92,38 @@ class ComposeFilesPanelTest {
         composeTestRule.onNodeWithContentDescription("Resume download").performClick()
 
         assertEquals(true, resumed)
+    }
+
+    @Test
+    fun `failed download offers retry and dismiss`() {
+        var retried = false
+        var dismissed = false
+        composeTestRule.setContent {
+            MaterialTheme {
+                WorkspaceDownloadRow(
+                    download =
+                        WorkspaceDownload(
+                            "download",
+                            "downloads/report.bin",
+                            WorkspaceDownloadState.FAILED,
+                            50,
+                            100,
+                            "Connection failed",
+                        ),
+                    onPause = {},
+                    onResume = {},
+                    onRetry = { retried = true },
+                    onCancel = { dismissed = true },
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Retry download").performClick()
+        composeTestRule.onNodeWithText("Failed: Connection failed").assertExists()
+        composeTestRule.onNodeWithContentDescription("Dismiss failed download").performClick()
+
+        assertEquals(true, retried)
+        assertEquals(true, dismissed)
     }
 
     @Test
@@ -219,55 +244,10 @@ class ComposeFilesPanelTest {
                 }
             }
         }
-        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
         composeTestRule.onNodeWithText("data").assertExists()
         composeTestRule.onNodeWithText("empty-folder").assertExists()
         composeTestRule.onNodeWithContentDescription("Create folder in current folder").assertExists()
-    }
-
-    @Test
-    fun `short narrow file browser exposes its filters and folder rows independently`() {
-        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
-        val loaded = CompletionIdlingResource("compact workspace files")
-        every { workspace.listFiles() } answers {
-            loaded.complete()
-            sampleFiles()
-        }
-        every { workspace.listDirectories() } returns listOf("data")
-        every { workspace.activeDownloads() } returns emptyList()
-        every { workspace.addDownloadListener(any()) } returns AutoCloseable {}
-        every { workspace.addListener(any()) } returns AutoCloseable {}
-        composeTestRule.awaitCompletion(loaded) {
-            composeTestRule.setContent {
-                MaterialTheme {
-                    Box(Modifier.size(208.dp, 250.dp)) {
-                        FilesPanel(
-                            workspace,
-                            mockk<CanvasPort>(relaxed = true),
-                            ComposeModalRequester {},
-                            mockk<ActivityPort>(relaxed = true),
-                        )
-                    }
-                }
-            }
-        }
-
-        composeTestRule.onNodeWithContentDescription("File browser controls scrollbar").assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText("Type")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .performClick()
-        composeTestRule.onNodeWithText("Text / code").performClick()
-        composeTestRule.onNodeWithText("Text / code").assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText("data")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .performClick()
-            .assertIsSelected()
-        composeTestRule.onNodeWithContentDescription("Open folder data").performClick()
-        composeTestRule.onNodeWithText("notes.txt", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -301,15 +281,15 @@ class ComposeFilesPanelTest {
         }
 
         composeTestRule.onNodeWithContentDescription("Open folder data").performClick()
-        composeTestRule.onNodeWithText("Folder data · 2 total · 2 visible").assertExists()
+        composeTestRule.onNodeWithText("2 files").assertExists()
         composeTestRule.onNodeWithContentDescription("Previous workspace folder").performClick()
-        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
         composeTestRule.onNodeWithContentDescription("Next workspace folder").performClick()
-        composeTestRule.onNodeWithText("Folder data · 2 total · 2 visible").assertExists()
+        composeTestRule.onNodeWithText("2 files").assertExists()
         composeTestRule.onNodeWithContentDescription("Create folder in current folder").performClick()
         assertEquals("Create folder", (requestedModal as ComposeContentModal).title)
         composeTestRule.onNodeWithContentDescription("Open parent folder").performClick()
-        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
 
         composeTestRule.awaitCompletion(syncCompleted) {
             composeTestRule.onNodeWithContentDescription("Sync workspace files").performClick()

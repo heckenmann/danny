@@ -32,6 +32,27 @@ import kotlin.test.assertFailsWith
 /** Checks binary transfer and filesystem mutations through the same-process desktop endpoint. */
 class GrpcDesktopWorkspaceFileClientTest {
     @Test
+    fun `failed download retry reaches the server workspace port`() =
+        runBlocking {
+            val files = mockk<WorkspaceFilePort>()
+            every { files.retryDownload("failed-download") } returns Unit
+
+            DannyGrpcServer(
+                sessionService = DannyGrpcSessionService(mockk()),
+                inProcessName = UUID.randomUUID().toString(),
+                desktopServices = listOf(GrpcDesktopWorkspaceFileService(files)),
+            ).use { server ->
+                server.start()
+                LocalApplicationConnection(server.inProcessServerName()).use {
+                    it.awaitReady()
+                    it.application.workspaceFiles.retryDownload("failed-download")
+                }
+            }
+
+            verify(exactly = 1) { files.retryDownload("failed-download") }
+        }
+
+    @Test
     fun `editor gRPC preserves Unicode revisions and a typed save conflict`() =
         runBlocking {
             val files = mockk<WorkspaceFilePort>()

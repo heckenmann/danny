@@ -32,10 +32,10 @@ private const val MAX_GENERATED_TEXT_BYTES = 50 * 1024 * 1024
 class WorkspaceFileService
     @Autowired
     constructor(
-        private val store: WorkspaceFileStore,
+        internal val store: WorkspaceFileStore,
         @Qualifier("serverDataRoot")
         private val serverDataRoot: Path,
-        private val mimeDetector: WorkspaceMimeTypeDetector = WorkspaceMimeTypeDetector(),
+        internal val mimeDetector: WorkspaceMimeTypeDetector = WorkspaceMimeTypeDetector(),
         private val activityEvents: WorkspaceFileActivityEventBus? = null,
     ) {
         /** Compatibility constructor for direct tests and legacy callers. */
@@ -47,7 +47,9 @@ class WorkspaceFileService
         ) : this(store, WorkspaceFilePaths.serverDataRootFromDatabasePath(databasePath), mimeDetector, activityEvents)
 
         private val contentOperations = WorkspaceFileContentOperations(store, mimeDetector, ::resolveManagedPath)
-        private val syncOperations = WorkspaceFileSyncOperations(store, ::workspaceRoot, mimeDetector, ::recordActivity)
+        internal val syncOperations = WorkspaceFileSyncOperations(store, ::workspaceRoot, mimeDetector, ::recordActivity)
+        internal val folderMoves = WorkspaceDirectoryMoves(store, ::workspaceRoot)
+        internal val folderCopies = WorkspaceDirectoryCopies(store, ::workspaceRoot, mimeDetector)
         private val deletionOperations =
             WorkspaceFileDeletionOperations(store, syncOperations, ::workspaceRoot, ::resolveManagedPath) { message, path, operation ->
                 recordActivity(message, path, operation)
@@ -59,7 +61,7 @@ class WorkspaceFileService
                 recordFile = ::recordManagedFile,
                 recordActivity = ::recordActivity,
             )
-        private val transferOperations =
+        internal val transferOperations =
             WorkspaceFileTransferOperations(
                 findByPath = { requireFileWithoutContent(null, it) },
                 resolvePath = ::resolveManagedPath,
@@ -464,7 +466,7 @@ class WorkspaceFileService
          */
         fun resolveManagedPath(relativePath: String): Path = WorkspaceFilePaths.resolveManagedPath(relativePath, workspaceRoot())
 
-        private fun recordActivity(
+        internal fun recordActivity(
             message: String,
             relativePath: String? = null,
             operation: String? = null,

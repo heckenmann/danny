@@ -87,7 +87,7 @@ class DesktopChangeInterceptor :
                 "Agent" to "Create Update Delete PauseAll ResumeAll Pause Resume SetMainAgentTool".split(' '),
                 "WorkspaceFile" to
                     (
-                        "CreateDirectory PauseDownload ResumeDownload CancelDownload RenameFile DeleteFile DeleteDirectory " +
+                        "CreateDirectory PauseDownload ResumeDownload RetryDownload CancelDownload RenameFile DeleteFile DeleteDirectory " +
                             "ImportFile CreateManagedFile"
                     ).split(' '),
                 "WorkspaceLayout" to listOf("Apply"),

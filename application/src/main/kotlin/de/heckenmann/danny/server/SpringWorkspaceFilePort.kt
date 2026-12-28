@@ -18,10 +18,13 @@ import de.heckenmann.danny.protocol.WorkspaceEditorText
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceFileRead
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
 import de.heckenmann.danny.protocol.WorkspaceSyncResult
 import de.heckenmann.danny.workspace.FileRangeReadSessions
 import de.heckenmann.danny.workspace.FileRangeSourceChanged
 import de.heckenmann.danny.workspace.ManagedWorkspaceUploadService
+import de.heckenmann.danny.workspace.WorkspaceBatchMutations
 import de.heckenmann.danny.workspace.WorkspaceDownloadService
 import de.heckenmann.danny.workspace.WorkspaceFileActivityEventBus
 import de.heckenmann.danny.workspace.WorkspaceFileService
@@ -30,6 +33,8 @@ import de.heckenmann.danny.workspace.rangeSource
 import de.heckenmann.danny.workspace.readWorkspacePreviewBytes
 import org.springframework.stereotype.Component
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 
 // The DesktopOnlyGrpcService is registered only with the embedded in-process server.
 private const val EMBEDDED_WORKSPACE_FILE_OWNER = "embedded-desktop"
@@ -44,11 +49,26 @@ class SpringWorkspaceFilePort(
     private val textEditor: WorkspaceTextEditorService = WorkspaceTextEditorService(workspaceFileService),
 ) : WorkspaceFilePort {
     private val rangeReads = FileRangeReadSessions()
+    private val batchMutations = WorkspaceBatchMutations(workspaceFileService)
+
+    override fun applyMutations(mutations: List<WorkspaceMutation>): List<WorkspaceMutationOutcome> =
+        protocolBoundary { batchMutations.apply(mutations) }
 
     override fun workspaceRoot(): String = protocolBoundary { workspaceFileService.workspaceRoot().toString() }
 
     override fun listFiles(): List<WorkspaceFile> =
-        protocolBoundary { workspaceFileService.listFiles().map(WorkspaceFileRecord::toProtocol) }
+        protocolBoundary {
+            workspaceFileService.listFiles().map { record ->
+                val modifiedAt =
+                    runCatching {
+                        Files
+                            .getLastModifiedTime(workspaceFileService.resolveManagedPath(record.relativePath), NOFOLLOW_LINKS)
+                            .toInstant()
+                            .toString()
+                    }.getOrNull()
+                record.toProtocol(modifiedAt)
+            }
+        }
 
     override fun listDirectories(): List<String> = protocolBoundary { workspaceFileService.listDirectories() }
 
@@ -74,6 +94,8 @@ class SpringWorkspaceFilePort(
     override fun pauseDownload(id: String) = protocolBoundary { workspaceDownloadService.pauseDownload(id) }
 
     override fun resumeDownload(id: String) = protocolBoundary { workspaceDownloadService.resumeDownload(id) }
+
+    override fun retryDownload(id: String) = protocolBoundary { workspaceDownloadService.retryDownload(id) }
 
     override fun cancelDownload(id: String) = protocolBoundary { workspaceDownloadService.cancelDownload(id) }
 
@@ -196,7 +218,7 @@ class SpringWorkspaceFilePort(
     override fun addListener(listener: () -> Unit): AutoCloseable = workspaceActivityEvents.addListener { listener() }
 }
 
-private fun WorkspaceFileRecord.toProtocol(): WorkspaceFile =
+private fun WorkspaceFileRecord.toProtocol(modifiedAt: String? = null): WorkspaceFile =
     WorkspaceFile(
         id = id,
         relativePath = relativePath,
@@ -206,4 +228,5 @@ private fun WorkspaceFileRecord.toProtocol(): WorkspaceFile =
         sha256 = sha256,
         importedAt = importedAt.toString(),
         updatedAt = updatedAt.toString(),
+        modifiedAt = modifiedAt,
     )

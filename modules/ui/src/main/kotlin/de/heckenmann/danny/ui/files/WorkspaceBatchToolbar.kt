@@ -1,0 +1,71 @@
+/*
+ * SPDX-FileCopyrightText: 2026 heckenmann
+ * SPDX-License-Identifier: MIT
+ * Repository: https://github.com/heckenmann/danny
+ */
+
+package de.heckenmann.danny.ui.files
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
+
+/** Exposes the same batch commands without making an empty destination depend on a focused file row. */
+@Composable
+internal fun WorkspaceBatchToolbar(
+    selection: List<WorkspaceMutationSource>,
+    currentDirectory: String,
+    commands: WorkspaceBatchCommands,
+) {
+    if (selection.isEmpty() && !commands.canPaste) return
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (selection.isNotEmpty()) SelectedWorkspaceActions(selection, commands)
+        if (commands.canPaste) {
+            TextButton(onClick = {
+                if (!commands.paste(currentDirectory)) return@TextButton
+            }) { Text("Paste here") }
+        }
+    }
+}
+
+@Composable
+private fun SelectedWorkspaceActions(
+    selection: List<WorkspaceMutationSource>,
+    commands: WorkspaceBatchCommands,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }, enabled = commands.enabled) {
+            Text("Actions (${selection.size})")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val directory = selection.singleOrNull() as? WorkspaceMutationSource.Directory
+            if (directory != null) {
+                DropdownMenuItem(text = { Text("Rename") }, onClick = {
+                    if (commands.renameDirectory(directory)) open = false
+                })
+            }
+            DropdownMenuItem(text = { Text("Copy") }, onClick = {
+                if (commands.capture(selection, false)) open = false
+            })
+            DropdownMenuItem(text = { Text("Cut") }, onClick = {
+                if (commands.capture(selection, true)) open = false
+            })
+            DropdownMenuItem(text = { Text("Delete") }, onClick = {
+                if (commands.delete(selection)) open = false
+            })
+        }
+    }
+}

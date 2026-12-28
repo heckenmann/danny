@@ -31,7 +31,7 @@ internal fun workspaceFileProperties(
                             "Type" to if (file.sha256 == null) "Not checked" else file.mimeType.ifBlank { "Unknown" },
                             "Size" to formatWorkspaceFileSize(file.sizeBytes),
                             "Imported" to formatWorkspaceFileTimestamp(file.importedAt).ifBlank { "Unknown" },
-                            "Last updated" to formatWorkspaceFileTimestamp(file.updatedAt).ifBlank { "Unknown" },
+                            "Modified" to formatWorkspaceFileTimestamp(file.modifiedAt.orEmpty()).ifBlank { "Unknown" },
                         )
                     for ((label, value) in properties) {
                         Column {

@@ -211,6 +211,27 @@ interface WorkspaceFileStore {
     /** Inserts or replaces one workspace file record. */
     fun saveWorkspaceFile(record: WorkspaceFileRecord)
 
+    /** Changes paths as one transaction, aborting if any expected workspace row changed. */
+    fun relocateWorkspaceFiles(relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>) {
+        require(relocations.isEmpty()) { "Transactional workspace relocation is not supported" }
+    }
+
+    /** Publishes metadata for new files in one transaction without updating existing rows. */
+    fun insertWorkspaceFiles(records: List<WorkspaceFileRecord>) {
+        require(records.isEmpty()) { "Transactional workspace insertion is not supported" }
+    }
+
+    /** Replaces one directory tree's file metadata in a transaction after checking every displaced row. */
+    fun replaceWorkspaceDirectoryFiles(
+        displaced: List<WorkspaceFileRecord>,
+        relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>,
+        insertions: List<WorkspaceFileRecord>,
+    ) {
+        require(displaced.isEmpty() && relocations.isEmpty() && insertions.isEmpty()) {
+            "Transactional workspace directory replacement is not supported"
+        }
+    }
+
     /** Updates only content metadata on the same recorded file revision; never inserts a missing record. */
     fun updateWorkspaceFileContent(
         expected: WorkspaceFileRecord,
@@ -237,6 +258,15 @@ interface WorkspaceFileStore {
 
     /** Removes a missing file only if no intervening metadata writer changed its revision. */
     fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean
+
+    /** Retires the replaced directory entry and moves the source identity in one transaction. */
+    fun replaceWorkspaceFileByMove(
+        source: WorkspaceFileRecord,
+        destination: WorkspaceFileRecord,
+        moved: WorkspaceFileRecord,
+    ) {
+        error("Transactional workspace replacement is not supported")
+    }
 
     /** Reactive counterpart of [saveWorkspaceFile]. */
     fun saveWorkspaceFileReactive(record: WorkspaceFileRecord): Mono<Void> = Mono.fromRunnable { saveWorkspaceFile(record) }

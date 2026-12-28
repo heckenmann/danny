@@ -13,10 +13,8 @@ import kotlin.test.assertEquals
 /** Verifies that workspace metadata stays useful when discovery has not checked file content. */
 class WorkspaceFileMetadataPresentationTest {
     @Test
-    fun `unknown file types remain visible in category filters`() {
+    fun `metadata formatting shows when a digest is unavailable`() {
         val unknown = WorkspaceFile("f1", "data/notes.txt", "notes.txt", "application/octet-stream", 12, null, "now", "now")
-        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", CANVAS_FILE_TYPE))
-        assertEquals(listOf(unknown), filterWorkspaceFiles(listOf(unknown), "", OTHER_FILE_TYPE))
         assertEquals(true, unknown.toClipboardMetadata().contains("sha256=not calculated"))
     }
 

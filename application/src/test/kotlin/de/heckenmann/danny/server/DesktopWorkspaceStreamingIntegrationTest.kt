@@ -9,6 +9,10 @@ package de.heckenmann.danny.server
 import com.google.protobuf.ByteString
 import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import de.heckenmann.danny.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
+import de.heckenmann.danny.protocol.WorkspaceReplacementRevision
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadClose
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadOpen
 import de.heckenmann.danny.protocol.v1.DesktopWorkspaceFileReadRange
@@ -47,6 +51,36 @@ import kotlin.test.assertTrue
 class DesktopWorkspaceStreamingIntegrationTest {
     @TempDir
     lateinit var root: Path
+
+    @Test
+    fun `desktop batch returns conflicts and publishes independent transfers in order`() =
+        withWorkspace { stub, files ->
+            val first = files.createManagedFile("source", "notes.txt", "original".toByteArray(), "text/plain")
+            val second = files.createManagedFile("source", "other.txt", "copy".toByteArray(), "text/plain")
+            val target = files.createManagedFile("target", "notes.txt", "keep".toByteArray(), "text/plain")
+            val mutations: List<WorkspaceMutation> =
+                listOf(
+                    WorkspaceMutation.Transfer(WorkspaceMutationSource.File(first.id), "target", move = true),
+                    WorkspaceMutation.Transfer(WorkspaceMutationSource.File(second.id), "target", move = false),
+                )
+            val request = DesktopWorkspaceFileValue.newBuilder().setJson(Json.encodeToString(mutations)).build()
+
+            val results = Json.decodeFromString<List<WorkspaceMutationOutcome>>(stub.applyMutations(request).json)
+
+            assertEquals(
+                listOf(
+                    WorkspaceMutationOutcome.Conflict(
+                        "target/notes.txt",
+                        WorkspaceReplacementRevision(target.id, target.updatedAt.toString(), requireNotNull(target.sha256)),
+                    ),
+                    WorkspaceMutationOutcome.Applied("target/other.txt"),
+                ),
+                results,
+            )
+            assertEquals("keep", Files.readString(files.workspaceRoot().resolve("target/notes.txt")))
+            assertEquals("copy", Files.readString(files.workspaceRoot().resolve("target/other.txt")))
+            assertEquals("original", Files.readString(files.workspaceRoot().resolve("source/notes.txt")))
+        }
 
     @Test
     fun `large discovered file exposes unknown metadata and remains readable over grpc`() =

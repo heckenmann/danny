@@ -63,6 +63,9 @@ message for each update or sending presentation refreshes back to the model.
   retain a cancellation outcome rather than being presented as generic failures.
   State mutation and publication share one serialized boundary, preventing an older
   progress callback from publishing after a newer pause/resume phase.
+  In Files, a retryable failure remains as a failed transfer row. Retrying starts a new
+  attempt through the same server-owned request and publishes a fresh start phase; dismissing
+  the failed row does not add a cancellation outcome.
 - Tools without the capability retain their existing compact static presentation.
 - Snapshot text and collections are bounded; common credential assignments, URL credentials,
   and terminal escape sequences are removed from live presentation snapshots. This is not a

@@ -13,12 +13,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import de.heckenmann.danny.protocol.WorkspaceFile
@@ -145,7 +147,7 @@ class WorkspaceFileRowKeyboardTest {
 
         // Exercise the real rendered dialog, not the captured onConfirm callback.
         val row = compose.onNodeWithText("original.txt")
-        row.performSemanticsAction(SemanticsActions.RequestFocus)
+        row.performMouseInput { click() }
         row.assertIsFocused().performKeyInput { pressKey(Key.Delete) }
         compose.onNodeWithText("Delete workspace file?").assertExists()
         compose.onNodeWithText("Cancel").performClick()
@@ -154,7 +156,7 @@ class WorkspaceFileRowKeyboardTest {
         row.performSemanticsAction(SemanticsActions.RequestFocus)
         row.assertIsFocused().performKeyInput { pressKey(Key.F2) }
         compose.onNodeWithText("Rename file").assertExists()
-        compose.onNodeWithText("File name").performTextReplacement("renamed.txt")
+        compose.onNodeWithText("File name").assertIsFocused().performTextInput("renamed")
         compose.onNodeWithText("Rename", substring = false).performClick()
         compose.runOnIdle { verify(exactly = 1) { workspace.renameFile("original", "renamed.txt") } }
     }

@@ -41,6 +41,9 @@ interface WorkspaceFilePort {
     /** Resumes one paused download. */
     fun resumeDownload(id: String) = Unit
 
+    /** Retries a failed download using its original validated request. */
+    fun retryDownload(id: String) = Unit
+
     /** Cancels one active download and removes its partial workspace data. */
     fun cancelDownload(id: String) = Unit
 
@@ -72,6 +75,10 @@ interface WorkspaceFilePort {
         relativePath: String,
         recursive: Boolean = false,
     ): WorkspaceDirectoryDeletion
+
+    /** Applies a bounded server-owned batch and returns one outcome per input, in the same order. */
+    fun applyMutations(mutations: List<WorkspaceMutation>): List<WorkspaceMutationOutcome> =
+        error("Workspace batch mutations are not available")
 
     /** Reads a complete payload only for bounded previews; use a read session for arbitrary files. */
     fun readBytes(relativePath: String): ByteArray
@@ -153,6 +160,8 @@ data class WorkspaceFile(
     val importedAt: String,
     /** Timestamp of the most recent metadata update. */
     val updatedAt: String,
+    /** Last modification time observed directly from the managed file, when it still exists. */
+    val modifiedAt: String? = null,
 )
 
 /** Counts produced by workspace metadata synchronization. */
@@ -188,16 +197,21 @@ data class WorkspaceDownload(
     val id: String,
     /** Workspace-relative destination for the downloaded file. */
     val relativePath: String,
-    /** Whether the transfer is running or paused. */
+    /** Current transfer lifecycle state. */
     val state: WorkspaceDownloadState,
     /** Number of bytes already downloaded. */
     val downloadedBytes: Long,
     /** Expected transfer size, when the server knows it. */
     val totalBytes: Long? = null,
+    /** Safe, concise failure detail for a failed transfer. */
+    val failureMessage: String? = null,
 )
 
 /** State of one server-owned workspace download. */
+@Serializable
 enum class WorkspaceDownloadState {
     DOWNLOADING,
     PAUSED,
+    FINALIZING,
+    FAILED,
 }

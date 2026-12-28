@@ -16,6 +16,16 @@ internal fun <T> copyLocalFileStaged(
     resolveSource: () -> Path,
     resolveTarget: () -> Path,
     persist: (Path, Long, ByteArray) -> T,
+): T =
+    stageLocalFileCopy(resolveSource, resolveTarget) { partial, target, size, digest ->
+        publishStagedWorkspaceFile(partial, target) { persist(it, size, digest) }
+    }
+
+/** Provides the fully copied source revision to the destination publisher. */
+internal fun <T> stageLocalFileCopy(
+    resolveSource: () -> Path,
+    resolveTarget: () -> Path,
+    publish: (partial: Path, target: Path, size: Long, digest: ByteArray) -> T,
 ): T {
     checkLocalCopyCancellation()
     val sourcePath = resolveSource()
@@ -38,7 +48,7 @@ internal fun <T> copyLocalFileStaged(
             checkLocalCopyCancellation()
             if (source.stat() != revision) throw FileRangeSourceChanged()
             checkLocalCopyCancellation()
-            publishStagedWorkspaceFile(partial, target) { persist(it, revision.size, digest) }
+            publish(partial, target, revision.size, digest)
         }
     }
 }

@@ -9,6 +9,9 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -25,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.ui.components.ActionIconButton
 
@@ -35,12 +40,10 @@ internal fun WorkspaceBrowserControls(
     query: String,
     searchAllFolders: Boolean,
     onSearchScopeChange: (Boolean) -> Unit,
-    typeFilter: String,
-    compact: Boolean,
     sort: WorkspaceBrowserSort,
     onSort: (WorkspaceSortColumn) -> Unit,
-    totalFiles: Int,
     visibleFiles: Int,
+    metadataFilterButton: @Composable () -> Unit,
     onImport: () -> Unit,
     onCreateFolder: () -> Unit,
     onOpenParent: () -> Unit,
@@ -49,11 +52,15 @@ internal fun WorkspaceBrowserControls(
     onGoBack: () -> Unit,
     onGoForward: () -> Unit,
     onNavigate: (String) -> Unit,
+    breadcrumbDropTarget: @Composable (String) -> Modifier,
     onSync: () -> Unit,
     onQueryChange: (String) -> Unit,
-    onTypeChange: (String) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        modifier = Modifier.padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         ActionIconButton(
             icon = Icons.AutoMirrored.Filled.ArrowBack,
             description = "Previous workspace folder",
@@ -66,6 +73,12 @@ internal fun WorkspaceBrowserControls(
             enabled = canGoForward,
             onClick = onGoForward,
         )
+        ActionIconButton(
+            icon = Icons.Filled.ArrowUpward,
+            description = "Open parent folder",
+            enabled = currentDirectory.isNotBlank(),
+            onClick = onOpenParent,
+        )
         WorkspaceFileImportButton(onImport)
         ActionIconButton(
             icon = Icons.Filled.CreateNewFolder,
@@ -73,26 +86,22 @@ internal fun WorkspaceBrowserControls(
             onClick = onCreateFolder,
         )
         ActionIconButton(
-            icon = Icons.Filled.ArrowUpward,
-            description = "Open parent folder",
-            enabled = currentDirectory.isNotBlank(),
-            onClick = onOpenParent,
-        )
-        ActionIconButton(
             icon = Icons.Filled.Refresh,
             description = "Sync workspace files",
             onClick = onSync,
         )
         WorkspaceSortMenu(sort, onSort)
+        metadataFilterButton()
     }
-    WorkspaceBreadcrumbs(currentDirectory, onNavigate)
-    WorkspaceFileFilters(query, typeFilter, compact, onQueryChange, onTypeChange)
-    WorkspaceSearchScope(searchAllFolders, onSearchScopeChange)
-    Text(
-        text = "Folder ${currentDirectory.ifBlank { "/" }} · $totalFiles total · $visibleFiles visible",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { WorkspaceBreadcrumbs(currentDirectory, onNavigate, breadcrumbDropTarget) }
+        Text(
+            text = if (visibleFiles == 1) "1 file" else "$visibleFiles files",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    WorkspaceSearchScope(query, onQueryChange, searchAllFolders, onSearchScopeChange)
 }
 
 @Composable

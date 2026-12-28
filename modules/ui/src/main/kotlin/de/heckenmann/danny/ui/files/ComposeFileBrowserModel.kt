@@ -24,6 +24,40 @@ internal data class WorkspaceBrowserListing(
     val files: List<WorkspaceFile>,
 )
 
+/** Filters dot-prefixed entries using relative paths from the workspace snapshot. */
+internal fun <T> workspaceVisiblePaths(
+    entries: List<T>,
+    showDotFiles: Boolean,
+    path: (T) -> String,
+): List<T> =
+    if (showDotFiles) {
+        entries
+    } else {
+        entries.filterNot { entry -> path(entry).replace('\\', '/').split('/').any { it.startsWith('.') } }
+    }
+
+/** Filters direct children or searches all known folder paths without reading the filesystem. */
+internal fun WorkspaceBrowserListing.matchingDirectories(
+    query: String,
+    recursive: Boolean,
+    workspaceDirectories: List<String>,
+    sort: WorkspaceBrowserSort = WorkspaceBrowserSort(),
+): WorkspaceBrowserListing {
+    val needle = query.trim()
+    if (needle.isEmpty()) return this
+    val matches =
+        if (recursive) {
+            workspaceDirectories
+                .filter { it.contains(needle, ignoreCase = true) }
+                .map {
+                    WorkspaceDirectoryEntry(it, it)
+                }.sortedWith(sort.directories)
+        } else {
+            directories.filter { it.name.contains(needle, ignoreCase = true) }
+        }
+    return copy(directories = matches)
+}
+
 /** Builds a deterministic browser listing from flat managed workspace records. */
 internal fun browseWorkspaceFiles(
     files: List<WorkspaceFile>,

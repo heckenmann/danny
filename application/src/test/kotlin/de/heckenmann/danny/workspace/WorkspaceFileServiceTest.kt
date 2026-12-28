@@ -67,23 +67,6 @@ class WorkspaceFileServiceTest {
         }
 
     @Test
-    fun `copy and move retain managed workspace metadata`() =
-        withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
-            val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)
-            service.createManagedFile("reports", "source.md", "content".toByteArray(), "text/markdown")
-
-            val copied = service.copyFile("reports/source.md", "archive/copied.md")
-            val moved = service.moveFile("reports/source.md", "published/moved.md")
-
-            assertEquals("archive/copied.md", copied.relativePath)
-            assertEquals("published/moved.md", moved.relativePath)
-            assertEquals("content", service.resolveManagedPath(copied.relativePath).readText())
-            assertEquals("content", service.resolveManagedPath(moved.relativePath).readText())
-            assertTrue(!service.workspaceRoot().resolve("reports/source.md").exists())
-            assertEquals(setOf("archive/copied.md", "published/moved.md"), service.listFiles().map { it.relativePath }.toSet())
-        }
-
-    @Test
     fun `javascript workspace reads enforce their byte limit before string materialization`() =
         withDatabasePath(tempDir().resolve("data/danny.db").toString()) { dbPath ->
             val service = WorkspaceFileService(FakeWorkspaceFileStore(), dbPath)

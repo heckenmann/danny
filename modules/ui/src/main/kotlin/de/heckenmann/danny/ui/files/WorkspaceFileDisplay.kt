@@ -74,15 +74,17 @@ internal fun formatWorkspaceFileSize(
 }
 
 /** Parses the server's UTC metadata consistently even when fractional seconds vary. */
-internal fun workspaceFileTimestamp(value: String): Instant? =
-    try {
-        Instant.parse(value)
-    } catch (_: DateTimeParseException) {
-        null
+internal fun workspaceFileTimestamp(value: String?): Instant? =
+    value?.let { timestamp ->
+        try {
+            Instant.parse(timestamp)
+        } catch (_: DateTimeParseException) {
+            null
+        }
     }
 
 /** Displays the modification time in the desktop user's configured time zone and format locale. */
-internal fun formatWorkspaceFileTimestamp(value: String): String =
+internal fun formatWorkspaceFileTimestamp(value: String?): String =
     workspaceFileTimestamp(value)
         ?.let {
             DateTimeFormatter

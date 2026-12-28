@@ -22,12 +22,22 @@ internal data class WorkspaceDownloadJob(
     val id: String,
     /** Workspace-relative destination path for the downloaded file. */
     val relativePath: String,
+    /** Original request retained in server memory so the user can retry a failed transfer. */
+    val request: WorkspaceDownloadRequest,
     /** Mutable control state for pausing, resuming, or cancelling the transfer. */
-    val control: WorkspaceDownloadControl,
+    @Volatile var control: WorkspaceDownloadControl,
     /** Callback that publishes transfer status changes. */
     val onStatus: (de.heckenmann.danny.protocol.DownloadActivityStatus) -> Unit = {},
     /** Whether the active transfer is currently paused. */
     @Volatile var paused: Boolean = false,
+    /** Whether validation and publication have started after the network transfer completed. */
+    @Volatile var finalizing: Boolean = false,
+    /** Whether the previous attempt failed and can be retried. */
+    @Volatile var failed: Boolean = false,
+    /** Whether a retry request has reserved the failed row. */
+    @Volatile var retrying: Boolean = false,
+    /** Safe failure summary shown in the file browser. */
+    @Volatile var failureMessage: String? = null,
     /** MIME type detected for the downloaded content, when available. */
     @Volatile var mimeType: String? = null,
     /** Downloaded content size in bytes, when known. */

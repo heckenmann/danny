@@ -36,7 +36,7 @@ internal fun workspaceTransferRows(
             WorkspaceSortColumn.NAME -> names
             WorkspaceSortColumn.SIZE -> compareBy { it.download?.totalBytes ?: it.file?.sizeBytes }
             WorkspaceSortColumn.TYPE -> compareBy { it.file?.mimeType?.lowercase() }
-            WorkspaceSortColumn.MODIFIED -> compareBy { it.file?.let { file -> workspaceFileTimestamp(file.updatedAt) } }
+            WorkspaceSortColumn.MODIFIED -> compareBy { it.file?.let { file -> workspaceFileTimestamp(file.modifiedAt) } }
         }
     val order = (if (sort.descending) primary.reversed() else primary).then(names).thenBy(WorkspaceTransferRow::path)
     return (registered.keys + active.keys).map { WorkspaceTransferRow(it, registered[it], active[it]) }.sortedWith(order)

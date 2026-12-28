@@ -9,28 +9,44 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMultiModalInput
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CanvasPort
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
 import de.heckenmann.danny.ui.CompletionIdlingResource
 import de.heckenmann.danny.ui.awaitCompletion
+import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
+import de.heckenmann.danny.ui.modal.ComposeModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertEquals
 
 /** Checks that large real panel listings are lazily composed and do not request the host's workspace path. */
 class WorkspaceVirtualizedFilesTest {
@@ -82,5 +98,135 @@ class WorkspaceVirtualizedFilesTest {
         composeTestRule.onNodeWithText("file200.txt").assertIsDisplayed()
         composeTestRule.onNodeWithText("file1.txt").assertDoesNotExist()
         verify(exactly = 0) { workspace.workspaceRoot() }
+    }
+
+    @Test
+    fun `pointer and keyboard select groups and delete only after one batch confirmation`() {
+        val port = mockk<WorkspaceFilePort>(relaxed = true)
+        val requests = mutableListOf<ComposeModal>()
+        val refreshed = CompletionIdlingResource("confirmed batch delete")
+        val files =
+            listOf("alpha", "beta", "gamma").map { id ->
+                WorkspaceFile(id, "$id.txt", "$id.txt", "text/plain", 10, null, "now", "now")
+            }
+        val deletes = files.map { WorkspaceMutation.Delete(WorkspaceMutationSource.File(it.id)) }
+        every { port.applyMutations(deletes) } returns List(files.size) { WorkspaceMutationOutcome.Applied(null) }
+        composeTestRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(480.dp, 420.dp)) {
+                    WorkspaceFileResults(
+                        listing = WorkspaceBrowserListing(emptyList(), files),
+                        visibleFiles = files,
+                        currentDirectory = "",
+                        downloads = emptyList(),
+                        crossFolderSearch = false,
+                        downloadControls = WorkspaceDownloadControls({ true }, { _, _, _ -> }),
+                        sort = WorkspaceBrowserSort(),
+                        workspaceFileService = port,
+                        modalRequester = ComposeModalRequester { requests += it },
+                        refresh = { refreshed.complete() },
+                        setStatus = {},
+                        onOpenDirectory = {},
+                        onOpenCanvas = {},
+                        onImportSvg = {},
+                        onSaveAs = null,
+                    )
+                }
+            }
+        }
+
+        val alpha = composeTestRule.onNodeWithText("alpha.txt")
+        val beta = composeTestRule.onNodeWithText("beta.txt")
+        alpha.performSemanticsAction(SemanticsActions.RequestFocus)
+        alpha.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.A) } }
+        alpha.assertIsSelected()
+        beta.assertIsSelected()
+        composeTestRule.onNodeWithText("3 selected · 30 B").assertIsDisplayed()
+
+        alpha.performKeyInput { pressKey(Key.Delete) }
+        val confirmation = composeTestRule.runOnIdle { requests.single() as ComposeConfirmationModal }
+        assertEquals("Delete selected items?", confirmation.title)
+        verify(exactly = 0) { port.applyMutations(any()) }
+        composeTestRule.awaitCompletion(refreshed, confirmation.onConfirm)
+        verify(exactly = 1) { port.applyMutations(deletes) }
+        alpha.performKeyInput { pressKey(Key.Escape) }
+        alpha.assertIsNotSelected()
+        beta.assertIsNotSelected()
+
+        assertPointerRangeSelection()
+    }
+
+    private fun assertPointerRangeSelection() {
+        val alpha = composeTestRule.onNodeWithText("alpha.txt")
+        val beta = composeTestRule.onNodeWithText("beta.txt")
+        alpha.performClick()
+        val gamma = composeTestRule.onNodeWithText("gamma.txt")
+        gamma.performMultiModalInput {
+            key { keyDown(Key.CtrlLeft) }
+            mouse { click() }
+            key { keyUp(Key.CtrlLeft) }
+        }
+        alpha.assertIsSelected()
+        beta.assertIsNotSelected()
+        gamma.assertIsSelected()
+
+        alpha.performMultiModalInput {
+            key { keyDown(Key.ShiftLeft) }
+            mouse { click() }
+            key { keyUp(Key.ShiftLeft) }
+        }
+        alpha.assertIsSelected()
+        beta.assertIsSelected()
+        gamma.assertIsSelected()
+    }
+
+    @Test
+    fun `keyboard copy remains available through the paste button in an empty destination`() {
+        val port = mockk<WorkspaceFilePort>(relaxed = true)
+        val refreshed = CompletionIdlingResource("paste into empty workspace folder")
+        val current = mutableStateOf("")
+        val item = WorkspaceFile("fixture", "fixture.txt", "fixture.txt", "text/plain", 10, null, "now", "now")
+        val expected = listOf(WorkspaceMutation.Transfer(WorkspaceMutationSource.File(item.id), "empty", move = false))
+        every { port.applyMutations(expected) } returns listOf(WorkspaceMutationOutcome.Applied("empty/fixture.txt"))
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                Box(Modifier.size(480.dp, 420.dp)) {
+                    val files = if (current.value.isEmpty()) listOf(item) else emptyList()
+                    WorkspaceFileResults(
+                        listing = WorkspaceBrowserListing(emptyList(), files),
+                        visibleFiles = files,
+                        currentDirectory = current.value,
+                        downloads = emptyList(),
+                        crossFolderSearch = false,
+                        downloadControls = WorkspaceDownloadControls({ true }, { _, _, _ -> }),
+                        sort = WorkspaceBrowserSort(),
+                        workspaceFileService = port,
+                        modalRequester = ComposeModalRequester {},
+                        refresh = { refreshed.complete() },
+                        setStatus = {},
+                        onOpenDirectory = { current.value = it },
+                        onOpenCanvas = {},
+                        onImportSvg = {},
+                        onSaveAs = null,
+                    )
+                }
+            }
+        }
+
+        val file = composeTestRule.onNodeWithText("fixture.txt")
+        file.performSemanticsAction(SemanticsActions.RequestFocus)
+        file.performKeyInput {
+            withKeyDown(Key.CtrlLeft) {
+                pressKey(Key.A)
+                pressKey(Key.C)
+            }
+        }
+        composeTestRule.runOnIdle { current.value = "empty" }
+        composeTestRule.onNodeWithText("This folder is empty").assertIsDisplayed()
+        val paste = composeTestRule.onNodeWithText("Paste here").assertIsDisplayed()
+        verify(exactly = 0) { port.applyMutations(any()) }
+        composeTestRule.awaitCompletion(refreshed) { paste.performClick() }
+        verify(exactly = 1) { port.applyMutations(expected) }
     }
 }

@@ -101,6 +101,18 @@ class WorkspaceDownloadServiceTest {
     }
 
     @Test
+    fun `finalizing state is visible after transfer and before registration`() {
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), tempDir().resolve("db.h2").toString())
+        val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)))
+        val observed = mutableListOf<WorkspaceDownloadState>()
+        service.addListener { observed += service.activeDownloads().singleOrNull()?.state ?: return@addListener }
+
+        service.download(WorkspaceDownloadRequest("https://example.org/file.bin"))
+
+        assertTrue(WorkspaceDownloadState.FINALIZING in observed)
+    }
+
+    @Test
     fun `download rejects traversal credentials and unsupported protocols before transfer`() {
         var calls = 0
         val transfer = WorkspaceDownloadTransfer { _, _, _ -> calls++ }
@@ -156,6 +168,30 @@ class WorkspaceDownloadServiceTest {
         assertTrue(downloads.exists())
         assertFalse(Files.list(downloads).use { stream -> stream.anyMatch { it.fileName.toString().endsWith(".part") } })
         assertTrue(store.records.isEmpty())
+    }
+
+    @Test
+    fun `known download size larger than available space is rejected before transfer writes`() {
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), tempDir().resolve("db.h2").toString())
+        val service =
+            WorkspaceDownloadService(
+                files,
+                WorkspaceDownloadTransfer { _, _, control -> control.setTotalBytes(Long.MAX_VALUE) },
+            )
+
+        assertFailsWith<RuntimeException> {
+            service.download(WorkspaceDownloadRequest("https://example.org/file.bin"))
+        }
+
+        assertTrue(
+            service
+                .activeDownloads()
+                .single()
+                .failureMessage
+                .orEmpty()
+                .contains("Not enough workspace space"),
+        )
+        assertTrue(files.listFiles().isEmpty())
     }
 
     @Test
