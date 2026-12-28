@@ -139,7 +139,7 @@ internal fun WorkspaceFileRow(
                 }
                 if (showDate) {
                     Text(
-                        formatWorkspaceFileTimestamp(file.updatedAt),
+                        formatWorkspaceFileTimestamp(file.modifiedAt.orEmpty()),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

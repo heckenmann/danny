@@ -7,6 +7,7 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.error.WorkspaceFileException
+import de.heckenmann.danny.protocol.WorkspaceDirectoryReplacementRevision
 import de.heckenmann.danny.protocol.WorkspaceMutation
 import de.heckenmann.danny.protocol.WorkspaceMutationFailure
 import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
@@ -21,6 +22,7 @@ import kotlin.coroutines.cancellation.CancellationException
 internal class WorkspaceDestinationConflict(
     val relativePath: String,
     val replacement: WorkspaceReplacementRevision? = null,
+    val directoryReplacement: WorkspaceDirectoryReplacementRevision? = null,
 ) : IllegalArgumentException("Workspace target already exists")
 
 /** Prevents moving or copying a directory containing unfinished transfer data. */
@@ -49,7 +51,7 @@ internal class WorkspaceBatchMutations(
                 is WorkspaceMutation.Delete -> delete(mutation)
             }
         } catch (failure: WorkspaceDestinationConflict) {
-            WorkspaceMutationOutcome.Conflict(failure.relativePath, failure.replacement)
+            WorkspaceMutationOutcome.Conflict(failure.relativePath, failure.replacement, failure.directoryReplacement)
         } catch (_: WorkspaceDirectoryTransferInProgress) {
             WorkspaceMutationOutcome.Rejected(WorkspaceMutationFailure.TRANSFER_IN_PROGRESS)
         } catch (failure: InterruptedIOException) {
@@ -82,14 +84,24 @@ internal class WorkspaceBatchMutations(
             }
 
             is WorkspaceMutationSource.Directory -> {
-                require(mutation.expectedDestination == null) { "Replacement is unavailable for directories" }
+                require(mutation.expectedDestination == null) { "File replacement is unavailable for directories" }
                 if (mutation.move) {
                     WorkspaceMutationOutcome.Applied(
-                        files.moveSelectedDirectory(source.relativePath, mutation.destinationDirectory, mutation.requestedName),
+                        files.moveSelectedDirectory(
+                            source.relativePath,
+                            mutation.destinationDirectory,
+                            mutation.requestedName,
+                            mutation.expectedDirectoryDestination,
+                        ),
                     )
                 } else {
                     WorkspaceMutationOutcome.Applied(
-                        files.copySelectedDirectory(source.relativePath, mutation.destinationDirectory, mutation.requestedName),
+                        files.copySelectedDirectory(
+                            source.relativePath,
+                            mutation.destinationDirectory,
+                            mutation.requestedName,
+                            mutation.expectedDirectoryDestination,
+                        ),
                     )
                 }
             }

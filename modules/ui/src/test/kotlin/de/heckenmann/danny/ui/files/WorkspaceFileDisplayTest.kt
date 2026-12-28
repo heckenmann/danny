@@ -18,10 +18,10 @@ import kotlin.test.assertTrue
 /** Exercises ordering and size formatting used in the actual file browser rows. */
 class WorkspaceFileDisplayTest {
     @Test
-    fun `metadata filters intersect extension byte bounds and update date`() {
+    fun `metadata filters intersect extension byte bounds and filesystem modification date`() {
         val date = LocalDate.of(2026, 12, 1)
         val midnight = date.atStartOfDay(ZoneId.systemDefault()).toInstant()
-        val first = WorkspaceFile("a", "daily/a.TXT", "a.TXT", "text/plain", 5, null, "now", midnight.toString())
+        val first = WorkspaceFile("a", "daily/a.TXT", "a.TXT", "text/plain", 5, null, "now", "metadata-time", midnight.toString())
         val last = first.copy(id = "b", sizeBytes = 10)
         val files =
             listOf(
@@ -29,8 +29,8 @@ class WorkspaceFileDisplayTest {
                 first.copy(id = "small", sizeBytes = 4),
                 last,
                 first.copy(id = "large", sizeBytes = 11),
-                first.copy(id = "old", updatedAt = midnight.minusNanos(1).toString()),
-                first.copy(id = "unknown", updatedAt = "unknown"),
+                first.copy(id = "old", modifiedAt = midnight.minusNanos(1).toString()),
+                first.copy(id = "unknown", modifiedAt = null),
                 first.copy(id = "pdf", relativePath = "daily/a.pdf"),
             )
 
@@ -83,9 +83,39 @@ class WorkspaceFileDisplayTest {
     fun `sorting metadata never mixes folders with files or loses natural tie breaks`() {
         val files =
             listOf(
-                WorkspaceFile("a", "file10.txt", "file10.txt", "text/plain", 5, "sha", "now", "2026-03-01T10:00:00Z"),
-                WorkspaceFile("b", "file2.txt", "file2.txt", "text/plain", 5, "sha", "now", "2026-12-01T10:00:00Z"),
-                WorkspaceFile("c", "a.pdf", "a.pdf", "application/pdf", 20, "sha", "now", "2026-04-01T10:00:00Z"),
+                WorkspaceFile(
+                    "a",
+                    "file10.txt",
+                    "file10.txt",
+                    "text/plain",
+                    5,
+                    "sha",
+                    "now",
+                    "metadata-a",
+                    "2026-03-01T10:00:00Z",
+                ),
+                WorkspaceFile(
+                    "b",
+                    "file2.txt",
+                    "file2.txt",
+                    "text/plain",
+                    5,
+                    "sha",
+                    "now",
+                    "metadata-b",
+                    "2026-12-01T10:00:00Z",
+                ),
+                WorkspaceFile(
+                    "c",
+                    "a.pdf",
+                    "a.pdf",
+                    "application/pdf",
+                    20,
+                    "sha",
+                    "now",
+                    "metadata-c",
+                    "2026-04-01T10:00:00Z",
+                ),
             )
         val size = WorkspaceBrowserSort().select(WorkspaceSortColumn.SIZE)
         val listing = browseWorkspaceFiles(files, "", listOf("folder10", "folder2"), size)

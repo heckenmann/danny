@@ -45,20 +45,20 @@ internal data class WorkspaceMetadataFilters(
     val minimumBytes: Long? = null,
     /** Maximum accepted file size in bytes, inclusive. */
     val maximumBytes: Long? = null,
-    /** Earliest accepted metadata update date in the local timezone. */
-    val updatedSince: LocalDate? = null,
+    /** Earliest accepted filesystem modification date in the local timezone. */
+    val modifiedSince: LocalDate? = null,
     /** Whether entries inside dot-prefixed paths are visible in the browser. */
     val showDotFiles: Boolean = true,
 ) {
     fun applyTo(files: List<WorkspaceFile>): List<WorkspaceFile> {
         if (this == WorkspaceMetadataFilters()) return files
-        val earliest = updatedSince?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
+        val earliest = modifiedSince?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
         return files.filter { file ->
             val suffix = file.relativePath.substringAfterLast('/').substringAfterLast('.', "")
             (extension.isEmpty() || suffix.equals(extension, ignoreCase = true)) &&
                 (minimumBytes == null || file.sizeBytes >= minimumBytes) &&
                 (maximumBytes == null || file.sizeBytes <= maximumBytes) &&
-                (earliest == null || workspaceFileTimestamp(file.updatedAt)?.let { it >= earliest } == true)
+                (earliest == null || workspaceFileTimestamp(file.modifiedAt)?.let { it >= earliest } == true)
         }
     }
 }
@@ -96,22 +96,22 @@ private fun WorkspaceMetadataFilterDialog(
     var extension by remember { mutableStateOf(filters.extension) }
     var minimum by remember { mutableStateOf(filters.minimumBytes?.toString().orEmpty()) }
     var maximum by remember { mutableStateOf(filters.maximumBytes?.toString().orEmpty()) }
-    var updatedSince by remember { mutableStateOf(filters.updatedSince?.toString().orEmpty()) }
+    var modifiedSince by remember { mutableStateOf(filters.modifiedSince?.toString().orEmpty()) }
     var showDotFiles by remember { mutableStateOf(filters.showDotFiles) }
     val minBytes = minimum.trim().toLongOrNull()?.takeIf { it >= 0 }
     val maxBytes = maximum.trim().toLongOrNull()?.takeIf { it >= 0 }
-    val date = workspaceFilterDate(updatedSince.trim())
+    val date = workspaceFilterDate(modifiedSince.trim())
     val invalidMinimum = minimum.isNotBlank() && minBytes == null
     val invertedRange = minBytes != null && maxBytes != null && minBytes > maxBytes
     val invalidMaximum = maximum.isNotBlank() && (maxBytes == null || invertedRange)
-    val invalidDate = updatedSince.isNotBlank() && date == null
+    val invalidDate = modifiedSince.isNotBlank() && date == null
     ModalDialogLayout(
         body = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WorkspaceFilterField("File extension", extension, { extension = it })
                 WorkspaceFilterField("Minimum size (B)", minimum, { minimum = it }, invalidMinimum)
                 WorkspaceFilterField("Maximum size (B)", maximum, { maximum = it }, invalidMaximum)
-                WorkspaceFilterField("Metadata updated since (YYYY-MM-DD)", updatedSince, { updatedSince = it }, invalidDate)
+                WorkspaceFilterField("Modified since (YYYY-MM-DD)", modifiedSince, { modifiedSince = it }, invalidDate)
                 WorkspaceDotFileVisibility(showDotFiles) { showDotFiles = it }
                 workspaceFilterError(invertedRange, invalidMinimum || invalidMaximum, invalidDate)
                     ?.let { Text(it, color = MaterialTheme.colorScheme.error) }

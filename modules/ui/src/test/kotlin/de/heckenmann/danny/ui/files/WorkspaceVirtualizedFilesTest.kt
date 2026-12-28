@@ -141,6 +141,7 @@ class WorkspaceVirtualizedFilesTest {
         alpha.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.A) } }
         alpha.assertIsSelected()
         beta.assertIsSelected()
+        composeTestRule.onNodeWithText("3 selected · 30 B").assertIsDisplayed()
 
         alpha.performKeyInput { pressKey(Key.Delete) }
         val confirmation = composeTestRule.runOnIdle { requests.single() as ComposeConfirmationModal }

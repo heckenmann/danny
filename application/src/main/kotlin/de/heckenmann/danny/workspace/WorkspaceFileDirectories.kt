@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.workspace
 
+import de.heckenmann.danny.protocol.WorkspaceDirectoryReplacementRevision
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -33,6 +34,7 @@ internal object WorkspaceFileDirectories {
         sourcePath: String,
         destinationDirectory: String,
         requestedName: String?,
+        expectedDestination: WorkspaceDirectoryReplacementRevision? = null,
     ): WorkspaceDirectoryTransferPlan {
         val root = workspaceRoot.toRealPath()
         val source = existing(sourcePath, root, asSource = true)
@@ -43,8 +45,14 @@ internal object WorkspaceFileDirectories {
         require(name.none { it in "/\\:" || it.isISOControl() }) { "Invalid workspace entry name" }
         val target = parent.resolve(name)
         WorkspaceFilePaths.requireUnmanagedSkillPath(target, root, allowSkillParent = false)
+        val targetRelative = root.relativize(target).joinToString("/")
         if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-            throw WorkspaceDestinationConflict(root.relativize(target).joinToString("/"))
+            val revision = directoryReplacementRevision(root, target)
+            if (expectedDestination == null || revision == null || revision != expectedDestination) {
+                throw WorkspaceDestinationConflict(targetRelative, directoryReplacement = revision)
+            }
+        } else if (expectedDestination != null) {
+            throw WorkspaceDestinationConflict(targetRelative)
         }
         val entries =
             Files.walk(source).use { entries ->
@@ -57,6 +65,16 @@ internal object WorkspaceFileDirectories {
         require(entries.size <= MAX_DIRECTORY_MUTATION_ENTRIES) { "Workspace directory contains too many entries" }
         return WorkspaceDirectoryTransferPlan(source, target, root, entries)
     }
+
+    private fun directoryReplacementRevision(
+        root: Path,
+        target: Path,
+    ): WorkspaceDirectoryReplacementRevision? =
+        if (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
+            WorkspaceDirectoryReplacementRevisionReader.read(root, target)
+        } else {
+            null
+        }
 
     private fun validateTransferEntry(
         entry: Path,

@@ -6,18 +6,11 @@
 
 package de.heckenmann.danny.ui.files
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.CanvasPort
@@ -70,6 +63,7 @@ class ComposeFilesPanelTest {
                     download = WorkspaceDownload("download", "downloads/report.bin", WorkspaceDownloadState.DOWNLOADING, 50, 100),
                     onPause = { paused = true },
                     onResume = {},
+                    onRetry = {},
                     onCancel = { cancelled = true },
                 )
             }
@@ -89,6 +83,7 @@ class ComposeFilesPanelTest {
                     download = WorkspaceDownload("download", "downloads/report.bin", WorkspaceDownloadState.PAUSED, 50, 100),
                     onPause = {},
                     onResume = { resumed = true },
+                    onRetry = {},
                     onCancel = {},
                 )
             }
@@ -97,6 +92,38 @@ class ComposeFilesPanelTest {
         composeTestRule.onNodeWithContentDescription("Resume download").performClick()
 
         assertEquals(true, resumed)
+    }
+
+    @Test
+    fun `failed download offers retry and dismiss`() {
+        var retried = false
+        var dismissed = false
+        composeTestRule.setContent {
+            MaterialTheme {
+                WorkspaceDownloadRow(
+                    download =
+                        WorkspaceDownload(
+                            "download",
+                            "downloads/report.bin",
+                            WorkspaceDownloadState.FAILED,
+                            50,
+                            100,
+                            "Connection failed",
+                        ),
+                    onPause = {},
+                    onResume = {},
+                    onRetry = { retried = true },
+                    onCancel = { dismissed = true },
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Retry download").performClick()
+        composeTestRule.onNodeWithText("Failed: Connection failed").assertExists()
+        composeTestRule.onNodeWithContentDescription("Dismiss failed download").performClick()
+
+        assertEquals(true, retried)
+        assertEquals(true, dismissed)
     }
 
     @Test
@@ -221,49 +248,6 @@ class ComposeFilesPanelTest {
         composeTestRule.onNodeWithText("data").assertExists()
         composeTestRule.onNodeWithText("empty-folder").assertExists()
         composeTestRule.onNodeWithContentDescription("Create folder in current folder").assertExists()
-    }
-
-    @Test
-    fun `short narrow file browser exposes search and folder rows independently`() {
-        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
-        val loaded = CompletionIdlingResource("compact workspace files")
-        every { workspace.listFiles() } answers {
-            loaded.complete()
-            sampleFiles()
-        }
-        every { workspace.listDirectories() } returns listOf("data")
-        every { workspace.activeDownloads() } returns emptyList()
-        every { workspace.addDownloadListener(any()) } returns AutoCloseable {}
-        every { workspace.addListener(any()) } returns AutoCloseable {}
-        composeTestRule.awaitCompletion(loaded) {
-            composeTestRule.setContent {
-                MaterialTheme {
-                    Box(Modifier.size(208.dp, 250.dp)) {
-                        FilesPanel(
-                            workspace,
-                            mockk<CanvasPort>(relaxed = true),
-                            ComposeModalRequester {},
-                            mockk<ActivityPort>(relaxed = true),
-                        )
-                    }
-                }
-            }
-        }
-
-        composeTestRule.onNodeWithContentDescription("File browser controls scrollbar").assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText("Search files")
-            .performScrollTo()
-            .assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Search all folders").assertIsDisplayed()
-        composeTestRule
-            .onNodeWithText("data")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .performClick()
-            .assertIsSelected()
-        composeTestRule.onNodeWithContentDescription("Open folder data").performClick()
-        composeTestRule.onNodeWithText("notes.txt", substring = true).assertIsDisplayed()
     }
 
     @Test

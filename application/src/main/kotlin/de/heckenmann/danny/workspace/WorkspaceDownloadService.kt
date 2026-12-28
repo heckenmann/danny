@@ -17,7 +17,7 @@ import org.apache.tika.Tika
 import org.springframework.stereotype.Service
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Sinks
-import java.net.URI
+import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -25,10 +25,7 @@ import java.nio.file.StandardCopyOption
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
-import kotlin.io.path.fileSize
-import kotlin.io.path.name
 
 /** Coordinates secure remote downloads and registration in the managed workspace. */
 @Service
@@ -38,7 +35,16 @@ class WorkspaceDownloadService(
     private val mimeDetector: Tika = Tika(),
     private val eventBus: WorkspaceDownloadEventBus = WorkspaceDownloadEventBus(),
 ) {
+    private val requestValidator = WorkspaceDownloadRequestValidator(workspaceFiles::workspaceRoot)
     private val logger = KotlinLogging.logger {}
+    private val finalizer =
+        WorkspaceDownloadFinalizer(
+            workspaceFiles,
+            ::detectMimeType,
+            ::publish,
+            { notifyListeners() },
+            { job -> publishStatus(job, DownloadActivityStatus.COMPLETED) },
+        )
     private val jobs = ConcurrentHashMap<String, WorkspaceDownloadJob>()
     private val changeSink = Sinks.many().multicast().directBestEffort<Unit>()
     private val emissionLock = Any()
@@ -63,66 +69,42 @@ class WorkspaceDownloadService(
         request: WorkspaceDownloadRequest,
         onProgress: (Long, Long?) -> Unit,
         onStatus: (DownloadActivityStatus) -> Unit,
+    ): WorkspaceFileRecord = performDownload(request, onProgress, onStatus, null)
+
+    private fun performDownload(
+        request: WorkspaceDownloadRequest,
+        onProgress: (Long, Long?) -> Unit,
+        onStatus: (DownloadActivityStatus) -> Unit,
+        retryJob: WorkspaceDownloadJob?,
     ): WorkspaceFileRecord {
         var temporary: Path? = null
-        val target = normalizeTarget(request)
-        val id = UUID.randomUUID().toString()
-        lateinit var job: WorkspaceDownloadJob
-        lateinit var control: WorkspaceDownloadControl
-        control =
-            WorkspaceDownloadControl(
-                onProgress = {
-                    notifyObserver { onProgress(control.downloadedBytes, control.totalBytes) }
-                    notifyProgressListeners()
-                },
-                onTotal = {
-                    notifyObserver { onProgress(control.downloadedBytes, control.totalBytes) }
-                    notifyListeners()
-                },
-            )
-        job = WorkspaceDownloadJob(id, relativePath(target), control, onStatus)
-        jobs[id] = job
+        val target = requestValidator.normalize(request)
+        val id = retryJob?.id ?: UUID.randomUUID().toString()
+        val control = newDownloadControl(target.directory, onProgress)
+        val job = retryJob ?: WorkspaceDownloadJob(id, relativePath(target), request, control, onStatus)
+        synchronized(job) {
+            if (retryJob != null &&
+                jobs[id] !== job
+            ) {
+                throw WorkspaceFileException("Download cancelled", "The download is no longer available.", true)
+            }
+            job.control = control
+            job.paused = false
+            job.finalizing = false
+            job.failed = false
+            job.retrying = false
+            job.failureMessage = null
+            jobs[id] = job
+        }
         publishStatus(job, DownloadActivityStatus.STARTED)
         notifyListeners()
         try {
             val temp = Files.createTempFile(target.directory, ".danny-download-", ".part")
             temporary = temp
             transfer.download(target.source, temp, control)
-            val size = temp.fileSize()
-            require(size > 0) { "Downloaded file is empty" }
-            control.awaitReady()
-            val detectedMimeType = detectMimeType(temp)
-            control.awaitReady()
-            job.sizeBytes = size
-            job.mimeType = detectedMimeType
-            val sha256 = WorkspaceFilePaths.sha256(temp)
-            job.sha256 = sha256
-            control.awaitReady()
-            job.validationResult = "validated"
-            val destination = publish(temp, target)
-            val registered =
-                runCatching {
-                    control.awaitReady()
-                    workspaceFiles.registerDownloadedFile(
-                        destination,
-                        destination.name,
-                        detectedMimeType,
-                        size,
-                        sha256,
-                    )
-                }.getOrElse { error ->
-                    job.validationResult = "rejected"
-                    destination.deleteIfExists()
-                    throw error
-                }
-            job.mimeType = registered.mimeType
-            job.sizeBytes = registered.sizeBytes
-            job.sha256 = registered.sha256
-            job.validationResult = "accepted"
-            publishStatus(job, DownloadActivityStatus.COMPLETED)
-            return registered
+            return finalizer.finish(temp, target, job, control)
         } catch (error: WorkspaceFileException) {
-            if (!control.isCancelled()) publishStatus(job, DownloadActivityStatus.FAILED, error.message)
+            if (!control.isCancelled()) markDownloadFailed(job, safeDownloadFailure(error))
             throw error
         } catch (_: WorkspaceDownloadCancelledException) {
             throw WorkspaceFileException("Download cancelled", "The remote download was cancelled before completion.", true)
@@ -130,25 +112,71 @@ class WorkspaceDownloadService(
             Thread.currentThread().interrupt()
             throw WorkspaceFileException("Download cancelled", "The remote download was cancelled before completion.", true)
         } catch (error: Exception) {
-            if (!control.isCancelled()) publishStatus(job, DownloadActivityStatus.FAILED, safeDownloadFailure(error))
-            throw WorkspaceFileException("Download failed", safeDownloadFailure(error), true)
+            val failure = safeDownloadFailure(error)
+            if (!control.isCancelled()) markDownloadFailed(job, failure)
+            throw WorkspaceFileException("Download failed", failure, true)
         } finally {
-            jobs.remove(id)
+            if (!job.failed) jobs.remove(id, job)
             notifyListeners()
             temporary?.deleteIfExists()
         }
     }
 
-    /** Returns downloads that are currently running or paused. */
+    private fun newDownloadControl(
+        directory: Path,
+        onProgress: (Long, Long?) -> Unit,
+    ): WorkspaceDownloadControl {
+        lateinit var control: WorkspaceDownloadControl
+        control =
+            WorkspaceDownloadControl(
+                onProgress = {
+                    notifyObserver { onProgress(control.downloadedBytes, control.totalBytes) }
+                    notifyProgressListeners()
+                },
+                onTotal = { total ->
+                    requireDownloadSpace(directory, total)
+                    notifyObserver { onProgress(control.downloadedBytes, control.totalBytes) }
+                    notifyListeners()
+                },
+            )
+        return control
+    }
+
+    private fun requireDownloadSpace(
+        directory: Path,
+        totalBytes: Long,
+    ) {
+        val available = Files.getFileStore(directory).usableSpace
+        if (available > 0 && totalBytes > available) throw IOException("Not enough workspace space for this download")
+    }
+
+    private fun markDownloadFailed(
+        job: WorkspaceDownloadJob,
+        failure: String,
+    ) {
+        job.failed = true
+        job.finalizing = false
+        job.failureMessage = failure
+        publishStatus(job, DownloadActivityStatus.FAILED, failure)
+    }
+
+    /** Returns active and retryable failed downloads. */
     fun activeDownloads(): List<WorkspaceDownload> =
         jobs.values
             .map { job ->
                 WorkspaceDownload(
                     id = job.id,
                     relativePath = job.relativePath,
-                    state = if (job.paused) WorkspaceDownloadState.PAUSED else WorkspaceDownloadState.DOWNLOADING,
+                    state =
+                        when {
+                            job.failed -> WorkspaceDownloadState.FAILED
+                            job.finalizing -> WorkspaceDownloadState.FINALIZING
+                            job.paused -> WorkspaceDownloadState.PAUSED
+                            else -> WorkspaceDownloadState.DOWNLOADING
+                        },
                     downloadedBytes = job.control.downloadedBytes,
                     totalBytes = job.control.totalBytes,
+                    failureMessage = job.failureMessage,
                 )
             }.sortedBy(WorkspaceDownload::relativePath)
 
@@ -166,7 +194,7 @@ class WorkspaceDownloadService(
     /** Resumes one paused download. */
     fun resumeDownload(id: String) {
         jobs[id]?.let { job ->
-            if (!job.paused) return@let
+            if (!job.paused || job.failed || job.finalizing) return@let
             job.paused = false
             job.control.resume()
             publishStatus(job, DownloadActivityStatus.RESUMED)
@@ -174,11 +202,27 @@ class WorkspaceDownloadService(
         }
     }
 
+    /** Retries a failed transfer from its original server-held request. */
+    fun retryDownload(id: String) {
+        val job = jobs[id] ?: return
+        synchronized(job) {
+            if (!job.failed || job.retrying) return
+            job.retrying = true
+        }
+        try {
+            performDownload(job.request, { _, _ -> }, job.onStatus, job)
+        } finally {
+            synchronized(job) {
+                job.retrying = false
+            }
+        }
+    }
+
     /** Cancels one active download and removes its partial file. */
     fun cancelDownload(id: String) {
         jobs.remove(id)?.let { job ->
             job.control.cancel()
-            publishStatus(job, DownloadActivityStatus.CANCELLED)
+            if (!job.failed) publishStatus(job, DownloadActivityStatus.CANCELLED)
             notifyListeners()
         }
     }
@@ -194,16 +238,6 @@ class WorkspaceDownloadService(
                 { error -> logger.warn(error) { "Workspace download refresh stream terminated." } },
             )
         return AutoCloseable(subscription::dispose)
-    }
-
-    private fun normalizeTarget(request: WorkspaceDownloadRequest): WorkspaceDownloadTarget {
-        val source = parseSource(request.source)
-        val remotePath = source.path.trim()
-        require(remotePath.isNotBlank()) { "Remote source path is missing" }
-        val root = workspaceFiles.workspaceRoot().toAbsolutePath().normalize()
-        val directory = resolveDirectory(root, request.directory)
-        val requestedName = request.filename?.let(::validateFileName) ?: deriveFileName(remotePath)
-        return WorkspaceDownloadTarget(source, directory, requestedName)
     }
 
     private fun relativePath(target: WorkspaceDownloadTarget): String =
@@ -249,51 +283,8 @@ class WorkspaceDownloadService(
         )
     }
 
-    private fun parseSource(raw: String): URI {
-        val source = runCatching { URI(raw.trim()) }.getOrNull() ?: throw IllegalArgumentException("Remote source is invalid")
-        require(source.scheme?.lowercase() in SUPPORTED_SCHEMES) { "Download protocol is not supported" }
-        require(source.fragment == null) { "Remote source fragments are not supported" }
-        require(source.host.isNullOrBlank().not()) { "Remote source host is missing" }
-        require(!hasDownloadCredentialQuery(source.rawQuery)) { "Credentials are not accepted in a remote source" }
-        if (source.scheme.equals("http", true) || source.scheme.equals("https", true) || source.scheme.equals("ftp", true)) {
-            require(source.userInfo == null) { "Credentials are not accepted in a remote source" }
-        } else {
-            require(source.userInfo?.contains(':') != true) { "Passwords are not accepted in a remote source" }
-        }
-        return source
-    }
-
     private fun notifyObserver(observer: () -> Unit) {
         runCatching(observer).onFailure { logger.warn { "Workspace download presentation observer failed." } }
-    }
-
-    private fun resolveDirectory(
-        root: Path,
-        requested: String?,
-    ): Path {
-        val value = requested?.trim().orEmpty().ifBlank { DEFAULT_DIRECTORY }
-        val normalized = value.replace('\\', '/')
-        val path = Path.of(normalized)
-        require(!path.isAbsolute && normalized.isNotBlank()) { "Download directory must be workspace-relative" }
-        val segments = normalized.split('/').filter { it.isNotBlank() }
-        require(segments.none { it == ".." || it == "." }) { "Download directory traversal is not allowed" }
-        val directory = root.resolve(normalized).normalize()
-        require(directory.startsWith(root)) { "Download directory escapes the workspace" }
-        directory.createDirectories()
-        require(directory.toRealPath().startsWith(root.toRealPath())) { "Download directory escapes the workspace" }
-        return directory
-    }
-
-    private fun validateFileName(raw: String): String {
-        val value = raw.trim()
-        require(value.isNotBlank() && value != "." && value != "..") { "Download filename is invalid" }
-        require('/' !in value && '\\' !in value && '\u0000' !in value) { "Download filename must not contain a path" }
-        return WorkspaceFilePaths.safeFileName(value)
-    }
-
-    private fun deriveFileName(remotePath: String): String {
-        val name = remotePath.substringAfterLast('/').ifBlank { DEFAULT_FILE_NAME }
-        return validateFileName(name)
     }
 
     private fun detectMimeType(path: Path): String {
@@ -329,10 +320,7 @@ class WorkspaceDownloadService(
     }
 
     private companion object {
-        const val DEFAULT_DIRECTORY = "downloads"
-        const val DEFAULT_FILE_NAME = "download"
         const val MAX_MIME_DETECTION_BYTES = 1024 * 1024
-        val SUPPORTED_SCHEMES = setOf("http", "https", "ftp", "sftp", "scp")
         val destinationLock = Any()
         const val PROGRESS_NOTIFICATION_INTERVAL_NANOS = 100_000_000L
     }

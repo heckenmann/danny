@@ -32,8 +32,10 @@ regular file. If publishing requires a collision suffix, the finished file appea
 new path. File actions are unavailable in the transfer row.
 
 The user can pause, resume, or cancel an active download; cancellation removes the temporary
-workspace file and no managed record is created. Transfer failures remain in conversation
-notifications; starting a new attempt requires a fresh download request.
+workspace file and no managed record is created. A transfer enters Finalizing while content is
+validated and registered. A failed transfer remains in the Files row with a safe failure summary,
+Retry, and Dismiss actions. Retry reuses the server-held validated request and starts a fresh
+transfer; dismiss removes the failed row. Failures also remain in conversation notifications.
 
 Each lifecycle transition is also persisted as a system notification in the
 conversation. Start, pause, resume, cancellation, and progress notifications are
@@ -73,6 +75,8 @@ and reports failures in its status area.
 
 - HTTP(S), FTP, SFTP, and SCP transfers use server-owned protocol clients.
 - Active transfers expose progress and pause/resume/cancel controls to the file browser.
+- Finalizing transfers remain visible while the server validates and registers the completed file.
+- Failed transfers remain visible, can be retried without resubmitting the remote source, and can be dismissed.
 - Start, pause, resume, cancel, failure, and completion transitions appear as conversation notifications.
 - Completion notifications are included in the main-agent conversation context.
 - Repeated lifecycle notifications are coalesced before entering provider context;
@@ -80,4 +84,5 @@ and reports failures in its status area.
 - The default destination is `workspace/downloads`.
 - Path traversal, symlink escapes, credentials, private targets, and partial files are prevented.
 - Downloads are not rejected because of their size; available disk space remains the practical limit.
+- When the remote transfer supplies a size, the server checks available workspace space before receiving the file contents.
 - The result contains only managed workspace metadata and no credentials or raw remote error details.

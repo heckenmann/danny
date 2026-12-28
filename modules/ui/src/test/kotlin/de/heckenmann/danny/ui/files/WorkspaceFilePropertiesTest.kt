@@ -50,7 +50,7 @@ class WorkspaceFilePropertiesTest {
         compose.onNodeWithText("Name").assertExists()
         compose.onAllNodesWithText("text/plain").assertCountEquals(2)
         compose.onAllNodesWithText("723 B").assertCountEquals(2)
-        compose.onNodeWithText("Last updated").assertExists()
+        compose.onNodeWithText("Modified").assertExists()
         compose.onNodeWithText(privateSource, substring = true).assertDoesNotExist()
         compose.onNodeWithText("a".repeat(64), substring = true).assertDoesNotExist()
         compose.onNodeWithText("Done").performClick()

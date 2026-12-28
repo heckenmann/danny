@@ -66,6 +66,8 @@ internal class GrpcDesktopWorkspaceFileClient(
 
     override fun resumeDownload(id: String): Unit = Json.decodeFromString(call { it.resumeDownload(payload(id)).json })
 
+    override fun retryDownload(id: String): Unit = Json.decodeFromString(call { it.retryDownload(payload(id)).json })
+
     override fun cancelDownload(id: String): Unit = Json.decodeFromString(call { it.cancelDownload(payload(id)).json })
 
     override fun syncMetadataWithFilesystem(): WorkspaceSyncResult =

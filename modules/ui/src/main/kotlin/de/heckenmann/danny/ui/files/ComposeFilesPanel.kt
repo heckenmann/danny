@@ -81,6 +81,7 @@ internal fun FilesPanel(
     var status by remember { mutableStateOf("Loading workspace…") }
     var refreshFailed by remember { mutableStateOf(false) }
     var refreshActive by remember { mutableStateOf(false) }
+    var hasLoaded by remember { mutableStateOf(false) }
     var downloads by remember { mutableStateOf(emptyList<WorkspaceDownload>()) }
     val scope = rememberCoroutineScope()
     val refreshLock = remember { Mutex() }
@@ -104,6 +105,7 @@ internal fun FilesPanel(
                 directories = snapshot.directories
                 downloads = snapshot.downloads
                 refreshFailed = false
+                hasLoaded = true
                 if (status == "Loading workspace…") status = "Workspace ready"
             } finally {
                 refreshActive = false
@@ -206,7 +208,7 @@ internal fun FilesPanel(
                 commands.moveFromDrag(items, destination) { status = it }
             }.workspaceExternalDrop(enabled = !importing) { importFiles(it) },
     ) {
-        val controlsHeight = maxHeight * 0.62f
+        val controlsHeight = maxHeight * 0.42f
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
             ScrollableColumn(
                 "File browser controls scrollbar",
@@ -260,6 +262,9 @@ internal fun FilesPanel(
             WorkspaceFileResults(
                 listing = listing.matchingDirectories(query, search.crossFolder, browseableDirectories, sort),
                 visibleFiles = visibleFiles,
+                allFiles = browseableFiles,
+                initialLoading = !hasLoaded,
+                searchActive = query.isNotBlank(),
                 pendingImports = pendingImports,
                 onCancelImport = { importJob?.cancel() },
                 onDismissImport = { index -> pendingImports = pendingImports.filterNot { it.index == index } },

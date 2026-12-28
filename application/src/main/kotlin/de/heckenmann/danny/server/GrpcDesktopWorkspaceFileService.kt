@@ -88,6 +88,11 @@ class GrpcDesktopWorkspaceFileService(
         responseObserver: StreamObserver<DesktopWorkspaceFileValue>,
     ) = respond(responseObserver) { port.resumeDownload(Json.decodeFromString<String>(request.json)) }
 
+    override fun retryDownload(
+        request: DesktopWorkspaceFileValue,
+        responseObserver: StreamObserver<DesktopWorkspaceFileValue>,
+    ) = respond(responseObserver) { port.retryDownload(Json.decodeFromString<String>(request.json)) }
+
     override fun cancelDownload(
         request: DesktopWorkspaceFileValue,
         responseObserver: StreamObserver<DesktopWorkspaceFileValue>,

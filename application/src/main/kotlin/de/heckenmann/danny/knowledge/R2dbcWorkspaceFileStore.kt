@@ -46,6 +46,27 @@ internal class R2dbcWorkspaceFileStore(
             .blockCompletion()
     }
 
+    override fun replaceWorkspaceDirectoryFiles(
+        displaced: List<WorkspaceFileRecord>,
+        relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>,
+        insertions: List<WorkspaceFileRecord>,
+    ) {
+        transactionOperator
+            .transactional(
+                Flux
+                    .fromIterable(displaced)
+                    .concatMap { expected ->
+                        deleteCurrent(expected).doOnNext { check(it) { "Workspace directory changed during replacement" } }
+                    }.thenMany(
+                        Flux.fromIterable(relocations).concatMap { (expected, updated) -> relocate(expected, updated) },
+                    ).thenMany(
+                        Flux.fromIterable(insertions).concatMap { record ->
+                            insertDiscovered(record).doOnNext { check(it) { "Workspace destination already has metadata" } }
+                        },
+                    ).then(),
+            ).blockCompletion()
+    }
+
     private fun relocate(
         expected: WorkspaceFileRecord,
         updated: WorkspaceFileRecord,

@@ -145,7 +145,13 @@ private suspend fun retryWorkspaceConflict(
                 val retry =
                     when (choice) {
                         is WorkspaceConflictDecision.KeepBoth -> transfer.copy(requestedName = choice.name)
-                        else -> attemptedTransfer.copy(expectedDestination = current.replacement ?: return current)
+                        else ->
+                            when {
+                                current.replacement != null -> attemptedTransfer.copy(expectedDestination = current.replacement)
+                                current.directoryReplacement != null ->
+                                    attemptedTransfer.copy(expectedDirectoryDestination = current.directoryReplacement)
+                                else -> return current
+                            }
                     }
                 val outcome = runInterruptible(Dispatchers.IO) { files.applyMutations(listOf(retry)).single() }
                 if (outcome !is WorkspaceMutationOutcome.Conflict) return outcome

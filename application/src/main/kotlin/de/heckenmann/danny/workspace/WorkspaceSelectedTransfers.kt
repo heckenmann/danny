@@ -7,6 +7,7 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import de.heckenmann.danny.protocol.WorkspaceDirectoryReplacementRevision
 import de.heckenmann.danny.protocol.WorkspaceReplacementRevision
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
@@ -17,9 +18,10 @@ internal fun WorkspaceFileService.moveSelectedDirectory(
     source: String,
     destination: String,
     requestedName: String?,
+    expectedDestination: WorkspaceDirectoryReplacementRevision? = null,
 ): String =
     syncOperations.managedTransfer {
-        folderMoves.move(source, destination, requestedName).also {
+        folderMoves.move(source, destination, requestedName, expectedDestination).also {
             recordActivity("Workspace folder moved: $source to $it.", it, "move-directory")
         }
     }
@@ -29,9 +31,10 @@ internal fun WorkspaceFileService.copySelectedDirectory(
     source: String,
     destination: String,
     requestedName: String?,
+    expectedDestination: WorkspaceDirectoryReplacementRevision? = null,
 ): String =
     syncOperations.managedTransfer {
-        folderCopies.copy(source, destination, requestedName).also {
+        folderCopies.copy(source, destination, requestedName, expectedDestination).also {
             recordActivity("Workspace folder copied: $source to $it.", it, "copy-directory")
         }
     }

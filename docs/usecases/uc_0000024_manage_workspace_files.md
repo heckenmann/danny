@@ -66,16 +66,18 @@ Workspace files can be managed without leaving the application.
 - File properties show the stored name, type, size, and timestamps without reading contents or exposing the original source path.
 - Copy actions never expose raw secret values.
 - Search and metadata filters only affect the visible list; they do not mutate workspace metadata.
-- The metadata filter combines an extension, inclusive byte bounds, and an earliest metadata update date.
+- The metadata filter combines an extension, inclusive byte bounds, and an earliest filesystem modification date.
   Active transfers and folder navigation remain available while these file filters are applied.
 - The same dialog controls visibility of dot-prefixed files and folders, including their contents in recursive search.
-- Active downloads show progress controls in their containing folder; opening is unavailable until completion.
+- Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
 - Files dropped from the desktop are streamed into the current folder, the targeted folder row, or the targeted breadcrumb.
   Pending imports show progress and cancellation in the destination listing.
 - Drag a workspace file or folder to a folder row or breadcrumb to move it. Dragging a selected item carries the selection.
   Holding over an eligible destination opens it after a delay. Escape cancels the gesture.
 - When a copy or move meets an occupied file name, the dialog offers Keep both, Skip, and Cancel remaining.
-  Replace is available for a verified managed file and requires confirmation for the displayed revision.
+  Replace is available for a verified managed file or directory and requires confirmation for the displayed revision.
+  Directory replacement verifies the complete bounded tree without following links. Copy replacement and move replacement
+  update the filesystem and file metadata transactionally; failed metadata updates restore the original destination and source.
 - **Open with…** hands a temporary copy of a completed document to an explicitly chosen desktop application.
   See [Open a Workspace File With a Desktop Application](uc_0000163_open_workspace_file_with_desktop_application.md).
 - Save As uses the native dialog for a new client-local destination. The workspace

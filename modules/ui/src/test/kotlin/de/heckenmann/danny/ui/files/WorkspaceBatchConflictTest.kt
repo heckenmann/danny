@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.ui.files
 
+import de.heckenmann.danny.protocol.WorkspaceDirectoryReplacementRevision
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutation
 import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
@@ -21,6 +22,33 @@ import kotlin.test.assertTrue
 
 /** Covers the UI batch policy independently of opening an actual modal. */
 class WorkspaceBatchConflictTest {
+    @Test
+    fun `directory replace retries with the confirmed tree revision`() =
+        runBlocking {
+            val port = mockk<WorkspaceFilePort>()
+            val mutation =
+                WorkspaceMutation.Transfer(
+                    WorkspaceMutationSource.Directory("source"),
+                    "",
+                    move = false,
+                    requestedName = "target",
+                )
+            val revision = WorkspaceDirectoryReplacementRevision("target", "tree-digest")
+            val conflict = WorkspaceMutationOutcome.Conflict("target", directoryReplacement = revision)
+            val retry = mutation.copy(expectedDirectoryDestination = revision)
+            val applied = WorkspaceMutationOutcome.Applied("target")
+            every { port.applyMutations(listOf(mutation)) } returns listOf(conflict)
+            every { port.applyMutations(listOf(retry)) } returns listOf(applied)
+            val outcomes = mutableListOf<WorkspaceMutationOutcome>()
+
+            WorkspaceBatchActions().run(port, listOf(mutation), { _, result -> outcomes += result }, {}, {}) { _, observed ->
+                assertEquals(conflict, observed)
+                WorkspaceConflictDecision.Replace
+            }
+
+            assertEquals(listOf<WorkspaceMutationOutcome>(applied), outcomes)
+        }
+
     @Test
     fun `replace retries with the revision from the confirmed collision`() =
         runBlocking {

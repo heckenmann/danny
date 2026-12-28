@@ -8,6 +8,8 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.protocol.WorkspaceDirectoryReplacementRevision
+import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -26,21 +28,52 @@ internal class WorkspaceDirectoryCopies(
         sourcePath: String,
         destinationDirectory: String,
         requestedName: String?,
+        expectedDestination: WorkspaceDirectoryReplacementRevision? = null,
     ): String {
-        val plan = WorkspaceFileDirectories.planTransfer(workspaceRoot(), sourcePath, destinationDirectory, requestedName)
+        val plan =
+            WorkspaceFileDirectories.planTransfer(
+                workspaceRoot(),
+                sourcePath,
+                destinationDirectory,
+                requestedName,
+                expectedDestination,
+            )
         val dataRoot = requireNotNull(plan.root.parent)
         require(Files.getFileStore(dataRoot) == Files.getFileStore(plan.target.parent)) { "Workspace copy requires local staging" }
         val staging = Files.createTempDirectory(dataRoot, ".danny-folder-copy-")
         val created = mutableListOf(staging)
         try {
+            val sourceRevision =
+                if (expectedDestination ==
+                    null
+                ) {
+                    null
+                } else {
+                    WorkspaceDirectoryReplacementRevisionReader.read(plan.root, plan.source)
+                }
             val payload = staging.resolve("payload")
             val copies = stageCopies(plan, payload, created)
             checkLocalCopyCancellation()
+            if (sourceRevision != null) {
+                check(WorkspaceDirectoryReplacementRevisionReader.read(plan.root, plan.source) == sourceRevision) {
+                    "Workspace source changed during replacement"
+                }
+            }
             val parent = WorkspaceFileDirectories.existing(destinationDirectory, plan.root, asSource = false)
             require(parent == plan.target.parent) { "Workspace destination changed" }
-            publishCopies(plan, payload, copies)
+            if (expectedDestination == null) {
+                publishCopies(plan, payload, copies)
+            } else {
+                publishReplacement(plan, staging, payload, copies, expectedDestination, requireNotNull(sourceRevision))
+            }
         } finally {
-            created.asReversed().forEach(Files::deleteIfExists)
+            created.asReversed().forEach { path ->
+                try {
+                    Files.deleteIfExists(path)
+                } catch (_: IOException) {
+                    // A failed rollback keeps its original tree available for recovery.
+                }
+            }
         }
         return plan.root.relativize(plan.target).joinToString("/")
     }
@@ -116,5 +149,58 @@ internal class WorkspaceDirectoryCopies(
             }
             throw failure
         }
+    }
+
+    private fun publishReplacement(
+        plan: WorkspaceDirectoryTransferPlan,
+        staging: Path,
+        payload: Path,
+        copies: List<WorkspaceFileRecord>,
+        expected: WorkspaceDirectoryReplacementRevision,
+        expectedSource: WorkspaceDirectoryReplacementRevision,
+    ) {
+        val destination = plan.root.relativize(plan.target).joinToString("/")
+        check(WorkspaceDirectoryReplacementRevisionReader.read(plan.root, plan.source) == expectedSource) {
+            "Workspace source changed during replacement"
+        }
+        val current = WorkspaceDirectoryReplacementRevisionReader.read(plan.root, plan.target)
+        if (current != expected) throw WorkspaceDestinationConflict(destination, directoryReplacement = current)
+        val displaced = store.listWorkspaceFiles().filter { it.relativePath.startsWith("$destination/") }
+        val backup = staging.resolve("original")
+        Files.move(plan.target, backup, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+        var published = false
+        try {
+            val backedUp = WorkspaceDirectoryReplacementRevisionReader.read(staging, backup)
+            if (backedUp.sha256 != expected.sha256) {
+                throw WorkspaceDestinationConflict(destination)
+            }
+            Files.move(payload, plan.target, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            published = true
+            store.replaceWorkspaceDirectoryFiles(displaced, emptyList(), copies)
+        } catch (failure: Exception) {
+            try {
+                if (published) Files.move(plan.target, payload)
+                Files.move(backup, plan.target)
+            } catch (recoveryFailure: Exception) {
+                if (recoveryFailure !== failure) failure.addSuppressed(recoveryFailure)
+                throw IllegalStateException("Workspace directory replacement failed; the original is retained for recovery", failure)
+            }
+            if (failure is WorkspaceDestinationConflict) {
+                throw WorkspaceDestinationConflict(
+                    destination,
+                    directoryReplacement = WorkspaceDirectoryReplacementRevisionReader.read(plan.root, plan.target),
+                )
+            }
+            throw failure
+        }
+        try {
+            deleteTree(backup)
+        } catch (_: Exception) {
+            // Metadata and the replacement are already committed; leave the old tree for recovery.
+        }
+    }
+
+    private fun deleteTree(path: Path) {
+        Files.walk(path).use { entries -> entries.sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists) }
     }
 }

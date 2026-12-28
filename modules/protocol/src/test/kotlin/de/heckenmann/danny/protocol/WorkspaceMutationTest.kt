@@ -16,6 +16,13 @@ class WorkspaceMutationTest {
         val batch =
             listOf(
                 WorkspaceMutation.Transfer(WorkspaceMutationSource.File("id"), "archive", move = true),
+                WorkspaceMutation.Transfer(
+                    WorkspaceMutationSource.Directory("drafts"),
+                    "",
+                    move = false,
+                    requestedName = "published",
+                    expectedDirectoryDestination = WorkspaceDirectoryReplacementRevision("published", "tree-digest"),
+                ),
                 WorkspaceMutation.Rename(WorkspaceMutationSource.Directory("drafts"), "published"),
                 WorkspaceMutation.Delete(WorkspaceMutationSource.Directory("old"), recursive = true),
             )
@@ -28,7 +35,10 @@ class WorkspaceMutationTest {
         val outcomes =
             listOf(
                 WorkspaceMutationOutcome.Applied("archive/a.txt"),
-                WorkspaceMutationOutcome.Conflict("archive/b.txt"),
+                WorkspaceMutationOutcome.Conflict(
+                    "archive/b.txt",
+                    directoryReplacement = WorkspaceDirectoryReplacementRevision("archive/b.txt", "tree-digest"),
+                ),
                 WorkspaceMutationOutcome.Rejected(WorkspaceMutationFailure.SOURCE_UNAVAILABLE),
                 WorkspaceMutationOutcome.Applied(null),
             )

@@ -28,6 +28,133 @@ import kotlin.test.assertTrue
 
 class WorkspaceFileBatchOperationsTest {
     @Test
+    fun `copy replacement publishes the source tree and replaces its metadata atomically`() {
+        KnowledgeDbTestFactory.create("jdbc:h2:mem:workspace-directory-copy-replacement").use { persistence ->
+            val store = persistence.workspaceFileStore
+            val service = WorkspaceFileService(store, tempDir())
+            val batch = WorkspaceBatchMutations(service)
+            val source = service.createManagedFile("source", "incoming.txt", "incoming".toByteArray(), "text/plain")
+            val displaced = service.createManagedFile("target", "old.txt", "old".toByteArray(), "text/plain")
+            val original =
+                WorkspaceMutation.Transfer(
+                    WorkspaceMutationSource.Directory("source"),
+                    "",
+                    move = false,
+                    requestedName = "target",
+                )
+            val conflict = assertIs<WorkspaceMutationOutcome.Conflict>(batch.apply(listOf(original)).single())
+
+            val retry = original.copy(expectedDirectoryDestination = assertNotNull(conflict.directoryReplacement))
+            assertEquals(WorkspaceMutationOutcome.Applied("target"), batch.apply(listOf(retry)).single())
+
+            assertEquals("incoming", service.workspaceRoot().resolve("target/incoming.txt").readText())
+            assertTrue(!service.workspaceRoot().resolve("target/old.txt").exists())
+            assertEquals(
+                setOf(source.id, store.getWorkspaceFileByPath("target/incoming.txt")?.id),
+                store.listWorkspaceFiles().map { it.id }.toSet(),
+            )
+            assertNull(store.getWorkspaceFile(displaced.id))
+        }
+    }
+
+    @Test
+    fun `move replacement preserves source identities and restores the tree when metadata commit fails`() {
+        KnowledgeDbTestFactory.create("jdbc:h2:mem:workspace-directory-move-replacement").use { persistence ->
+            val backing = persistence.workspaceFileStore
+            val store =
+                object : WorkspaceFileStore by backing {
+                    override fun replaceWorkspaceDirectoryFiles(
+                        displaced: List<WorkspaceFileRecord>,
+                        relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>,
+                        insertions: List<WorkspaceFileRecord>,
+                    ) {
+                        backing.replaceWorkspaceDirectoryFiles(
+                            displaced.map { it.copy(updatedAt = it.updatedAt.minusSeconds(1)) },
+                            relocations,
+                            insertions,
+                        )
+                    }
+                }
+            val service = WorkspaceFileService(store, tempDir())
+            val batch = WorkspaceBatchMutations(service)
+            val source = service.createManagedFile("source", "incoming.txt", "incoming".toByteArray(), "text/plain")
+            val displaced = service.createManagedFile("target", "old.txt", "old".toByteArray(), "text/plain")
+            val original =
+                WorkspaceMutation.Transfer(
+                    WorkspaceMutationSource.Directory("source"),
+                    "",
+                    move = true,
+                    requestedName = "target",
+                )
+            val conflict = assertIs<WorkspaceMutationOutcome.Conflict>(batch.apply(listOf(original)).single())
+            val retry = original.copy(expectedDirectoryDestination = assertNotNull(conflict.directoryReplacement))
+
+            assertEquals(WorkspaceMutationOutcome.Rejected(WorkspaceMutationFailure.OPERATION_FAILED), batch.apply(listOf(retry)).single())
+            assertEquals("incoming", service.workspaceRoot().resolve("source/incoming.txt").readText())
+            assertEquals("old", service.workspaceRoot().resolve("target/old.txt").readText())
+            assertEquals(source.relativePath, backing.getWorkspaceFile(source.id)?.relativePath)
+            assertEquals(displaced.relativePath, backing.getWorkspaceFile(displaced.id)?.relativePath)
+        }
+    }
+
+    @Test
+    fun `move replacement retains the selected tree identity and retires the displaced tree`() {
+        KnowledgeDbTestFactory.create("jdbc:h2:mem:workspace-directory-move-replacement-success").use { persistence ->
+            val store = persistence.workspaceFileStore
+            val service = WorkspaceFileService(store, tempDir())
+            val batch = WorkspaceBatchMutations(service)
+            val source = service.createManagedFile("source", "incoming.txt", "incoming".toByteArray(), "text/plain")
+            val displaced = service.createManagedFile("target", "old.txt", "old".toByteArray(), "text/plain")
+            val original =
+                WorkspaceMutation.Transfer(
+                    WorkspaceMutationSource.Directory("source"),
+                    "",
+                    move = true,
+                    requestedName = "target",
+                )
+            val conflict = assertIs<WorkspaceMutationOutcome.Conflict>(batch.apply(listOf(original)).single())
+            val retry = original.copy(expectedDirectoryDestination = assertNotNull(conflict.directoryReplacement))
+
+            assertEquals(WorkspaceMutationOutcome.Applied("target"), batch.apply(listOf(retry)).single())
+            assertEquals("incoming", service.workspaceRoot().resolve("target/incoming.txt").readText())
+            assertTrue(!service.workspaceRoot().resolve("source").exists())
+            assertTrue(!service.workspaceRoot().resolve("target/old.txt").exists())
+            assertEquals("target/incoming.txt", store.getWorkspaceFile(source.id)?.relativePath)
+            assertNull(store.getWorkspaceFile(displaced.id))
+        }
+    }
+
+    @Test
+    fun `directory replacement requires a fresh revision after destination contents change`() {
+        KnowledgeDbTestFactory.create("jdbc:h2:mem:workspace-directory-replacement-stale").use { persistence ->
+            val store = persistence.workspaceFileStore
+            val service = WorkspaceFileService(store, tempDir())
+            val batch = WorkspaceBatchMutations(service)
+            service.createManagedFile("source", "incoming.txt", "incoming".toByteArray(), "text/plain")
+            service.createManagedFile("target", "old.txt", "old".toByteArray(), "text/plain")
+            val original =
+                WorkspaceMutation.Transfer(
+                    WorkspaceMutationSource.Directory("source"),
+                    "",
+                    move = false,
+                    requestedName = "target",
+                )
+            val conflict = assertIs<WorkspaceMutationOutcome.Conflict>(batch.apply(listOf(original)).single())
+            Files.writeString(service.workspaceRoot().resolve("target/old.txt"), "changed")
+
+            val refreshed =
+                assertIs<WorkspaceMutationOutcome.Conflict>(
+                    batch
+                        .apply(
+                            listOf(original.copy(expectedDirectoryDestination = assertNotNull(conflict.directoryReplacement))),
+                        ).single(),
+                )
+            assertNotNull(refreshed.directoryReplacement)
+            assertEquals("changed", service.workspaceRoot().resolve("target/old.txt").readText())
+        }
+    }
+
+    @Test
     fun `move replacement restores both files when the metadata transaction aborts`() {
         KnowledgeDbTestFactory.create("jdbc:h2:mem:workspace-move-replacement-rollback").use { persistence ->
             val backing = persistence.workspaceFileStore

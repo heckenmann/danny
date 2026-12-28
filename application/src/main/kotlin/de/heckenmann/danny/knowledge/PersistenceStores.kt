@@ -221,6 +221,17 @@ interface WorkspaceFileStore {
         require(records.isEmpty()) { "Transactional workspace insertion is not supported" }
     }
 
+    /** Replaces one directory tree's file metadata in a transaction after checking every displaced row. */
+    fun replaceWorkspaceDirectoryFiles(
+        displaced: List<WorkspaceFileRecord>,
+        relocations: List<Pair<WorkspaceFileRecord, WorkspaceFileRecord>>,
+        insertions: List<WorkspaceFileRecord>,
+    ) {
+        require(displaced.isEmpty() && relocations.isEmpty() && insertions.isEmpty()) {
+            "Transactional workspace directory replacement is not supported"
+        }
+    }
+
     /** Updates only content metadata on the same recorded file revision; never inserts a missing record. */
     fun updateWorkspaceFileContent(
         expected: WorkspaceFileRecord,

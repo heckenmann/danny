@@ -69,7 +69,15 @@ internal suspend fun requestWorkspaceTransferConflict(
                 body = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("An item named “$occupiedName” already exists. Completed transfers are kept.")
-                        if (conflict.replacement != null) Text("Replace overwrites the existing file with the selected file.")
+                        if (conflict.replacement != null || conflict.directoryReplacement != null) {
+                            val detail =
+                                if (transfer.source is WorkspaceMutationSource.Directory) {
+                                    "Replace overwrites the existing folder with the selected folder."
+                                } else {
+                                    "Replace overwrites the existing file with the selected file."
+                                }
+                            Text(detail)
+                        }
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
@@ -82,7 +90,7 @@ internal suspend fun requestWorkspaceTransferConflict(
                 footer = {
                     modalSecondaryButton(label = "Cancel remaining", onClick = { finish(WorkspaceConflictDecision.CancelRemaining) })
                     modalSecondaryButton(label = "Skip", onClick = { finish(WorkspaceConflictDecision.Skip) })
-                    if (conflict.replacement != null) {
+                    if (conflict.replacement != null || conflict.directoryReplacement != null) {
                         modalSecondaryButton(label = "Replace", onClick = { finish(WorkspaceConflictDecision.Replace) })
                     }
                     modalPrimaryButton(

@@ -46,6 +46,8 @@ sealed interface WorkspaceMutation {
         val requestedName: String? = null,
         /** Destination revision explicitly approved by the user after a collision. */
         val expectedDestination: WorkspaceReplacementRevision? = null,
+        /** Directory tree revision explicitly approved after a directory collision. */
+        val expectedDirectoryDestination: WorkspaceDirectoryReplacementRevision? = null,
     ) : WorkspaceMutation
 
     /** Renames an existing entry without changing its parent. */
@@ -88,6 +90,8 @@ sealed interface WorkspaceMutationOutcome {
         val relativePath: String,
         /** Available when this destination supports guarded replacement. */
         val replacement: WorkspaceReplacementRevision? = null,
+        /** Available when this destination is a managed directory with a verified tree revision. */
+        val directoryReplacement: WorkspaceDirectoryReplacementRevision? = null,
     ) : WorkspaceMutationOutcome
 
     /** The server refused the item or could not complete it. */
@@ -107,6 +111,15 @@ data class WorkspaceReplacementRevision(
     /** Update timestamp of the observed metadata record. */
     val updatedAt: String,
     /** Digest of the verified destination bytes. */
+    val sha256: String,
+)
+
+/** Content revision for a managed directory, including its relative entries and regular-file bytes. */
+@Serializable
+data class WorkspaceDirectoryReplacementRevision(
+    /** Workspace-relative directory that was shown in the conflict dialog. */
+    val relativePath: String,
+    /** Digest of the complete validated directory tree. */
     val sha256: String,
 )
 

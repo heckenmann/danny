@@ -14,6 +14,7 @@ service DesktopWorkspaceFileService {
   rpc ActiveDownloads(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc PauseDownload(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc ResumeDownload(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
+  rpc RetryDownload(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc CancelDownload(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc SyncMetadataWithFilesystem(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);
   rpc RenameFile(DesktopWorkspaceFileValue) returns (DesktopWorkspaceFileValue);

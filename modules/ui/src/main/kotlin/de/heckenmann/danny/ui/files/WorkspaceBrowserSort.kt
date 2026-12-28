@@ -45,7 +45,7 @@ internal data class WorkspaceBrowserSort(
                     WorkspaceSortColumn.NAME -> names
                     WorkspaceSortColumn.SIZE -> compareBy(WorkspaceFile::sizeBytes)
                     WorkspaceSortColumn.TYPE -> compareBy { it.mimeType.lowercase() }
-                    WorkspaceSortColumn.MODIFIED -> compareBy { workspaceFileTimestamp(it.updatedAt) }
+                    WorkspaceSortColumn.MODIFIED -> compareBy { workspaceFileTimestamp(it.modifiedAt) }
                 }
             val ordered = if (descending) key.reversed() else key
             return ordered.then(names).thenBy(WorkspaceFile::id)
