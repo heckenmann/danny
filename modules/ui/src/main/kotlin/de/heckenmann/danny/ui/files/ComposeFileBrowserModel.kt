@@ -24,6 +24,18 @@ internal data class WorkspaceBrowserListing(
     val files: List<WorkspaceFile>,
 )
 
+/** Filters dot-prefixed entries using relative paths from the workspace snapshot. */
+internal fun <T> workspaceVisiblePaths(
+    entries: List<T>,
+    showDotFiles: Boolean,
+    path: (T) -> String,
+): List<T> =
+    if (showDotFiles) {
+        entries
+    } else {
+        entries.filterNot { entry -> path(entry).replace('\\', '/').split('/').any { it.startsWith('.') } }
+    }
+
 /** Filters direct children or searches all known folder paths without reading the filesystem. */
 internal fun WorkspaceBrowserListing.matchingDirectories(
     query: String,

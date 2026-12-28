@@ -9,6 +9,7 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -23,6 +24,8 @@ import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.modal.ComposeModal
+import de.heckenmann.danny.ui.modal.ComposeModalHost
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import io.mockk.every
 import io.mockk.mockk
@@ -35,6 +38,36 @@ import kotlin.test.assertEquals
 class ComposeWorkspaceSearchTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `hiding dot paths updates folder rows and recursive search without a rescan`() {
+        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
+        val modal = mutableStateOf<ComposeModal?>(null)
+        every { workspace.listFiles() } returns listOf(file(".note.txt"), file(".archive/note.txt"), file("note.txt"))
+        every { workspace.listDirectories() } returns listOf(".archive")
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.size(920.dp, 740.dp)) {
+                    FilesPanel(workspace, mockk(relaxed = true), ComposeModalRequester { modal.value = it }, mockk(relaxed = true))
+                    modal.value?.let { active -> ComposeModalHost(active, onDismiss = { modal.value = null }) }
+                }
+            }
+        }
+
+        awaitText(".note.txt")
+        compose.onNodeWithText(".archive").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Filter workspace file metadata").performClick()
+        compose.onNodeWithText("Show dot-prefixed files and folders").performClick()
+        compose.onNodeWithText("Apply filters").performClick()
+
+        compose.onNodeWithText(".archive").assertDoesNotExist()
+        compose.onNodeWithText(".note.txt").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Search all folders").performClick()
+        compose.onNodeWithText("Search files").performTextReplacement("note")
+        compose.onNodeWithText("note.txt").assertIsDisplayed()
+        compose.onNodeWithText(".archive/note.txt").assertDoesNotExist()
+        verify(exactly = 1) { workspace.listFiles() }
+    }
 
     @Test
     fun `recursive search displays unambiguous paths without leaving the current folder`() {

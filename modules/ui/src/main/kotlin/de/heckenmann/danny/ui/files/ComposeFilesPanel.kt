@@ -136,12 +136,15 @@ internal fun FilesPanel(
         toolIds = setOf("workspace:file", "javascript:execute"),
         onRefresh = refresh,
     )
+    val showDotFiles = metadataFilters.showDotFiles
+    val browseableFiles = remember(files, showDotFiles) { workspaceVisiblePaths(files, showDotFiles, WorkspaceFile::relativePath) }
+    val browseableDirectories = remember(directories, showDotFiles) { workspaceVisiblePaths(directories, showDotFiles) { it } }
     val listing =
-        remember(files, currentDirectory, directories, sort) {
-            browseWorkspaceFiles(files, currentDirectory, directories, sort)
+        remember(browseableFiles, currentDirectory, browseableDirectories, sort) {
+            browseWorkspaceFiles(browseableFiles, currentDirectory, browseableDirectories, sort)
         }
     val search = WorkspaceFileSearchScope(query, searchAllFolders)
-    val candidates = search.candidates(files, listing.files)
+    val candidates = search.candidates(browseableFiles, listing.files)
     val visibleFiles =
         remember(candidates, query, metadataFilters) {
             metadataFilters.applyTo(filterWorkspaceFiles(candidates, query))
@@ -255,7 +258,7 @@ internal fun FilesPanel(
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
-                listing = listing.matchingDirectories(query, search.crossFolder, directories, sort),
+                listing = listing.matchingDirectories(query, search.crossFolder, browseableDirectories, sort),
                 visibleFiles = visibleFiles,
                 pendingImports = pendingImports,
                 onCancelImport = { importJob?.cancel() },

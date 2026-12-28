@@ -8,9 +8,12 @@ package de.heckenmann.danny.ui.files
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,7 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.ui.components.ActionIconButton
@@ -42,6 +47,8 @@ internal data class WorkspaceMetadataFilters(
     val maximumBytes: Long? = null,
     /** Earliest accepted metadata update date in the local timezone. */
     val updatedSince: LocalDate? = null,
+    /** Whether entries inside dot-prefixed paths are visible in the browser. */
+    val showDotFiles: Boolean = true,
 ) {
     fun applyTo(files: List<WorkspaceFile>): List<WorkspaceFile> {
         if (this == WorkspaceMetadataFilters()) return files
@@ -90,6 +97,7 @@ private fun WorkspaceMetadataFilterDialog(
     var minimum by remember { mutableStateOf(filters.minimumBytes?.toString().orEmpty()) }
     var maximum by remember { mutableStateOf(filters.maximumBytes?.toString().orEmpty()) }
     var updatedSince by remember { mutableStateOf(filters.updatedSince?.toString().orEmpty()) }
+    var showDotFiles by remember { mutableStateOf(filters.showDotFiles) }
     val minBytes = minimum.trim().toLongOrNull()?.takeIf { it >= 0 }
     val maxBytes = maximum.trim().toLongOrNull()?.takeIf { it >= 0 }
     val date = workspaceFilterDate(updatedSince.trim())
@@ -104,6 +112,7 @@ private fun WorkspaceMetadataFilterDialog(
                 WorkspaceFilterField("Minimum size (B)", minimum, { minimum = it }, invalidMinimum)
                 WorkspaceFilterField("Maximum size (B)", maximum, { maximum = it }, invalidMaximum)
                 WorkspaceFilterField("Metadata updated since (YYYY-MM-DD)", updatedSince, { updatedSince = it }, invalidDate)
+                WorkspaceDotFileVisibility(showDotFiles) { showDotFiles = it }
                 workspaceFilterError(invertedRange, invalidMinimum || invalidMaximum, invalidDate)
                     ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -114,10 +123,24 @@ private fun WorkspaceMetadataFilterDialog(
             modalPrimaryButton(
                 label = "Apply filters",
                 enabled = !invalidMinimum && !invalidMaximum && !invalidDate,
-                onClick = { onApply(WorkspaceMetadataFilters(extension.trim().removePrefix("."), minBytes, maxBytes, date)) },
+                onClick = { onApply(WorkspaceMetadataFilters(extension.trim().removePrefix("."), minBytes, maxBytes, date, showDotFiles)) },
             )
         },
     )
+}
+
+@Composable
+private fun WorkspaceDotFileVisibility(
+    showDotFiles: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(showDotFiles, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = showDotFiles, onCheckedChange = null)
+        Text("Show dot-prefixed files and folders")
+    }
 }
 
 private fun workspaceFilterError(

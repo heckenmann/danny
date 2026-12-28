@@ -68,6 +68,7 @@ Workspace files can be managed without leaving the application.
 - Search and metadata filters only affect the visible list; they do not mutate workspace metadata.
 - The metadata filter combines an extension, inclusive byte bounds, and an earliest metadata update date.
   Active transfers and folder navigation remain available while these file filters are applied.
+- The same dialog controls visibility of dot-prefixed files and folders, including their contents in recursive search.
 - Active downloads show progress controls in their containing folder; opening is unavailable until completion.
 - Files dropped from the desktop are streamed into the current folder, the targeted folder row, or the targeted breadcrumb.
   Pending imports show progress and cancellation in the destination listing.
