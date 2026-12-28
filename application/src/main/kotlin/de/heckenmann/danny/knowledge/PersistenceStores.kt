@@ -248,6 +248,15 @@ interface WorkspaceFileStore {
     /** Removes a missing file only if no intervening metadata writer changed its revision. */
     fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean
 
+    /** Retires the replaced directory entry and moves the source identity in one transaction. */
+    fun replaceWorkspaceFileByMove(
+        source: WorkspaceFileRecord,
+        destination: WorkspaceFileRecord,
+        moved: WorkspaceFileRecord,
+    ) {
+        error("Transactional workspace replacement is not supported")
+    }
+
     /** Reactive counterpart of [saveWorkspaceFile]. */
     fun saveWorkspaceFileReactive(record: WorkspaceFileRecord): Mono<Void> = Mono.fromRunnable { saveWorkspaceFile(record) }
 

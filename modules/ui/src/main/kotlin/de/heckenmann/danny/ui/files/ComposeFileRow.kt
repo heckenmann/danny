@@ -23,7 +23,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -78,6 +77,7 @@ internal fun WorkspaceFileRow(
     onSelect: (WorkspaceSelectionGesture) -> Unit = {},
     singleSelection: Boolean = true,
     previewPdf: (() -> Unit)? = null,
+    dragSource: Modifier = Modifier,
 ) {
     val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
     val fileName = workspaceFileRowBaseName(file.relativePath)
@@ -100,11 +100,12 @@ internal fun WorkspaceFileRow(
                     Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
+                        .then(dragSource)
                         .semantics { this.selected = selected }
                         .onPreviewKeyEvent { event ->
                             if (selected && singleSelection && !locked && event.dispatchWorkspaceMutation(rename, delete)) {
                                 true
-                            } else if (canOpen && event.key == Key.Enter && event.type == KeyEventType.KeyDown) {
+                            } else if (canOpen && event.isOpenKey()) {
                                 openCanvas()
                                 true
                             } else {
@@ -165,6 +166,8 @@ internal fun WorkspaceFileRow(
         }
     }
 }
+
+private fun androidx.compose.ui.input.key.KeyEvent.isOpenKey(): Boolean = key == Key.Enter && type == KeyEventType.KeyDown
 
 private fun workspaceFileRowDisplayName(
     path: String,
@@ -239,7 +242,7 @@ private fun WorkspaceFileActionsMenu(
     }
 }
 
-private fun requestWorkspaceTextEditor(
+internal fun requestWorkspaceTextEditor(
     file: WorkspaceFile,
     workspaceFileService: WorkspaceFilePort,
     modalRequester: ComposeModalRequester,
@@ -254,7 +257,7 @@ private fun requestWorkspaceTextEditor(
     )
 }
 
-private fun requestWorkspaceRename(
+internal fun requestWorkspaceRename(
     file: WorkspaceFile,
     name: String,
     workspaceFileService: WorkspaceFilePort,
@@ -263,19 +266,13 @@ private fun requestWorkspaceRename(
     setStatus: (String) -> Unit,
 ) {
     modalRequester.request(
-        ComposeContentModal(title = "Rename file") { dismiss ->
-            RenameFileDialog(
-                currentName = name,
-                onCancel = dismiss,
-                onRename = { newName ->
-                    runCatching { workspaceFileService.renameFile(file.id, newName) }
-                        .onSuccess {
-                            setStatus("Renamed to ${it.relativePath}")
-                            refresh()
-                            dismiss()
-                        }.onFailure { setStatus(it.toUiErrorMessage()) }
-                },
-            )
+        workspaceRenameModal("Rename file", name) { newName, dismiss ->
+            runCatching { workspaceFileService.renameFile(file.id, newName) }
+                .onSuccess {
+                    setStatus("Renamed to ${it.relativePath}")
+                    refresh()
+                    dismiss()
+                }.onFailure { setStatus(it.toUiErrorMessage()) }
         },
     )
 }
@@ -287,32 +284,4 @@ private fun FileMenuItem(
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(text = { Text(title) }, enabled = enabled, onClick = onClick)
-}
-
-@Composable
-private fun RenameFileDialog(
-    currentName: String,
-    onCancel: () -> Unit,
-    onRename: (String) -> Unit,
-) {
-    var name by remember(currentName) { mutableStateOf(currentName) }
-    ModalDialogLayout(
-        body = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("File name") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-        footer = {
-            modalSecondaryButton(label = "Cancel", onClick = onCancel)
-            modalPrimaryButton(
-                label = "Rename",
-                enabled = name.isNotBlank(),
-                onClick = { onRename(name.trim()) },
-            )
-        },
-    )
 }

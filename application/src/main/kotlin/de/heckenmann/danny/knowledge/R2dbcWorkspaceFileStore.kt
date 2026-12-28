@@ -110,7 +110,27 @@ internal class R2dbcWorkspaceFileStore(
             updateDiscovered(expected, observed).blockRequired()
         }
 
-    override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean =
+    override fun deleteWorkspaceFileIfCurrent(expected: WorkspaceFileRecord): Boolean = deleteCurrent(expected).blockRequired()
+
+    override fun replaceWorkspaceFileByMove(
+        source: WorkspaceFileRecord,
+        destination: WorkspaceFileRecord,
+        moved: WorkspaceFileRecord,
+    ) {
+        require(source.id == moved.id && destination.id != moved.id && destination.relativePath == moved.relativePath)
+        transactionOperator
+            .transactional(
+                deleteCurrent(destination)
+                    .doOnNext { check(it) { "Workspace destination changed during replacement" } }
+                    .then(deleteCurrent(source))
+                    .doOnNext { check(it) { "Workspace source changed during replacement" } }
+                    .then(insertDiscovered(moved))
+                    .doOnNext { check(it) { "Workspace destination already has metadata" } },
+            ).then()
+            .blockCompletion()
+    }
+
+    private fun deleteCurrent(expected: WorkspaceFileRecord): Mono<Boolean> =
         databaseClient
             .sql(
                 "DELETE FROM workspace_files WHERE id = :id AND relative_path = :relativePath AND updated_at = :revision AND sha256 IS NOT DISTINCT FROM :oldHash",
@@ -118,7 +138,6 @@ internal class R2dbcWorkspaceFileStore(
             .fetch()
             .rowsUpdated()
             .map { it == 1L }
-            .blockRequired()
 
     private fun insertDiscovered(record: WorkspaceFileRecord): Mono<Boolean> =
         databaseClient

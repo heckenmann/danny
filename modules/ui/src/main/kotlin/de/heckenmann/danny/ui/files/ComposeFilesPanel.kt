@@ -43,13 +43,10 @@ import de.heckenmann.danny.ui.workspace.*
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -80,7 +77,7 @@ internal fun FilesPanel(
     var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
     var query by remember { mutableStateOf("") }
     var searchAllFolders by remember { mutableStateOf(false) }
-    var typeFilter by remember { mutableStateOf(ALL_FILE_TYPES) }
+    var metadataFilters by remember { mutableStateOf(WorkspaceMetadataFilters()) }
     var status by remember { mutableStateOf("Loading workspace…") }
     var refreshFailed by remember { mutableStateOf(false) }
     var refreshActive by remember { mutableStateOf(false) }
@@ -130,7 +127,7 @@ internal fun FilesPanel(
             locations = locations.open(path.replace('\\', '/').substringBeforeLast('/', ""))
             query = path.substringAfterLast('/')
             searchAllFolders = false
-            typeFilter = ALL_FILE_TYPES
+            metadataFilters = WorkspaceMetadataFilters()
             refreshWorkspace()
         }
     }
@@ -145,57 +142,67 @@ internal fun FilesPanel(
         }
     val search = WorkspaceFileSearchScope(query, searchAllFolders)
     val candidates = search.candidates(files, listing.files)
-    val visibleFiles = remember(candidates, query, typeFilter) { filterWorkspaceFiles(candidates, query, typeFilter) }
+    val visibleFiles =
+        remember(candidates, query, metadataFilters) {
+            metadataFilters.applyTo(filterWorkspaceFiles(candidates, query))
+        }
     val matchingDownloads = remember(downloads, search) { search.downloads(downloads) }
 
     var importing by remember { mutableStateOf(false) }
+    var importJob by remember { mutableStateOf<Job?>(null) }
+    var pendingImports by remember { mutableStateOf(emptyList<WorkspacePendingImport>()) }
 
     /** Imports a native picker selection without reading the full file into UI memory. */
-    fun importFile(file: File) {
-        if (importing) return
-        val targetDirectory = currentDirectory
+    fun importFiles(
+        selected: List<File>,
+        destination: String = currentDirectory,
+    ) {
+        if (importing || selected.isEmpty()) return
+        val targetDirectory = destination
         importing = true
-        status = "Importing ${file.name}…"
-        scope.launch {
-            val progress = Channel<Pair<Long, Long>>(Channel.CONFLATED)
-            val progressMonitor =
-                launch {
-                    for ((sent, total) in progress) {
-                        status = "Importing ${file.name}… ${sent / 1024 / 1024} / ${total / 1024 / 1024} MiB"
-                    }
+        pendingImports = selected.mapIndexed { index, file -> WorkspacePendingImport(index, targetDirectory, file.name) }
+        status = "Importing ${selected.size} file(s)…"
+        importJob =
+            scope.launch {
+                try {
+                    importWorkspaceFiles(
+                        selected,
+                        targetDirectory,
+                        workspaceFileService,
+                        ::refreshWorkspace,
+                        onProgress = { index, sent, total ->
+                            pendingImports = updateWorkspacePendingImport(pendingImports, index, sent, total)
+                        },
+                        onFinished = { index -> pendingImports = pendingImports.filterNot { it.index == index } },
+                        onImported = { imported -> files = files.filterNot { it.id == imported.id } + imported },
+                        onFailure = { index, error -> pendingImports = markWorkspaceImportFailed(pendingImports, index, error) },
+                    ) { status = it }
+                } catch (cancelled: CancellationException) {
+                    status = "Import cancelled."
+                    pendingImports = pendingImports.filter { it.error != null }
+                    throw cancelled
+                } finally {
+                    importing = false
+                    importJob = null
                 }
-            try {
-                val imported =
-                    withContext(Dispatchers.IO) {
-                        workspaceFileService.uploadSelectedWorkspaceFile(
-                            targetDirectory,
-                            file.toPath(),
-                            { ensureActive() },
-                        ) { sent, total ->
-                            progress.trySend(sent to total)
-                        }
-                    }
-                progressMonitor.cancel()
-                status = "Imported ${imported.relativePath}"
-                refresh()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                progressMonitor.cancel()
-                status = failure.toUiErrorMessage()
-            } finally {
-                progress.close()
-                progressMonitor.cancel()
-                importing = false
             }
-        }
     }
     val picker =
         rememberFilePickerLauncher { selected: PlatformFile? ->
-            selected?.file?.let(::importFile)
+            selected?.file?.let { importFiles(listOf(it)) }
         }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxWidth < 300.dp
+    val commands = rememberWorkspaceBatchCommands(workspaceFileService, modalRequester, refresh) { status = it }
+    val internalDrag = remember { WorkspaceInternalDrag() }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .workspaceInternalDrag(internalDrag, currentDirectory, commands.enabled, { locations = locations.open(it) }) {
+                items,
+                destination,
+                ->
+                commands.moveFromDrag(items, destination) { status = it }
+            }.workspaceExternalDrop(enabled = !importing) { importFiles(it) },
+    ) {
         val controlsHeight = maxHeight * 0.62f
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
             ScrollableColumn(
@@ -208,32 +215,20 @@ internal fun FilesPanel(
                     query = query,
                     searchAllFolders = searchAllFolders,
                     onSearchScopeChange = { searchAllFolders = it },
-                    typeFilter = typeFilter,
-                    compact = compact,
                     sort = sort,
                     onSort = { sort = sort.select(it) },
-                    totalFiles = files.size,
                     visibleFiles = visibleFiles.size,
+                    metadataFilterButton = { WorkspaceMetadataFilterButton(metadataFilters, modalRequester) { metadataFilters = it } },
                     onImport = { if (!importing) picker.launch() },
+                    breadcrumbDropTarget = { directory ->
+                        Modifier
+                            .workspaceInternalDragRegion(internalDrag, directory)
+                            .workspaceExternalDrop(enabled = !importing) { importFiles(it, directory) }
+                    },
                     onCreateFolder = {
                         modalRequester.request(
-                            ComposeContentModal(title = "Create folder") { dismiss ->
-                                CreateWorkspaceFolderDialog(
-                                    onCancel = dismiss,
-                                    onCreate = { name ->
-                                        scope.launch {
-                                            runCatching {
-                                                withContext(Dispatchers.IO) {
-                                                    workspaceFileService.createDirectory(currentDirectory, name)
-                                                }
-                                            }.onSuccess {
-                                                status = "Created folder $it"
-                                                directories = (directories + it).distinct().sorted()
-                                                dismiss()
-                                            }.onFailure { status = it.toUiErrorMessage() }
-                                        }
-                                    },
-                                )
+                            workspaceFolderCreationModal(scope, workspaceFileService, currentDirectory, { status = it }) {
+                                directories = (directories + it).distinct().sorted()
                             },
                         )
                     },
@@ -255,14 +250,20 @@ internal fun FilesPanel(
                         }
                     },
                     onQueryChange = { query = it },
-                    onTypeChange = { typeFilter = it },
                 )
                 WorkspaceMetadataNotice(query, candidates)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
-                listing = listing,
+                listing = listing.matchingDirectories(query, search.crossFolder, directories, sort),
                 visibleFiles = visibleFiles,
+                pendingImports = pendingImports,
+                onCancelImport = { importJob?.cancel() },
+                onDismissImport = { index -> pendingImports = pendingImports.filterNot { it.index == index } },
+                onDropFiles = { directory, selected -> importFiles(selected, directory) },
+                canDropFiles = !importing,
+                commands = commands,
+                internalDrag = internalDrag,
                 currentDirectory = currentDirectory,
                 downloads = matchingDownloads,
                 crossFolderSearch = search.crossFolder,
@@ -293,6 +294,7 @@ internal fun FilesPanel(
                 modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
+            WorkspaceCancelImport(importing, importJob)
             WorkspaceRefreshStatus(status, refreshFailed, refreshActive, refresh)
         }
     }
@@ -310,13 +312,4 @@ private fun workspacePdfPreviewAction(
                 },
             )
         }
-    }
-
-private suspend fun <T> workspaceIo(operation: () -> T): Result<T> =
-    try {
-        Result.success(withContext(Dispatchers.IO) { operation() })
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (failure: Exception) {
-        Result.failure(failure)
     }

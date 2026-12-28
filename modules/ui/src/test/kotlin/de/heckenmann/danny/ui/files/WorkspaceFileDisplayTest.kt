@@ -8,6 +8,8 @@ package de.heckenmann.danny.ui.files
 
 import de.heckenmann.danny.protocol.WorkspaceFile
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,6 +17,40 @@ import kotlin.test.assertTrue
 
 /** Exercises ordering and size formatting used in the actual file browser rows. */
 class WorkspaceFileDisplayTest {
+    @Test
+    fun `metadata filters intersect extension byte bounds and update date`() {
+        val date = LocalDate.of(2026, 12, 1)
+        val midnight = date.atStartOfDay(ZoneId.systemDefault()).toInstant()
+        val first = WorkspaceFile("a", "daily/a.TXT", "a.TXT", "text/plain", 5, null, "now", midnight.toString())
+        val last = first.copy(id = "b", sizeBytes = 10)
+        val files =
+            listOf(
+                first,
+                first.copy(id = "small", sizeBytes = 4),
+                last,
+                first.copy(id = "large", sizeBytes = 11),
+                first.copy(id = "old", updatedAt = midnight.minusNanos(1).toString()),
+                first.copy(id = "unknown", updatedAt = "unknown"),
+                first.copy(id = "pdf", relativePath = "daily/a.pdf"),
+            )
+
+        assertEquals(listOf(first, last), WorkspaceMetadataFilters("txt", 5, 10, date).applyTo(files))
+        assertEquals(files, WorkspaceMetadataFilters().applyTo(files))
+    }
+
+    @Test
+    fun `folder search follows the chosen search scope`() {
+        val local = WorkspaceDirectoryEntry("Reports", "current/Reports")
+        val listing = WorkspaceBrowserListing(listOf(local), emptyList())
+        val known = listOf("archive/Reports", "current/Reports", "unrelated")
+
+        assertEquals(listOf(local), listing.matchingDirectories("reports", false, known).directories)
+        assertEquals(
+            listOf("archive/Reports", "current/Reports"),
+            listing.matchingDirectories("reports", true, known).directories.map { it.relativePath },
+        )
+    }
+
     @Test
     fun `metadata copy format retains the complete sha256`() {
         val file =

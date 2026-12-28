@@ -69,7 +69,7 @@ class ComposeFilesReconciliationTest {
         composeTestRule.awaitCompletion(recovered) {
             composeTestRule.onNodeWithContentDescription("Sync workspace files").performClick()
         }
-        composeTestRule.onNodeWithText("Folder / · 1 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
     }
 
     @Test

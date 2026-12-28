@@ -152,6 +152,12 @@ class WorkspaceVirtualizedFilesTest {
         alpha.assertIsNotSelected()
         beta.assertIsNotSelected()
 
+        assertPointerRangeSelection()
+    }
+
+    private fun assertPointerRangeSelection() {
+        val alpha = composeTestRule.onNodeWithText("alpha.txt")
+        val beta = composeTestRule.onNodeWithText("beta.txt")
         alpha.performClick()
         val gamma = composeTestRule.onNodeWithText("gamma.txt")
         gamma.performMultiModalInput {

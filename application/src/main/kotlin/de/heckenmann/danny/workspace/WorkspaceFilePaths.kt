@@ -252,10 +252,12 @@ internal object WorkspaceFilePaths {
     fun sha256(
         path: Path,
         cancellable: Boolean = false,
+        noFollowLinks: Boolean = false,
     ): String {
         if (cancellable) checkHashCancellation()
         val digest = MessageDigest.getInstance("SHA-256")
-        Files.newInputStream(path).use { input ->
+        val stream = if (noFollowLinks) Files.newInputStream(path, NOFOLLOW_LINKS) else Files.newInputStream(path)
+        stream.use { input ->
             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
             while (true) {
                 if (cancellable) checkHashCancellation()

@@ -64,7 +64,7 @@ internal class WorkspaceBatchActions {
         onOutcome: (Int, WorkspaceMutationOutcome) -> Unit,
         refresh: () -> Unit,
         setStatus: (String) -> Unit,
-        resolve: suspend (WorkspaceMutation.Transfer, String) -> WorkspaceConflictDecision,
+        resolve: suspend (WorkspaceMutation.Transfer, WorkspaceMutationOutcome.Conflict) -> WorkspaceConflictDecision,
     ) {
         if (busy) return
         busy = true
@@ -81,20 +81,14 @@ internal class WorkspaceBatchActions {
                         outcome !is WorkspaceMutationOutcome.Conflict
                     }
                 for ((index, outcome) in ordinary) {
-                    if (outcome is WorkspaceMutationOutcome.Applied) applied++
+                    applied += outcome.appliedCount()
                     onOutcome(processed + index, outcome)
                 }
                 for ((index, conflict) in collisions) {
-                    val transfer = chunk[index] as? WorkspaceMutation.Transfer
-                    val outcome =
-                        if (!cancelledRemaining && transfer != null && conflict is WorkspaceMutationOutcome.Conflict) {
-                            retryWorkspaceConflict(files, transfer, conflict, resolve)
-                        } else {
-                            conflict
-                        }
+                    val outcome = resolveBatchConflict(files, chunk[index], conflict, cancelledRemaining, resolve)
                     if (outcome == null) cancelledRemaining = true
-                    if (outcome is WorkspaceMutationOutcome.Applied) applied++
-                    if (outcome == null || outcome is WorkspaceMutationOutcome.Conflict) conflicts++
+                    applied += outcome.appliedCount()
+                    conflicts += outcome.conflictCount()
                     if (outcome != null) onOutcome(processed + index, outcome)
                 }
                 processed += chunk.size
@@ -120,22 +114,43 @@ internal class WorkspaceBatchActions {
     fun acceptsCommands(): Boolean = !busy
 }
 
+private fun WorkspaceMutationOutcome?.appliedCount(): Int = if (this is WorkspaceMutationOutcome.Applied) 1 else 0
+
+private fun WorkspaceMutationOutcome?.conflictCount(): Int = if (this == null || this is WorkspaceMutationOutcome.Conflict) 1 else 0
+
+private suspend fun resolveBatchConflict(
+    files: WorkspaceFilePort,
+    mutation: WorkspaceMutation,
+    outcome: WorkspaceMutationOutcome,
+    cancelled: Boolean,
+    resolve: suspend (WorkspaceMutation.Transfer, WorkspaceMutationOutcome.Conflict) -> WorkspaceConflictDecision,
+): WorkspaceMutationOutcome? {
+    if (cancelled || mutation !is WorkspaceMutation.Transfer || outcome !is WorkspaceMutationOutcome.Conflict) return outcome
+    return retryWorkspaceConflict(files, mutation, outcome, resolve)
+}
+
 private suspend fun retryWorkspaceConflict(
     files: WorkspaceFilePort,
     transfer: WorkspaceMutation.Transfer,
     conflict: WorkspaceMutationOutcome.Conflict,
-    resolve: suspend (WorkspaceMutation.Transfer, String) -> WorkspaceConflictDecision,
+    resolve: suspend (WorkspaceMutation.Transfer, WorkspaceMutationOutcome.Conflict) -> WorkspaceConflictDecision,
 ): WorkspaceMutationOutcome? {
     var current = conflict
+    var attemptedTransfer = transfer
     while (true) {
-        when (val choice = resolve(transfer, current.relativePath)) {
+        when (val choice = resolve(transfer, current)) {
             WorkspaceConflictDecision.Skip -> return current
             WorkspaceConflictDecision.CancelRemaining -> return null
-            is WorkspaceConflictDecision.KeepBoth -> {
-                val retry = transfer.copy(requestedName = choice.name)
+            is WorkspaceConflictDecision.KeepBoth, WorkspaceConflictDecision.Replace -> {
+                val retry =
+                    when (choice) {
+                        is WorkspaceConflictDecision.KeepBoth -> transfer.copy(requestedName = choice.name)
+                        else -> attemptedTransfer.copy(expectedDestination = current.replacement ?: return current)
+                    }
                 val outcome = runInterruptible(Dispatchers.IO) { files.applyMutations(listOf(retry)).single() }
                 if (outcome !is WorkspaceMutationOutcome.Conflict) return outcome
                 current = outcome
+                attemptedTransfer = retry
             }
         }
     }
@@ -169,8 +184,8 @@ internal fun rememberWorkspaceBatchCommands(
     ): Boolean {
         if (!state.acceptsCommands()) return false
         scope.launch {
-            state.run(files, mutations, onOutcome, refresh, setStatus) { transfer, occupiedPath ->
-                requestWorkspaceTransferConflict(modalRequester, transfer, occupiedPath)
+            state.run(files, mutations, onOutcome, refresh, setStatus) { transfer, conflict ->
+                requestWorkspaceTransferConflict(modalRequester, transfer, conflict)
             }
         }
         return true
@@ -180,6 +195,28 @@ internal fun rememberWorkspaceBatchCommands(
         enabled = state.acceptsCommands(),
         capture = { sources, move -> state.capture(sources, move, setStatus) },
         paste = { destination -> state.paste(destination, ::execute) },
+        move = { sources, destination ->
+            execute(sources.map { WorkspaceMutation.Transfer(it, destination, move = true) }) { _, _ -> }
+        },
+        duplicate = { source, path ->
+            execute(listOf(workspaceDuplicateMutation(source, path))) { _, _ -> }
+        },
+        renameDirectory = { directory ->
+            if (!state.acceptsCommands()) {
+                false
+            } else {
+                modalRequester.request(
+                    workspaceRenameModal(
+                        "Rename folder",
+                        directory.relativePath.substringAfterLast('/'),
+                        isDirectory = true,
+                    ) { name, dismiss ->
+                        if (execute(listOf(WorkspaceMutation.Rename(directory, name))) { _, _ -> }) dismiss()
+                    },
+                )
+                true
+            }
+        },
         delete = { sources ->
             if (sources.isEmpty() || !state.acceptsCommands()) {
                 false
@@ -202,6 +239,17 @@ internal fun rememberWorkspaceBatchCommands(
     )
 }
 
+private fun workspaceDuplicateMutation(
+    source: WorkspaceMutationSource,
+    path: String,
+): WorkspaceMutation.Transfer {
+    val name = path.substringAfterLast('/')
+    val extension = if (source is WorkspaceMutationSource.File && '.' in name && !name.startsWith('.')) name.substringAfterLast('.') else ""
+    val stem = if (extension.isEmpty()) name else name.substringBeforeLast('.')
+    val copyName = "$stem copy" + if (extension.isEmpty()) "" else ".$extension"
+    return WorkspaceMutation.Transfer(source, path.substringBeforeLast('/', ""), false, copyName)
+}
+
 /** List-level file actions shared by keyboard and other panel controls. */
 internal data class WorkspaceBatchCommands(
     /** Indicates that the current folder can receive pending clipboard items. */
@@ -212,6 +260,21 @@ internal data class WorkspaceBatchCommands(
     val capture: (List<WorkspaceMutationSource>, Boolean) -> Boolean,
     /** Applies pending transfers to the specified folder. */
     val paste: (String) -> Boolean,
+    /** Moves an explicit drag payload without changing the existing clipboard. */
+    val move: (List<WorkspaceMutationSource>, String) -> Boolean,
+    /** Copies an item beside its original with a distinct suggested name. */
+    val duplicate: (WorkspaceMutationSource, String) -> Boolean,
+    /** Requests a new name for a selected folder. */
+    val renameDirectory: (WorkspaceMutationSource.Directory) -> Boolean,
     /** Requests explicit confirmation before deletion. */
     val delete: (List<WorkspaceMutationSource>) -> Boolean,
 )
+
+/** Publishes a move from a completed drag or reports an already running operation. */
+internal fun WorkspaceBatchCommands.moveFromDrag(
+    sources: List<WorkspaceMutationSource>,
+    destination: String,
+    setStatus: (String) -> Unit,
+) {
+    if (!move(sources, destination)) setStatus("Finish the current workspace operation before moving files.")
+}

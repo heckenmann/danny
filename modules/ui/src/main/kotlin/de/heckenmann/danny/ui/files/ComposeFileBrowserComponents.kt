@@ -12,7 +12,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,8 +47,6 @@ import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.ui.components.ActionIconButton
 import de.heckenmann.danny.ui.components.HorizontalScrollViewport
-import de.heckenmann.danny.ui.components.PanelDropdownField
-import de.heckenmann.danny.ui.components.PanelSelectOption
 import java.text.NumberFormat
 
 /** Renders clickable workspace breadcrumbs. */
@@ -58,47 +54,21 @@ import java.text.NumberFormat
 internal fun WorkspaceBreadcrumbs(
     directory: String,
     onNavigate: (String) -> Unit,
+    dropTarget: @Composable (String) -> Modifier,
 ) {
     val segments = directory.trim('/').split('/').filter(String::isNotBlank)
     val scroll = rememberScrollState()
     HorizontalScrollViewport(scroll, "Workspace path scrollbar") {
         Row(Modifier.horizontalScroll(scroll), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onNavigate("") }) { Text("Workspace") }
+            TextButton(onClick = { onNavigate("") }, modifier = dropTarget("")) { Text("Workspace") }
             var path = ""
             segments.forEach { segment ->
                 path = if (path.isBlank()) segment else "$path/$segment"
                 Text("/")
                 val target = path
-                TextButton(onClick = { onNavigate(target) }) { Text(segment) }
+                TextButton(onClick = { onNavigate(target) }, modifier = dropTarget(target)) { Text(segment) }
             }
         }
-    }
-}
-
-/** Keeps search and the category filter usable when the browser is narrowed. */
-@Composable
-internal fun WorkspaceFileFilters(
-    query: String,
-    typeFilter: String,
-    compact: Boolean,
-    onQueryChange: (String) -> Unit,
-    onTypeChange: (String) -> Unit,
-) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            label = { Text("Search files") },
-            singleLine = true,
-            modifier = if (compact) Modifier.fillMaxWidth() else Modifier.weight(1f),
-        )
-        PanelDropdownField(
-            label = "Type",
-            selectedValue = typeFilter,
-            options = workspaceFileTypeOptions.map { (id, label) -> PanelSelectOption(id, label) },
-            onSelected = onTypeChange,
-            modifier = if (compact) Modifier.fillMaxWidth() else Modifier.weight(0.55f),
-        )
     }
 }
 

@@ -18,7 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import de.heckenmann.danny.protocol.WorkspaceFile
@@ -154,7 +154,7 @@ class WorkspaceFileRowKeyboardTest {
         row.performSemanticsAction(SemanticsActions.RequestFocus)
         row.assertIsFocused().performKeyInput { pressKey(Key.F2) }
         compose.onNodeWithText("Rename file").assertExists()
-        compose.onNodeWithText("File name").performTextReplacement("renamed.txt")
+        compose.onNodeWithText("File name").assertIsFocused().performTextInput("renamed")
         compose.onNodeWithText("Rename", substring = false).performClick()
         compose.runOnIdle { verify(exactly = 1) { workspace.renameFile("original", "renamed.txt") } }
     }

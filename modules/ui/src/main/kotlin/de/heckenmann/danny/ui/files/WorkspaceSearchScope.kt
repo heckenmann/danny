@@ -6,36 +6,45 @@
 
 package de.heckenmann.danny.ui.files
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
+import de.heckenmann.danny.ui.components.ActionIconButton
 
 /** Offers a recursive file search without moving out of the current folder. */
 @Composable
 internal fun WorkspaceSearchScope(
+    query: String,
+    onQueryChange: (String) -> Unit,
     allFolders: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier.minimumInteractiveComponentSize().toggleable(
-                value = allFolders,
-                role = Role.Checkbox,
-                onValueChange = onChange,
-            ),
-    ) {
-        Checkbox(checked = allFolders, onCheckedChange = null)
-        Text("Search all folders")
-    }
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = { Text("Search files") },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            ActionIconButton(
+                icon = Icons.Filled.AccountTree,
+                description = "Search all folders",
+                selected = allFolders,
+                onClick = { onChange(!allFolders) },
+            )
+        },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+    )
 }
 
 /** Applies the chosen search scope to the existing workspace snapshot. */

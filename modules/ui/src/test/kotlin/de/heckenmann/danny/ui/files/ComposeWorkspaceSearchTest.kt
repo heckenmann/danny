@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -55,14 +55,14 @@ class ComposeWorkspaceSearchTest {
         }
 
         // From folder a, the default search sees only that folder's file.
-        awaitText("Folder / · 3 total · 0 visible")
+        awaitText("0 files")
         compose.onNodeWithContentDescription("Open folder a").performClick()
         compose.onNodeWithText("Search files").performTextReplacement("readme")
         compose.onNodeWithText("readme.txt").assertIsDisplayed()
         compose.onNodeWithText("b/nested/readme.txt").assertDoesNotExist()
 
         // Across folders, identical basenames are distinct and only matching pending transfers appear.
-        compose.onNodeWithText("Search all folders").performClick().assertIsOn()
+        compose.onNodeWithContentDescription("Search all folders").performClick().assertIsSelected()
         compose.onNodeWithText("a/readme.txt").assertIsDisplayed()
         compose.onNodeWithText("b/nested/readme.txt").assertIsDisplayed()
         compose.onNodeWithText("b/readme-new.txt").assertIsDisplayed()
@@ -73,7 +73,7 @@ class ComposeWorkspaceSearchTest {
         compose.onNodeWithText("Search files").performTextReplacement("unmatched")
         compose.onNodeWithText("No matching files").assertIsDisplayed()
         compose.onNodeWithText("Search files").performTextReplacement("")
-        compose.onNodeWithText("Folder a · 3 total · 1 visible").assertIsDisplayed()
+        compose.onNodeWithText("1 file").assertIsDisplayed()
         compose.onNodeWithText("readme.txt").assertIsDisplayed()
         verify(exactly = 1) { workspace.listFiles() }
     }

@@ -44,11 +44,9 @@ class ComposeFilesPanelTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun `filter matches metadata and type`() {
+    fun `search matches workspace metadata`() {
         val files = sampleFiles()
-        assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "def", ALL_FILE_TYPES).map { it.relativePath })
-        assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "", CANVAS_FILE_TYPE).map { it.relativePath })
-        assertEquals(listOf("data/notes.txt"), filterWorkspaceFiles(files, "", "text").map { it.relativePath })
+        assertEquals(listOf("data/diagram.canvas"), filterWorkspaceFiles(files, "def").map { it.relativePath })
     }
 
     @Test
@@ -219,14 +217,14 @@ class ComposeFilesPanelTest {
                 }
             }
         }
-        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
         composeTestRule.onNodeWithText("data").assertExists()
         composeTestRule.onNodeWithText("empty-folder").assertExists()
         composeTestRule.onNodeWithContentDescription("Create folder in current folder").assertExists()
     }
 
     @Test
-    fun `short narrow file browser exposes its filters and folder rows independently`() {
+    fun `short narrow file browser exposes search and folder rows independently`() {
         val workspace = mockk<WorkspaceFilePort>(relaxed = true)
         val loaded = CompletionIdlingResource("compact workspace files")
         every { workspace.listFiles() } answers {
@@ -254,12 +252,10 @@ class ComposeFilesPanelTest {
 
         composeTestRule.onNodeWithContentDescription("File browser controls scrollbar").assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("Type")
+            .onNodeWithText("Search files")
             .performScrollTo()
             .assertIsDisplayed()
-            .performClick()
-        composeTestRule.onNodeWithText("Text / code").performClick()
-        composeTestRule.onNodeWithText("Text / code").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Search all folders").assertIsDisplayed()
         composeTestRule
             .onNodeWithText("data")
             .performScrollTo()
@@ -301,15 +297,15 @@ class ComposeFilesPanelTest {
         }
 
         composeTestRule.onNodeWithContentDescription("Open folder data").performClick()
-        composeTestRule.onNodeWithText("Folder data · 2 total · 2 visible").assertExists()
+        composeTestRule.onNodeWithText("2 files").assertExists()
         composeTestRule.onNodeWithContentDescription("Previous workspace folder").performClick()
-        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
         composeTestRule.onNodeWithContentDescription("Next workspace folder").performClick()
-        composeTestRule.onNodeWithText("Folder data · 2 total · 2 visible").assertExists()
+        composeTestRule.onNodeWithText("2 files").assertExists()
         composeTestRule.onNodeWithContentDescription("Create folder in current folder").performClick()
         assertEquals("Create folder", (requestedModal as ComposeContentModal).title)
         composeTestRule.onNodeWithContentDescription("Open parent folder").performClick()
-        composeTestRule.onNodeWithText("Folder / · 2 total · 0 visible").assertExists()
+        composeTestRule.onNodeWithText("0 files").assertExists()
 
         composeTestRule.awaitCompletion(syncCompleted) {
             composeTestRule.onNodeWithContentDescription("Sync workspace files").performClick()

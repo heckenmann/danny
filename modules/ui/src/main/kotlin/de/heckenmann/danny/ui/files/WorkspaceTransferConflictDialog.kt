@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -38,6 +39,9 @@ internal sealed interface WorkspaceConflictDecision {
     /** Leaves this item and its conflicting destination unchanged. */
     data object Skip : WorkspaceConflictDecision
 
+    /** Replaces exactly the destination presented for confirmation. */
+    data object Replace : WorkspaceConflictDecision
+
     /** Stops processing unresolved conflicts without undoing completed items. */
     data object CancelRemaining : WorkspaceConflictDecision
 }
@@ -46,10 +50,10 @@ internal sealed interface WorkspaceConflictDecision {
 internal suspend fun requestWorkspaceTransferConflict(
     modalRequester: ComposeModalRequester,
     transfer: WorkspaceMutation.Transfer,
-    occupiedPath: String,
+    conflict: WorkspaceMutationOutcome.Conflict,
 ): WorkspaceConflictDecision {
     val result = CompletableDeferred<WorkspaceConflictDecision>()
-    val occupiedName = occupiedPath.substringAfterLast('/')
+    val occupiedName = conflict.relativePath.substringAfterLast('/')
     val suggested = suggestAlternateWorkspaceName(occupiedName, transfer.source is WorkspaceMutationSource.Directory)
     modalRequester.request(
         ComposeContentModal(
@@ -65,6 +69,7 @@ internal suspend fun requestWorkspaceTransferConflict(
                 body = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("An item named “$occupiedName” already exists. Completed transfers are kept.")
+                        if (conflict.replacement != null) Text("Replace overwrites the existing file with the selected file.")
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
@@ -77,6 +82,9 @@ internal suspend fun requestWorkspaceTransferConflict(
                 footer = {
                     modalSecondaryButton(label = "Cancel remaining", onClick = { finish(WorkspaceConflictDecision.CancelRemaining) })
                     modalSecondaryButton(label = "Skip", onClick = { finish(WorkspaceConflictDecision.Skip) })
+                    if (conflict.replacement != null) {
+                        modalSecondaryButton(label = "Replace", onClick = { finish(WorkspaceConflictDecision.Replace) })
+                    }
                     modalPrimaryButton(
                         label = "Keep both",
                         enabled = name.isNotBlank() && name.trim() != occupiedName && name.none { it == '/' || it == '\\' },

@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 import java.io.File
-import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
@@ -33,10 +32,10 @@ private const val MAX_GENERATED_TEXT_BYTES = 50 * 1024 * 1024
 class WorkspaceFileService
     @Autowired
     constructor(
-        private val store: WorkspaceFileStore,
+        internal val store: WorkspaceFileStore,
         @Qualifier("serverDataRoot")
         private val serverDataRoot: Path,
-        private val mimeDetector: WorkspaceMimeTypeDetector = WorkspaceMimeTypeDetector(),
+        internal val mimeDetector: WorkspaceMimeTypeDetector = WorkspaceMimeTypeDetector(),
         private val activityEvents: WorkspaceFileActivityEventBus? = null,
     ) {
         /** Compatibility constructor for direct tests and legacy callers. */
@@ -48,9 +47,9 @@ class WorkspaceFileService
         ) : this(store, WorkspaceFilePaths.serverDataRootFromDatabasePath(databasePath), mimeDetector, activityEvents)
 
         private val contentOperations = WorkspaceFileContentOperations(store, mimeDetector, ::resolveManagedPath)
-        private val syncOperations = WorkspaceFileSyncOperations(store, ::workspaceRoot, mimeDetector, ::recordActivity)
-        private val folderMoves = WorkspaceDirectoryMoves(store, ::workspaceRoot)
-        private val folderCopies = WorkspaceDirectoryCopies(store, ::workspaceRoot, mimeDetector)
+        internal val syncOperations = WorkspaceFileSyncOperations(store, ::workspaceRoot, mimeDetector, ::recordActivity)
+        internal val folderMoves = WorkspaceDirectoryMoves(store, ::workspaceRoot)
+        internal val folderCopies = WorkspaceDirectoryCopies(store, ::workspaceRoot, mimeDetector)
         private val deletionOperations =
             WorkspaceFileDeletionOperations(store, syncOperations, ::workspaceRoot, ::resolveManagedPath) { message, path, operation ->
                 recordActivity(message, path, operation)
@@ -62,7 +61,7 @@ class WorkspaceFileService
                 recordFile = ::recordManagedFile,
                 recordActivity = ::recordActivity,
             )
-        private val transferOperations =
+        internal val transferOperations =
             WorkspaceFileTransferOperations(
                 findByPath = { requireFileWithoutContent(null, it) },
                 resolvePath = ::resolveManagedPath,
@@ -304,55 +303,6 @@ class WorkspaceFileService
             targetPath: String,
         ): WorkspaceFileRecord = syncOperations.managedTransfer { transferOperations.move(sourcePath, targetPath) }
 
-        /** Moves a managed directory on its current filesystem without changing the IDs of its files. */
-        internal fun moveSelectedDirectory(
-            source: String,
-            destination: String,
-            requestedName: String?,
-        ): String =
-            syncOperations.managedTransfer {
-                folderMoves.move(source, destination, requestedName).also {
-                    recordActivity("Workspace folder moved: $source to $it.", it, "move-directory")
-                }
-            }
-
-        /** Copies a managed folder into a fresh destination and assigns new identities to its files. */
-        internal fun copySelectedDirectory(
-            source: String,
-            destination: String,
-            requestedName: String?,
-        ): String =
-            syncOperations.managedTransfer {
-                folderCopies.copy(source, destination, requestedName).also {
-                    recordActivity("Workspace folder copied: $source to $it.", it, "copy-directory")
-                }
-            }
-
-        /** Transfers the selected file identity into an existing managed directory without replacing a destination. */
-        internal fun transferSelectedFile(
-            id: String,
-            destinationDirectory: String,
-            move: Boolean,
-            requestedName: String? = null,
-        ): WorkspaceFileRecord =
-            syncOperations.managedTransfer {
-                val source = requireFileWithoutContent(id, null)
-                val root = workspaceRoot().toRealPath()
-                val directory = WorkspaceFileDirectories.existing(destinationDirectory, root, asSource = false)
-                val name = requestedName ?: source.relativePath.substringAfterLast('/')
-                require(name.isNotBlank() && name == name.trim() && name != "." && name != "..") { "Invalid workspace entry name" }
-                require(name.none { it in "/\\:" || it.isISOControl() }) { "Invalid workspace entry name" }
-                val destination = directory.resolve(name)
-                WorkspaceFilePaths.requireUnmanagedSkillPath(destination, root)
-                val target = root.relativize(destination).joinToString("/")
-                if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) throw WorkspaceDestinationConflict(target)
-                try {
-                    if (move) transferOperations.move(source.relativePath, target) else transferOperations.copy(source.relativePath, target)
-                } catch (_: FileAlreadyExistsException) {
-                    throw WorkspaceDestinationConflict(target)
-                }
-            }
-
         /**
          * Computes the current SHA-256 hash for a managed file.
          *
@@ -516,7 +466,7 @@ class WorkspaceFileService
          */
         fun resolveManagedPath(relativePath: String): Path = WorkspaceFilePaths.resolveManagedPath(relativePath, workspaceRoot())
 
-        private fun recordActivity(
+        internal fun recordActivity(
             message: String,
             relativePath: String? = null,
             operation: String? = null,

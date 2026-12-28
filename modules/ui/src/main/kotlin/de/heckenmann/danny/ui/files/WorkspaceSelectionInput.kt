@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -78,18 +79,31 @@ internal fun Modifier.workspaceSelectionShortcuts(
     cut: () -> Boolean,
     paste: () -> Boolean,
     delete: () -> Boolean,
+    rename: () -> Boolean,
 ): Modifier =
     onPreviewKeyEvent { event ->
-        val primary = event.isCtrlPressed || event.isMetaPressed
-        when {
-            event.type != KeyEventType.KeyDown || event.isAltPressed || event.isShiftPressed -> false
-            event.key == Key.A && primary -> selectAll()
-            event.key == Key.C && primary -> copy()
-            event.key == Key.X && primary -> cut()
-            event.key == Key.V && primary -> paste()
-            event.key == Key.Delete && !primary -> delete()
-            event.key == Key.Backspace && event.isMetaPressed -> delete()
-            event.key == Key.Escape && !event.isCtrlPressed && !event.isMetaPressed -> clear()
-            else -> false
+        val primary = event.hasPrimaryModifier()
+        if (!event.isWorkspaceShortcutEvent()) {
+            false
+        } else if (primary) {
+            when (event.key) {
+                Key.A -> selectAll()
+                Key.C -> copy()
+                Key.X -> cut()
+                Key.V -> paste()
+                Key.Backspace -> if (event.isMetaPressed) delete() else false
+                else -> false
+            }
+        } else {
+            when (event.key) {
+                Key.Delete -> delete()
+                Key.F2 -> rename()
+                Key.Escape -> clear()
+                else -> false
+            }
         }
     }
+
+private fun KeyEvent.isWorkspaceShortcutEvent(): Boolean = type == KeyEventType.KeyDown && !isAltPressed && !isShiftPressed
+
+private fun KeyEvent.hasPrimaryModifier(): Boolean = isCtrlPressed || isMetaPressed

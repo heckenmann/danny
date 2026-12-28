@@ -9,6 +9,10 @@ package de.heckenmann.danny.ui.files
 import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayOutputStream
@@ -27,6 +31,49 @@ import kotlin.test.assertTrue
 class WorkspaceSelectedFileUploadTest {
     @TempDir
     lateinit var root: Path
+
+    @Test
+    fun `cancelling a batch aborts the active upload and skips remaining files`() =
+        runBlocking {
+            val first = Files.write(root.resolve("first.txt"), byteArrayOf(1))
+            val second = Files.write(root.resolve("second.txt"), byteArrayOf(2))
+            val port = mockk<WorkspaceFilePort>(relaxed = true)
+            every { port.beginFileUpload("imports", "first.txt", 1L) } returns "ticket"
+            every { port.appendFileUpload("ticket", 0L, any()) } throws CancellationException()
+            assertFailsWith<CancellationException> {
+                importWorkspaceFiles(listOf(first.toFile(), second.toFile()), "imports", port, {}, status = {})
+            }
+            verify(exactly = 1) { port.abortFileUpload("ticket") }
+            verify(exactly = 0) { port.beginFileUpload("imports", "second.txt", any()) }
+        }
+
+    @Test
+    fun `multiple selected imports continue after a failed file`() =
+        runBlocking {
+            val source = Files.write(root.resolve("good.txt"), byteArrayOf(42))
+            val missing = root.resolve("missing.txt")
+            val port = mockk<WorkspaceFilePort>(relaxed = true)
+            val result = WorkspaceFile("id", "imports/good.txt", "good.txt", "text/plain", 1, "hash", "", "")
+            every { port.beginFileUpload("imports", "good.txt", 1L) } returns "ticket"
+            every { port.appendFileUpload("ticket", 0L, any()) } returns 1L
+            every { port.finishFileUpload("ticket", any()) } returns result
+            val statuses = mutableListOf<String>()
+            var refreshes = 0
+            var imported: WorkspaceFile? = null
+            importWorkspaceFiles(
+                listOf(missing.toFile(), source.toFile()),
+                "imports",
+                port,
+                {
+                    assertEquals(result, imported)
+                    refreshes++
+                },
+                onImported = { imported = it },
+            ) { statuses += it }
+            assertEquals(1, refreshes)
+            assertEquals("Imported 1 of 2 file(s). Failed: 1.", statuses.last())
+            verify(exactly = 1) { port.finishFileUpload("ticket", any()) }
+        }
 
     @Test
     fun `selected file is copied in bounded chunks with checksum and no host path`() {

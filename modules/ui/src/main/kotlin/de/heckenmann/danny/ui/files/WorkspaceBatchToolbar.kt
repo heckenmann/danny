@@ -51,6 +51,12 @@ private fun SelectedWorkspaceActions(
             Text("Actions (${selection.size})")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val directory = selection.singleOrNull() as? WorkspaceMutationSource.Directory
+            if (directory != null) {
+                DropdownMenuItem(text = { Text("Rename") }, onClick = {
+                    if (commands.renameDirectory(directory)) open = false
+                })
+            }
             DropdownMenuItem(text = { Text("Copy") }, onClick = {
                 if (commands.capture(selection, false)) open = false
             })

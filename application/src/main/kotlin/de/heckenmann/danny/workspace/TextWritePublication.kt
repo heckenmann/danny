@@ -10,16 +10,12 @@ import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import de.heckenmann.danny.protocol.TextFileWriteIntent
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption.ATOMIC_MOVE
-import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.StandardOpenOption.READ
-import java.nio.file.StandardOpenOption.WRITE
 
 /** Publishes text under an explicit destination precondition without clobbering a competing entry. */
 internal class TextWritePublication(
@@ -78,73 +74,17 @@ internal class TextWritePublication(
                     appendText(staged, bytes)
                     staged.finish(null) { partial ->
                         require(target.resolve() == destination) { "WRITE_CONFLICT: document location changed" }
-                        val original = lease.directory.resolve("original")
-                        recordRecoveryDestination(lease.directory, destination.fileName)
-                        displaceOriginal(destination, original)
-                        val result =
-                            try {
-                                verifyRevision(original, maximumBytes, expectedSha256)
-                                require(Files.isWritable(original)) { "ACCESS_DENIED: destination is not writable" }
-                                preserveTextReplacementAccess(original, partial)
-                                require(target.resolve() == destination) { "WRITE_CONFLICT: document location changed" }
-                                publishStagedWorkspaceFile(partial, destination, persist)
-                            } catch (failure: Exception) {
-                                restoreOriginal(original, destination, failure)
-                            }
-                        // Recovery never treats "original" as a disposable transfer partial.
-                        Files.delete(original)
-                        result
+                        withDisplacedWorkspaceFile(destination, lease.directory, target::resolve) { original ->
+                            verifyRevision(original, maximumBytes, expectedSha256)
+                            require(Files.isWritable(original)) { "ACCESS_DENIED: destination is not writable" }
+                            preserveTextReplacementAccess(original, partial)
+                            require(target.resolve() == destination) { "WRITE_CONFLICT: document location changed" }
+                            publishStagedWorkspaceFile(partial, destination, persist)
+                        }
                     }
                 }
             }
         }
-    }
-
-    /** Record the original name before displacement; startup cleanup leaves it with any displaced file. */
-    private fun recordRecoveryDestination(
-        directory: Path,
-        name: Path,
-    ) {
-        val marker = directory.resolve(TEXT_RECOVERY_DESTINATION)
-        val bytes = ByteBuffer.wrap(name.toString().encodeToByteArray())
-        FileChannel.open(marker, CREATE_NEW, WRITE, NOFOLLOW_LINKS).use { channel ->
-            while (bytes.hasRemaining()) channel.write(bytes)
-            channel.force(true)
-        }
-    }
-
-    private fun displaceOriginal(
-        destination: Path,
-        backup: Path,
-    ) {
-        try {
-            Files.move(destination, backup, ATOMIC_MOVE)
-        } catch (_: NoSuchFileException) {
-            throw missingDocument()
-        } catch (_: AtomicMoveNotSupportedException) {
-            throw IllegalArgumentException("WRITE_UNAVAILABLE: atomic replacement is unavailable on this filesystem")
-        }
-    }
-
-    private fun restoreOriginal(
-        original: Path,
-        destination: Path,
-        failure: Exception,
-    ): Nothing {
-        try {
-            require(target.resolve() == destination) { "Document location changed" }
-            require(Files.isRegularFile(original, NOFOLLOW_LINKS)) { "Original is not a regular file" }
-            Files.createLink(destination, original)
-            Files.delete(original)
-        } catch (recoveryFailure: Exception) {
-            failure.addSuppressed(recoveryFailure)
-            throw IllegalArgumentException(
-                "WRITE_CONFLICT: original retained for recovery in sibling ${original.parent.fileName}/${original.fileName}",
-                failure,
-            )
-        }
-        if (failure is FileAlreadyExistsException) throw createConflict()
-        throw failure
     }
 
     private fun verifyRevision(

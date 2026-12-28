@@ -44,6 +44,8 @@ sealed interface WorkspaceMutation {
         val move: Boolean,
         /** Optional alternate name entered when resolving a collision. */
         val requestedName: String? = null,
+        /** Destination revision explicitly approved by the user after a collision. */
+        val expectedDestination: WorkspaceReplacementRevision? = null,
     ) : WorkspaceMutation
 
     /** Renames an existing entry without changing its parent. */
@@ -84,6 +86,8 @@ sealed interface WorkspaceMutationOutcome {
     data class Conflict(
         /** Workspace-relative name the user can resolve or skip. */
         val relativePath: String,
+        /** Available when this destination supports guarded replacement. */
+        val replacement: WorkspaceReplacementRevision? = null,
     ) : WorkspaceMutationOutcome
 
     /** The server refused the item or could not complete it. */
@@ -94,6 +98,17 @@ sealed interface WorkspaceMutationOutcome {
         val reason: WorkspaceMutationFailure,
     ) : WorkspaceMutationOutcome
 }
+
+/** Identifies the managed destination and the content observed at conflict time. */
+@Serializable
+data class WorkspaceReplacementRevision(
+    /** Stable identifier of the observed destination record. */
+    val fileId: String,
+    /** Update timestamp of the observed metadata record. */
+    val updatedAt: String,
+    /** Digest of the verified destination bytes. */
+    val sha256: String,
+)
 
 /** Machine-readable reasons for rejected workspace mutation items. */
 @Serializable

@@ -10,6 +10,7 @@ import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutation
 import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
+import de.heckenmann.danny.protocol.WorkspaceReplacementRevision
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,6 +21,26 @@ import kotlin.test.assertTrue
 
 /** Covers the UI batch policy independently of opening an actual modal. */
 class WorkspaceBatchConflictTest {
+    @Test
+    fun `replace retries with the revision from the confirmed collision`() =
+        runBlocking {
+            val port = mockk<WorkspaceFilePort>()
+            val mutation = WorkspaceMutation.Transfer(WorkspaceMutationSource.File("source"), "target", move = false)
+            val revision = WorkspaceReplacementRevision("destination", "now", "digest")
+            val conflict = WorkspaceMutationOutcome.Conflict("target/source.txt", revision)
+            val applied = WorkspaceMutationOutcome.Applied("target/source.txt")
+            every { port.applyMutations(listOf(mutation)) } returns listOf(conflict)
+            every { port.applyMutations(listOf(mutation.copy(expectedDestination = revision))) } returns listOf(applied)
+            val outcomes = mutableListOf<WorkspaceMutationOutcome>()
+
+            WorkspaceBatchActions().run(port, listOf(mutation), { _, result -> outcomes += result }, {}, {}) { _, observed ->
+                assertEquals(conflict, observed)
+                WorkspaceConflictDecision.Replace
+            }
+
+            assertEquals(listOf<WorkspaceMutationOutcome>(applied), outcomes)
+        }
+
     @Test
     fun `keep both retries only the conflict under the explicitly chosen name`() =
         runBlocking {
@@ -36,7 +57,7 @@ class WorkspaceBatchConflictTest {
 
             WorkspaceBatchActions().run(port, mutations, { i, outcome -> outcomes[i] = outcome }, {}, { status += it }) { transfer, path ->
                 assertEquals(mutations.first(), transfer)
-                assertEquals("target/first.txt", path)
+                assertEquals("target/first.txt", path.relativePath)
                 WorkspaceConflictDecision.KeepBoth("first (copy).txt")
             }
 
@@ -63,7 +84,7 @@ class WorkspaceBatchConflictTest {
             val status = mutableListOf<String>()
 
             WorkspaceBatchActions().run(port, mutations, { i, outcome -> outcomes[i] = outcome }, {}, { status += it }) { _, path ->
-                resolved += path
+                resolved += path.relativePath
                 WorkspaceConflictDecision.CancelRemaining
             }
 

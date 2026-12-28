@@ -11,6 +11,7 @@ import de.heckenmann.danny.protocol.WorkspaceMutation
 import de.heckenmann.danny.protocol.WorkspaceMutationFailure
 import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
+import de.heckenmann.danny.protocol.WorkspaceReplacementRevision
 import java.io.InterruptedIOException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
@@ -19,6 +20,7 @@ import kotlin.coroutines.cancellation.CancellationException
 /** Names an occupied destination using only its authorized workspace-relative path. */
 internal class WorkspaceDestinationConflict(
     val relativePath: String,
+    val replacement: WorkspaceReplacementRevision? = null,
 ) : IllegalArgumentException("Workspace target already exists")
 
 /** Prevents moving or copying a directory containing unfinished transfer data. */
@@ -47,7 +49,7 @@ internal class WorkspaceBatchMutations(
                 is WorkspaceMutation.Delete -> delete(mutation)
             }
         } catch (failure: WorkspaceDestinationConflict) {
-            WorkspaceMutationOutcome.Conflict(failure.relativePath)
+            WorkspaceMutationOutcome.Conflict(failure.relativePath, failure.replacement)
         } catch (_: WorkspaceDirectoryTransferInProgress) {
             WorkspaceMutationOutcome.Rejected(WorkspaceMutationFailure.TRANSFER_IN_PROGRESS)
         } catch (failure: InterruptedIOException) {
@@ -74,11 +76,13 @@ internal class WorkspaceBatchMutations(
                         mutation.destinationDirectory,
                         mutation.move,
                         mutation.requestedName,
+                        mutation.expectedDestination,
                     )
                 WorkspaceMutationOutcome.Applied(transferred.relativePath)
             }
 
-            is WorkspaceMutationSource.Directory ->
+            is WorkspaceMutationSource.Directory -> {
+                require(mutation.expectedDestination == null) { "Replacement is unavailable for directories" }
                 if (mutation.move) {
                     WorkspaceMutationOutcome.Applied(
                         files.moveSelectedDirectory(source.relativePath, mutation.destinationDirectory, mutation.requestedName),
@@ -88,6 +92,7 @@ internal class WorkspaceBatchMutations(
                         files.copySelectedDirectory(source.relativePath, mutation.destinationDirectory, mutation.requestedName),
                     )
                 }
+            }
         }
 
     private fun rename(mutation: WorkspaceMutation.Rename): WorkspaceMutationOutcome =
