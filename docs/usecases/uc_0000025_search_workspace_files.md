@@ -16,7 +16,7 @@ Desktop user and enabled sub-agent.
 ## Main Flow
 
 1. The user or model provides a search query.
-2. The files panel searches the current directory or the workspace snapshot and applies presentation-only extension, inclusive size, filesystem modification date, and dot-file visibility filters. The model invokes the workspace file search tool for persisted search results.
+2. The files panel searches the current directory or the workspace snapshot and applies presentation-only extension, inclusive size, an optional inclusive from/through range using the physical filesystem modification date, and dot-file visibility filters. The from date must not follow the through date. The model invokes the workspace file search tool for persisted search results.
 3. Before model-facing search, managed metadata is reconciled against a bounded filesystem snapshot (UC-0000026), then searched case-insensitively.
 4. Text files and cached/extractable PDF text are searched within configured limits when using the service/tool search path. PDF extraction stops at its text-output budget rather than collecting the whole document first.
    The explicit PDF extraction tool keeps empty text separate from its diagnostic and recommends OCR first for an image-only scan.
@@ -46,3 +46,4 @@ Managed `list`, `glob`, `grep`, and `search` accept a workspace-relative directo
 - Search results report when content metadata is incomplete; an entry-limit failure provides an actionable explicit-sync path rather than silently returning stale results.
 - The files panel filter is non-mutating and can be cleared without changing workspace metadata.
 - Files-panel modification-date filtering and sorting use the physical file modification timestamp supplied by the server, not the metadata-record update time.
+- The optional from and through modification dates are inclusive in the local timezone, and an inverted range cannot be applied.

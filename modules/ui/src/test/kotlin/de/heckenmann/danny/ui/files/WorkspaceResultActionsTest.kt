@@ -68,11 +68,25 @@ class WorkspaceResultActionsTest {
         composeTestRule.onNodeWithText("File extension").performTextReplacement(".PDF")
         composeTestRule.onNodeWithText("Minimum size (B)").performTextReplacement("10")
         composeTestRule.onNodeWithText("Maximum size (B)").performTextReplacement("5")
+        composeTestRule.onNodeWithText("Modified from (YYYY-MM-DD)").performTextReplacement("2026-12-03")
+        composeTestRule.onNodeWithText("Modified through (YYYY-MM-DD)").performTextReplacement("2026-12-02")
         composeTestRule.onNodeWithText("Maximum size must be at least the minimum size.").assertIsDisplayed()
         composeTestRule.onNodeWithText("Apply filters").assertIsNotEnabled()
         composeTestRule.onNodeWithText("Maximum size (B)").performTextReplacement("20")
+        composeTestRule.onNodeWithText("Modified through (YYYY-MM-DD)").performTextReplacement("2026-12-03")
         composeTestRule.onNodeWithText("Apply filters").performClick()
-        composeTestRule.runOnIdle { assertEquals(WorkspaceMetadataFilters("PDF", 10, 20), filters.value) }
+        composeTestRule.runOnIdle {
+            assertEquals(
+                WorkspaceMetadataFilters(
+                    extension = "PDF",
+                    minimumBytes = 10,
+                    maximumBytes = 20,
+                    modifiedSince = java.time.LocalDate.parse("2026-12-03"),
+                    modifiedThrough = java.time.LocalDate.parse("2026-12-03"),
+                ),
+                filters.value,
+            )
+        }
     }
 
     @Test
