@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -37,6 +39,7 @@ internal fun Modifier.workspaceSelectionClickable(
     open: (() -> Unit)?,
 ): Modifier {
     val press = remember { WorkspaceSelectionPress() }
+    val focus = remember { FocusRequester() }
     return onPointerEvent(PointerEventType.Press, pass = PointerEventPass.Initial) { event ->
         if (event.buttons.isPrimaryPressed) {
             val keys = event.keyboardModifiers
@@ -50,21 +53,23 @@ internal fun Modifier.workspaceSelectionClickable(
     }.onPreviewKeyEvent {
         press.gesture = WorkspaceSelectionGesture.REPLACE
         false
-    }.combinedClickable(
-        onClick = {
-            val gesture = press.gesture
-            press.gesture = WorkspaceSelectionGesture.REPLACE
-            select(gesture)
-        },
-        onDoubleClick =
-            open?.let { activate ->
-                {
-                    val gesture = press.gesture
-                    press.gesture = WorkspaceSelectionGesture.REPLACE
-                    if (gesture == WorkspaceSelectionGesture.REPLACE) activate() else select(gesture)
-                }
+    }.focusRequester(focus)
+        .combinedClickable(
+            onClick = {
+                val gesture = press.gesture
+                press.gesture = WorkspaceSelectionGesture.REPLACE
+                focus.requestFocus()
+                select(gesture)
             },
-    )
+            onDoubleClick =
+                open?.let { activate ->
+                    {
+                        val gesture = press.gesture
+                        press.gesture = WorkspaceSelectionGesture.REPLACE
+                        if (gesture == WorkspaceSelectionGesture.REPLACE) activate() else select(gesture)
+                    }
+                },
+        )
 }
 
 private class WorkspaceSelectionPress {
