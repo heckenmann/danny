@@ -49,16 +49,28 @@ internal data class WorkspaceMetadataFilters(
     val modifiedSince: LocalDate? = null,
     /** Whether entries inside dot-prefixed paths are visible in the browser. */
     val showDotFiles: Boolean = true,
+    /** Latest accepted filesystem modification date in the local timezone. */
+    val modifiedThrough: LocalDate? = null,
 ) {
     fun applyTo(files: List<WorkspaceFile>): List<WorkspaceFile> {
         if (this == WorkspaceMetadataFilters()) return files
-        val earliest = modifiedSince?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
+        val zone = ZoneId.systemDefault()
+        val earliest = modifiedSince?.atStartOfDay(zone)?.toInstant()
         return files.filter { file ->
             val suffix = file.relativePath.substringAfterLast('/').substringAfterLast('.', "")
+            val modifiedInRange =
+                if (earliest == null && modifiedThrough == null) {
+                    true
+                } else {
+                    workspaceFileTimestamp(file.modifiedAt)?.let { modifiedAt ->
+                        (earliest == null || modifiedAt >= earliest) &&
+                            (modifiedThrough == null || modifiedAt.atZone(zone).toLocalDate() <= modifiedThrough)
+                    } == true
+                }
             (extension.isEmpty() || suffix.equals(extension, ignoreCase = true)) &&
                 (minimumBytes == null || file.sizeBytes >= minimumBytes) &&
                 (maximumBytes == null || file.sizeBytes <= maximumBytes) &&
-                (earliest == null || workspaceFileTimestamp(file.modifiedAt)?.let { it >= earliest } == true)
+                modifiedInRange
         }
     }
 }
@@ -97,24 +109,34 @@ private fun WorkspaceMetadataFilterDialog(
     var minimum by remember { mutableStateOf(filters.minimumBytes?.toString().orEmpty()) }
     var maximum by remember { mutableStateOf(filters.maximumBytes?.toString().orEmpty()) }
     var modifiedSince by remember { mutableStateOf(filters.modifiedSince?.toString().orEmpty()) }
+    var modifiedThrough by remember { mutableStateOf(filters.modifiedThrough?.toString().orEmpty()) }
     var showDotFiles by remember { mutableStateOf(filters.showDotFiles) }
-    val minBytes = minimum.trim().toLongOrNull()?.takeIf { it >= 0 }
-    val maxBytes = maximum.trim().toLongOrNull()?.takeIf { it >= 0 }
-    val date = workspaceFilterDate(modifiedSince.trim())
-    val invalidMinimum = minimum.isNotBlank() && minBytes == null
-    val invertedRange = minBytes != null && maxBytes != null && minBytes > maxBytes
-    val invalidMaximum = maximum.isNotBlank() && (maxBytes == null || invertedRange)
-    val invalidDate = modifiedSince.isNotBlank() && date == null
+    val validation = workspaceMetadataFilterValidation(minimum, maximum, modifiedSince, modifiedThrough)
     ModalDialogLayout(
         body = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 WorkspaceFilterField("File extension", extension, { extension = it })
-                WorkspaceFilterField("Minimum size (B)", minimum, { minimum = it }, invalidMinimum)
-                WorkspaceFilterField("Maximum size (B)", maximum, { maximum = it }, invalidMaximum)
-                WorkspaceFilterField("Modified since (YYYY-MM-DD)", modifiedSince, { modifiedSince = it }, invalidDate)
+                WorkspaceFilterField("Minimum size (B)", minimum, { minimum = it }, validation.invalidMinimum)
+                WorkspaceFilterField(
+                    "Maximum size (B)",
+                    maximum,
+                    { maximum = it },
+                    validation.invalidMaximum,
+                )
+                WorkspaceFilterField(
+                    "Modified from (YYYY-MM-DD)",
+                    modifiedSince,
+                    { modifiedSince = it },
+                    validation.invalidFromDate,
+                )
+                WorkspaceFilterField(
+                    "Modified through (YYYY-MM-DD)",
+                    modifiedThrough,
+                    { modifiedThrough = it },
+                    validation.invalidThroughDate,
+                )
                 WorkspaceDotFileVisibility(showDotFiles) { showDotFiles = it }
-                workspaceFilterError(invertedRange, invalidMinimum || invalidMaximum, invalidDate)
-                    ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                validation.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         footer = {
@@ -122,10 +144,82 @@ private fun WorkspaceMetadataFilterDialog(
             modalSecondaryButton(label = "Clear filters", onClick = { onApply(WorkspaceMetadataFilters()) })
             modalPrimaryButton(
                 label = "Apply filters",
-                enabled = !invalidMinimum && !invalidMaximum && !invalidDate,
-                onClick = { onApply(WorkspaceMetadataFilters(extension.trim().removePrefix("."), minBytes, maxBytes, date, showDotFiles)) },
+                enabled = validation.canApply,
+                onClick = {
+                    onApply(
+                        WorkspaceMetadataFilters(
+                            extension = extension.trim().removePrefix("."),
+                            minimumBytes = validation.minimumBytes,
+                            maximumBytes = validation.maximumBytes,
+                            modifiedSince = validation.fromDate,
+                            showDotFiles = showDotFiles,
+                            modifiedThrough = validation.throughDate,
+                        ),
+                    )
+                },
             )
         },
+    )
+}
+
+/** Parsed filter values and the UI state needed to apply them safely. */
+private data class WorkspaceMetadataFilterValidation(
+    /** Parsed inclusive minimum size. */
+    val minimumBytes: Long?,
+    /** Parsed inclusive maximum size. */
+    val maximumBytes: Long?,
+    /** Parsed inclusive local from date. */
+    val fromDate: LocalDate?,
+    /** Parsed inclusive local through date. */
+    val throughDate: LocalDate?,
+    /** Whether the minimum size field is invalid. */
+    val invalidMinimum: Boolean,
+    /** Whether the maximum size field is invalid. */
+    val invalidMaximum: Boolean,
+    /** Whether the from date field is invalid. */
+    val invalidFromDate: Boolean,
+    /** Whether the through date field is invalid. */
+    val invalidThroughDate: Boolean,
+    /** Whether all filter values can be applied. */
+    val canApply: Boolean,
+    /** First validation error to show. */
+    val error: String?,
+)
+
+private fun workspaceMetadataFilterValidation(
+    minimum: String,
+    maximum: String,
+    modifiedSince: String,
+    modifiedThrough: String,
+): WorkspaceMetadataFilterValidation {
+    val minimumBytes = minimum.trim().toLongOrNull()?.takeIf { it >= 0 }
+    val maximumBytes = maximum.trim().toLongOrNull()?.takeIf { it >= 0 }
+    val fromDate = workspaceFilterDate(modifiedSince.trim())
+    val throughDate = workspaceFilterDate(modifiedThrough.trim())
+    val invalidMinimum = minimum.isNotBlank() && minimumBytes == null
+    val invertedSizeRange = minimumBytes != null && maximumBytes != null && minimumBytes > maximumBytes
+    val invalidMaximum = maximum.isNotBlank() && (maximumBytes == null || invertedSizeRange)
+    val invalidFromDate = modifiedSince.isNotBlank() && fromDate == null
+    val invalidThroughDate = modifiedThrough.isNotBlank() && throughDate == null
+    val invertedDateRange = fromDate != null && throughDate != null && fromDate > throughDate
+    val validInputs = listOf(invalidMinimum, invalidMaximum, invalidFromDate, invalidThroughDate).none { it }
+    return WorkspaceMetadataFilterValidation(
+        minimumBytes = minimumBytes,
+        maximumBytes = maximumBytes,
+        fromDate = fromDate,
+        throughDate = throughDate,
+        invalidMinimum = invalidMinimum,
+        invalidMaximum = invalidMaximum,
+        invalidFromDate = invalidFromDate,
+        invalidThroughDate = invalidThroughDate,
+        canApply = validInputs && !invertedDateRange,
+        error =
+            workspaceFilterError(
+                invertedSizeRange,
+                invalidMinimum || invalidMaximum,
+                invalidFromDate || invalidThroughDate,
+                invertedDateRange,
+            ),
     )
 }
 
@@ -144,14 +238,16 @@ private fun WorkspaceDotFileVisibility(
 }
 
 private fun workspaceFilterError(
-    invertedRange: Boolean,
+    invertedSizeRange: Boolean,
     invalidSize: Boolean,
     invalidDate: Boolean,
+    invertedDateRange: Boolean,
 ): String? =
     when {
-        invertedRange -> "Maximum size must be at least the minimum size."
+        invertedSizeRange -> "Maximum size must be at least the minimum size."
+        invertedDateRange -> "Modified through date must be on or after the modified from date."
         invalidSize -> "Enter a non-negative whole number of bytes."
-        invalidDate -> "Enter a valid date in YYYY-MM-DD format."
+        invalidDate -> "Enter valid dates in YYYY-MM-DD format."
         else -> null
     }
 

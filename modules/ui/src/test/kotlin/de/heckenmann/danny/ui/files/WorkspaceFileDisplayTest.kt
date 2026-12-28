@@ -35,7 +35,47 @@ class WorkspaceFileDisplayTest {
             )
 
         assertEquals(listOf(first, last), WorkspaceMetadataFilters("txt", 5, 10, date).applyTo(files))
+        assertEquals(
+            listOf(first, files[1], last, files[3], files[4], files[5]),
+            WorkspaceMetadataFilters(extension = "txt").applyTo(files),
+        )
         assertEquals(files, WorkspaceMetadataFilters().applyTo(files))
+    }
+
+    @Test
+    fun `modification date range includes both local date boundaries`() {
+        val zone = ZoneId.systemDefault()
+        val from = LocalDate.of(2026, 12, 1)
+        val through = LocalDate.of(2026, 12, 3)
+        val firstInstant = from.atStartOfDay(zone).toInstant()
+        val throughInstant = through.atTime(23, 59, 59).atZone(zone).toInstant()
+        val first = WorkspaceFile("first", "first.txt", "first.txt", "text/plain", 1, null, "now", "metadata", firstInstant.toString())
+        val last = first.copy(id = "last", modifiedAt = throughInstant.toString())
+        val files =
+            listOf(
+                first.copy(id = "before", modifiedAt = firstInstant.minusNanos(1).toString()),
+                first,
+                last,
+                first.copy(
+                    id = "after",
+                    modifiedAt =
+                        through
+                            .plusDays(1)
+                            .atStartOfDay(zone)
+                            .toInstant()
+                            .toString(),
+                ),
+                first.copy(id = "unknown", modifiedAt = null),
+            )
+
+        assertEquals(
+            listOf(first, last),
+            WorkspaceMetadataFilters(modifiedSince = from, modifiedThrough = through).applyTo(files),
+        )
+        assertEquals(
+            listOf(files[0], first, last),
+            WorkspaceMetadataFilters(modifiedThrough = through).applyTo(files),
+        )
     }
 
     @Test
