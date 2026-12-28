@@ -58,6 +58,15 @@ The Files panel runs pause, resume, and cancel off the UI thread. While an actio
 that download’s controls are disabled. The panel refreshes the server state after success
 and reports failures in its status area.
 
+## Library Assessment
+
+[Ketch](https://klibs.io/project/linroid/Ketch) provides a maintained Kotlin Multiplatform/JVM
+download engine with HTTP(S), FTP(S), pause/resume, and persisted task support under Apache-2.0.
+Its current release is still pre-1.0. It does not include SFTP or SCP, and adopting it would
+still require custom SSH sources and an adapter for the server-owned workspace destination,
+registration, and conversation lifecycle. Keep the existing protocol adapters and workspace
+registration flow; do not add Ketch for this capability.
+
 ## Tool Calls
 
 - `workspace:download` with `source`, and optional `directory` and `filename`.
