@@ -80,6 +80,7 @@ fun restoreWorkspaceWindows(
  * @property directoryChanges Optional stream of changes for the visible grant.
  * @property grantedDirectoryBrowser Optional read-only listing of granted folders.
  * @property workspaceTables Optional managed-table access for the desktop panel.
+ * @property workspaceTableImport Optional private import previews for the desktop tables panel.
  * @property pdfViewer Optional isolated preview of managed PDF revisions.
  */
 data class ComposePanelServices(
@@ -115,6 +116,7 @@ data class ComposePanelServices(
     val directoryChanges: DirectoryChangePort? = null,
     val grantedDirectoryBrowser: GrantedDirectoryBrowserPort? = null,
     val workspaceTables: de.heckenmann.danny.protocol.WorkspaceTablePort? = null,
+    val workspaceTableImport: de.heckenmann.danny.protocol.WorkspaceTableImportPort? = null,
     val pdfViewer: PdfViewerPort? = null,
 ) {
     /** Retains the open table and pending edits when its workspace panel is hidden. */

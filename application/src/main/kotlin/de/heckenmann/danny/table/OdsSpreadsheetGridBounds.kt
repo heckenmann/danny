@@ -6,67 +6,117 @@
 
 package de.heckenmann.danny.table
 
+import de.heckenmann.danny.office.requireWorksheetSize
 import org.odftoolkit.odfdom.doc.table.OdfTable
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 
 /** Applies the Tables panel bounds before ODFDOM's Int grid counters can overflow. */
 internal object OdsSpreadsheetGridBounds {
-    fun rowCount(sheet: OdfTable): Int {
+    fun rowCount(
+        sheet: OdfTable,
+        limit: Int = TableDocumentCodec.MAX_ROWS,
+    ): Int {
         var rowCount = 0L
         val worksheet = sheet.odfElement
         for (index in 0 until worksheet.childNodes.length) {
             val child = worksheet.childNodes.item(index)
             when {
                 child.isTableElement("table-row") ->
-                    rowCount += repeatedCount(child as Element, "number-rows-repeated", TableDocumentCodec.MAX_ROWS)
+                    rowCount += repeatedCount(child as Element, "number-rows-repeated", limit)
                 child.isTableElement("table-header-rows") -> {
                     for (headerIndex in 0 until child.childNodes.length) {
                         val headerRow = child.childNodes.item(headerIndex)
                         if (headerRow.isTableElement("table-row")) {
-                            rowCount += repeatedCount(headerRow as Element, "number-rows-repeated", TableDocumentCodec.MAX_ROWS)
+                            rowCount += repeatedCount(headerRow as Element, "number-rows-repeated", limit)
                         }
                     }
                 }
             }
-            require(rowCount <= TableDocumentCodec.MAX_ROWS) {
-                "The first worksheet exceeds the Tables panel limit of ${TableDocumentCodec.MAX_ROWS} rows."
+            requireWorksheetSize(rowCount <= limit) {
+                "The selected worksheet exceeds the Tables panel limit of $limit rows."
             }
         }
         return rowCount.toInt()
     }
 
-    fun columnCount(sheet: OdfTable): Int {
+    fun columnCount(
+        sheet: OdfTable,
+        limit: Int = TableDocumentCodec.MAX_COLUMNS,
+        inferFromRows: Boolean = false,
+    ): Int {
         var columnCount = 0L
         val worksheet = sheet.odfElement
         for (index in 0 until worksheet.childNodes.length) {
             val child = worksheet.childNodes.item(index)
             if (child.isTableElement("table-row")) break
             if (child.isTableElement("table-column")) {
-                columnCount += repeatedCount(child as Element, "number-columns-repeated", TableDocumentCodec.MAX_COLUMNS)
+                columnCount += repeatedCount(child as Element, "number-columns-repeated", limit)
             } else if (child is Element) {
-                columnCount += countColumns(child)
+                columnCount += countColumns(child, limit)
             }
-            require(columnCount <= TableDocumentCodec.MAX_COLUMNS) {
-                "The first worksheet exceeds the Tables panel limit of ${TableDocumentCodec.MAX_COLUMNS} columns."
+            requireWorksheetSize(columnCount <= limit) {
+                "The selected worksheet exceeds the Tables panel limit of $limit columns."
             }
         }
-        return columnCount.toInt()
+        return (if (inferFromRows) maxOf(columnCount, maxRowWidth(worksheet, limit)) else columnCount).toInt()
     }
 
-    private fun countColumns(container: Element): Long {
+    private fun maxRowWidth(
+        node: Node,
+        limit: Int,
+    ): Long {
+        if (node.isTableElement("table-row")) return rowWidth(node as Element, limit)
+        if (!node.isTableElement("table") &&
+            !node.isTableElement("table-header-rows") &&
+            !node.isTableElement("table-row-group") &&
+            !node.isTableElement("table-rows")
+        ) {
+            return 0
+        }
+        var maximum = 0L
+        for (index in 0 until node.childNodes.length) {
+            maximum = maxOf(maximum, maxRowWidth(node.childNodes.item(index), limit))
+        }
+        return maximum
+    }
+
+    private fun rowWidth(
+        row: Element,
+        limit: Int,
+    ): Long {
+        var width = 0L
+        for (index in 0 until row.childNodes.length) {
+            val child = row.childNodes.item(index)
+            if (child.isTableElement("table-cell") || child.isTableElement("covered-table-cell")) {
+                val cell = child as Element
+                val repeated = repeatedCount(cell, "number-columns-repeated", limit)
+                val span = repeatedCount(cell, "number-columns-spanned", limit)
+                width += (repeated - 1) * span + span
+                requireWorksheetSize(width <= limit) {
+                    "The selected worksheet exceeds the Tables panel limit of $limit columns."
+                }
+            }
+        }
+        return width
+    }
+
+    private fun countColumns(
+        container: Element,
+        limit: Int,
+    ): Long {
         var count = 0L
         for (index in 0 until container.childNodes.length) {
             val child = container.childNodes.item(index)
             if (child.isTableElement("table-column")) {
-                count += repeatedCount(child as Element, "number-columns-repeated", TableDocumentCodec.MAX_COLUMNS)
-                require(count <= TableDocumentCodec.MAX_COLUMNS) {
-                    "The first worksheet exceeds the Tables panel limit of ${TableDocumentCodec.MAX_COLUMNS} columns."
+                count += repeatedCount(child as Element, "number-columns-repeated", limit)
+                requireWorksheetSize(count <= limit) {
+                    "The selected worksheet exceeds the Tables panel limit of $limit columns."
                 }
             } else if (child is Element && !child.isTableElement("table-row")) {
-                count += countColumns(child)
-                require(count <= TableDocumentCodec.MAX_COLUMNS) {
-                    "The first worksheet exceeds the Tables panel limit of ${TableDocumentCodec.MAX_COLUMNS} columns."
+                count += countColumns(child, limit)
+                requireWorksheetSize(count <= limit) {
+                    "The selected worksheet exceeds the Tables panel limit of $limit columns."
                 }
             }
         }
@@ -80,8 +130,8 @@ internal object OdsSpreadsheetGridBounds {
     ): Long {
         val raw = element.getAttributeNS(ODF_TABLE_NAMESPACE, attribute)
         val count = if (raw.isBlank()) 1L else raw.toLongOrNull() ?: 0L
-        require(count in 1..limit.toLong()) {
-            "The first worksheet exceeds the Tables panel limit of $limit ${if (attribute == "number-rows-repeated") "rows" else "columns"}."
+        requireWorksheetSize(count in 1..limit.toLong()) {
+            "The selected worksheet exceeds the Tables panel limit of $limit ${if (attribute == "number-rows-repeated") "rows" else "columns"}."
         }
         return count
     }

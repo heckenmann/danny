@@ -21,6 +21,7 @@ import de.heckenmann.danny.ui.settings.*
 import de.heckenmann.danny.ui.settings.navigation.SettingsWorkspacePanel
 import de.heckenmann.danny.ui.skills.SkillsPanel
 import de.heckenmann.danny.ui.status.*
+import de.heckenmann.danny.ui.tables.TableGrantedSources
 import de.heckenmann.danny.ui.tables.TablePanel
 import de.heckenmann.danny.ui.todo.*
 import de.heckenmann.danny.ui.workspace.*
@@ -83,8 +84,7 @@ internal fun WindowBody(
                 session = canvasWorkspace.session,
                 openFiles = canvasWorkspace.openFiles,
             )
-        "tables" ->
-            TablePanel(panelServices.workspaceTables, panelServices.workspaceFiles, panelServices.modalRequester, panelServices.tableState)
+        "tables" -> WorkspaceTablesPanel(panelServices)
         "directories" ->
             DirectoryAccessPanel(
                 directoryAccess = panelServices.directoryAccess,
@@ -95,4 +95,16 @@ internal fun WindowBody(
             )
         "about" -> AboutPanel(panelServices.applicationInformation, panelServices.openSourceLicenses)
     }
+}
+
+@Composable
+private fun WorkspaceTablesPanel(services: ComposePanelServices) {
+    TablePanel(
+        services.workspaceTables,
+        services.workspaceFiles,
+        services.modalRequester,
+        services.tableState,
+        services.workspaceTableImport,
+        services.grantedDirectoryBrowser?.let { TableGrantedSources(services.directoryAccess, it) },
+    )
 }

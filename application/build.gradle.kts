@@ -72,6 +72,8 @@ dependencies {
     add(pdfAttachmentRuntime.name, libs.kotlin.stdlib)
     implementation(libs.tika.core)
     implementation(libs.odfdom)
+    implementation(libs.poi.ooxml)
+    implementation(libs.commons.compress)
     implementation(libs.skiko)
     val skikoPlatform =
         when {

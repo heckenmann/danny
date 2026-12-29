@@ -1,6 +1,7 @@
 syntax = "proto3";
 
 package de.heckenmann.danny.protocol.v1;
+import "desktop_workspacefile.proto";
 
 option java_multiple_files = true;
 option java_package = "de.heckenmann.danny.protocol.v1";
@@ -12,6 +13,15 @@ service DesktopTableService {
   rpc SaveTable(DesktopTableSave) returns (DesktopTableSnapshot);
   rpc DeleteTable(DesktopTableDelete) returns (DesktopTableDeleted);
   rpc ExportTable(DesktopTableExport) returns (DesktopTableExported);
+  rpc PreviewManagedTableImport(DesktopTableOpen) returns (DesktopTableImportPreview);
+  rpc PreviewGrantedTableImport(DesktopTableImportGrantSource) returns (DesktopTableImportPreview);
+  rpc BeginTableImportUpload(DesktopTableImportUploadBegin) returns (DesktopWorkspaceUploadTicket);
+  rpc AppendTableImportUpload(DesktopWorkspaceUploadChunk) returns (DesktopWorkspaceUploadAck);
+  rpc FinishTableImportUpload(DesktopWorkspaceUploadFinish) returns (DesktopTableImportPreview);
+  rpc AbortTableImportUpload(DesktopWorkspaceUploadAbort) returns (DesktopWorkspaceUploadAborted);
+  rpc SelectTableImportSheet(DesktopTableImportSelectSheet) returns (DesktopTableImportPreview);
+  rpc ConfirmTableImport(DesktopTableImportConfirm) returns (DesktopTableEntry);
+  rpc CancelTableImport(DesktopTableImportCancel) returns (DesktopTableImportCancelled);
 }
 message DesktopTableListRequest {
   uint32 offset = 1;
@@ -78,5 +88,37 @@ message DesktopTableExport {
 }
 message DesktopTableExported {
   string id = 1;
+  string relative_path = 2;
+}
+
+message DesktopTableImportPreview {
+  string id = 1;
+  uint32 row_count = 2;
+  uint32 column_count = 3;
+  repeated string headers = 4;
+  repeated DesktopTableRow rows = 5;
+  repeated string sheet_names = 6;
+  optional string selected_sheet = 7;
+  repeated string warnings = 8;
+}
+message DesktopTableImportSelectSheet {
+  string preview_id = 1;
+  string sheet_name = 2;
+}
+message DesktopTableImportConfirm {
+  string preview_id = 1;
+  string name = 2;
+}
+message DesktopTableImportCancel {
+  string preview_id = 1;
+}
+message DesktopTableImportCancelled {}
+message DesktopTableImportUploadBegin {
+  int64 size_bytes = 1;
+}
+
+// An existing desktop-visible grant and a path relative to that grant, never a host path.
+message DesktopTableImportGrantSource {
+  string grant_id = 1;
   string relative_path = 2;
 }

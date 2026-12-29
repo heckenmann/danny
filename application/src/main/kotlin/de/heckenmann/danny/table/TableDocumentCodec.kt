@@ -6,6 +6,8 @@
 
 package de.heckenmann.danny.table
 
+import de.heckenmann.danny.protocol.WORKSPACE_TABLE_NAME_LIMIT
+import de.heckenmann.danny.protocol.isWorkspaceTableName
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -14,7 +16,6 @@ internal object TableDocumentCodec {
     const val MAX_BYTES = 2 * 1024 * 1024
 
     private const val VERSION = 1
-    private const val MAX_NAME = 160
     private const val MAX_HINT = 32
     const val MAX_COLUMNS = 128
     const val MAX_ROWS = 10_000
@@ -40,7 +41,7 @@ internal object TableDocumentCodec {
 
     private fun validate(table: TableDocument) {
         require(table.version == VERSION) { "Unsupported table document version." }
-        require(validName(table.name) && '/' !in table.name && '\\' !in table.name) { "Table name is invalid." }
+        require(isWorkspaceTableName(table.name)) { "Table name is invalid." }
         require(table.columns.size <= MAX_COLUMNS && table.rows.size <= MAX_ROWS) {
             "Table contains too many rows or columns."
         }
@@ -69,5 +70,6 @@ internal object TableDocumentCodec {
         }
     }
 
-    private fun validName(name: String): Boolean = name.length in 1..MAX_NAME && name == name.trim() && name.none(Char::isISOControl)
+    private fun validName(name: String): Boolean =
+        name.length in 1..WORKSPACE_TABLE_NAME_LIMIT && name == name.trim() && name.none(Char::isISOControl)
 }

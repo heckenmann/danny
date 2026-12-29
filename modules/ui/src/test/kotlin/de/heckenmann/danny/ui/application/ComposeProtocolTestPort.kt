@@ -93,6 +93,7 @@ internal fun composeProtocolTestPort(
     every { application.mainAgentMemory } returns mainAgentMemory
     every { application.workspaceFiles } returns files
     every { application.workspaceTables } returns mockk<WorkspaceTablePort>(relaxed = true)
+    every { application.workspaceTableImport } returns null
     every { application.directoryAccess } returns mockk(relaxed = true)
     every { application.directoryChanges } returns null
     every { application.grantedDirectoryBrowser } returns null
