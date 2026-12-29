@@ -92,6 +92,7 @@ internal fun LazyItemScope.splitPanelItem(
     onResizeCancelled: () -> Unit,
     onCloseWindow: () -> Unit,
     onFitWindow: () -> Unit,
+    onInitialTabWidthMeasured: (Int) -> Unit,
     minPanelWidth: Int,
     rowHeight: Int,
 ) {
@@ -124,6 +125,7 @@ internal fun LazyItemScope.splitPanelItem(
                     width = renderedWidthUnits,
                     onCloseWindow = onCloseWindow,
                     onFitWindow = onFitWindow,
+                    onInitialTabWidthMeasured = onInitialTabWidthMeasured,
                     minPanelWidth = minPanelWidth,
                     modifier =
                         Modifier

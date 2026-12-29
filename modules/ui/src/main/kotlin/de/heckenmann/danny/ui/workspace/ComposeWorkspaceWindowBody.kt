@@ -36,6 +36,7 @@ internal fun WindowBody(
     window: ComposeWorkspaceWindow,
     panelServices: ComposePanelServices,
     canvasWorkspace: CanvasWorkspace,
+    onInitialTabWidthMeasured: (Int) -> Unit,
 ) {
     when (window.id) {
         "chat" ->
@@ -64,7 +65,7 @@ internal fun WindowBody(
                 todoPort = panelServices.todos,
             )
         "settings" ->
-            SettingsWorkspacePanel(panelServices)
+            SettingsWorkspacePanel(panelServices, onInitialTabWidthMeasured)
         "skills" ->
             SkillsPanel(
                 skillPort = panelServices.skills,

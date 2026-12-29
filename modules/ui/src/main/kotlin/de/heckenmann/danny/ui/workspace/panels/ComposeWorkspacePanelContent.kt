@@ -52,6 +52,8 @@ import de.heckenmann.danny.ui.workspace.panels.*
 import de.heckenmann.danny.ui.workspace.rail.*
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 
+internal val PANEL_CONTENT_HORIZONTAL_PADDING = 10.dp
+
 @Composable
 internal fun ReorderableCollectionItemScope.SplitPanelContent(
     window: ComposeWorkspaceWindow,
@@ -61,6 +63,7 @@ internal fun ReorderableCollectionItemScope.SplitPanelContent(
     width: Int,
     onCloseWindow: () -> Unit,
     onFitWindow: () -> Unit,
+    onInitialTabWidthMeasured: (Int) -> Unit,
     minPanelWidth: Int,
     modifier: Modifier,
 ) {
@@ -138,9 +141,9 @@ internal fun ReorderableCollectionItemScope.SplitPanelContent(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(10.dp),
+                        .padding(horizontal = PANEL_CONTENT_HORIZONTAL_PADDING, vertical = 10.dp),
             ) {
-                WindowBody(window, panelServices, canvasWorkspace)
+                WindowBody(window, panelServices, canvasWorkspace, onInitialTabWidthMeasured)
             }
         }
     }

@@ -96,6 +96,7 @@ internal fun ComposeSplitWorkspace(
     val windowsState = rememberUpdatedState(windows)
     val resizeUpdatedState = rememberUpdatedState(onResizeWindow)
     var previewWidths by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var measuredTabPanels by remember { mutableStateOf(emptySet<String>()) }
     var activeResizePanelId by remember { mutableStateOf<String?>(null) }
     var fitPanelId by remember { mutableStateOf<String?>(null) }
     var revealPanelId by remember { mutableStateOf<String?>(null) }
@@ -261,6 +262,15 @@ internal fun ComposeSplitWorkspace(
                                                 resizeUpdatedState.value.invoke(window.id, width)
                                             }
                                             fitPanelId = window.id
+                                        }
+                                    },
+                                    onInitialTabWidthMeasured = { measuredWidth ->
+                                        if (window.id !in measuredTabPanels) {
+                                            measuredTabPanels = measuredTabPanels + window.id
+                                            val nextWidth = measuredWidth.coerceIn(minPanelWidth, MAX_PANEL_WIDTH)
+                                            if (nextWidth > window.preferredWidth) {
+                                                resizeUpdatedState.value(window.id, nextWidth)
+                                            }
                                         }
                                     },
                                     minPanelWidth = minPanelWidth,
