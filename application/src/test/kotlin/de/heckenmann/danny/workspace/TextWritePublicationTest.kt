@@ -68,6 +68,45 @@ class TextWritePublicationTest {
     }
 
     @Test
+    fun `matching binary replacement publishes complete bytes and cleans staging`() {
+        val directory = root.toRealPath()
+        val destination = Files.write(directory.resolve("workbook.ods"), byteArrayOf(1, 2, 3))
+        val writer = TextWritePublication(TextWriteTarget { destination })
+
+        val result =
+            writer.publishBytes(
+                byteArrayOf(4, 5, 6, 7),
+                1024,
+                de.heckenmann.danny.protocol.TextFileWriteIntent
+                    .Replace(revision(byteArrayOf(1, 2, 3))),
+                Files::readAllBytes,
+            )
+
+        assertTrue(result.contentEquals(byteArrayOf(4, 5, 6, 7)))
+        assertTrue(Files.readAllBytes(destination).contentEquals(byteArrayOf(4, 5, 6, 7)))
+        assertEquals(listOf(destination), Files.list(directory).use { it.toList() })
+    }
+
+    @Test
+    fun `stale binary replacement keeps current bytes unchanged`() {
+        val destination = Files.write(root.resolve("workbook.ods"), byteArrayOf(1, 2, 3))
+        val writer = TextWritePublication(TextWriteTarget { destination })
+
+        val failure =
+            assertFailsWith<IllegalArgumentException> {
+                writer.publishBytes(
+                    byteArrayOf(4, 5),
+                    1024,
+                    de.heckenmann.danny.protocol.TextFileWriteIntent
+                        .Replace(revision(byteArrayOf(9))),
+                ) { error("Unexpected persist") }
+            }
+
+        assertTrue(failure.message.orEmpty().startsWith("WRITE_CONFLICT:"))
+        assertTrue(Files.readAllBytes(destination).contentEquals(byteArrayOf(1, 2, 3)))
+    }
+
+    @Test
     fun `stale replacement keeps current document unchanged`() {
         val destination = Files.writeString(root.resolve("note.txt"), "current")
         val writer = TextWritePublication(TextWriteTarget { destination })
@@ -155,4 +194,6 @@ class TextWritePublicationTest {
     }
 
     private fun revision(text: String): String = textContentDigest(text.encodeToByteArray())
+
+    private fun revision(bytes: ByteArray): String = textContentDigest(bytes)
 }

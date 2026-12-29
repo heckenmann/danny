@@ -8,6 +8,7 @@ package de.heckenmann.danny.ui.tables
 
 import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
+import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.WorkspaceTableView
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,6 +29,18 @@ class TablePanelStateTest {
         state.refresh(opened, changed)
         assertEquals(changed.content, state.draft)
         assertFalse(state.dirty)
+    }
+
+    @Test
+    fun `new ODS draft starts with a small editable worksheet grid`() {
+        val state = TablePanelState()
+
+        state.newTable(WorkspaceTableFormat.ODS)
+
+        assertEquals(WorkspaceTableFormat.ODS, state.draft?.format)
+        assertEquals(2, state.draft?.columns?.size)
+        assertEquals(listOf(listOf("", ""), listOf("", "")), state.draft?.rows)
+        assertTrue(state.dirty)
     }
 
     @Test

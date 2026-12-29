@@ -163,7 +163,7 @@ class CanvasToolPortAdapter(
                 val bytes = workspaceFiles.readBytes(record, MAX_CANVAS_SVG_IMPORT_BYTES.toLong())
                 require(
                     record.relativePath.endsWith(".svg", ignoreCase = true) ||
-                        workspaceFiles.mimeForBoundedBytes(record, bytes) == "image/svg+xml",
+                        workspaceFiles.mimeDetector.forBoundedRead(record, bytes) == "image/svg+xml",
                 ) { "Choose a managed SVG workspace file." }
                 bytes.decodeToString()
             }

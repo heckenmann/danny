@@ -45,6 +45,7 @@ appdirs = "1.5.0"
 dnsjava = "3.7.1"
 license-report = "3.1.6"
 commons-compress = "1.28.0"
+odfdom = "0.13.0"
 commons-csv = "1.14.1"
 xz = "1.13"
 jnr-posix = "3.2.9"
@@ -74,6 +75,7 @@ snakeyaml = { module = "org.yaml:snakeyaml" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-core = { module = "tools.jackson.core:jackson-core" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+odfdom = { module = "org.odftoolkit:odfdom-java", version.ref = "odfdom" }
 commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commons-csv" }
 xz = { module = "org.tukaani:xz", version.ref = "xz" }
 spring-security-oauth2-client = { module = "org.springframework.security:spring-security-oauth2-client" }

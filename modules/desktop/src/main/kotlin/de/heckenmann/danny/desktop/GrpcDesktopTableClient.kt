@@ -6,11 +6,13 @@
 
 package de.heckenmann.danny.desktop
 
+import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
 import de.heckenmann.danny.protocol.WorkspaceTableEntry
 import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
 import de.heckenmann.danny.protocol.WorkspaceTableExported
+import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.WorkspaceTablePage
 import de.heckenmann.danny.protocol.WorkspaceTablePort
 import de.heckenmann.danny.protocol.WorkspaceTableView
@@ -27,6 +29,8 @@ import de.heckenmann.danny.protocol.v1.DesktopTableServiceGrpc
 import de.heckenmann.danny.protocol.v1.DesktopTableSnapshot
 import io.grpc.Channel
 import java.util.concurrent.TimeUnit
+import de.heckenmann.danny.protocol.v1.DesktopTableCellPosition as RpcTableCellPosition
+import de.heckenmann.danny.protocol.v1.DesktopTableFormat as RpcTableFormat
 
 /** Desktop transport for typed table drafts; no direct access to the workspace filesystem. */
 internal class GrpcDesktopTableClient(
@@ -60,7 +64,12 @@ internal class GrpcDesktopTableClient(
                         DesktopTableContent
                             .newBuilder()
                             .setName(content.name)
-                            .addAllColumns(
+                            .setFormat(
+                                when (content.format) {
+                                    WorkspaceTableFormat.DANNY -> RpcTableFormat.DESKTOP_TABLE_FORMAT_DANNY
+                                    WorkspaceTableFormat.ODS -> RpcTableFormat.DESKTOP_TABLE_FORMAT_ODS
+                                },
+                            ).addAllColumns(
                                 content.columns.map { column ->
                                     DesktopTableColumn
                                         .newBuilder()
@@ -68,7 +77,16 @@ internal class GrpcDesktopTableClient(
                                         .apply { column.typeHint?.let { typeHint = it } }
                                         .build()
                                 },
-                            ).addAllRows(content.rows.map { DesktopTableRow.newBuilder().addAllCells(it).build() }),
+                            ).addAllRows(content.rows.map { DesktopTableRow.newBuilder().addAllCells(it).build() })
+                            .addAllReadOnlyCells(
+                                content.readOnlyCells.map { cell ->
+                                    RpcTableCellPosition
+                                        .newBuilder()
+                                        .setRow(cell.row)
+                                        .setColumn(cell.column)
+                                        .build()
+                                },
+                            ),
                     ).build(),
             ),
         )
@@ -117,6 +135,11 @@ internal class GrpcDesktopTableClient(
                 snapshot.content.name,
                 snapshot.content.columnsList.map { WorkspaceTableColumn(it.name, it.typeHint.takeIf { _ -> it.hasTypeHint() }) },
                 snapshot.content.rowsList.map { it.cellsList.toList() },
+                when (snapshot.content.format) {
+                    RpcTableFormat.DESKTOP_TABLE_FORMAT_ODS -> WorkspaceTableFormat.ODS
+                    else -> WorkspaceTableFormat.DANNY
+                },
+                snapshot.content.readOnlyCellsList.map { WorkspaceTableCellPosition(it.row, it.column) },
             ),
         )
 }

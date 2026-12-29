@@ -76,12 +76,15 @@ class WorkspaceFileService
             workspaceRoot()
         }
 
-        private val writeOperations =
+        internal val writeOperations =
             WorkspaceFileWriteOperations(
                 ::workspaceRoot,
                 WorkspaceFileDirectories::ensure,
                 ::recordManagedFile,
                 ::recordActivity,
+                syncOperations,
+                ::requireFile,
+                store::updateWorkspaceFileContent,
             )
         private val renameOperations =
             WorkspaceFileRenameOperations(store, ::resolveManagedPath, ::workspaceRoot, mimeDetector, ::recordActivity)
@@ -317,12 +320,6 @@ class WorkspaceFileService
          */
         fun readText(record: WorkspaceFileRecord): String = contentOperations.readText(record)
 
-        /** Uses the observed type or sniffs bytes already captured by the same bounded read. */
-        internal fun mimeForBoundedBytes(
-            record: WorkspaceFileRecord,
-            bytes: ByteArray,
-        ): String = if (record.sha256 == null) mimeDetector.detect(bytes) else record.mimeType
-
         /**
          * Reads at most [maximumBytes] from a managed binary file.
          *
@@ -457,9 +454,6 @@ class WorkspaceFileService
 
         /** Detects a managed file MIME type from bounded content bytes and returns its metadata. */
         fun detectMimeType(record: WorkspaceFileRecord): WorkspaceMimeTypeInfo = contentOperations.detectMimeType(record)
-
-        /** Detects MIME from the same authorized snapshot that native analysis will send. */
-        internal fun detectNativeAnalysisMime(bytes: ByteArray): String = mimeDetector.detectNativeAnalysisMime(bytes)
 
         /**
          * Resolves a workspace-relative path and guarantees it stays inside the managed workspace.

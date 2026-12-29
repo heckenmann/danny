@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableContent
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
@@ -53,6 +54,7 @@ internal fun TableGrid(
     onRemoveRow: (WorkspaceTableContent, Int) -> Unit,
     onRemoveColumn: (WorkspaceTableContent, Int) -> Unit,
     modifier: Modifier = Modifier,
+    structureEditable: Boolean = true,
 ) {
     if (draft.columns.isEmpty()) {
         Text("Add a column to start entering data.", modifier = modifier)
@@ -64,6 +66,7 @@ internal fun TableGrid(
                 .toList()
                 .toImmutableList()
         }
+    val readOnlyCells = remember(draft.readOnlyCells) { draft.readOnlyCells.toHashSet() }
     // A changed schema recreates WWind's state. Keep valid presentation settings when adding a column.
     val presentation = remember { TableGridPresentation() }
     val state =
@@ -87,7 +90,7 @@ internal fun TableGrid(
     val visible = if (state.editing.rowIndex != null) orderDuringEdit?.takeIf { it.size == sorted.size } ?: sorted else sorted
     // WWind selections are positions; do not retain a position if sorting moved the source row.
     LaunchedEffect(state, visible) { state.selection.clear() }
-    val columns = buildTableGridColumns(draft, enabled, onCell, onColumn)
+    val columns = buildTableGridColumns(draft, enabled, structureEditable, readOnlyCells, onCell, onColumn)
     Column(modifier) {
         EditableTable(
             itemsCount = visible.size,
@@ -99,7 +102,7 @@ internal fun TableGrid(
             modifier = Modifier.weight(1f),
             onRowEditStart = { _, _ -> orderDuringEdit = visible },
         )
-        TableGridActions(draft, enabled, state, visible, onApplyColumnOrder, onRemoveRow, onRemoveColumn)
+        if (structureEditable) TableGridActions(draft, enabled, state, visible, onApplyColumnOrder, onRemoveRow, onRemoveColumn)
     }
 }
 
@@ -107,18 +110,22 @@ internal fun TableGrid(
 private fun buildTableGridColumns(
     draft: WorkspaceTableContent,
     enabled: Boolean,
+    structureEditable: Boolean,
+    readOnlyCells: Set<WorkspaceTableCellPosition>,
     onCell: (Int, Int, String) -> Unit,
     onColumn: (Int, String) -> Unit,
 ) = editableTableColumns<Int, Int, WorkspaceTableContent> {
     draft.columns.forEachIndexed { index, column ->
         column(index, valueOf = { it }) {
-            header { TableColumnNameField(column.name, enabled) { onColumn(index, it) } }
+            header {
+                if (structureEditable) TableColumnNameField(column.name, enabled) { onColumn(index, it) } else Text(column.name)
+            }
             title { column.name }
             width(min = 124.dp, pref = 156.dp)
             sortable()
             headerClickToSort(false)
             cell { row, table -> Text(table.rows[row][index], maxLines = 1) }
-            editCell(canEdit = { _, _ -> enabled }) { row, table, _ ->
+            editCell(canEdit = { row, _ -> enabled && WorkspaceTableCellPosition(row, index) !in readOnlyCells }) { row, table, _ ->
                 TableCellTextField(
                     value = table.rows[row][index],
                     onValueChange = { onCell(row, index, it) },

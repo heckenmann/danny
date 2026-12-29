@@ -6,7 +6,9 @@
 
 package de.heckenmann.danny.server
 
+import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
+import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.toDesktopRpcFailure
 import de.heckenmann.danny.protocol.v1.DesktopTableColumn
 import de.heckenmann.danny.protocol.v1.DesktopTableContent
@@ -16,6 +18,7 @@ import de.heckenmann.danny.protocol.v1.DesktopTableEntry
 import de.heckenmann.danny.protocol.v1.DesktopTableExport
 import de.heckenmann.danny.protocol.v1.DesktopTableExportFormat
 import de.heckenmann.danny.protocol.v1.DesktopTableExported
+import de.heckenmann.danny.protocol.v1.DesktopTableFormat
 import de.heckenmann.danny.protocol.v1.DesktopTableList
 import de.heckenmann.danny.protocol.v1.DesktopTableListRequest
 import de.heckenmann.danny.protocol.v1.DesktopTableOpen
@@ -31,6 +34,7 @@ import de.heckenmann.danny.table.WorkspaceTableSnapshot
 import io.grpc.Status
 import io.grpc.stub.StreamObserver
 import org.springframework.stereotype.Component
+import de.heckenmann.danny.protocol.v1.DesktopTableCellPosition as RpcTableCellPosition
 
 /** Uses the same checked managed file service for desktop saves as for model edits. */
 @Component
@@ -80,11 +84,16 @@ internal class GrpcDesktopTableService(
             )
         val id = request.id
         if (id.isBlank()) {
-            val created = tables.create(draft)
-            encode(created.id, checkNotNull(created.sha256), draft)
+            if (content.format == DesktopTableFormat.DESKTOP_TABLE_FORMAT_ODS) {
+                val created = tables.createOds(draft)
+                encode(created.id, checkNotNull(created.sha256), draft, WorkspaceTableFormat.ODS)
+            } else {
+                val created = tables.create(draft)
+                encode(created.id, checkNotNull(created.sha256), draft, WorkspaceTableFormat.DANNY)
+            }
         } else {
-            val revision = tables.edit(id, request.expectedRevision) { draft }
-            encode(id, revision, draft)
+            tables.edit(id, request.expectedRevision) { draft }
+            encode(tables.snapshot(id))
         }
     }
 
@@ -117,12 +126,20 @@ internal class GrpcDesktopTableService(
     }
 
     private fun encode(snapshot: WorkspaceTableSnapshot): DesktopTableSnapshot =
-        encode(snapshot.record.id, snapshot.revision, snapshot.document)
+        encode(
+            snapshot.record.id,
+            snapshot.revision,
+            snapshot.document,
+            if (snapshot.ods == null) WorkspaceTableFormat.DANNY else WorkspaceTableFormat.ODS,
+            snapshot.readOnlyCells,
+        )
 
     private fun encode(
         id: String,
         revision: String,
         table: TableDocument,
+        format: WorkspaceTableFormat,
+        readOnlyCells: Set<WorkspaceTableCellPosition> = emptySet(),
     ): DesktopTableSnapshot =
         DesktopTableSnapshot
             .newBuilder()
@@ -132,7 +149,12 @@ internal class GrpcDesktopTableService(
                 DesktopTableContent
                     .newBuilder()
                     .setName(table.name)
-                    .addAllColumns(
+                    .setFormat(
+                        when (format) {
+                            WorkspaceTableFormat.DANNY -> DesktopTableFormat.DESKTOP_TABLE_FORMAT_DANNY
+                            WorkspaceTableFormat.ODS -> DesktopTableFormat.DESKTOP_TABLE_FORMAT_ODS
+                        },
+                    ).addAllColumns(
                         table.columns.map { column ->
                             DesktopTableColumn
                                 .newBuilder()
@@ -140,7 +162,16 @@ internal class GrpcDesktopTableService(
                                 .apply { column.typeHint?.let { typeHint = it } }
                                 .build()
                         },
-                    ).addAllRows(table.rows.map { DesktopTableRow.newBuilder().addAllCells(it).build() }),
+                    ).addAllRows(table.rows.map { DesktopTableRow.newBuilder().addAllCells(it).build() })
+                    .addAllReadOnlyCells(
+                        readOnlyCells.map { cell ->
+                            RpcTableCellPosition
+                                .newBuilder()
+                                .setRow(cell.row)
+                                .setColumn(cell.column)
+                                .build()
+                        },
+                    ),
             ).build()
 
     private fun <T> respond(

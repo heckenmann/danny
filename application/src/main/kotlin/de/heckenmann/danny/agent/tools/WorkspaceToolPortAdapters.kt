@@ -230,7 +230,7 @@ class WorkspaceFileToolPortAdapter(
                 val media =
                     Media
                         .builder()
-                        .mimeType(MimeType.valueOf(files.detectNativeAnalysisMime(bytes)))
+                        .mimeType(MimeType.valueOf(files.mimeDetector.detectNativeAnalysisMime(bytes)))
                         .data(ByteArrayResource(bytes))
                         .name(file.relativePath.substringAfterLast('/'))
                         .build()

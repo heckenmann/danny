@@ -9,7 +9,9 @@ package de.heckenmann.danny.ui.tables
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
+import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.WorkspaceTableView
 
 /** Keeps the one open table and its unsaved draft alive while the workspace hides or shows the panel. */
@@ -26,10 +28,20 @@ internal class TablePanelState {
     var status by mutableStateOf("")
     val dirty: Boolean get() = draft != saved?.content
 
-    fun newTable() {
+    fun newTable(format: WorkspaceTableFormat = WorkspaceTableFormat.DANNY) {
         gridSession++
         saved = null
-        draft = WorkspaceTableContent("Untitled table", emptyList(), emptyList())
+        draft =
+            if (format == WorkspaceTableFormat.ODS) {
+                WorkspaceTableContent(
+                    "Untitled spreadsheet",
+                    listOf(WorkspaceTableColumn("A", null), WorkspaceTableColumn("B", null)),
+                    listOf(listOf("", ""), listOf("", "")),
+                    WorkspaceTableFormat.ODS,
+                )
+            } else {
+                WorkspaceTableContent("Untitled table", emptyList(), emptyList())
+            }
         remoteChange = false
         status = ""
     }

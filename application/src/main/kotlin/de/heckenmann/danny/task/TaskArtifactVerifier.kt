@@ -36,7 +36,7 @@ class TaskArtifactVerifier(
                         artifact.id,
                         artifact.path,
                         MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) },
-                        workspace.mimeForBoundedBytes(record, content),
+                        workspace.mimeDetector.forBoundedRead(record, content),
                         content.size.toLong(),
                         TaskCheckState.PASSED,
                         "Current artifact bytes captured",
