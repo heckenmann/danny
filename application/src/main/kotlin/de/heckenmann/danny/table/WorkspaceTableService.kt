@@ -12,6 +12,7 @@ import de.heckenmann.danny.protocol.TextFileWriteIntent
 import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
 import de.heckenmann.danny.workspace.WorkspaceFileService
 import de.heckenmann.danny.workspace.rangeSource
+import de.heckenmann.danny.workspace.readCompleteBytes
 import de.heckenmann.danny.workspace.textContentDigest
 import org.springframework.stereotype.Service
 
@@ -72,6 +73,25 @@ internal class WorkspaceTableService(
         } else {
             WorkspaceTableSnapshot(record, TableDocumentCodec.decode(content), revision, null, emptySet())
         }
+    }
+
+    /** Identifies an existing managed import source without reading or hashing its contents. */
+    fun requireImportSource(id: String): WorkspaceFileRecord = files.requireFileWithoutContent(id, null)
+
+    /** Reads only bounded bytes from the managed file matching the observed record. */
+    fun readImportSource(record: WorkspaceFileRecord): ByteArray {
+        verifyImportIdentity(record)
+        val bytes =
+            files.rangeSource(record.id).openFileRead().use {
+                it.readCompleteBytes(TableDocumentCodec.MAX_BYTES.toLong())
+            }
+        verifyImportIdentity(record)
+        return bytes
+    }
+
+    private fun verifyImportIdentity(expected: WorkspaceFileRecord) {
+        val current = requireImportSource(expected.id)
+        if (current.relativePath != expected.relativePath) throw StaleWorkspaceTableException()
     }
 
     /** Updates cells atomically at the caller's observed revision; invalid indexes never publish a change. */

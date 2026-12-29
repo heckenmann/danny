@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,7 +37,7 @@ import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
 import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
 import de.heckenmann.danny.protocol.WorkspaceTableFormat
-import de.heckenmann.danny.protocol.WorkspaceTablePage
+import de.heckenmann.danny.protocol.WorkspaceTableImportPort
 import de.heckenmann.danny.protocol.WorkspaceTablePort
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import kotlinx.coroutines.CancellationException
@@ -51,6 +52,8 @@ internal fun TablePanel(
     files: WorkspaceFilePort,
     modalRequester: ComposeModalRequester,
     state: TablePanelState,
+    importer: WorkspaceTableImportPort? = null,
+    grantedSources: TableGrantedSources? = null,
 ) {
     if (port == null) {
         Text("Tables are unavailable in this session.")
@@ -61,7 +64,17 @@ internal fun TablePanel(
     ObserveTableChanges(port, files, state)
 
     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TablePanelToolbar(state, port, actions)
+        TablePanelToolbar(state, port, actions) {
+            if (importer != null) {
+                TableSelectionMenu(state, actions, "Import from workspace", { offset -> workspaceImportPage(files, offset) }) { entry ->
+                    actions.previewImport(importer) { withContext(Dispatchers.IO) { importer.previewManagedTable(entry.id) } }
+                }
+                TableLocalImportButton(importer, state, actions)
+                if (grantedSources != null) {
+                    TableGrantedImportButton(grantedSources, importer, state, actions, modalRequester)
+                }
+            }
+        }
         if (state.remoteChange) {
             Text(
                 "This table changed elsewhere. Your draft has not been overwritten.",
@@ -116,9 +129,10 @@ private fun TablePanelToolbar(
     state: TablePanelState,
     port: WorkspaceTablePort,
     actions: TablePanelActions,
+    importMenu: @Composable () -> Unit,
 ) {
     var newMenuOpen by remember { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box {
             TextButton(onClick = { newMenuOpen = true }, enabled = !state.busy) { Text("New") }
             DropdownMenu(expanded = newMenuOpen, onDismissRequest = { newMenuOpen = false }) {
@@ -138,7 +152,10 @@ private fun TablePanelToolbar(
                 )
             }
         }
-        TableOpenMenu(port, state, actions)
+        TableSelectionMenu(state, actions, "Open", port::list) { entry ->
+            actions.switch { state.open(withContext(Dispatchers.IO) { port.open(entry.id) }) }
+        }
+        importMenu()
         Button(
             onClick = { actions.perform("Could not save. Check the table name or reopen a newer revision.") { actions.save() } },
             enabled = state.dirty && !state.busy && !state.remoteChange,
@@ -148,47 +165,6 @@ private fun TablePanelToolbar(
             onClick = actions::requestDelete,
             enabled = !state.busy && !state.dirty && !state.remoteChange && state.saved != null,
         ) { Text("Delete") }
-    }
-}
-
-@Composable
-private fun TableOpenMenu(
-    port: WorkspaceTablePort,
-    state: TablePanelState,
-    actions: TablePanelActions,
-) {
-    var page by remember { mutableStateOf(WorkspaceTablePage(emptyList(), null)) }
-    var menuOpen by remember { mutableStateOf(false) }
-    Box {
-        TextButton(
-            onClick = {
-                actions.perform("Could not list tables.") {
-                    page = withContext(Dispatchers.IO) { port.list() }
-                    menuOpen = true
-                }
-            },
-            enabled = !state.busy,
-        ) { Text("Open") }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            if (page.entries.isEmpty()) DropdownMenuItem(text = { Text("No saved tables") }, onClick = {}, enabled = false)
-            page.entries.forEach { entry ->
-                DropdownMenuItem(
-                    text = { Text(entry.fileName) },
-                    onClick = {
-                        menuOpen = false
-                        actions.switch { state.open(withContext(Dispatchers.IO) { port.open(entry.id) }) }
-                    },
-                )
-            }
-            page.nextOffset?.let { offset ->
-                DropdownMenuItem(
-                    text = { Text("More tables") },
-                    onClick = {
-                        actions.perform("Could not list tables.") { page = withContext(Dispatchers.IO) { port.list(offset) } }
-                    },
-                )
-            }
-        }
     }
 }
 

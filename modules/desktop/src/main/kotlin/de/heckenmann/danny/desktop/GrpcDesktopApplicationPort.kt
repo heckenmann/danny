@@ -38,6 +38,7 @@ internal class GrpcDesktopApplicationPort(
     override val todos = GrpcDesktopTodoClient(channel)
     override val workspaceFiles = GrpcDesktopWorkspaceFileClient(channel)
     override val workspaceTables = GrpcDesktopTableClient(channel)
+    override val workspaceTableImport get() = workspaceTables
     override val serverTerminalConsent get() = admin.terminalOrNull
     override val certificates get() = admin.certificatesOrNull
     override val directoryAccess = directory

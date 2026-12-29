@@ -5,7 +5,6 @@
  */
 
 package de.heckenmann.danny.table
-
 import de.heckenmann.danny.protocol.v1.DesktopTableColumn
 import de.heckenmann.danny.protocol.v1.DesktopTableContent
 import de.heckenmann.danny.protocol.v1.DesktopTableDelete
@@ -18,30 +17,25 @@ import de.heckenmann.danny.protocol.v1.DesktopTableRow
 import de.heckenmann.danny.protocol.v1.DesktopTableSave
 import de.heckenmann.danny.protocol.v1.DesktopTableServiceGrpc
 import de.heckenmann.danny.protocol.v1.DesktopTableSnapshot
-import de.heckenmann.danny.server.GrpcDesktopTableService
-import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
-import io.grpc.inprocess.InProcessChannelBuilder
-import io.grpc.inprocess.InProcessServerBuilder
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
-import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** Exercises the actual desktop RPC boundary against the filesystem and managed metadata. */
+/** Exercises desktop table edits and exact revision checks through the actual RPC boundary. */
 class GrpcDesktopTableServiceTest {
     @TempDir
     lateinit var root: Path
 
     @Test
     fun `desktop save cannot erase a model edit made since opening`() {
-        withTableRpc { rpc, files, tables ->
+        withTableRpc(root) { rpc, files, tables ->
             val draft = deskDraft("before")
             val created = rpc.saveTable(DesktopTableSave.newBuilder().setContent(draft).build())
             assertEquals(
@@ -96,7 +90,7 @@ class GrpcDesktopTableServiceTest {
 
     @Test
     fun `desktop can create edit and revision guard an ODS workbook`() {
-        withTableRpc { rpc, files, tables ->
+        withTableRpc(root) { rpc, files, tables ->
             val created = rpc.saveTable(DesktopTableSave.newBuilder().setContent(odsDraft("before")).build())
             assertTrue(created.id.isNotBlank())
             assertTrue(
@@ -152,7 +146,7 @@ class GrpcDesktopTableServiceTest {
 
     @Test
     fun `desktop opens a LibreOffice workbook with protected formula and merged cells`() {
-        withTableRpc { rpc, files, _ ->
+        withTableRpc(root) { rpc, files, _ ->
             val fixture = checkNotNull(javaClass.getResourceAsStream("/ods/ods-libreoffice-fixture.ods")).use { it.readBytes() }
             val record = files.importFile("tables", "interop.ods", fixture)
 
@@ -168,33 +162,6 @@ class GrpcDesktopTableServiceTest {
                     .cellsList
                     .first(),
             )
-        }
-    }
-
-    private fun withTableRpc(
-        exercise: (DesktopTableServiceGrpc.DesktopTableServiceBlockingStub, WorkspaceFileService, WorkspaceTableService) -> Unit,
-    ) {
-        val databasePath = root.resolve("tables.db").toString()
-        KnowledgeDbTestFactory.create(databasePath).use { database ->
-            val files = WorkspaceFileService(database.workspaceFileStore, databasePath)
-            val tables = WorkspaceTableService(files)
-            val address = InProcessServerBuilder.generateName()
-            val server =
-                InProcessServerBuilder
-                    .forName(
-                        address,
-                    ).directExecutor()
-                    .addService(GrpcDesktopTableService(tables))
-                    .build()
-                    .start()
-            val channel = InProcessChannelBuilder.forName(address).directExecutor().build()
-            try {
-                val rpc = DesktopTableServiceGrpc.newBlockingStub(channel).withDeadlineAfter(10, TimeUnit.SECONDS)
-                exercise(rpc, files, tables)
-            } finally {
-                channel.shutdownNow()
-                server.shutdownNow()
-            }
         }
     }
 
@@ -288,14 +255,6 @@ class GrpcDesktopTableServiceTest {
         assertTrue(rpc.listTables(DesktopTableListRequest.getDefaultInstance()).entriesList.isEmpty())
         assertEquals(3, files.listFiles().size)
     }
-
-    private fun deskDraft(value: String): DesktopTableContent =
-        DesktopTableContent
-            .newBuilder()
-            .setName("Plan")
-            .addColumns(DesktopTableColumn.newBuilder().setName("Task"))
-            .addRows(DesktopTableRow.newBuilder().addCells(value))
-            .build()
 
     private fun odsDraft(value: String): DesktopTableContent =
         DesktopTableContent

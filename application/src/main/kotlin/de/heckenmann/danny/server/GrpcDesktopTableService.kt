@@ -6,6 +6,7 @@
 
 package de.heckenmann.danny.server
 
+import de.heckenmann.danny.protocol.MAX_WORKSPACE_UPLOAD_CHUNK_BYTES
 import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
 import de.heckenmann.danny.protocol.WorkspaceTableFormat
@@ -19,6 +20,13 @@ import de.heckenmann.danny.protocol.v1.DesktopTableExport
 import de.heckenmann.danny.protocol.v1.DesktopTableExportFormat
 import de.heckenmann.danny.protocol.v1.DesktopTableExported
 import de.heckenmann.danny.protocol.v1.DesktopTableFormat
+import de.heckenmann.danny.protocol.v1.DesktopTableImportCancel
+import de.heckenmann.danny.protocol.v1.DesktopTableImportCancelled
+import de.heckenmann.danny.protocol.v1.DesktopTableImportConfirm
+import de.heckenmann.danny.protocol.v1.DesktopTableImportGrantSource
+import de.heckenmann.danny.protocol.v1.DesktopTableImportPreview
+import de.heckenmann.danny.protocol.v1.DesktopTableImportSelectSheet
+import de.heckenmann.danny.protocol.v1.DesktopTableImportUploadBegin
 import de.heckenmann.danny.protocol.v1.DesktopTableList
 import de.heckenmann.danny.protocol.v1.DesktopTableListRequest
 import de.heckenmann.danny.protocol.v1.DesktopTableOpen
@@ -26,6 +34,14 @@ import de.heckenmann.danny.protocol.v1.DesktopTableRow
 import de.heckenmann.danny.protocol.v1.DesktopTableSave
 import de.heckenmann.danny.protocol.v1.DesktopTableServiceGrpc
 import de.heckenmann.danny.protocol.v1.DesktopTableSnapshot
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadAbort
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadAborted
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadAck
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadChunk
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadFinish
+import de.heckenmann.danny.protocol.v1.DesktopWorkspaceUploadTicket
+import de.heckenmann.danny.table.GrantedTableImportSources
+import de.heckenmann.danny.table.NativeTableImports
 import de.heckenmann.danny.table.StaleWorkspaceTableException
 import de.heckenmann.danny.table.TableColumn
 import de.heckenmann.danny.table.TableDocument
@@ -40,6 +56,8 @@ import de.heckenmann.danny.protocol.v1.DesktopTableCellPosition as RpcTableCellP
 @Component
 internal class GrpcDesktopTableService(
     private val tables: WorkspaceTableService,
+    private val imports: NativeTableImports,
+    private val grantedImports: GrantedTableImportSources,
 ) : DesktopTableServiceGrpc.DesktopTableServiceImplBase(),
     DesktopOnlyGrpcService {
     override fun listTables(
@@ -125,6 +143,100 @@ internal class GrpcDesktopTableService(
             .build()
     }
 
+    // The embedded desktop endpoint is the same trust boundary used to open managed tables.
+    // The lease owner is server-assigned; no identity or shared-folder path comes from the client.
+    override fun previewManagedTableImport(
+        request: DesktopTableOpen,
+        responseObserver: StreamObserver<DesktopTableImportPreview>,
+    ) = respond(responseObserver) {
+        require(request.id.isNotBlank())
+        preview(imports.previewManaged(IMPORT_OWNER, request.id))
+    }
+
+    override fun previewGrantedTableImport(
+        request: DesktopTableImportGrantSource,
+        responseObserver: StreamObserver<DesktopTableImportPreview>,
+    ) = respond(responseObserver) {
+        preview(grantedImports.open(IMPORT_OWNER, request.grantId, request.relativePath))
+    }
+
+    private fun preview(id: String): DesktopTableImportPreview {
+        val sample = imports.inspect(IMPORT_OWNER, id)
+        return DesktopTableImportPreview
+            .newBuilder()
+            .setId(id)
+            .setRowCount(sample.rows)
+            .setColumnCount(sample.columns)
+            .addAllHeaders(sample.headers)
+            .addAllRows(sample.cells.map { DesktopTableRow.newBuilder().addAllCells(it).build() })
+            .apply {
+                sample.sheets?.let {
+                    addAllSheetNames(it.names)
+                    it.selected?.let { name -> selectedSheet = name }
+                    addAllWarnings(it.warnings)
+                }
+            }.build()
+    }
+
+    override fun beginTableImportUpload(
+        request: DesktopTableImportUploadBegin,
+        responseObserver: StreamObserver<DesktopWorkspaceUploadTicket>,
+    ) = respond(responseObserver) {
+        DesktopWorkspaceUploadTicket.newBuilder().setSessionId(imports.begin(IMPORT_OWNER, request.sizeBytes)).build()
+    }
+
+    override fun appendTableImportUpload(
+        request: DesktopWorkspaceUploadChunk,
+        responseObserver: StreamObserver<DesktopWorkspaceUploadAck>,
+    ) = respond(responseObserver) {
+        require(request.contents.size() in 1..MAX_WORKSPACE_UPLOAD_CHUNK_BYTES)
+        val offset = imports.append(IMPORT_OWNER, request.sessionId, request.offset, request.contents.toByteArray())
+        DesktopWorkspaceUploadAck.newBuilder().setNextOffset(offset).build()
+    }
+
+    override fun finishTableImportUpload(
+        request: DesktopWorkspaceUploadFinish,
+        responseObserver: StreamObserver<DesktopTableImportPreview>,
+    ) = respond(responseObserver) {
+        require(request.hasSha256() && request.sha256.size() == SHA256_BYTES)
+        preview(imports.finish(IMPORT_OWNER, request.sessionId, request.sha256.toByteArray()))
+    }
+
+    override fun abortTableImportUpload(
+        request: DesktopWorkspaceUploadAbort,
+        responseObserver: StreamObserver<DesktopWorkspaceUploadAborted>,
+    ) = respond(responseObserver) {
+        imports.abort(IMPORT_OWNER, request.sessionId)
+        DesktopWorkspaceUploadAborted.getDefaultInstance()
+    }
+
+    override fun selectTableImportSheet(
+        request: DesktopTableImportSelectSheet,
+        responseObserver: StreamObserver<DesktopTableImportPreview>,
+    ) = respond(responseObserver) {
+        preview(imports.selectSheet(IMPORT_OWNER, request.previewId, request.sheetName))
+    }
+
+    override fun confirmTableImport(
+        request: DesktopTableImportConfirm,
+        responseObserver: StreamObserver<DesktopTableEntry>,
+    ) = respond(responseObserver) {
+        val record = imports.confirm(IMPORT_OWNER, request.previewId, request.name)
+        DesktopTableEntry
+            .newBuilder()
+            .setId(record.id)
+            .setFileName(record.originalName)
+            .build()
+    }
+
+    override fun cancelTableImport(
+        request: DesktopTableImportCancel,
+        responseObserver: StreamObserver<DesktopTableImportCancelled>,
+    ) = respond(responseObserver) {
+        imports.cancel(IMPORT_OWNER, request.previewId)
+        DesktopTableImportCancelled.getDefaultInstance()
+    }
+
     private fun encode(snapshot: WorkspaceTableSnapshot): DesktopTableSnapshot =
         encode(
             snapshot.record.id,
@@ -198,5 +310,7 @@ internal class GrpcDesktopTableService(
 
     private companion object {
         const val PAGE_SIZE = 50
+        const val SHA256_BYTES = 32
+        const val IMPORT_OWNER = "embedded-desktop"
     }
 }

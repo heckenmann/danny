@@ -42,6 +42,8 @@ internal fun GrantedDirectoryBrowser(
     grant: DirectoryGrantView,
     browser: GrantedDirectoryBrowserPort,
     changes: DirectoryChangePort?,
+    acceptFile: (String) -> Boolean = { true },
+    onSelectFile: ((String) -> Unit)? = null,
     onClose: () -> Unit,
 ) {
     var directory by remember(grant.id) { mutableStateOf("") }
@@ -74,7 +76,7 @@ internal fun GrantedDirectoryBrowser(
             TextButton(onClick = onClose) { Text("Close files") }
         }
         key(grant.id, directory, browser) {
-            GrantedDirectoryContents(grant.id, directory, browser, requests, onNavigate = { directory = it })
+            GrantedDirectoryContents(grant.id, directory, browser, requests, acceptFile, onSelectFile) { directory = it }
         }
     }
 }
@@ -85,6 +87,8 @@ private fun GrantedDirectoryContents(
     directory: String,
     browser: GrantedDirectoryBrowserPort,
     requests: Channel<Unit>,
+    acceptFile: (String) -> Boolean,
+    onSelectFile: ((String) -> Unit)?,
     onNavigate: (String) -> Unit,
 ) {
     var entries by remember { mutableStateOf(emptyList<GrantedDirectoryBrowserEntry>()) }
@@ -97,6 +101,8 @@ private fun GrantedDirectoryContents(
                 entries =
                     withContext(Dispatchers.IO) {
                         browser.listGrantedDirectory(grantId, directory)
+                    }.filter {
+                        it.directory || acceptFile(it.relativePath)
                     }.sortedWith(compareByDescending<GrantedDirectoryBrowserEntry> { it.directory }.thenBy { it.relativePath })
                 failure = null
             } catch (cancelled: CancellationException) {
@@ -118,6 +124,8 @@ private fun GrantedDirectoryContents(
                     val name = entry.relativePath.substringAfterLast('/')
                     if (entry.directory) {
                         TextButton(onClick = { onNavigate(entry.relativePath) }) { Text(name) }
+                    } else if (onSelectFile != null) {
+                        TextButton(onClick = { onSelectFile(entry.relativePath) }) { Text(name) }
                     } else {
                         Text(name, style = MaterialTheme.typography.bodyMedium)
                     }

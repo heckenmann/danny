@@ -1,4 +1,5 @@
 [versions]
+apache-poi = "6.0.1"
 detekt = "2.0.0-alpha.8"
 archunit = "1.5.1"
 danny = "1.0.0"
@@ -51,6 +52,7 @@ xz = "1.13"
 jnr-posix = "3.2.9"
 
 [libraries]
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "apache-poi" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 jnr-posix = { module = "com.github.jnr:jnr-posix", version.ref = "jnr-posix" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }

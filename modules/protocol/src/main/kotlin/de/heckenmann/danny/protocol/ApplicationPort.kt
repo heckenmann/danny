@@ -59,6 +59,9 @@ interface ApplicationPort {
     /** Managed table operations exposed by the local desktop transport. */
     val workspaceTables: WorkspaceTablePort? get() = null
 
+    /** Private table import previews available only through the supported desktop transport. */
+    val workspaceTableImport: WorkspaceTableImportPort? get() = null
+
     /** Explicitly approved additional directory roots. */
     val directoryAccess: DirectoryGrantAdministrationPort
 

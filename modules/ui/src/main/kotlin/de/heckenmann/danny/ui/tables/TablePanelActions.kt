@@ -14,6 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.unit.dp
+import de.heckenmann.danny.protocol.WorkspaceTableImportPort
+import de.heckenmann.danny.protocol.WorkspaceTableImportPreview
 import de.heckenmann.danny.protocol.WorkspaceTablePort
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -22,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.nio.file.Path
 
 /** Runs desktop requests and validates confirmation against the current local draft before sending it. */
 internal class TablePanelActions(
@@ -48,6 +51,22 @@ internal class TablePanelActions(
                 state.busy = false
             }
         }
+    }
+
+    fun previewLocalImport(
+        importer: WorkspaceTableImportPort,
+        selected: Path?,
+    ) {
+        // A dismissed native chooser must not stage anything or touch the draft.
+        if (selected == null) return
+        previewImport(importer) { importer.previewLocalTable(selected) }
+    }
+
+    fun previewImport(
+        importer: WorkspaceTableImportPort,
+        load: suspend () -> WorkspaceTableImportPreview,
+    ) = perform("Could not preview the table. Check that the source is valid and still available.") {
+        modalRequester.request(tableImportPreviewModal(importer, load(), state, this))
     }
 
     suspend fun save() {

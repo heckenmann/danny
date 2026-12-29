@@ -93,6 +93,7 @@ fun DannyComposeApp(
                 activity = deps.applicationPort.activity,
                 workspaceFiles = deps.applicationPort.workspaceFiles,
                 workspaceTables = deps.applicationPort.workspaceTables,
+                workspaceTableImport = deps.applicationPort.workspaceTableImport,
                 pdfViewer = deps.pdfViewer,
                 directoryAccess = deps.applicationPort.directoryAccess,
                 directoryChanges = deps.applicationPort.directoryChanges,
