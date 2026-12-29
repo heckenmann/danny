@@ -9,6 +9,7 @@ package de.heckenmann.danny
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AppIdentityTest {
@@ -21,6 +22,34 @@ class AppIdentityTest {
             assertEquals(AppIdentity.DISPLAY_NAME, System.getProperty(AppIdentity.MAC_ABOUT_NAME_PROPERTY))
         } finally {
             restoreProperty(AppIdentity.MAC_ABOUT_NAME_PROPERTY, previousAboutName)
+        }
+    }
+
+    @Test
+    fun `macOS enables synchronous Metal live resize unless explicitly configured`() {
+        val previous = System.getProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY)
+        try {
+            System.clearProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY)
+            AppIdentity.configureProcessProperties("Mac OS X")
+            assertEquals("true", System.getProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY))
+
+            System.setProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY, "false")
+            AppIdentity.configureProcessProperties("macOS")
+            assertEquals("false", System.getProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY))
+        } finally {
+            restoreProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY, previous)
+        }
+    }
+
+    @Test
+    fun `non macOS leaves Metal live resize configuration unchanged`() {
+        val previous = System.getProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY)
+        try {
+            System.clearProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY)
+            AppIdentity.configureProcessProperties("Linux")
+            assertNull(System.getProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY))
+        } finally {
+            restoreProperty(AppIdentity.MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY, previous)
         }
     }
 

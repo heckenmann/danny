@@ -31,6 +31,9 @@ object AppIdentity {
      */
     const val MAC_ABOUT_NAME_PROPERTY: String = "com.apple.mrj.application.apple.menu.about.name"
 
+    /** Skiko opt-in for rendering synchronously during macOS Metal live window resize. */
+    const val MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY: String = "skiko.rendering.macos.metalSynchronousLiveResize"
+
     /**
      * Resolve the classpath URL for the configured application icon.
      *
@@ -43,8 +46,11 @@ object AppIdentity {
      *
      * This is intentionally safe to call more than once.
      */
-    fun configureProcessProperties() {
+    fun configureProcessProperties(osName: String = System.getProperty("os.name", "")) {
         System.setProperty(MAC_ABOUT_NAME_PROPERTY, DISPLAY_NAME)
+        if (isMacOs(osName) && System.getProperty(MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY) == null) {
+            System.setProperty(MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY, "true")
+        }
     }
 
     /**
