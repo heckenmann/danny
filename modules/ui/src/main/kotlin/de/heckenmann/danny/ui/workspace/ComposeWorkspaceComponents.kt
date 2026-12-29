@@ -178,8 +178,6 @@ internal fun ComposeSplitWorkspace(
             val positioningOrDragging =
                 positioningPanel || activeResizePanelId != null || reorderableState.isAnyItemDragging
             PreserveWorkspaceReorderViewport(windows, widthsById, horizontalScrollState, positioningOrDragging)
-            val panelHeight =
-                (viewport.height - (2 * WORKSPACE_PANEL_GAP)).coerceAtLeast(0)
             WorkspaceResizeAutoScrollEffect(
                 activeResizePanelId = activeResizePanelId,
                 activePreviewWidth = activePreviewWidth,
@@ -227,7 +225,9 @@ internal fun ComposeSplitWorkspace(
                                     panelServices = panelServices,
                                     canvasWorkspace = canvasWorkspace,
                                     width = widthsById[window.id] ?: window.preferredWidth.coerceAtLeast(minPanelWidth),
-                                    isResizing = window.id in previewWidths,
+                                    isResizing =
+                                        window.id in previewWidths ||
+                                            (window.id == "canvas" && canvasLimit <= window.preferredWidth),
                                     isLast = window.id == visibleWindows.lastOrNull()?.id,
                                     onPreviewWidthChanged = { next ->
                                         activeResizePanelId = window.id
@@ -274,7 +274,6 @@ internal fun ComposeSplitWorkspace(
                                         }
                                     },
                                     minPanelWidth = minPanelWidth,
-                                    rowHeight = panelHeight,
                                 )
                             }
                         }

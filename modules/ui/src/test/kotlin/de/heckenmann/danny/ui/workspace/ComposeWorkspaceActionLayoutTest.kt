@@ -39,9 +39,10 @@ class ComposeWorkspaceActionLayoutTest {
         every { services.todos.agents() } returns emptyList()
         every { services.lifecycle } returns LifecycleState()
         val windows = mutableStateOf(panels(420))
+        val hostHeight = mutableStateOf(600.dp)
         composeTestRule.setContent {
             MaterialTheme {
-                Box(Modifier.size(1_200.dp, 600.dp)) {
+                Box(Modifier.size(1_200.dp, hostHeight.value)) {
                     ComposeSplitWorkspace(
                         windows = windows.value,
                         panelServices = services,
@@ -54,6 +55,14 @@ class ComposeWorkspaceActionLayoutTest {
                 }
             }
         }
+        // The native host changes before the previous viewport snapshot is replaced.
+        val panel = composeTestRule.onNodeWithTag("workspace-panel-content-todos")
+        val initial = panel.getUnclippedBoundsInRoot()
+        composeTestRule.runOnIdle { hostHeight.value = 480.dp }
+        val resized = panel.getUnclippedBoundsInRoot()
+        assertEquals(120.dp, initial.bottom - resized.bottom)
+        composeTestRule.runOnIdle { hostHeight.value = 600.dp }
+        assertEquals(initial.bottom, panel.getUnclippedBoundsInRoot().bottom)
         for (width in listOf(420, ComposeWorkspaceWindowBounds.MIN_WIDTH)) {
             composeTestRule.runOnIdle { windows.value = panels(width) }
             val todo = composeTestRule.onNodeWithTag("workspace-panel-content-todos").getUnclippedBoundsInRoot()

@@ -14,6 +14,24 @@ import kotlin.test.assertTrue
 
 class AppIdentityTest {
     @Test
+    fun `only Windows opts into synchronous Direct3D resize and honors overrides`() {
+        val key = AppIdentity.WINDOWS_D3D_RESIZE_PROPERTY
+        val previous = System.getProperty(key)
+        try {
+            System.clearProperty(key)
+            AppIdentity.configureProcessProperties("Linux")
+            assertNull(System.getProperty(key))
+            AppIdentity.configureProcessProperties("Windows 11")
+            assertEquals("true", System.getProperty(key))
+            System.setProperty(key, "false")
+            AppIdentity.configureProcessProperties("Windows 10")
+            assertEquals("false", System.getProperty(key))
+        } finally {
+            restoreProperty(key, previous)
+        }
+    }
+
+    @Test
     fun `process properties use danny display name`() {
         val previousAboutName = System.getProperty("com.apple.mrj.application.apple.menu.about.name")
         try {

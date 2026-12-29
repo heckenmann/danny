@@ -34,6 +34,7 @@ For release smoke tests only, the opt-in system property `danny.startup.auto-sta
 The desktop host logs UI exception and responsiveness diagnostics separately from server readiness. It observes the splash, automatic onboarding when shown, and the first main window. Startup and smoke signals leave visual integrity unknown. See [desktop rendering diagnostics](../desktop-rendering-diagnostics.md) for the opt-in capture check and reproduction steps.
 
 On macOS, the desktop launcher enables Skiko's synchronous Metal live-resize rendering by default before Compose initializes. An explicit `skiko.rendering.macos.metalSynchronousLiveResize` JVM property is preserved so users can opt out if needed.
+On Windows, the launcher enables synchronous Direct3D live resize unless `skiko.rendering.windows.direct3DSynchronousLiveResize` is already set. All platforms, including Linux, size panels from the current host constraints and apply viewport-limited Canvas widths without starting a new animation for each resize step.
 
 ## Result
 

@@ -31,6 +31,9 @@ object AppIdentity {
      */
     const val MAC_ABOUT_NAME_PROPERTY: String = "com.apple.mrj.application.apple.menu.about.name"
 
+    /** Enable presentation within the native Windows resize step on Direct3D. */
+    const val WINDOWS_D3D_RESIZE_PROPERTY: String = "skiko.rendering.windows.direct3DSynchronousLiveResize"
+
     /** Skiko opt-in for rendering synchronously during macOS Metal live window resize. */
     const val MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY: String = "skiko.rendering.macos.metalSynchronousLiveResize"
 
@@ -48,6 +51,9 @@ object AppIdentity {
      */
     fun configureProcessProperties(osName: String = System.getProperty("os.name", "")) {
         System.setProperty(MAC_ABOUT_NAME_PROPERTY, DISPLAY_NAME)
+        if (osName.startsWith("Windows", ignoreCase = true) && System.getProperty(WINDOWS_D3D_RESIZE_PROPERTY) == null) {
+            System.setProperty(WINDOWS_D3D_RESIZE_PROPERTY, "true")
+        }
         if (isMacOs(osName) && System.getProperty(MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY) == null) {
             System.setProperty(MAC_METAL_SYNCHRONOUS_LIVE_RESIZE_PROPERTY, "true")
         }

@@ -12,8 +12,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -94,15 +94,18 @@ internal fun LazyItemScope.splitPanelItem(
     onFitWindow: () -> Unit,
     onInitialTabWidthMeasured: (Int) -> Unit,
     minPanelWidth: Int,
-    rowHeight: Int,
 ) {
-    val animatedWidth by
-        animateDpAsState(
-            targetValue = width.coerceAtLeast(minPanelWidth).dp,
-            animationSpec = workspacePanelAnimationSpec(),
-            label = "workspace panel width",
-        )
-    val renderedWidth = if (isResizing) width.coerceAtLeast(minPanelWidth).dp else animatedWidth
+    val targetWidth = width.coerceAtLeast(minPanelWidth).dp
+    val renderedWidth =
+        if (isResizing) {
+            targetWidth
+        } else {
+            animateDpAsState(
+                targetValue = targetWidth,
+                animationSpec = workspacePanelAnimationSpec(),
+                label = "workspace panel width",
+            ).value
+        }
     val renderedWidthUnits = renderedWidth.value.roundToInt()
     ReorderableItem(
         state = state,
@@ -115,7 +118,7 @@ internal fun LazyItemScope.splitPanelItem(
                 modifier =
                     Modifier
                         .padding(vertical = WORKSPACE_PANEL_GAP.dp)
-                        .height(rowHeight.dp),
+                        .fillMaxHeight(),
             ) {
                 SplitPanelContent(
                     window = window,
@@ -129,7 +132,7 @@ internal fun LazyItemScope.splitPanelItem(
                     minPanelWidth = minPanelWidth,
                     modifier =
                         Modifier
-                            .height(rowHeight.dp)
+                            .fillMaxHeight()
                             .testTag("workspace-panel-content-${window.id}"),
                 )
                 panelResizer(
