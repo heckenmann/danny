@@ -26,7 +26,7 @@ internal enum class SpreadsheetImportFormat {
 
     fun sheetNames(bytes: ByteArray): List<String> =
         when (this) {
-            ODS -> OdsWorksheetPreview.sheetNames(bytes)
+            ODS -> OdsSpreadsheetReadCodec.worksheetNames(bytes)
             XLSX -> SpreadsheetReader.sheetNames(bytes)
         }
 

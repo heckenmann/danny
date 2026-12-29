@@ -37,8 +37,6 @@ internal data class TableGrantedSources(
     val browser: GrantedDirectoryBrowserPort,
 )
 
-internal fun isTableImportFilename(path: String): Boolean = listOf(".table", ".ods", ".xlsx").any { path.endsWith(it, ignoreCase = true) }
-
 @Composable
 internal fun TableGrantedImportButton(
     sources: TableGrantedSources,
@@ -81,7 +79,7 @@ private fun TableGrantPicker(
                 active,
                 browser,
                 changes = null,
-                acceptFile = ::isTableImportFilename,
+                acceptFile = { true },
                 onSelectFile = { onSelect(active, it) },
                 onClose = { grant = null },
             )

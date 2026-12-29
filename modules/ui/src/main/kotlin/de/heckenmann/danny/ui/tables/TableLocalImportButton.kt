@@ -29,7 +29,7 @@ internal fun TableLocalImportButton(
     var browsing by remember { mutableStateOf(false) }
     val picker =
         rememberFilePickerLauncher(
-            type = FileKitType.File(listOf("table", "ods", "xlsx")),
+            type = FileKitType.File(),
             dialogSettings = FileKitDialogSettings.createDefault().copy(title = "Choose a Danny table, ODS or XLSX workbook"),
             onError = {
                 browsing = false

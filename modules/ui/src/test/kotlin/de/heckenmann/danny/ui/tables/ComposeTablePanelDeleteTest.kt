@@ -167,13 +167,13 @@ class ComposeTablePanelDeleteTest {
         render(
             importer,
             listOf(
-                workspaceFile("book-id", "reports/Inventory.XLSX"),
+                workspaceFile("book-id", "reports/Inventory.bin"),
                 workspaceFile("ods-id", "reports/Reference.ODS"),
                 workspaceFile("note-id", "reports/Notes.txt"),
                 workspaceFile("outside-id", "elsewhere/Other.table"),
             ),
         )
-        openCopyPreview("reports/Inventory.XLSX", verifyFiltering = true)
+        openCopyPreview("reports/Inventory.bin", verifyAllFiles = true)
         compose.onNodeWithText("Initial worksheet warning").assertExists()
         compose.onNodeWithText("New table name").performTextInput("New copy")
         compose.onNodeWithText("Create table copy").assertIsNotEnabled()
@@ -221,7 +221,10 @@ class ComposeTablePanelDeleteTest {
             mockk<WorkspaceTableImportPort> {
                 every { previewGrantedTable(grant.id, "reports/Inventory.ods") } returns
                     WorkspaceTableImportPreview("grant-preview", 1, 1, listOf("Item"), listOf(listOf("Sample")))
+                every { previewGrantedTable(grant.id, "reports/notes.txt") } returns
+                    WorkspaceTableImportPreview("grant-preview-misnamed", 1, 1, listOf("Item"), listOf(listOf("Sample")))
                 every { cancelTableImport("grant-preview") } just runs
+                every { cancelTableImport("grant-preview-misnamed") } just runs
             }
         render(importer, grantedSources = TableGrantedSources(grants, browser))
         compose.onNodeWithText("Import shared file").performClick()
@@ -230,11 +233,12 @@ class ComposeTablePanelDeleteTest {
         awaitVisible("reports")
         compose.onNodeWithText("reports").performClick()
         awaitVisible("Inventory.ods")
-        compose.onNodeWithText("notes.txt").assertDoesNotExist()
-        compose.onNodeWithText("Inventory.ods").performClick()
+        compose.onNodeWithText("notes.txt").assertExists()
+        compose.onNodeWithText("Inventory.ods").assertExists()
+        compose.onNodeWithText("notes.txt").performClick()
         compose.waitUntil(5_000) { !state.busy }
         compose.onNodeWithText("Sample").assertExists()
-        verify(exactly = 1) { importer.previewGrantedTable(grant.id, "reports/Inventory.ods") }
+        verify(exactly = 1) { importer.previewGrantedTable(grant.id, "reports/notes.txt") }
         verify(exactly = 0) { importer.confirmTableImport(any(), any()) }
     }
 
@@ -251,12 +255,13 @@ class ComposeTablePanelDeleteTest {
 
     private fun openCopyPreview(
         sourcePath: String = "tables/Plan.table",
-        verifyFiltering: Boolean = false,
+        verifyAllFiles: Boolean = false,
     ) {
         compose.onNodeWithText("Import from workspace").performClick()
         compose.waitUntil(5_000) { !state.busy }
-        if (verifyFiltering) {
-            compose.onNodeWithText("reports/Notes.txt").assertDoesNotExist()
+        if (verifyAllFiles) {
+            compose.onNodeWithText("reports/Notes.txt").assertExists()
+            compose.onNodeWithText("reports/Inventory.bin").assertExists()
             compose.onNodeWithText("elsewhere/Other.table").assertExists()
             compose.onNodeWithText("reports/Reference.ODS").assertExists()
         }

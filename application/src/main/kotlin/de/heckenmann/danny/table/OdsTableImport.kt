@@ -13,20 +13,16 @@ internal object OdsTableImport {
         bytes: ByteArray,
         requestedSheet: String?,
     ): SpreadsheetImportSelection {
-        val preview = OdsWorksheetPreview.readForImport(bytes, requestedSheet)
-        val rows = (preview.cells.maxOfOrNull { it.row } ?: -1) + 1
-        val columns = (preview.cells.maxOfOrNull { it.column } ?: -1) + 1
-        val values = List(rows) { MutableList(columns) { "" } }
-        preview.cells.forEach { cell -> values[cell.row][cell.column] = cell.display }
+        val snapshot = OdsSpreadsheetReadCodec.decodeForImport(bytes, requestedSheet)
         val warnings =
             spreadsheetImportWarnings(
-                preview.cells.any { it.formula },
-                preview.cells.any { it.formula && it.display.isEmpty() },
+                snapshot.formulaCount > 0,
+                snapshot.missingFormulaCount > 0,
             )
         return SpreadsheetImportSelection(
-            preview.sheets,
-            preview.selectedSheet,
-            TableImportConversion.sheet("Imported table", columns, values),
+            snapshot.sheetNames,
+            snapshot.sheetName,
+            TableImportConversion.sheet("Imported table", snapshot.table.columns.size, snapshot.table.rows),
             warnings,
         )
     }

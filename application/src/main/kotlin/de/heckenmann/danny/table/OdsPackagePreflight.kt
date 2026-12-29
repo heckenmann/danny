@@ -44,11 +44,6 @@ internal object OdsPackagePreflight {
         checkedContent(bytes)
     }
 
-    fun <T> readContent(
-        bytes: ByteArray,
-        read: (XMLStreamReader) -> T,
-    ): T = readXml(checkedContent(bytes), INVALID_CONTENT, read)
-
     private fun checkedContent(bytes: ByteArray): ByteArray {
         val metadata =
             OdsZipContents.verify(

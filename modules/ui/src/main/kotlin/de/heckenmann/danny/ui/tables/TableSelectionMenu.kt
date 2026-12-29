@@ -22,7 +22,7 @@ import de.heckenmann.danny.protocol.WorkspaceTablePage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Lists only supported workspace sources; the existing managed ID is used for preview. */
+/** Lists workspace sources; the server validates their contents when previewing. */
 internal fun workspaceImportPage(
     files: WorkspaceFilePort,
     offset: Int,
@@ -32,7 +32,6 @@ internal fun workspaceImportPage(
         files
             .listFiles()
             .asSequence()
-            .filter { isTableImportFilename(it.relativePath) }
             .sortedBy { it.relativePath }
             .drop(offset)
             .take(pageSize + 1)

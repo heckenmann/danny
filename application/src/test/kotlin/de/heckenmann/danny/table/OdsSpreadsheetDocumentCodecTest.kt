@@ -199,7 +199,7 @@ class OdsSpreadsheetDocumentCodecTest {
 
         val failure = assertThrows(IllegalArgumentException::class.java) { OdsSpreadsheetDocumentCodec.decode(bytes) }
 
-        assertEquals("The first worksheet exceeds the Tables panel limit of 10000 rows.", failure.message)
+        assertEquals("The selected worksheet exceeds the Tables panel limit of 10000 rows.", failure.message)
     }
 
     @Test
@@ -232,7 +232,7 @@ class OdsSpreadsheetDocumentCodecTest {
 
         val failure = assertThrows(IllegalArgumentException::class.java) { OdsSpreadsheetDocumentCodec.decode(bytes) }
 
-        assertEquals("The first worksheet exceeds the Tables panel limit of 128 columns.", failure.message)
+        assertEquals("The selected worksheet exceeds the Tables panel limit of 128 columns.", failure.message)
     }
 
     @Test

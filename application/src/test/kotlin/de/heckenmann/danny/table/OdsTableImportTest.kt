@@ -6,9 +6,10 @@
 
 package de.heckenmann.danny.table
 
+import org.odftoolkit.odfdom.doc.OdfSpreadsheetDocument
+import org.odftoolkit.odfdom.doc.table.OdfTable
+import org.w3c.dom.Element
 import java.io.ByteArrayOutputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -30,35 +31,57 @@ class OdsTableImportTest {
     @Test
     fun `retains leading blanks Unicode spaces and cached typed values`() {
         val ods =
-            workbook(
-                """
-                <t:table-row t:number-rows-repeated="2"><t:table-cell/></t:table-row>
-                <t:table-row><t:table-cell/><t:table-cell><x:p>Grün<x:s x:c="2"/>🌲</x:p></t:table-cell>
-                  <t:table-cell o:value-type="boolean" o:boolean-value="true"/></t:table-row>
-                <t:table-row t:number-rows-repeated="99999"><t:table-cell t:number-columns-repeated="99999"/></t:table-row>
-                """.trimIndent(),
-            )
+            workbook { document ->
+                val sheet = document.spreadsheetTables.first()
+                sheet.getCellByPosition(1, 2).setStringValue("Grün  森")
+                sheet.getCellByPosition(2, 2).setBooleanValue(true)
+            }
         assertEquals(
-            listOf(listOf("", "", ""), listOf("", "", ""), listOf("", "Grün  🌲", "true")),
+            listOf(listOf("", "", ""), listOf("", "", ""), listOf("", "Grün  森", "true")),
             OdsTableImport.read(ods, null).table.rows,
         )
     }
 
     @Test
     fun `rejects actual cropped data rather than importing a misleading subset`() {
-        val rows = """<t:table-row t:number-rows-repeated="129"><t:table-cell><x:p>value</x:p></t:table-cell></t:table-row>"""
-        val columns = """<t:table-row><t:table-cell t:number-columns-repeated="65"><x:p>value</x:p></t:table-cell></t:table-row>"""
-        val longValue = """<t:table-row><t:table-cell><x:p>${"x".repeat(1025)}</x:p></t:table-cell></t:table-row>"""
+        val rows =
+            workbook {
+                it.spreadsheetTables
+                    .first()
+                    .getCellByPosition(0, 128)
+                    .setStringValue("value")
+            }
+        val columns =
+            workbook {
+                it.spreadsheetTables
+                    .first()
+                    .getCellByPosition(64, 0)
+                    .setStringValue("value")
+            }
+        val longValue =
+            workbook {
+                it.spreadsheetTables
+                    .first()
+                    .getCellByPosition(0, 0)
+                    .setStringValue("x".repeat(1025))
+            }
         listOf(rows, columns, longValue).forEach {
-            assertFailsWith<IllegalArgumentException> { OdsTableImport.read(workbook(it), null) }
+            assertFailsWith<IllegalArgumentException> { OdsTableImport.read(it, null) }
         }
         assertFailsWith<IllegalArgumentException> { OdsTableImport.read("not a workbook".toByteArray(), null) }
     }
 
     @Test
     fun `oversized first ODS sheet still allows a different worksheet to be selected`() {
-        val cell = "<t:table-cell><x:p>value</x:p></t:table-cell>"
-        val bytes = workbook("<t:table-row t:number-rows-repeated=\"129\">$cell</t:table-row>", "<t:table-row>$cell</t:table-row>")
+        val bytes =
+            workbook { document ->
+                val first = document.spreadsheetTables.first().setTableName("Sheet")
+                first.getCellByPosition(0, 0).setStringValue("too large")
+                val row = first.odfElement.getElementsByTagNameNS(ODF_TABLE_NAMESPACE, "table-row").item(0) as Element
+                row.setAttributeNS(ODF_TABLE_NAMESPACE, "table:number-rows-repeated", "129")
+                val second = OdfTable.newTable(document, 1, 1).setTableName("Second")
+                second.getCellByPosition(0, 0).setStringValue("value")
+            }
         val previews = TableImportPreviews()
         val picker = previews.openWorkbook("viewer", bytes) {}
         val initial = previews.inspect("viewer", picker)
@@ -71,35 +94,20 @@ class OdsTableImportTest {
         assertEquals(listOf(listOf("value")), previews.confirm("viewer", selection, "Copy") { it }.rows)
     }
 
-    private fun workbook(
-        rows: String,
-        secondRows: String? = null,
-    ): ByteArray {
-        val mime = "application/vnd.oasis.opendocument.spreadsheet"
-        val manifest =
-            """
-            <m:manifest xmlns:m="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">
-              <m:file-entry m:full-path="/" m:media-type="$mime"/>
-              <m:file-entry m:full-path="content.xml" m:media-type="text/xml"/>
-            </m:manifest>
-            """.trimIndent()
-        val secondTable = secondRows?.let { """<t:table t:name="Second">$it</t:table>""" }.orEmpty()
-        val content =
-            """
-            <o:document-content xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
-                xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
-                xmlns:x="urn:oasis:names:tc:opendocument:xmlns:text:1.0">
-              <o:body><o:spreadsheet><t:table t:name="Sheet">$rows</t:table>$secondTable</o:spreadsheet></o:body>
-            </o:document-content>
-            """.trimIndent()
-        val bytes = ByteArrayOutputStream()
-        ZipOutputStream(bytes).use { zip ->
-            mapOf("mimetype" to mime, "META-INF/manifest.xml" to manifest, "content.xml" to content).forEach { (name, value) ->
-                zip.putNextEntry(ZipEntry(name))
-                zip.write(value.toByteArray())
-                zip.closeEntry()
+    private fun workbook(prepare: (OdfSpreadsheetDocument) -> Unit): ByteArray {
+        val document = OdfSpreadsheetDocument.newSpreadsheetDocument()
+        try {
+            prepare(document)
+            return ByteArrayOutputStream().use { output ->
+                document.save(output)
+                output.toByteArray()
             }
+        } finally {
+            document.close()
         }
-        return bytes.toByteArray()
+    }
+
+    private companion object {
+        const val ODF_TABLE_NAMESPACE = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
     }
 }

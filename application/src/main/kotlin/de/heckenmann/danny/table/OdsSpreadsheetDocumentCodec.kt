@@ -22,44 +22,7 @@ internal object OdsSpreadsheetDocumentCodec {
     const val MAX_ZIP_ENTRIES = 4_096
 
     /** Loads the first worksheet as a bounded cell grid and retains the exact source bytes for revision checks. */
-    fun decode(bytes: ByteArray): OdsSpreadsheetSnapshot {
-        validateArchive(bytes)
-        val document = OdfSpreadsheetDocument.loadDocument(ByteArrayInputStream(bytes))
-        try {
-            val sheet = document.spreadsheetTables.firstOrNull() ?: error("The spreadsheet has no worksheet.")
-            val rowCount = OdsSpreadsheetGridBounds.rowCount(sheet)
-            val columnCount = OdsSpreadsheetGridBounds.columnCount(sheet)
-            require(rowCount in 1..TableDocumentCodec.MAX_ROWS && columnCount in 1..TableDocumentCodec.MAX_COLUMNS) {
-                "The first worksheet exceeds the Tables panel limit of ${TableDocumentCodec.MAX_ROWS} rows and ${TableDocumentCodec.MAX_COLUMNS} columns."
-            }
-            require(rowCount.toLong() * columnCount <= TableDocumentCodec.MAX_CELLS) {
-                "The first worksheet exceeds the Tables panel cell limit."
-            }
-            val columns = List(columnCount) { columnName(it) }
-            val readOnlyCells = HashSet<WorkspaceTableCellPosition>()
-            val rows =
-                List(rowCount) { row ->
-                    List(columnCount) { column ->
-                        val cell = sheet.getCellByPosition(column, row)
-                        val owner = cell.ownerTableCell
-                        if (!cell.formula.isNullOrBlank() || owner.rowIndex != row || owner.columnIndex != column) {
-                            readOnlyCells += WorkspaceTableCellPosition(row, column)
-                        }
-                        cell.displayText.orEmpty()
-                    }
-                }
-            val table = TableDocument(sheet.tableName, columns.map(::TableColumn), rows)
-            TableDocumentCodec.encode(table)
-            return OdsSpreadsheetSnapshot(
-                bytes.copyOf(),
-                sheet.tableName,
-                table,
-                readOnlyCells,
-            )
-        } finally {
-            document.close()
-        }
-    }
+    fun decode(bytes: ByteArray): OdsSpreadsheetSnapshot = OdsSpreadsheetReadCodec.decode(bytes)
 
     /** Creates a new ODS workbook with one worksheet and literal text values. */
     fun create(table: TableDocument): ByteArray {
@@ -144,7 +107,7 @@ internal object OdsSpreadsheetDocumentCodec {
     }
 
     /** Rejects oversized and malformed ZIP streams before ODFDOM opens the package. */
-    private fun validateArchive(bytes: ByteArray) {
+    internal fun validateArchive(bytes: ByteArray) {
         require(bytes.size in 1..MAX_COMPRESSED_BYTES) { "ODS document exceeds its file-size limit." }
         val archive = Files.createTempFile("danny-ods-", ".ods")
         try {
@@ -230,7 +193,7 @@ internal object OdsSpreadsheetDocumentCodec {
     private fun isSafeEntryName(name: String): Boolean =
         name.length in 1..512 && !name.startsWith('/') && '\\' !in name && name.split('/').none { it == ".." || it == "." }
 
-    private fun columnName(index: Int): String {
+    internal fun columnName(index: Int): String {
         var value = index + 1
         val result = StringBuilder()
         while (value > 0) {
@@ -251,10 +214,16 @@ internal object OdsSpreadsheetDocumentCodec {
 internal data class OdsSpreadsheetSnapshot(
     /** Complete exact source revision retained for cell-level edits. */
     val originalBytes: ByteArray,
-    /** Name of the selected first worksheet. */
+    /** Name of the worksheet represented by the grid. */
     val sheetName: String,
     /** Bounded grid currently visible in the Tables panel. */
     val table: TableDocument,
     /** Formula and merged-cell placeholders that the panel cannot modify safely. */
     val readOnlyCells: Set<WorkspaceTableCellPosition>,
+    /** Worksheet names in document order. */
+    val sheetNames: List<String> = listOf(sheetName),
+    /** Number of formula cells represented by their stored display values. */
+    val formulaCount: Int = 0,
+    /** Number of formula cells without a stored display value. */
+    val missingFormulaCount: Int = 0,
 )
