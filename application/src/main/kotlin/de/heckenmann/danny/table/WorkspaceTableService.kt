@@ -29,6 +29,17 @@ internal class WorkspaceTableService(
             TABLE_MIME_TYPE,
         )
 
+    /** Creates a native ODS workbook without modifying any existing workspace file. */
+    fun createOds(table: TableDocument): WorkspaceFileRecord {
+        TableDocumentCodec.encode(table)
+        return files.createManagedFile(
+            TABLE_DIRECTORY,
+            "${table.name}.$ODS_EXTENSION",
+            OdsSpreadsheetDocumentCodec.create(table),
+            ODS_MIME_TYPE,
+        )
+    }
+
     /** Lists managed table entries without reading unrelated files or disclosing their contents. */
     fun list(): List<WorkspaceFileRecord> = files.listFiles().filter(::isTable)
 
@@ -41,7 +52,7 @@ internal class WorkspaceTableService(
         require(isTable(record)) { "Workspace file is not a table." }
         val content =
             files.rangeSource(id).openFileRead().use { source ->
-                require(source.sizeBytes in 1..TableDocumentCodec.MAX_BYTES.toLong()) { "Invalid table size." }
+                require(source.sizeBytes in 1..MAX_TABLE_FILE_BYTES.toLong()) { "Invalid table size." }
                 ByteArray(source.sizeBytes.toInt()).also { bytes ->
                     var offset = 0
                     while (offset < bytes.size) {
@@ -54,7 +65,13 @@ internal class WorkspaceTableService(
                 }
             }
         require(files.requireFile(id, null) == record) { "WRITE_CONFLICT: workspace record changed" }
-        return WorkspaceTableSnapshot(record, TableDocumentCodec.decode(content), textContentDigest(content))
+        val revision = textContentDigest(content)
+        return if (isOds(record)) {
+            val ods = OdsSpreadsheetDocumentCodec.decode(content)
+            WorkspaceTableSnapshot(record, ods.table, revision, ods, ods.readOnlyCells)
+        } else {
+            WorkspaceTableSnapshot(record, TableDocumentCodec.decode(content), revision, null, emptySet())
+        }
     }
 
     /** Updates cells atomically at the caller's observed revision; invalid indexes never publish a change. */
@@ -84,16 +101,26 @@ internal class WorkspaceTableService(
     ): String {
         val current = snapshot(id)
         if (current.revision != expectedRevision) throw StaleWorkspaceTableException()
-        val bytes = TableDocumentCodec.encode(transform(current.document))
-        return checkNotNull(
-            files
-                .saveStructuredDocument(
+        val updated = transform(current.document)
+        val validatedTableBytes = TableDocumentCodec.encode(updated)
+        val saved =
+            if (current.ods != null) {
+                files.writeOperations.saveStructuredBinary(
                     current.record,
-                    bytes.decodeToString(),
+                    OdsSpreadsheetDocumentCodec.replaceCells(current.ods.originalBytes, current.ods, updated),
+                    OdsSpreadsheetDocumentCodec.MAX_COMPRESSED_BYTES,
+                    ODS_MIME_TYPE,
+                    TextFileWriteIntent.Replace(expectedRevision),
+                )
+            } else {
+                files.saveStructuredDocument(
+                    current.record,
+                    validatedTableBytes.decodeToString(),
                     TableDocumentCodec.MAX_BYTES,
                     TextFileWriteIntent.Replace(expectedRevision),
-                ).sha256,
-        )
+                )
+            }
+        return checkNotNull(saved.sha256)
     }
 
     /** Deletes only a valid table at the revision the caller explicitly selected. */
@@ -130,14 +157,22 @@ internal class WorkspaceTableService(
 
     private fun isTable(record: WorkspaceFileRecord): Boolean =
         record.relativePath.startsWith("$TABLE_DIRECTORY/") &&
-            record.relativePath.substringAfter('/').let { '/' !in it && it.endsWith(".$TABLE_EXTENSION") }
+            record.relativePath
+                .substringAfter(
+                    '/',
+                ).let { '/' !in it && (it.endsWith(".$TABLE_EXTENSION") || it.endsWith(".$ODS_EXTENSION")) }
+
+    private fun isOds(record: WorkspaceFileRecord): Boolean = record.relativePath.endsWith(".$ODS_EXTENSION", ignoreCase = true)
 
     private companion object {
         const val MAX_EDITS = 200
         const val TABLE_DIRECTORY = "tables"
         const val EXPORT_DIRECTORY = "exports"
         const val TABLE_EXTENSION = "table"
+        const val ODS_EXTENSION = "ods"
         const val TABLE_MIME_TYPE = "application/vnd.danny.table+json"
+        const val ODS_MIME_TYPE = "application/vnd.oasis.opendocument.spreadsheet"
+        const val MAX_TABLE_FILE_BYTES = OdsSpreadsheetDocumentCodec.MAX_COMPRESSED_BYTES
     }
 }
 
@@ -149,6 +184,10 @@ internal data class WorkspaceTableSnapshot(
     val document: TableDocument,
     /** Digest from the original persisted bytes, not a serialization of the decoded document. */
     val revision: String,
+    /** ODS package retained for cell-level edits; null for native Danny table documents. */
+    val ods: OdsSpreadsheetSnapshot?,
+    /** Formula and covered cells that must remain unchanged in the ODS package. */
+    val readOnlyCells: Set<de.heckenmann.danny.protocol.WorkspaceTableCellPosition>,
 )
 
 /** Indicates the caller needs to read a newer table revision before applying its edits. */

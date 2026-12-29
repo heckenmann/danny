@@ -24,7 +24,7 @@ internal object SvgXmlReader {
         val bytes = source.toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_SOURCE_BYTES) { "SVG input exceeds the 1 MiB limit." }
         val factory =
-            DocumentBuilderFactory.newInstance().apply {
+            DocumentBuilderFactory.newDefaultInstance().apply {
                 isNamespaceAware = true
                 setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
                 setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)

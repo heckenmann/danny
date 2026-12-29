@@ -18,8 +18,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
+import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.WorkspaceTableView
 import org.junit.Rule
 import org.junit.Test
@@ -114,6 +116,49 @@ class ComposeTableGridTest {
     }
 
     @Test
+    fun `formula cells in ODS workbooks cannot be edited`() {
+        val document =
+            WorkspaceTableContent(
+                "Sheet1",
+                listOf(WorkspaceTableColumn("A", null)),
+                listOf(listOf("2")),
+                WorkspaceTableFormat.ODS,
+                listOf(WorkspaceTableCellPosition(0, 0)),
+            )
+        val state = render(document)
+
+        compose.onNodeWithText("2").performMouseInput {
+            moveTo(center)
+            press()
+            release()
+        }
+
+        compose.onNodeWithTag("table-cell-editor-0-0").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(document, state.draft)
+        }
+    }
+
+    @Test
+    fun `literal cells in ODS workbooks can be edited in the draft`() {
+        val document =
+            WorkspaceTableContent(
+                "Budget",
+                listOf(WorkspaceTableColumn("Item", null)),
+                listOf(listOf("Before")),
+                WorkspaceTableFormat.ODS,
+            )
+        val state = render(document)
+
+        replaceCell("Before", "After", row = 0, column = 0)
+        compose.runOnIdle {
+            assertEquals(listOf(listOf("After")), state.draft?.rows)
+            assertEquals(document, state.saved?.content)
+            assertTrue(state.dirty)
+        }
+    }
+
+    @Test
     fun `remove uses the selected sorted row and keeps remaining columns aligned`() {
         val document =
             WorkspaceTableContent(
@@ -160,6 +205,7 @@ class ComposeTableGridTest {
                         onApplyColumnOrder = state::applyColumnOrder,
                         onRemoveRow = state::removeRow,
                         onRemoveColumn = state::removeColumn,
+                        structureEditable = document.format != WorkspaceTableFormat.ODS,
                     )
                 }
             }

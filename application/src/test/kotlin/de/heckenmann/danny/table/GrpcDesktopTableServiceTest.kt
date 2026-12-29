@@ -11,6 +11,7 @@ import de.heckenmann.danny.protocol.v1.DesktopTableContent
 import de.heckenmann.danny.protocol.v1.DesktopTableDelete
 import de.heckenmann.danny.protocol.v1.DesktopTableExport
 import de.heckenmann.danny.protocol.v1.DesktopTableExportFormat
+import de.heckenmann.danny.protocol.v1.DesktopTableFormat
 import de.heckenmann.danny.protocol.v1.DesktopTableListRequest
 import de.heckenmann.danny.protocol.v1.DesktopTableOpen
 import de.heckenmann.danny.protocol.v1.DesktopTableRow
@@ -93,6 +94,83 @@ class GrpcDesktopTableServiceTest {
         }
     }
 
+    @Test
+    fun `desktop can create edit and revision guard an ODS workbook`() {
+        withTableRpc { rpc, files, tables ->
+            val created = rpc.saveTable(DesktopTableSave.newBuilder().setContent(odsDraft("before")).build())
+            assertTrue(created.id.isNotBlank())
+            assertTrue(
+                rpc
+                    .listTables(DesktopTableListRequest.getDefaultInstance())
+                    .entriesList
+                    .single()
+                    .fileName
+                    .endsWith(".ods"),
+            )
+            assertEquals(DesktopTableFormat.DESKTOP_TABLE_FORMAT_ODS, created.content.format)
+            assertEquals(
+                "before",
+                created.content.rowsList
+                    .single()
+                    .cellsList
+                    .single(),
+            )
+
+            val updated =
+                rpc.saveTable(
+                    DesktopTableSave
+                        .newBuilder()
+                        .setId(created.id)
+                        .setExpectedRevision(created.revision)
+                        .setContent(odsDraft("after"))
+                        .build(),
+                )
+            assertNotEquals(created.revision, updated.revision)
+            assertEquals(DesktopTableFormat.DESKTOP_TABLE_FORMAT_ODS, updated.content.format)
+            assertEquals(
+                "after",
+                tables
+                    .get(created.id)
+                    .rows
+                    .single()
+                    .single(),
+            )
+            assertEquals("application/vnd.oasis.opendocument.spreadsheet", files.requireFile(created.id, null).mimeType)
+
+            assertStaleOdsSaveRejected(rpc, created)
+            assertEquals(
+                "after",
+                rpc
+                    .openTable(DesktopTableOpen.newBuilder().setId(created.id).build())
+                    .content.rowsList
+                    .single()
+                    .cellsList
+                    .single(),
+            )
+        }
+    }
+
+    @Test
+    fun `desktop opens a LibreOffice workbook with protected formula and merged cells`() {
+        withTableRpc { rpc, files, _ ->
+            val fixture = checkNotNull(javaClass.getResourceAsStream("/ods/ods-libreoffice-fixture.ods")).use { it.readBytes() }
+            val record = files.importFile("tables", "interop.ods", fixture)
+
+            val opened = rpc.openTable(DesktopTableOpen.newBuilder().setId(record.id).build())
+
+            assertEquals(DesktopTableFormat.DESKTOP_TABLE_FORMAT_ODS, opened.content.format)
+            assertTrue(opened.content.readOnlyCellsList.any { it.row == 0 && it.column == 1 })
+            assertTrue(opened.content.readOnlyCellsList.any { it.row == 0 && it.column == 3 })
+            assertEquals(
+                "Before",
+                opened.content.rowsList
+                    .first()
+                    .cellsList
+                    .first(),
+            )
+        }
+    }
+
     private fun withTableRpc(
         exercise: (DesktopTableServiceGrpc.DesktopTableServiceBlockingStub, WorkspaceFileService, WorkspaceTableService) -> Unit,
     ) {
@@ -118,6 +196,24 @@ class GrpcDesktopTableServiceTest {
                 server.shutdownNow()
             }
         }
+    }
+
+    private fun assertStaleOdsSaveRejected(
+        rpc: DesktopTableServiceGrpc.DesktopTableServiceBlockingStub,
+        created: DesktopTableSnapshot,
+    ) {
+        val stale =
+            assertFailsWith<StatusRuntimeException> {
+                rpc.saveTable(
+                    DesktopTableSave
+                        .newBuilder()
+                        .setId(created.id)
+                        .setExpectedRevision(created.revision)
+                        .setContent(odsDraft("stale"))
+                        .build(),
+                )
+            }
+        assertEquals(Status.Code.ABORTED, stale.status.code)
     }
 
     private fun verifyExactRevisionExport(
@@ -198,6 +294,15 @@ class GrpcDesktopTableServiceTest {
             .newBuilder()
             .setName("Plan")
             .addColumns(DesktopTableColumn.newBuilder().setName("Task"))
+            .addRows(DesktopTableRow.newBuilder().addCells(value))
+            .build()
+
+    private fun odsDraft(value: String): DesktopTableContent =
+        DesktopTableContent
+            .newBuilder()
+            .setName("Budget")
+            .setFormat(DesktopTableFormat.DESKTOP_TABLE_FORMAT_ODS)
+            .addColumns(DesktopTableColumn.newBuilder().setName("A"))
             .addRows(DesktopTableRow.newBuilder().addCells(value))
             .build()
 }

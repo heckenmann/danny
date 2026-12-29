@@ -47,6 +47,12 @@ message DesktopTableContent {
   string name = 1;
   repeated DesktopTableColumn columns = 2;
   repeated DesktopTableRow rows = 3;
+  DesktopTableFormat format = 4;
+  repeated DesktopTableCellPosition read_only_cells = 5;
+}
+message DesktopTableCellPosition {
+  uint32 row = 1;
+  uint32 column = 2;
 }
 message DesktopTableColumn {
   string name = 1;
@@ -60,6 +66,10 @@ enum DesktopTableExportFormat {
   DESKTOP_TABLE_EXPORT_FORMAT_UNSPECIFIED = 0;
   DESKTOP_TABLE_EXPORT_FORMAT_CSV = 1;
   DESKTOP_TABLE_EXPORT_FORMAT_MARKDOWN = 2;
+}
+enum DesktopTableFormat {
+  DESKTOP_TABLE_FORMAT_DANNY = 0;
+  DESKTOP_TABLE_FORMAT_ODS = 1;
 }
 message DesktopTableExport {
   string id = 1;

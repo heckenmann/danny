@@ -27,24 +27,31 @@ internal class TextWritePublication(
         maximumBytes: Int,
         intent: TextFileWriteIntent,
         persist: (Path) -> T,
-    ): T =
-        when (intent) {
-            TextFileWriteIntent.CreateOnly -> create(content, maximumBytes, persist)
-            is TextFileWriteIntent.Replace -> replace(content, maximumBytes, intent.expectedSha256, persist)
-        }
+    ): T = publishBytes(encodeText(content, maximumBytes), maximumBytes, intent, persist)
 
-    /** Stage complete content on the destination volume and publish only to an absent path. */
-    fun <T> create(
-        content: String,
+    /** Publishes binary content under the same scoped path and revision checks as text. */
+    fun <T> publishBytes(
+        bytes: ByteArray,
         maximumBytes: Int,
+        intent: TextFileWriteIntent,
         persist: (Path) -> T,
     ): T {
-        val bytes = encodeText(content, maximumBytes)
-        return target.withWriteLock { destination ->
+        require(maximumBytes in 1 until Int.MAX_VALUE && bytes.size <= maximumBytes) { "FILE_TOO_LARGE: content exceeds the write limit" }
+        return when (intent) {
+            TextFileWriteIntent.CreateOnly -> createBytes(bytes, persist)
+            is TextFileWriteIntent.Replace -> replaceBytes(bytes, maximumBytes, intent.expectedSha256, persist)
+        }
+    }
+
+    private fun <T> createBytes(
+        bytes: ByteArray,
+        persist: (Path) -> T,
+    ): T =
+        target.withWriteLock { destination ->
             if (Files.exists(destination, NOFOLLOW_LINKS)) throw createConflict()
             WorkspaceStagingLease.create(destination.parent).use { lease ->
                 StagedFileWrite.open(lease.directory, bytes.size.toLong()).use { staged ->
-                    appendText(staged, bytes)
+                    appendBytes(staged, bytes)
                     staged.finish(null) { partial ->
                         require(target.resolve() == destination) { "WRITE_CONFLICT: document location changed" }
                         try {
@@ -56,22 +63,27 @@ internal class TextWritePublication(
                 }
             }
         }
-    }
+
+    /** Stage complete text content on the destination volume and publish only to an absent path. */
+    fun <T> create(
+        content: String,
+        maximumBytes: Int,
+        persist: (Path) -> T,
+    ): T = publishBytes(encodeText(content, maximumBytes), maximumBytes, TextFileWriteIntent.CreateOnly, persist)
 
     /** Replaces exactly the observed revision without overwriting a competing directory entry. */
-    fun <T> replace(
-        content: String,
+    private fun <T> replaceBytes(
+        bytes: ByteArray,
         maximumBytes: Int,
         expectedSha256: String,
         persist: (Path) -> T,
-    ): T {
-        val bytes = encodeText(content, maximumBytes)
-        return target.withWriteLock { destination ->
+    ): T =
+        target.withWriteLock { destination ->
             verifyRevision(destination, maximumBytes, expectedSha256)
             require(Files.isWritable(destination)) { "ACCESS_DENIED: destination is not writable" }
             WorkspaceStagingLease.create(destination.parent).use { lease ->
                 StagedFileWrite.open(lease.directory, bytes.size.toLong()).use { staged ->
-                    appendText(staged, bytes)
+                    appendBytes(staged, bytes)
                     staged.finish(null) { partial ->
                         require(target.resolve() == destination) { "WRITE_CONFLICT: document location changed" }
                         withDisplacedWorkspaceFile(destination, lease.directory, target::resolve) { original ->
@@ -85,7 +97,14 @@ internal class TextWritePublication(
                 }
             }
         }
-    }
+
+    /** Legacy text replacement path used by callers that have a string draft. */
+    fun <T> replace(
+        content: String,
+        maximumBytes: Int,
+        expectedSha256: String,
+        persist: (Path) -> T,
+    ): T = replaceBytes(encodeText(content, maximumBytes), maximumBytes, expectedSha256, persist)
 
     private fun verifyRevision(
         path: Path,
@@ -130,7 +149,7 @@ internal class TextWritePublication(
         }
     }
 
-    private fun appendText(
+    private fun appendBytes(
         staged: StagedFileWrite,
         bytes: ByteArray,
     ) {

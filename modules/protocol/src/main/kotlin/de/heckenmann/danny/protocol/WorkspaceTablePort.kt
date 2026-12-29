@@ -41,6 +41,12 @@ enum class WorkspaceTableExportFormat {
     MARKDOWN,
 }
 
+/** Native storage representation selected when creating a new table document. */
+enum class WorkspaceTableFormat {
+    DANNY,
+    ODS,
+}
+
 /** The managed export file's stable ID and workspace-relative location. */
 data class WorkspaceTableExported(
     /** Opaque ID of the new export file, not the source table. */
@@ -83,6 +89,10 @@ data class WorkspaceTableContent(
     val columns: List<WorkspaceTableColumn>,
     /** Rows in saved order; each row holds exactly one value per column. */
     val rows: List<List<String>>,
+    /** Storage format used only when creating a new document; existing documents keep their format. */
+    val format: WorkspaceTableFormat = WorkspaceTableFormat.DANNY,
+    /** Cells protected because the source workbook contains a formula or merged-cell coverage there. */
+    val readOnlyCells: List<WorkspaceTableCellPosition> = emptyList(),
 )
 
 /** A named column with an optional display hint and no evaluation behavior. */
@@ -91,4 +101,12 @@ data class WorkspaceTableColumn(
     val name: String,
     /** Optional display suggestion; the cells remain literal text. */
     val typeHint: String?,
+)
+
+/** A cell whose original ODS feature cannot be edited without losing workbook semantics. */
+data class WorkspaceTableCellPosition(
+    /** Zero-based source row index. */
+    val row: Int,
+    /** Zero-based source column index. */
+    val column: Int,
 )

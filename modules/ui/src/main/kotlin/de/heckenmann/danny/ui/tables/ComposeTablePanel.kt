@@ -35,6 +35,7 @@ import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
 import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
+import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.WorkspaceTablePage
 import de.heckenmann.danny.protocol.WorkspaceTablePort
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -72,6 +73,9 @@ internal fun TablePanel(
         if (draft == null) {
             Text("Create a table or open one already in the workspace.")
             return@Column
+        }
+        if (draft.format == WorkspaceTableFormat.ODS && draft.readOnlyCells.isNotEmpty()) {
+            Text("Formula cells and merged-cell placeholders are read-only to preserve the spreadsheet.")
         }
         TablePanelEditor(state, draft)
     }
@@ -113,8 +117,27 @@ private fun TablePanelToolbar(
     port: WorkspaceTablePort,
     actions: TablePanelActions,
 ) {
+    var newMenuOpen by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        TextButton(onClick = { actions.switch { state.newTable() } }, enabled = !state.busy) { Text("New") }
+        Box {
+            TextButton(onClick = { newMenuOpen = true }, enabled = !state.busy) { Text("New") }
+            DropdownMenu(expanded = newMenuOpen, onDismissRequest = { newMenuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("Danny table") },
+                    onClick = {
+                        newMenuOpen = false
+                        actions.switch { state.newTable() }
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("OpenDocument spreadsheet") },
+                    onClick = {
+                        newMenuOpen = false
+                        actions.switch { state.newTable(WorkspaceTableFormat.ODS) }
+                    },
+                )
+            }
+        }
         TableOpenMenu(port, state, actions)
         Button(
             onClick = { actions.perform("Could not save. Check the table name or reopen a newer revision.") { actions.save() } },
@@ -215,18 +238,29 @@ private fun ColumnScope.TablePanelEditor(
 ) {
     OutlinedTextField(
         value = draft.name,
-        onValueChange = { name -> state.edit { it.copy(name = name) } },
+        onValueChange = { name -> if (draft.format != WorkspaceTableFormat.ODS) state.edit { it.copy(name = name) } },
         modifier = Modifier.fillMaxWidth(),
-        enabled = !state.busy,
-        label = { Text(if (state.dirty) "Table name • Unsaved" else "Table name") },
+        enabled = !state.busy && draft.format != WorkspaceTableFormat.ODS,
+        label = {
+            Text(
+                when {
+                    draft.format == WorkspaceTableFormat.ODS -> "Worksheet name (read-only)"
+                    state.dirty -> "Table name • Unsaved"
+                    else -> "Table name"
+                },
+            )
+        },
         singleLine = true,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        TextButton(onClick = { state.addColumn() }, enabled = !state.busy && draft.columns.size < 128) { Text("Add column") }
+        if (draft.format != WorkspaceTableFormat.ODS) {
+            TextButton(onClick = { state.addColumn() }, enabled = !state.busy && draft.columns.size < 128) { Text("Add column") }
+        }
         TextButton(
             onClick = { state.edit { it.copy(rows = it.rows + listOf(List(it.columns.size) { "" })) } },
             enabled =
-                !state.busy &&
+                draft.format != WorkspaceTableFormat.ODS &&
+                    !state.busy &&
                     draft.columns.isNotEmpty() &&
                     draft.rows.size < 10_000 &&
                     (draft.rows.size + 1) * draft.columns.size <= 100_000,
@@ -236,6 +270,7 @@ private fun ColumnScope.TablePanelEditor(
         TableGrid(
             draft = draft,
             enabled = !state.busy,
+            structureEditable = draft.format != WorkspaceTableFormat.ODS,
             onCell = { row, column, value -> state.editCell(row, column, value) },
             onColumn = { column, value -> state.editColumn(column, value) },
             onApplyColumnOrder = state::applyColumnOrder,
