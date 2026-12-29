@@ -44,6 +44,7 @@ internal class WorkspaceDownloadFinalizer(
         job.sizeBytes = registered.sizeBytes
         job.sha256 = registered.sha256
         job.validationResult = "accepted"
+        job.relativePath = registered.relativePath
         onCompleted(job)
         return registered
     }

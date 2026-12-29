@@ -9,6 +9,11 @@ package de.heckenmann.danny.ui.tables
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceTableImportPort
 import de.heckenmann.danny.protocol.WorkspaceTableImportPreview
 import de.heckenmann.danny.protocol.WorkspaceTablePort
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import kotlinx.coroutines.CancellationException
@@ -92,12 +98,12 @@ internal class TablePanelActions(
                                 save()
                                 action()
                             }
-                        }) { Text("Save and switch") }
+                        }) { ButtonLabel(Icons.Filled.Save, "Save and switch") }
                         TextButton(onClick = {
                             dismiss()
                             perform("Could not switch tables.", action)
-                        }) { Text("Discard and switch") }
-                        TextButton(onClick = dismiss) { Text("Cancel") }
+                        }) { ButtonLabel(Icons.Filled.DeleteOutline, "Discard and switch") }
+                        TextButton(onClick = dismiss) { ButtonLabel(Icons.Filled.Close, "Cancel") }
                     }
                 }
             },
@@ -112,7 +118,7 @@ internal class TablePanelActions(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Permanently delete \"${selected.content.name}\" from this workspace?")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = dismiss) { Text("Cancel") }
+                        TextButton(onClick = dismiss) { ButtonLabel(Icons.Filled.Close, "Cancel") }
                         TextButton(onClick = {
                             dismiss()
                             if (state.saved == selected && !state.dirty && !state.remoteChange) {
@@ -121,7 +127,7 @@ internal class TablePanelActions(
                                     state.clearDeleted(selected)
                                 }
                             }
-                        }) { Text("Delete table", color = MaterialTheme.colorScheme.error) }
+                        }) { ButtonLabel(Icons.Filled.Delete, "Delete table", color = MaterialTheme.colorScheme.error) }
                     }
                 }
             },

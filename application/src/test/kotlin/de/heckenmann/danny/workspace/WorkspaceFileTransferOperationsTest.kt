@@ -28,11 +28,12 @@ class WorkspaceFileTransferOperationsTest {
         val source = Files.writeString(root.resolve("source.txt"), "same file")
         val target = root.resolve("target.txt")
         var saved: WorkspaceFileRecord? = null
+        val identity = root.resolve("identity")
+        Files.createLink(identity, source)
         val before = record(source)
         val moved =
             operations(before, target) {
-                // Both names point at the same inode while metadata is saved.
-                assertEquals(true, Files.isSameFile(source, target))
+                assertEquals(true, Files.isSameFile(identity, target))
                 saved = it
             }.move("source.txt", "target.txt")
 
@@ -69,6 +70,25 @@ class WorkspaceFileTransferOperationsTest {
         assertEquals("keep destination", Files.readString(target))
     }
 
+    @Test
+    fun `replacement during persistence survives either publication strategy`() {
+        for (local in listOf(true, false)) {
+            val source = Files.writeString(root.resolve("source.txt"), "old")
+            val target = root.resolve("target-$local.txt")
+            val before = record(source)
+            var saved: WorkspaceFileRecord? = null
+            val moved =
+                operations(before, target, local) {
+                    Files.writeString(source, "new", java.nio.file.StandardOpenOption.CREATE_NEW)
+                    saved = it
+                }.move("source.txt", target.fileName.toString())
+            assertEquals(moved, saved)
+            assertEquals(before.id, moved.id)
+            assertEquals("new", Files.readString(source))
+            assertEquals("old", Files.readString(target))
+        }
+    }
+
     private fun record(source: Path): WorkspaceFileRecord =
         WorkspaceFileRecord(
             id = "stable-file-id",
@@ -85,6 +105,7 @@ class WorkspaceFileTransferOperationsTest {
     private fun operations(
         record: WorkspaceFileRecord,
         target: Path,
+        local: Boolean = true,
         persist: (WorkspaceFileRecord) -> Unit,
     ): WorkspaceFileTransferOperations =
         WorkspaceFileTransferOperations(
@@ -94,6 +115,7 @@ class WorkspaceFileTransferOperationsTest {
             persist,
             { root },
             WorkspaceMimeTypeDetector(),
+            { _, _ -> local },
         ) { _, _, _, _, _ ->
         }
 }

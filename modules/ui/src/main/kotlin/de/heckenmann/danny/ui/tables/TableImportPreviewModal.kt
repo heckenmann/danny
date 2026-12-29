@@ -7,6 +7,10 @@
 package de.heckenmann.danny.ui.tables
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -23,6 +27,7 @@ import de.heckenmann.danny.protocol.WORKSPACE_TABLE_NAME_LIMIT
 import de.heckenmann.danny.protocol.WorkspaceTableImportPort
 import de.heckenmann.danny.protocol.WorkspaceTableImportPreview
 import de.heckenmann.danny.protocol.isWorkspaceTableName
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ModalDialogLayout
 import kotlinx.coroutines.CancellationException
@@ -71,7 +76,7 @@ internal fun tableImportPreviewModal(
                 TableImportNameField(name) { name = it }
             },
             footer = {
-                TextButton(onClick = dismiss, enabled = !state.busy) { Text("Cancel") }
+                TextButton(onClick = dismiss, enabled = !state.busy) { ButtonLabel(Icons.Filled.Close, "Cancel") }
                 Button(
                     onClick = {
                         if (!handled && canConfirm) {
@@ -83,7 +88,7 @@ internal fun tableImportPreviewModal(
                         }
                     },
                     enabled = canConfirm,
-                ) { Text("Create table copy") }
+                ) { ButtonLabel(Icons.Filled.ContentCopy, "Create table copy") }
             },
         )
     }
@@ -176,7 +181,7 @@ private fun TableImportSheetPicker(
     var menuOpen by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { menuOpen = true }, enabled = !busy) {
-            Text(preview.selectedSheet?.let { "Worksheet: $it" } ?: "Choose worksheet")
+            ButtonLabel(Icons.Filled.GridOn, preview.selectedSheet?.let { "Worksheet: $it" } ?: "Choose worksheet")
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             preview.sheets.forEach { sheet ->

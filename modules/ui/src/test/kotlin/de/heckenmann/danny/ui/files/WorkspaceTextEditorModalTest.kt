@@ -90,12 +90,35 @@ class WorkspaceTextEditorModalTest {
         compose.onNodeWithText("Save").assertIsNotEnabled()
     }
 
-    private fun showRow() {
+    @Test
+    fun `binary content named txt has no editor action`() {
+        val checked =
+            java.util.concurrent.atomic
+                .AtomicBoolean()
+        every { files.readEditorText(file.id) } answers {
+            checked.set(true)
+            throw IllegalArgumentException("NOT_EDITABLE_TEXT")
+        }
+        showRow(file.copy(mimeType = "application/octet-stream"))
+        compose.waitUntil(5000) { checked.get() }
+        compose.onNodeWithContentDescription("File actions for note.txt").performClick()
+        compose.onNodeWithText("Open in text editor").assertDoesNotExist()
+    }
+
+    @Test
+    fun `generic metadata can still offer a bounded read only preview`() {
+        every { files.readEditorText(file.id) } returns first.copy(revision = null)
+        showRow(file.copy(mimeType = "application/octet-stream"))
+        compose.onNodeWithContentDescription("File actions for note.txt").performClick()
+        awaitText("Open in text editor")
+    }
+
+    private fun showRow(displayed: WorkspaceFile = file) {
         var modal by mutableStateOf<ComposeModal?>(null)
         compose.setContent {
             MaterialTheme {
                 WorkspaceFileRow(
-                    file = file,
+                    file = displayed,
                     workspaceFileService = files,
                     openCanvas = {},
                     importSvg = {},

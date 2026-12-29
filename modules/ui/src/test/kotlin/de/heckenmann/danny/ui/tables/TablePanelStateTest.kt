@@ -18,6 +18,24 @@ import kotlin.test.assertTrue
 /** Covers the open-table and local-draft rules independently of window rendering. */
 class TablePanelStateTest {
     @Test
+    fun `external removal clears clean views and detaches dirty drafts only for the observed selection`() {
+        val state = TablePanelState()
+        val first = view("first", "r1", "First")
+        val second = view("second", "r2", "Second")
+        state.open(first)
+        state.removedExternally(first)
+        assertEquals(null, state.draft)
+        state.open(second)
+        state.removedExternally(first)
+        assertEquals(second, state.saved)
+        state.edit { it.copy(name = "Local") }
+        state.removedExternally(second)
+        assertEquals(null, state.saved)
+        assertEquals("Local", state.draft?.name)
+        assertTrue(state.dirty)
+    }
+
+    @Test
     fun `clean open table follows remote edits without changing another table`() {
         val state = TablePanelState()
         val opened = view("first", "r1", "Original")

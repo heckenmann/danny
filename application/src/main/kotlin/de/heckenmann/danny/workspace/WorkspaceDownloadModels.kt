@@ -21,7 +21,7 @@ internal data class WorkspaceDownloadJob(
     /** Stable identifier used to control and report this download. */
     val id: String,
     /** Workspace-relative destination path for the downloaded file. */
-    val relativePath: String,
+    @Volatile var relativePath: String,
     /** Original request retained in server memory so the user can retry a failed transfer. */
     val request: WorkspaceDownloadRequest,
     /** Mutable control state for pausing, resuming, or cancelling the transfer. */

@@ -68,13 +68,17 @@ class WorkspaceDownloadServiceTest {
         val dbPath = tempDir().resolve("data/danny.db").toString()
         val store = FakeWorkspaceFileStore()
         val files = WorkspaceFileService(store, dbPath)
-        val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)))
+        val events = mutableListOf<de.heckenmann.danny.protocol.DownloadActivity>()
+        val bus = WorkspaceDownloadEventBus()
+        bus.addListener(events::add)
+        val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)), eventBus = bus)
 
         val first = service.download(WorkspaceDownloadRequest("ftp://example.org/archive.bin", "downloads/reports", "summary.bin"))
         val second = service.download(WorkspaceDownloadRequest("ftp://example.org/archive.bin", "downloads/reports", "summary.bin"))
 
         assertEquals("downloads/reports/summary.bin", first.relativePath)
         assertEquals("downloads/reports/summary-1.bin", second.relativePath)
+        assertEquals(second.relativePath, events.last().relativePath)
         assertTrue(files.resolveManagedPath(second.relativePath).readBytes().contentEquals(byteArrayOf(1, 2, 3)))
     }
 

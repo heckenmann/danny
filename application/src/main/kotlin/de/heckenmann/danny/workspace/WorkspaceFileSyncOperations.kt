@@ -96,11 +96,11 @@ internal class WorkspaceFileSyncOperations(
     /** Reconcile a bounded snapshot before a list or search; never return a silently truncated snapshot. */
     fun listFreshFiles(): List<WorkspaceFileRecord> =
         withReconciliation {
+            if (lastExplicitSync?.let { nanoTime() - it <= 5_000_000_000L } == true) return@withReconciliation store.listWorkspaceFiles()
             try {
                 reconcileAll(automaticBudget())
             } catch (_: WorkspaceReconciliationLimitException) {
-                // A just-completed explicit sync is a full snapshot, not an incomplete implicit scan.
-                if (lastExplicitSync?.let { nanoTime() - it <= 5_000_000_000L } != true) throw explicitSyncRequired()
+                throw explicitSyncRequired()
             }
             store.listWorkspaceFiles()
         }

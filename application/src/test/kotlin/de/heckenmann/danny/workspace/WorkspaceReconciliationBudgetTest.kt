@@ -79,8 +79,13 @@ class WorkspaceReconciliationBudgetTest {
         assertEquals(2, diagnosePlatformFailure { sync.syncMetadataWithFilesystem().total })
         assertEquals(setOf("one.txt", "two.txt"), diagnosePlatformFailure { sync.listFreshFiles().map { it.relativePath }.toSet() })
         assertEquals(1, notifications)
+        Files.move(root.resolve("one.txt"), root.resolve("three.txt"))
+        Files.move(root.resolve("two.txt"), root.resolve("four.txt"))
+        assertEquals(setOf("one.txt", "two.txt"), sync.listFreshFiles().map { it.relativePath }.toSet())
         now += 6_000_000_000L
         assertFailsWith<WorkspaceFileException> { sync.listFreshFiles() }
+        sync.syncMetadataWithFilesystem()
+        assertEquals(setOf("three.txt", "four.txt"), sync.listFreshFiles().map { it.relativePath }.toSet())
     }
 
     @Test

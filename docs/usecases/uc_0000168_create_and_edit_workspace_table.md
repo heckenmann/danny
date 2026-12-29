@@ -20,13 +20,15 @@ Desktop user.
 4. Use a column’s sort button to cycle through ascending, descending, and original row order. Sorting affects only the view.
 5. Drag a header and choose **Apply column order** to move the headers and cells together in the draft.
 
+The chooser displays stored filenames so duplicate worksheet titles remain distinguishable. If another action deletes the open table, a clean view closes. Save an unsaved draft as a new document to recover it.
+
 ## Import a Table Copy
 
 1. Open **Tables** and choose **Import file** for a local file, **Import from workspace** for a managed file, or **Import shared file** for a file in a granted folder. Danny checks the actual file format, not only the filename.
 2. Select a Danny table, OpenDocument spreadsheet, or Excel workbook (up to 2 MiB). Danny detects the format from the file contents, so the filename extension does not determine whether it can be imported. For a workbook, use **Worksheet** to select a sheet and check its dimensions, preview, and warnings.
 3. Enter a new table name and choose **Create table copy**, or choose **Cancel** to leave without importing. Open the copy from the table list. Import does not alter the source or any current draft.
 
-A Danny table retains its columns and values. Spreadsheet imports keep displayed cell values and interior blanks, with generated column names and the first row kept as data. They do not retain formatting or merged-cell layout, evaluate formulas, or fetch linked data. Formula cells use stored results, and missing results appear blank. The supported sheet area is 128 rows by 64 columns with up to 1,024 characters per cell; oversized or unreadable sheets are rejected rather than silently truncated. If the first sheet exceeds those limits, select another sheet before creating a copy.
+A Danny table retains its columns and values. Spreadsheet imports keep displayed cell values and interior blanks, with generated column names and the first row kept as data. They do not retain formatting or merged-cell layout, evaluate formulas, or fetch linked data. Formula cells use stored results, and missing results appear blank. The supported sheet area is 128 rows by 64 columns with up to 1,024 characters per cell; oversized or unreadable sheets are rejected rather than silently truncated. If the first sheet exceeds those limits or the converted document limits, select another sheet before creating a copy. Ungroup grouped ODS rows before opening the sheet.
 
 ## Result
 

@@ -22,6 +22,7 @@ internal class WorkspaceFileTransferOperations(
     private val persist: (WorkspaceFileRecord) -> Unit,
     private val workspaceRoot: () -> Path,
     private val mimeDetector: WorkspaceMimeTypeDetector,
+    private val sameVolume: (Path, Path) -> Boolean = { a, b -> Files.getFileStore(a) == Files.getFileStore(b) },
     private val recordActivity: (String, String?, String?, String?, Long?) -> Unit,
 ) {
     fun copy(
@@ -51,14 +52,42 @@ internal class WorkspaceFileTransferOperations(
         val source = resolvePath(sourceRecord.relativePath)
         val target = prepareTarget(targetPath)
         val parent = requireNotNull(target.parent)
+        val local = sameVolume(source, parent)
+        checkLocalCopyCancellation()
+        // Claim the directory entry once. A subsequent writer owns any new entry at source.
+        val staging = Files.createTempDirectory(source.parent, ".move-")
+        val claimed = staging.resolve(source.fileName)
         val moved =
-            if (Files.getFileStore(source) == Files.getFileStore(parent)) {
-                moveWithinVolume(sourceRecord, source, target)
-            } else {
-                copyLocalFileStaged({ resolvePath(sourceRecord.relativePath) }, { prepareTarget(targetPath) }) { path, size, digest ->
-                    persistMove(sourceRecord, updateRecord(sourceRecord, path, size, HexFormat.of().formatHex(digest)), source)
+            try {
+                Files.move(source, claimed, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                try {
+                    if (local) {
+                        moveWithinVolume(sourceRecord, claimed, target)
+                    } else {
+                        copyLocalFileStaged({ claimed }, { prepareTarget(targetPath) }) { path, size, digest ->
+                            updateRecord(sourceRecord, path, size, HexFormat.of().formatHex(digest)).also(persist)
+                        }
+                    }
+                } catch (failure: Exception) {
+                    try {
+                        Files.createLink(source, claimed)
+                        Files.delete(claimed)
+                    } catch (restore: Exception) {
+                        // A concurrent replacement wins. Leave the claimed version recoverable.
+                        failure.addSuppressed(restore)
+                    }
+                    throw failure
                 }
+            } catch (failure: Exception) {
+                try {
+                    Files.delete(staging)
+                } catch (cleanup: Exception) {
+                    failure.addSuppressed(cleanup)
+                }
+                throw failure
             }
+        Files.delete(claimed)
+        Files.delete(staging)
         recordActivity(
             "Workspace file moved: ${sourceRecord.relativePath} to ${moved.relativePath}.",
             moved.relativePath,
@@ -83,28 +112,8 @@ internal class WorkspaceFileTransferOperations(
                     originalName = published.name,
                     updatedAt = Instant.now(),
                 )
-            persistMove(sourceRecord, moved, source)
+            moved.also(persist)
         }
-    }
-
-    /** Keeps the original file if metadata cannot be saved, or restores its metadata if unlink fails. */
-    private fun persistMove(
-        original: WorkspaceFileRecord,
-        moved: WorkspaceFileRecord,
-        source: Path,
-    ): WorkspaceFileRecord {
-        persist(moved)
-        try {
-            Files.delete(source)
-        } catch (failure: Exception) {
-            try {
-                persist(original)
-            } catch (rollbackFailure: Exception) {
-                if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
-            }
-            throw failure
-        }
-        return moved
     }
 
     private fun updateRecord(

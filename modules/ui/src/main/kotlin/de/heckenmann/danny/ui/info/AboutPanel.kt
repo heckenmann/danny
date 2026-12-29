@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,10 +45,12 @@ import de.heckenmann.danny.ui.components.ActionIconButton
 import de.heckenmann.danny.ui.components.HorizontalScrollViewport
 import de.heckenmann.danny.ui.components.NavigationTab
 import de.heckenmann.danny.ui.components.ScrollableColumn
+import de.heckenmann.danny.ui.workspace.panels.PANEL_CONTENT_HORIZONTAL_PADDING
 import de.heckenmann.danny.ui.workspace.rail.*
 import de.heckenmann.danny.ui.workspace.rail.ComposeWorkspaceBrand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /** Shows project identity, current runtime information, project resources, and bundled licenses. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +58,7 @@ import kotlinx.coroutines.withContext
 internal fun AboutPanel(
     informationPort: ApplicationInformationPort,
     licensePort: OpenSourceLicensePort,
+    onInitialTabWidthMeasured: (Int) -> Unit = {},
 ) {
     var information by remember(informationPort) { mutableStateOf<ApplicationInformation?>(null) }
     var informationError by remember(informationPort) { mutableStateOf(false) }
@@ -85,8 +89,30 @@ internal fun AboutPanel(
         Spacer(Modifier.height(12.dp))
         HorizontalDivider()
         val tabScrollState = rememberScrollState()
+        var viewport by remember { mutableIntStateOf(0) }
+        var reported by remember { mutableStateOf(false) }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        LaunchedEffect(viewport, tabScrollState.maxValue) {
+            val overflow = tabScrollState.maxValue
+            if (!reported && viewport > 0 && overflow != Int.MAX_VALUE) {
+                reported = true
+                onInitialTabWidthMeasured(
+                    with(density) {
+                        ((viewport + overflow).toDp() + 32.dp + PANEL_CONTENT_HORIZONTAL_PADDING * 2).value.roundToInt()
+                    },
+                )
+            }
+        }
         HorizontalScrollViewport(tabScrollState, "About tabs scrollbar") {
-            PrimaryScrollableTabRow(scrollState = tabScrollState, selectedTabIndex = selectedTab, edgePadding = 0.dp) {
+            PrimaryScrollableTabRow(
+                modifier =
+                    Modifier.onSizeChanged {
+                        viewport = it.width
+                    },
+                scrollState = tabScrollState,
+                selectedTabIndex = selectedTab,
+                edgePadding = 0.dp,
+            ) {
                 NavigationTab(
                     selected = selectedTab == OVERVIEW_TAB,
                     onClick = { selectedTab = OVERVIEW_TAB },

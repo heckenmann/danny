@@ -62,6 +62,28 @@ internal data class WorkspaceFileSearchScope(
         folder: List<WorkspaceFile>,
     ): List<WorkspaceFile> = if (crossFolder) workspace else folder
 
-    fun downloads(active: List<WorkspaceDownload>): List<WorkspaceDownload> =
-        if (crossFolder) active.filter { it.relativePath.replace('\\', '/').contains(query, ignoreCase = true) } else active
+    @Composable
+    fun visibleDownloads(
+        active: List<WorkspaceDownload>,
+        showDotFiles: Boolean,
+        visibleFiles: List<WorkspaceFile>,
+    ): List<WorkspaceDownload> =
+        androidx.compose.runtime.remember(active, this, showDotFiles, visibleFiles) {
+            val paths = visibleFiles.mapTo(hashSetOf()) { it.relativePath.replace('\\', '/') }
+            downloads(workspaceVisiblePaths(active, showDotFiles) { it.relativePath }, paths)
+        }
+
+    fun downloads(
+        active: List<WorkspaceDownload>,
+        matchingPaths: Set<String> = emptySet(),
+    ): List<WorkspaceDownload> =
+        if (crossFolder) {
+            active.filter {
+                val path = it.relativePath.replace('\\', '/')
+                path in matchingPaths ||
+                    path.contains(query.trim(), ignoreCase = true)
+            }
+        } else {
+            active
+        }
 }

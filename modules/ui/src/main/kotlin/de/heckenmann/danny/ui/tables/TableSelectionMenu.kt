@@ -7,6 +7,8 @@
 package de.heckenmann.danny.ui.tables
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -19,6 +21,7 @@ import androidx.compose.runtime.setValue
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceTableEntry
 import de.heckenmann.danny.protocol.WorkspaceTablePage
+import de.heckenmann.danny.ui.components.ButtonLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -61,7 +64,7 @@ internal fun TableSelectionMenu(
                 }
             },
             enabled = !state.busy,
-        ) { Text(label) }
+        ) { ButtonLabel(Icons.Filled.FolderOpen, label) }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             if (page.entries.isEmpty()) DropdownMenuItem(text = { Text("No saved tables") }, onClick = {}, enabled = false)
             page.entries.forEach { entry ->

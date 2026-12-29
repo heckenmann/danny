@@ -75,7 +75,7 @@ internal class GrpcDesktopTableService(
                     DesktopTableEntry
                         .newBuilder()
                         .setId(it.id)
-                        .setFileName(it.originalName)
+                        .setFileName(it.relativePath.substringAfterLast('/'))
                         .build()
                 },
             ).apply { if (offset.toLong() + page.size < all.size) nextOffset = offset + page.size }
@@ -225,7 +225,7 @@ internal class GrpcDesktopTableService(
         DesktopTableEntry
             .newBuilder()
             .setId(record.id)
-            .setFileName(record.originalName)
+            .setFileName(record.relativePath.substringAfterLast('/'))
             .build()
     }
 

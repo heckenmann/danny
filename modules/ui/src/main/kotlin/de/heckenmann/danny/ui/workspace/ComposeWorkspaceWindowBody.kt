@@ -93,7 +93,7 @@ internal fun WindowBody(
                 clientDirectoryAccess = panelServices.clientDirectoryAccess,
                 modalRequester = panelServices.modalRequester,
             )
-        "about" -> AboutPanel(panelServices.applicationInformation, panelServices.openSourceLicenses)
+        "about" -> AboutPanel(panelServices.applicationInformation, panelServices.openSourceLicenses, onInitialTabWidthMeasured)
     }
 }
 

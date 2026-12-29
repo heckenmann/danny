@@ -6,15 +6,21 @@
 
 package de.heckenmann.danny.ui.tables
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -39,6 +45,8 @@ import de.heckenmann.danny.protocol.WorkspaceTableExportFormat
 import de.heckenmann.danny.protocol.WorkspaceTableFormat
 import de.heckenmann.danny.protocol.WorkspaceTableImportPort
 import de.heckenmann.danny.protocol.WorkspaceTablePort
+import de.heckenmann.danny.ui.components.ButtonLabel
+import de.heckenmann.danny.ui.components.HorizontalScrollViewport
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -114,7 +122,15 @@ private fun ObserveTableChanges(
                 } catch (failure: CancellationException) {
                     throw failure
                 } catch (_: Exception) {
-                    // A disappearing file never discards the user's current draft.
+                    val missing =
+                        try {
+                            withContext(Dispatchers.IO) { files.listFiles().none { it.id == opened.id } }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            false
+                        }
+                    if (missing) state.removedExternally(opened)
                 }
             }
         } finally {
@@ -132,39 +148,42 @@ private fun TablePanelToolbar(
     importMenu: @Composable () -> Unit,
 ) {
     var newMenuOpen by remember { mutableStateOf(false) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box {
-            TextButton(onClick = { newMenuOpen = true }, enabled = !state.busy) { Text("New") }
-            DropdownMenu(expanded = newMenuOpen, onDismissRequest = { newMenuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text("Danny table") },
-                    onClick = {
-                        newMenuOpen = false
-                        actions.switch { state.newTable() }
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text("OpenDocument spreadsheet") },
-                    onClick = {
-                        newMenuOpen = false
-                        actions.switch { state.newTable(WorkspaceTableFormat.ODS) }
-                    },
-                )
+    val scroll = rememberScrollState()
+    HorizontalScrollViewport(scroll, "Table actions scrollbar") {
+        Row(Modifier.horizontalScroll(scroll), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box {
+                TextButton(onClick = { newMenuOpen = true }, enabled = !state.busy) { ButtonLabel(Icons.Filled.Add, "New") }
+                DropdownMenu(expanded = newMenuOpen, onDismissRequest = { newMenuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Danny table") },
+                        onClick = {
+                            newMenuOpen = false
+                            actions.switch { state.newTable() }
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("OpenDocument spreadsheet") },
+                        onClick = {
+                            newMenuOpen = false
+                            actions.switch { state.newTable(WorkspaceTableFormat.ODS) }
+                        },
+                    )
+                }
             }
+            TableSelectionMenu(state, actions, "Open", port::list) { entry ->
+                actions.switch { state.open(withContext(Dispatchers.IO) { port.open(entry.id) }) }
+            }
+            importMenu()
+            Button(
+                onClick = { actions.perform("Could not save. Check the table name or reopen a newer revision.") { actions.save() } },
+                enabled = state.dirty && !state.busy && !state.remoteChange,
+            ) { ButtonLabel(Icons.Filled.Save, "Save") }
+            TableExportMenu(port, state, actions)
+            TextButton(
+                onClick = actions::requestDelete,
+                enabled = !state.busy && !state.dirty && !state.remoteChange && state.saved != null,
+            ) { ButtonLabel(Icons.Filled.Delete, "Delete") }
         }
-        TableSelectionMenu(state, actions, "Open", port::list) { entry ->
-            actions.switch { state.open(withContext(Dispatchers.IO) { port.open(entry.id) }) }
-        }
-        importMenu()
-        Button(
-            onClick = { actions.perform("Could not save. Check the table name or reopen a newer revision.") { actions.save() } },
-            enabled = state.dirty && !state.busy && !state.remoteChange,
-        ) { Text("Save") }
-        TableExportMenu(port, state, actions)
-        TextButton(
-            onClick = actions::requestDelete,
-            enabled = !state.busy && !state.dirty && !state.remoteChange && state.saved != null,
-        ) { Text("Delete") }
     }
 }
 
@@ -186,7 +205,7 @@ private fun TableExportMenu(
                         ?.content
                         ?.columns
                         ?.isNotEmpty() == true,
-        ) { Text("Export") }
+        ) { ButtonLabel(Icons.Filled.Download, "Export") }
         DropdownMenu(expanded = exportOpen, onDismissRequest = { exportOpen = false }) {
             WorkspaceTableExportFormat.entries.forEach { format ->
                 DropdownMenuItem(
@@ -230,7 +249,9 @@ private fun ColumnScope.TablePanelEditor(
     )
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (draft.format != WorkspaceTableFormat.ODS) {
-            TextButton(onClick = { state.addColumn() }, enabled = !state.busy && draft.columns.size < 128) { Text("Add column") }
+            TextButton(onClick = {
+                state.addColumn()
+            }, enabled = !state.busy && draft.columns.size < 128) { ButtonLabel(Icons.Filled.Add, "Add column") }
         }
         TextButton(
             onClick = { state.edit { it.copy(rows = it.rows + listOf(List(it.columns.size) { "" })) } },
@@ -240,7 +261,7 @@ private fun ColumnScope.TablePanelEditor(
                     draft.columns.isNotEmpty() &&
                     draft.rows.size < 10_000 &&
                     (draft.rows.size + 1) * draft.columns.size <= 100_000,
-        ) { Text("Add row") }
+        ) { ButtonLabel(Icons.Filled.Add, "Add row") }
     }
     key(state.gridSession) {
         TableGrid(

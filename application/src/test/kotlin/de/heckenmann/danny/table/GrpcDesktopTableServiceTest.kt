@@ -34,6 +34,17 @@ class GrpcDesktopTableServiceTest {
     lateinit var root: Path
 
     @Test
+    fun `duplicate titles have unique stored names and reopen independently`() {
+        withTableRpc(root) { rpc, _, _ ->
+            val saved = listOf("first", "second").map { rpc.saveTable(DesktopTableSave.newBuilder().setContent(deskDraft(it)).build()) }
+            val entries = rpc.listTables(DesktopTableListRequest.getDefaultInstance()).entriesList
+            assertEquals(2, entries.map { it.fileName }.distinct().size)
+            assertEquals(saved.map { it.id }.toSet(), entries.map { it.id }.toSet())
+            saved.forEach { assertEquals(it, rpc.openTable(DesktopTableOpen.newBuilder().setId(it.id).build())) }
+        }
+    }
+
+    @Test
     fun `desktop save cannot erase a model edit made since opening`() {
         withTableRpc(root) { rpc, files, tables ->
             val draft = deskDraft("before")

@@ -70,7 +70,12 @@ class ComposePdfPreviewTest {
         compose.onNodeWithText("Fit width").performClick()
         assertPaintedPage(2, Color.Green)
         compose.onNodeWithText("Zoom in").performClick()
-        compose.onNodeWithText("125%").assertExists()
+        // The fit-width page is 360 px wide for a 300-unit document at test density.
+        val expected = with(compose.density) { (360.dp.roundToPx() / 300.0 * 1.25 * 100).toInt() }
+        compose.onNodeWithText("$expected%").assertExists()
+        compose.onNodeWithText("Zoom out").performClick()
+        val fit = with(compose.density) { (360.dp.roundToPx() / 300.0 * 100).toInt() }
+        compose.onNodeWithText("$fit%").assertExists()
         val pageInput = compose.onNodeWithContentDescription("Page number")
         pageInput.performTextClearance()
         pageInput.performTextInput("1")

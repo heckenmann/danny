@@ -6,7 +6,8 @@
 
 package de.heckenmann.danny.ui.tables
 
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import de.heckenmann.danny.protocol.WorkspaceTableImportPort
+import de.heckenmann.danny.ui.components.ButtonLabel
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -45,5 +47,5 @@ internal fun TableLocalImportButton(
             picker.launch()
         },
         enabled = !state.busy && !browsing,
-    ) { Text("Import file") }
+    ) { ButtonLabel(Icons.Filled.FileOpen, "Import file") }
 }

@@ -24,6 +24,8 @@ internal object OdsSpreadsheetGridBounds {
             when {
                 child.isTableElement("table-row") ->
                     rowCount += repeatedCount(child as Element, "number-rows-repeated", limit)
+                child.isTableElement("table-row-group") || child.isTableElement("table-rows") ->
+                    throw IllegalArgumentException("Grouped worksheet rows are unsupported. Ungroup the rows before opening this document.")
                 child.isTableElement("table-header-rows") -> {
                     for (headerIndex in 0 until child.childNodes.length) {
                         val headerRow = child.childNodes.item(headerIndex)
@@ -86,13 +88,15 @@ internal object OdsSpreadsheetGridBounds {
         limit: Int,
     ): Long {
         var width = 0L
+        var position = 0L
         for (index in 0 until row.childNodes.length) {
             val child = row.childNodes.item(index)
             if (child.isTableElement("table-cell") || child.isTableElement("covered-table-cell")) {
                 val cell = child as Element
                 val repeated = repeatedCount(cell, "number-columns-repeated", limit)
                 val span = repeatedCount(cell, "number-columns-spanned", limit)
-                width += (repeated - 1) * span + span
+                position += repeated
+                width = maxOf(width, position + span - 1)
                 requireWorksheetSize(width <= limit) {
                     "The selected worksheet exceeds the Tables panel limit of $limit columns."
                 }

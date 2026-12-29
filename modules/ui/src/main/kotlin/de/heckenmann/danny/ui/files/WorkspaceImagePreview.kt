@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +34,7 @@ import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.ui.canvas.prepareCanvasImage
 import de.heckenmann.danny.ui.canvas.readCanvasImageSource
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -109,7 +112,7 @@ private fun WorkspaceImagePreview(
             failed || bitmap == null -> {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("This image could not be previewed.")
-                    TextButton(onClick = { attempt++ }) { Text("Retry") }
+                    TextButton(onClick = { attempt++ }) { ButtonLabel(Icons.Filled.Refresh, "Retry") }
                 }
             }
             else -> {

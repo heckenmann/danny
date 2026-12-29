@@ -8,6 +8,7 @@ package de.heckenmann.danny.table
 
 import de.heckenmann.danny.office.SpreadsheetReadLimits
 import de.heckenmann.danny.office.SpreadsheetReader
+import de.heckenmann.danny.office.SpreadsheetWorksheetLimitException
 
 /** Selects a strict reader using archive contents, independent of filenames or upload metadata. */
 internal enum class SpreadsheetImportFormat {
@@ -53,7 +54,13 @@ internal enum class SpreadsheetImportFormat {
             return SpreadsheetImportSelection(
                 sheet.sheets,
                 sheet.selected,
-                TableImportConversion.sheet("Imported table", columns, sheet.rows),
+                try {
+                    TableImportConversion.sheet("Imported table", columns, sheet.rows)
+                } catch (
+                    _: IllegalArgumentException,
+                ) {
+                    throw SpreadsheetWorksheetLimitException("The selected worksheet exceeds the table import size limit.")
+                },
                 spreadsheetImportWarnings(sheet.hasFormulas, sheet.missingCachedValues),
             )
         }

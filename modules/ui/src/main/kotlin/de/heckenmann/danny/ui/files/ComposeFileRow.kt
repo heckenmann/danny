@@ -44,7 +44,6 @@ import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
-import de.heckenmann.danny.protocol.workspaceTextEditorFormat
 import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
@@ -79,10 +78,21 @@ internal fun WorkspaceFileRow(
     previewPdf: (() -> Unit)? = null,
     previewImage: (() -> Unit)? = null,
     dragSource: Modifier = Modifier,
+    editorAvailable: Boolean = rememberEditorAvailability(file, workspaceFileService),
 ) {
     val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
     val fileName = workspaceFileRowBaseName(file.relativePath)
     val canOpen = !locked && file.mimeType == CANVAS_MIME_TYPE
+    val activate: (() -> Unit)? =
+        when {
+            locked -> null
+            canOpen -> openCanvas
+            previewImage != null -> previewImage
+            file.isPreviewablePdf() -> previewPdf
+            editorAvailable ->
+                { -> requestWorkspaceTextEditor(file, workspaceFileService, modalRequester, refresh, setStatus) }
+            else -> null
+        }
     val rename = { requestWorkspaceRename(file, fileName, workspaceFileService, modalRequester, refresh, setStatus) }
     val delete = { requestWorkspaceFileDeletion(file, workspaceFileService, modalRequester, refresh, setStatus) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -109,12 +119,12 @@ internal fun WorkspaceFileRow(
                                 selected && singleSelection,
                                 locked,
                                 canOpen,
-                                previewImage,
+                                activate,
                                 openCanvas,
                                 rename,
                                 delete,
                             )
-                        }.workspaceSelectionClickable(onSelect, if (canOpen) openCanvas else null)
+                        }.workspaceSelectionClickable(onSelect, activate)
                         .padding(start = 8.dp, end = 4.dp),
             ) {
                 Icon(Icons.Filled.Description, contentDescription = null, tint = colors.onSurfaceVariant)
@@ -166,6 +176,7 @@ internal fun WorkspaceFileRow(
                 delete,
                 previewPdf,
                 previewImage,
+                editorAvailable,
             )
         }
     }
@@ -222,6 +233,7 @@ private fun WorkspaceFileActionsMenu(
     delete: () -> Unit,
     previewPdf: (() -> Unit)?,
     previewImage: (() -> Unit)?,
+    editorAvailable: Boolean,
 ) {
     var expanded by remember(file.id) { mutableStateOf(false) }
 
@@ -240,7 +252,7 @@ private fun WorkspaceFileActionsMenu(
             if (file.mimeType == "image/svg+xml" || name.endsWith(".svg", ignoreCase = true)) {
                 FileMenuItem("Import SVG into canvas", enabled = !locked) { perform(importSvg) }
             }
-            if (previewPdf != null && file.mimeType == "application/pdf" && file.sha256 != null) {
+            if (previewPdf != null && file.isPreviewablePdf()) {
                 FileMenuItem("Preview PDF", enabled = !locked) { perform(previewPdf) }
             }
             if (previewImage != null) {
@@ -261,7 +273,7 @@ private fun WorkspaceFileActionsMenu(
                     setStatus("Copied metadata for ${file.relativePath}")
                 }
             }
-            if (workspaceTextEditorFormat(file.relativePath, file.mimeType) != null) {
+            if (editorAvailable) {
                 FileMenuItem("Open in text editor", enabled = !locked) {
                     perform { requestWorkspaceTextEditor(file, workspaceFileService, modalRequester, refresh, setStatus) }
                 }
@@ -270,21 +282,6 @@ private fun WorkspaceFileActionsMenu(
             FileMenuItem("Delete workspace file", enabled = !locked) { perform(delete) }
         }
     }
-}
-
-internal fun requestWorkspaceTextEditor(
-    file: WorkspaceFile,
-    workspaceFileService: WorkspaceFilePort,
-    modalRequester: ComposeModalRequester,
-    refresh: () -> Unit,
-    setStatus: (String) -> Unit,
-) {
-    modalRequester.request(
-        workspaceTextEditorModal(file, workspaceFileService) { saved ->
-            setStatus("Saved ${saved.relativePath}")
-            refresh()
-        },
-    )
 }
 
 internal fun requestWorkspaceRename(

@@ -51,18 +51,14 @@ internal fun workspaceResultByteCounts(
     allFiles: List<WorkspaceFile>,
     rows: List<WorkspaceTransferRow>,
 ): WorkspaceResultByteCounts {
+    val ids = selectedSources.filterIsInstance<WorkspaceMutationSource.File>().mapTo(hashSetOf()) { it.id }
+    val folders = selectedSources.filterIsInstance<WorkspaceMutationSource.Directory>().mapTo(hashSetOf()) { it.relativePath.trimEnd('/') }
     val selectedManagedBytes =
-        selectedSources.sumOf { source ->
-            when (source) {
-                is WorkspaceMutationSource.File -> allFiles.firstOrNull { it.id == source.id }?.sizeBytes ?: 0L
-                is WorkspaceMutationSource.Directory ->
-                    allFiles
-                        .filter { it.relativePath.replace('\\', '/').startsWith("${source.relativePath.trimEnd('/')}/") }
-                        .sumOf(WorkspaceFile::sizeBytes)
-            }
+        allFiles.sumOf { file ->
+            if (file.id in ids || hasSelectedParent(file.relativePath, folders)) file.sizeBytes else 0L
         }
     val selectedTransferBytes =
-        rows.filter { workspaceFileSelectionKey(it.path) in selectedKeys }.sumOf { it.download?.downloadedBytes ?: 0L }
+        rows.sumOf { if (it.key in selectedKeys) it.download?.downloadedBytes ?: 0L else 0L }
     return WorkspaceResultByteCounts(
         selectedManagedBytes + selectedTransferBytes,
         rows.sumOf { it.file?.sizeBytes ?: it.download?.downloadedBytes ?: 0L },
@@ -156,7 +152,7 @@ internal fun WorkspaceResultTransferRow(
     selection: androidx.compose.runtime.MutableState<WorkspaceBrowserSelection>,
     showRelativePath: Boolean,
 ) {
-    val rowKey = workspaceFileSelectionKey(download.relativePath)
+    val rowKey = "download:${download.id}"
     WorkspaceDownloadRow(
         download = download,
         controlsEnabled = controls.isEnabled(download.id),
@@ -237,4 +233,26 @@ private fun LazyListScope.workspaceEmptyResult(emptyFolder: Boolean) {
             body = "Import a file, sync the workspace directory, or change the current filter.",
         )
     }
+}
+
+private fun hasSelectedParent(
+    path: String,
+    folders: Set<String>,
+): Boolean {
+    if (folders.isEmpty()) return false
+    val normalized = path.replace('\\', '/')
+    var slash = normalized.indexOf('/')
+    while (slash >= 0) {
+        if (normalized.substring(0, slash) in folders) return true
+        slash = normalized.indexOf('/', slash + 1)
+    }
+    return false
+}
+
+internal fun workspaceSelectionRoots(
+    sources: Map<String, WorkspaceMutationSource>,
+    keys: Set<String>,
+): List<WorkspaceMutationSource> {
+    val folders = keys.mapNotNullTo(hashSetOf()) { (sources[it] as? WorkspaceMutationSource.Directory)?.relativePath }
+    return sources.mapNotNull { (key, source) -> source.takeIf { key in keys && !hasSelectedParent(key.substringAfter(':'), folders) } }
 }

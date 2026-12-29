@@ -18,12 +18,13 @@ Desktop user; the main agent for explicit attachment operations.
 1. The user opens a managed PDF from Files.
 2. The viewer stages a private snapshot using the managed file ID.
 3. PDFium returns page dimensions and draws visible tiles on demand through the toolkit-neutral viewer port.
-4. The user navigates with previous/next or a page number, zooms, fits the page or width, scrolls the zoomed page, or closes the viewer. Closing deletes the snapshot.
+4. The user navigates with previous/next or a page number, zooms, fits the page or width, scrolls the zoomed page horizontally and vertically, or closes the viewer. Zoom starts from the displayed scale. Closing deletes the snapshot.
 5. To access embedded files, the model requests a metadata list and explicitly selects one attachment.
 6. The server verifies the source revision and permission before copying a selected attachment to a new managed file. It never uses an embedded name as a filesystem path or launches an attachment.
 
 ## Alternative Flow
 
+- An unchecked PDF candidate can be opened on demand without synchronizing the entire workspace. Retry opens a new session after a failure.
 - Unknown, corrupt or encrypted input fails with a bounded error; metadata and page renders do not execute actions.
 - If the staged revision changes or disappears, opening a new viewer session fails cleanly instead of retaining a workspace file handle.
 - Unsupported attachment filters, external streams and oversized bodies are rejected. Nested files are not expanded automatically.

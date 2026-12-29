@@ -28,7 +28,6 @@ import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
-import de.heckenmann.danny.protocol.workspaceTextEditorFormat
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 
 internal class WorkspaceResultFileActions(
@@ -56,9 +55,10 @@ internal fun WorkspaceResultFileRow(
     showRelativePath: Boolean,
     dragSource: Modifier,
 ) {
+    val editorAvailable = rememberEditorAvailability(file, actions.files)
     val rowKey = workspaceFileSelectionKey(file.relativePath)
     WorkspaceContextMenu(items = {
-        workspaceFileContextItems(file, actions, targets, commands) {
+        workspaceFileContextItems(file, actions, targets, commands, editorAvailable) {
             requestWorkspaceRename(
                 file,
                 file.relativePath.substringAfterLast('/'),
@@ -71,6 +71,7 @@ internal fun WorkspaceResultFileRow(
     }) {
         WorkspaceFileRow(
             file = file,
+            editorAvailable = editorAvailable,
             workspaceFileService = actions.files,
             openCanvas = { actions.openCanvas(file) },
             importSvg = { actions.importSvg(file) },
@@ -96,6 +97,7 @@ private fun workspaceFileContextItems(
     actions: WorkspaceResultFileActions,
     targets: List<WorkspaceMutationSource>,
     commands: WorkspaceBatchCommands,
+    editorAvailable: Boolean,
     rename: () -> Unit,
 ): List<ContextMenuItem> =
     buildList {
@@ -110,7 +112,7 @@ private fun workspaceFileContextItems(
             if (file.isPreviewableRasterImage()) {
                 actions.previewImage?.let { preview -> add(ContextMenuItem("Preview image") { preview(file) }) }
             }
-            if (workspaceTextEditorFormat(file.relativePath, file.mimeType) != null) {
+            if (editorAvailable) {
                 add(
                     ContextMenuItem("Open in text editor") {
                         requestWorkspaceTextEditor(file, actions.files, actions.modal, actions.refresh, actions.status)
@@ -158,7 +160,17 @@ private fun MutableList<ContextMenuItem>.addWorkspaceMutationItems(
 
 private fun WorkspaceFile.isSvg(): Boolean = mimeType == "image/svg+xml" || relativePath.endsWith(".svg", ignoreCase = true)
 
-private fun WorkspaceFile.isPreviewablePdf(): Boolean = mimeType == "application/pdf" && sha256 != null
+internal fun WorkspaceFile.isPreviewablePdf(): Boolean =
+    (mimeType == "application/pdf" && sha256 != null) ||
+        (
+            sha256 == null &&
+                mimeType == "application/octet-stream" &&
+                relativePath.endsWith(
+                    ".pdf",
+                    true,
+                ) &&
+                sizeBytes in 1..32L * 1024 * 1024
+        )
 
 @OptIn(ExperimentalFoundationApi::class)
 internal fun LazyListScope.workspaceDirectoryResults(
@@ -166,6 +178,8 @@ internal fun LazyListScope.workspaceDirectoryResults(
     downloads: Map<String, List<WorkspaceDownload>>,
     selection: androidx.compose.runtime.MutableState<WorkspaceBrowserSelection>,
     sources: Map<String, WorkspaceMutationSource>,
+    orderedKeys: List<String>,
+    roots: List<WorkspaceMutationSource>,
     commands: WorkspaceBatchCommands,
     onOpen: (String) -> Unit,
     canDropFiles: Boolean,
@@ -179,7 +193,7 @@ internal fun LazyListScope.workspaceDirectoryResults(
             if (rowKey in
                 selection.value.keys
             ) {
-                sources.filterKeys { it in selection.value.keys }.values.toList()
+                roots
             } else {
                 listOf(source)
             }
@@ -194,7 +208,7 @@ internal fun LazyListScope.workspaceDirectoryResults(
                     activeDownloads = downloads[directory.relativePath].orEmpty().size,
                     onOpen = { onOpen(directory.relativePath) },
                     selected = rowKey in selection.value.keys,
-                    onSelect = { gesture -> selection.value = selection.value.select(rowKey, sources.keys.toList(), gesture) },
+                    onSelect = { gesture -> selection.value = selection.value.select(rowKey, orderedKeys, gesture) },
                 )
             }
         }

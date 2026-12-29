@@ -42,6 +42,8 @@ internal data class PdfPreviewFrame(
     val size: PdfRasterSize,
     /** Opaque pixel data keyed by the tile's exact page-relative bounds. */
     val tiles: Map<PdfTileRequest, IntArray>,
+    /** Displayed pixels per page unit. */
+    val effectiveScale: Double = 1.0,
 )
 
 /** Largest fit-page raster edge, independent of the current window size. */
@@ -55,6 +57,7 @@ internal suspend fun PdfViewerDocument.renderPageViewport(
     scaleMode: PdfScaleMode,
     manualScale: Double,
     scrollOffset: Int,
+    horizontalOffset: Int = 0,
 ): PdfPreviewFrame {
     require(viewportWidth > 0 && viewportHeight > 0) { "Invalid PDF preview viewport." }
     val viewport =
@@ -68,7 +71,9 @@ internal suspend fun PdfViewerDocument.renderPageViewport(
         if (scaleMode == PdfScaleMode.FIT_PAGE) {
             PdfVisibleArea(0, 0, raster.width, raster.height)
         } else {
-            PdfVisibleArea(0, scrollOffset.coerceAtLeast(0), raster.width, scrollOffset.coerceAtLeast(0) + viewportHeight)
+            val x = horizontalOffset.coerceIn(0, (raster.width - viewportWidth).coerceAtLeast(0))
+            val y = scrollOffset.coerceIn(0, (raster.height - viewportHeight).coerceAtLeast(0))
+            PdfVisibleArea(x, y, x + viewportWidth, y + viewportHeight)
         }
     val context = currentCoroutineContext()
     val tiles =
@@ -79,7 +84,17 @@ internal suspend fun PdfViewerDocument.renderPageViewport(
                 request.toOpaqueArgb(render(request))
             }
     context.ensureActive()
-    return PdfPreviewFrame(raster, tiles)
+    val page = pages[pageIndex]
+    val scale =
+        if (scaleMode ==
+            PdfScaleMode.FIT_PAGE
+        ) {
+            minOf(viewportWidth.toDouble() / page.width, viewportHeight.toDouble() / page.height)
+        } else {
+            raster.width.toDouble() /
+                page.width
+        }
+    return PdfPreviewFrame(raster, tiles, scale)
 }
 
 /** Values that change which part of the staged PDF should be rendered. */
@@ -96,6 +111,8 @@ internal data class PdfPreviewRequest(
     val manualScale: Double,
     /** Current vertical scroll offset in physical pixels. */
     val scrollOffset: Int,
+    /** Horizontal scroll offset in physical pixels. */
+    val horizontalOffset: Int = 0,
 )
 
 /** Collects page and viewport changes while owning one staged document for the viewer session. */
@@ -121,6 +138,7 @@ internal suspend fun PdfViewerPort.collectPreview(
                                 request.scaleMode,
                                 request.manualScale,
                                 request.scrollOffset,
+                                request.horizontalOffset,
                             )
                         }
                     val image = withContext(Dispatchers.Default) { rendered.toPreviewImage(request.pageIndex) }

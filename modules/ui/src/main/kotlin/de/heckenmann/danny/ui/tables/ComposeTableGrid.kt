@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableContent
+import de.heckenmann.danny.ui.components.ButtonLabel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import ua.wwind.table.EditableTable
@@ -158,17 +162,17 @@ private fun TableGridActions(
             TextButton(
                 onClick = { if (state.editing.tryComplete()) onApplyOrder(draft, displayedOrder) },
                 enabled = enabled,
-            ) { Text("Apply column order") }
+            ) { ButtonLabel(Icons.Filled.Check, "Apply column order") }
         }
         TextButton(
             onClick = { if (sourceRow != null && state.editing.tryComplete()) onRemoveRow(draft, sourceRow) },
             enabled = enabled && sourceRow != null,
-        ) { Text(displayRow?.let { "Remove row ${it + 1}" } ?: "Remove selected row") }
+        ) { ButtonLabel(Icons.Filled.Remove, displayRow?.let { "Remove row ${it + 1}" } ?: "Remove selected row") }
         Box {
             TextButton(
                 onClick = { menuOpen = true },
                 enabled = enabled && (draft.columns.size > 1 || draft.rows.isEmpty()),
-            ) { Text("Remove column") }
+            ) { ButtonLabel(Icons.Filled.Remove, "Remove column") }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 displayedOrder.forEachIndexed { index, source ->
                     DropdownMenuItem(

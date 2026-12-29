@@ -67,6 +67,14 @@ internal class TablePanelState {
         status = "Table deleted."
     }
 
+    fun removedExternally(observed: WorkspaceTableView) {
+        if (saved !== observed || busy) return
+        if (!dirty) return clearDeleted(observed)
+        saved = null
+        remoteChange = false
+        status = "This table was deleted elsewhere. Save your draft as a new document."
+    }
+
     /** Updates only the requested table; dirty drafts stay intact and are visibly marked as stale. */
     fun refresh(
         observed: WorkspaceTableView,

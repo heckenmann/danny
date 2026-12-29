@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.ui.components.ActionIconButton
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.components.HorizontalScrollViewport
 
 /** Renders clickable workspace breadcrumbs. */
@@ -49,13 +50,13 @@ internal fun WorkspaceBreadcrumbs(
     val scroll = rememberScrollState()
     HorizontalScrollViewport(scroll, "Workspace path scrollbar") {
         Row(Modifier.horizontalScroll(scroll), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onNavigate("") }, modifier = dropTarget("")) { Text("Workspace") }
+            TextButton(onClick = { onNavigate("") }, modifier = dropTarget("")) { ButtonLabel(Icons.Filled.FolderOpen, "Workspace") }
             var path = ""
             segments.forEach { segment ->
                 path = if (path.isBlank()) segment else "$path/$segment"
                 Text("/")
                 val target = path
-                TextButton(onClick = { onNavigate(target) }, modifier = dropTarget(target)) { Text(segment) }
+                TextButton(onClick = { onNavigate(target) }, modifier = dropTarget(target)) { ButtonLabel(Icons.Filled.Folder, segment) }
             }
         }
     }

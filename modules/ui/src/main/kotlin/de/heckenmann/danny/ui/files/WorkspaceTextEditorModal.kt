@@ -18,6 +18,13 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -45,6 +52,7 @@ import de.heckenmann.danny.protocol.WorkspaceEditorText
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceTextEditorFormat
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.components.ComposeMarkdown
 import de.heckenmann.danny.ui.components.toUiErrorMessage
 import de.heckenmann.danny.ui.modal.ComposeContentModal
@@ -163,8 +171,8 @@ private fun WorkspaceTextEditor(
         if (snapshot == null) {
             Text(if (session.busy) "Loading file…" else "The file could not be opened.")
             Row {
-                TextButton(onClick = { loadAttempt++ }, enabled = !session.busy) { Text("Retry") }
-                TextButton(onClick = close, enabled = !session.busy) { Text("Close") }
+                TextButton(onClick = { loadAttempt++ }, enabled = !session.busy) { ButtonLabel(Icons.Filled.Refresh, "Retry") }
+                TextButton(onClick = close, enabled = !session.busy) { ButtonLabel(Icons.Filled.Close, "Close") }
             }
         } else {
             EditorDocumentBody(snapshot, session)
@@ -244,35 +252,40 @@ private fun EditorActions(
         session.discard -> {
             Text("Discard your unsaved changes?")
             Row {
-                TextButton(onClick = { session.discard = false }) { Text("Keep editing") }
+                TextButton(onClick = { session.discard = false }) { ButtonLabel(Icons.Filled.Edit, "Keep editing") }
                 TextButton(onClick = {
                     session.load(snapshot)
                     dismiss()
-                }) { Text("Discard changes") }
+                }) { ButtonLabel(Icons.Filled.DeleteOutline, "Discard changes") }
             }
         }
         conflict != null -> {
             Text("The file changed on disk. Your draft is still here.", color = MaterialTheme.colorScheme.error)
             Row {
-                TextButton(onClick = close) { Text("Cancel") }
-                TextButton(onClick = { session.load(conflict) }) { Text("Discard draft and load disk version") }
+                TextButton(onClick = close) { ButtonLabel(Icons.Filled.Close, "Cancel") }
+                TextButton(
+                    onClick = { session.load(conflict) },
+                ) { ButtonLabel(Icons.Filled.Restore, "Discard draft and load disk version") }
                 TextButton(onClick = { conflict.revision?.let(save) }, enabled = conflict.revision != null) {
-                    Text("Overwrite disk version")
+                    ButtonLabel(Icons.Filled.Save, "Overwrite disk version")
                 }
             }
         }
         else -> {
             if (session.dirty) Text("Modified", style = MaterialTheme.typography.labelSmall)
             Row {
-                TextButton(onClick = close, enabled = !session.busy) { Text(if (session.editing) "Cancel" else "Close") }
+                TextButton(
+                    onClick = close,
+                    enabled = !session.busy,
+                ) { ButtonLabel(Icons.Filled.Close, if (session.editing) "Cancel" else "Close") }
                 TextButton(
                     onClick = { session.editing = true },
                     enabled = !session.editing && !session.busy && snapshot.revision != null,
-                ) { Text("Edit") }
+                ) { ButtonLabel(Icons.Filled.Edit, "Edit") }
                 TextButton(
                     onClick = { snapshot.revision?.let(save) },
                     enabled = session.editing && session.dirty && !session.busy,
-                ) { Text("Save") }
+                ) { ButtonLabel(Icons.Filled.Save, "Save") }
             }
         }
     }

@@ -9,6 +9,9 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -21,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
+import de.heckenmann.danny.ui.components.ButtonLabel
 
 /** Exposes the same batch commands without making an empty destination depend on a focused file row. */
 @Composable
@@ -35,7 +39,7 @@ internal fun WorkspaceBatchToolbar(
         if (commands.canPaste) {
             TextButton(onClick = {
                 if (!commands.paste(currentDirectory)) return@TextButton
-            }) { Text("Paste here") }
+            }) { ButtonLabel(Icons.Filled.ContentPaste, "Paste here") }
         }
     }
 }
@@ -48,7 +52,7 @@ private fun SelectedWorkspaceActions(
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }, enabled = commands.enabled) {
-            Text("Actions (${selection.size})")
+            ButtonLabel(Icons.Filled.MoreHoriz, "Actions (${selection.size})")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             val directory = selection.singleOrNull() as? WorkspaceMutationSource.Directory

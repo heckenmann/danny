@@ -17,11 +17,11 @@ Desktop user.
 
 1. The user opens the files panel.
 2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and offers Retry refresh without running an explicit filesystem synchronization.
-3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or supported Canvas file.
+3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or activates the available in-app viewer for Canvas, images, PDFs and text. Opening a folder clears the search. Back restores the query and search scope.
 4. The user searches for file and folder names in the current folder.
    The search field's scope button includes matching relative folder paths from the workspace snapshot without changing the current folder.
    Cross-folder matches show workspace-relative paths, including matching active downloads. The sort menu orders by name, size, type or modification time; folders stay grouped above files.
-5. The user selects actions from the file or folder context menu. Copy and Cut capture the current selection for Paste, and Duplicate creates a copy with a different name. The toolbar provides synchronization.
+5. The user selects actions from the file or folder context menu. Selected folders include their descendants exactly once for copy, move, deletion and size totals. Copy and Cut capture the current selection for Paste, and Duplicate creates a copy with a different name. The toolbar provides synchronization.
 6. Rename opens an internal dialog instead of showing inline rename fields on every row.
 7. Copy metadata places path, MIME type, size, and the SHA-256 when calculated on the clipboard. The panel marks files whose content type and digest have not yet been checked.
 8. For canvas files, the user can open the document into the current editable canvas.
@@ -71,7 +71,7 @@ Workspace files can be managed without leaving the application.
 - The metadata filter combines an extension, inclusive byte bounds, and an earliest filesystem modification date.
   Active transfers and folder navigation remain available while these file filters are applied.
 - The same dialog controls visibility of dot-prefixed files and folders, including their contents in recursive search.
-- Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
+- Each download has separate controls even when several jobs request the same name. Completion reports the stored path. Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
 - Files dropped from the desktop are streamed into the current folder, the targeted folder row, or the targeted breadcrumb.
   Pending imports show progress and cancellation in the destination listing.
 - Drag a workspace file or folder to a folder row or breadcrumb to move it. Dragging a selected item carries the selection.

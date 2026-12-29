@@ -9,7 +9,8 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.status.PanelStatus
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -82,6 +84,6 @@ internal fun WorkspaceRefreshStatus(
         Box(Modifier.weight(1f)) {
             PanelStatus("Workspace metadata could not be refreshed. Synchronize the workspace or retry.")
         }
-        TextButton(onClick = onRetry, enabled = !refreshing) { Text("Retry refresh", maxLines = 1) }
+        TextButton(onClick = onRetry, enabled = !refreshing) { ButtonLabel(Icons.Filled.Refresh, "Retry refresh", maxLines = 1) }
     }
 }
