@@ -50,6 +50,7 @@ internal fun WorkspaceFileResults(
     onOpenWith: ((WorkspaceFile) -> Unit)? = null,
     modifier: Modifier = Modifier,
     onPreviewPdf: ((WorkspaceFile) -> Unit)? = null,
+    onPreviewImage: ((WorkspaceFile) -> Unit)? = null,
     pendingImports: List<WorkspacePendingImport> = emptyList(),
     onCancelImport: () -> Unit = {},
     onDismissImport: (Int) -> Unit = {},
@@ -73,6 +74,7 @@ internal fun WorkspaceFileResults(
             onSaveAs,
             onOpenWith,
             onPreviewPdf,
+            onPreviewImage,
         )
     val sources = workspaceResultSources(shownDirectories, rows)
     val actionable = sources.keys.toList()

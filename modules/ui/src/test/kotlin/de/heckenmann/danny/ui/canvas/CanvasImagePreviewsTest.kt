@@ -47,6 +47,22 @@ class CanvasImagePreviewsTest {
     }
 
     @Test
+    fun `workspace preview size limit can exceed the canvas thumbnail limit`() {
+        val source = imagePng(2_000, 1_000)
+
+        val preview = assertNotNull(prepareCanvasImage(source, maxPreviewSide = 1_536))
+
+        assertEquals(IntSize(1_536, 768), preview.size)
+    }
+
+    @Test
+    fun `workspace preview rejects source dimensions above the decode limit`() {
+        val source = imagePng(8_193, 1)
+
+        assertNull(prepareCanvasImage(source, maxPreviewSide = 1_536))
+    }
+
+    @Test
     fun `unreadable sources and zero-size placements project as editable placeholders`() {
         val figure = CanvasFigureSnapshot(0, "image", 0.0, 0.0, 0.0, 40.0, content = "imports/broken.png")
         assertNull(figure.imagePlacement())
@@ -55,8 +71,13 @@ class CanvasImagePreviewsTest {
         assertIs<Element.Shape>(figure.toDrawBox(preview, lightColorScheme()))
     }
 
-    private fun portraitPng(): ByteArray =
-        Surface.makeRasterN32Premul(300, 600).use { surface ->
+    private fun portraitPng(): ByteArray = imagePng(300, 600)
+
+    private fun imagePng(
+        width: Int,
+        height: Int,
+    ): ByteArray =
+        Surface.makeRasterN32Premul(width, height).use { surface ->
             surface.canvas.clear(INK)
             surface.makeImageSnapshot().use { image ->
                 checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).use { it.bytes }

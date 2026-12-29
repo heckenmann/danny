@@ -32,6 +32,7 @@ import org.jetbrains.skia.Surface
 import kotlin.math.roundToInt
 
 private const val MAX_PREVIEW_SIDE = 512
+private const val MAX_PREVIEW_SIDE_LIMIT = 1_536
 private const val MAX_SOURCE_SIDE = 8192
 private const val MAX_SOURCE_PIXELS = 16_777_216L
 
@@ -140,8 +141,12 @@ private inline fun <T> preserveCancellation(block: () -> T): T? =
     }
 
 /** Fully decodes a bounded source on the background dispatcher before it reaches DrawBox. */
-internal fun prepareCanvasImage(encoded: ByteArray): CanvasImageTexture? {
+internal fun prepareCanvasImage(
+    encoded: ByteArray,
+    maxPreviewSide: Int = MAX_PREVIEW_SIDE,
+): CanvasImageTexture? {
     if (encoded.size > MAX_CANVAS_PREVIEW_SOURCE_BYTES) return null
+    require(maxPreviewSide in 1..MAX_PREVIEW_SIDE_LIMIT) { "Image preview size is outside the supported range." }
     return try {
         Data.makeFromBytes(encoded).use { data ->
             Codec.makeFromData(data).use { codec ->
@@ -151,7 +156,7 @@ internal fun prepareCanvasImage(encoded: ByteArray): CanvasImageTexture? {
                 ) {
                     return null
                 }
-                val size = checkNotNull(boundedSize(codec.width.toDouble(), codec.height.toDouble()))
+                val size = checkNotNull(boundedSize(codec.width.toDouble(), codec.height.toDouble(), maxPreviewSide))
                 Bitmap().use { bitmap ->
                     if (!bitmap.allocN32Pixels(codec.width, codec.height)) return null
                     codec.readPixels(bitmap)
@@ -187,8 +192,9 @@ private fun Image.asTexture(
 private fun boundedSize(
     width: Double,
     height: Double,
+    maxPreviewSide: Int = MAX_PREVIEW_SIDE,
 ): IntSize? {
     if (!width.isFinite() || !height.isFinite() || width <= 0.0 || height <= 0.0) return null
-    val scale = minOf(1.0, MAX_PREVIEW_SIDE / maxOf(width, height))
+    val scale = minOf(1.0, maxPreviewSide / maxOf(width, height))
     return IntSize((width * scale).roundToInt().coerceAtLeast(1), (height * scale).roundToInt().coerceAtLeast(1))
 }
