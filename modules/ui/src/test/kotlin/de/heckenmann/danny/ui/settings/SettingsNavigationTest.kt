@@ -11,8 +11,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -44,6 +48,7 @@ import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Settings destinations keep draft ownership and independent memory edits intact. */
 class SettingsNavigationTest {
@@ -115,6 +120,58 @@ class SettingsNavigationTest {
         lastTab.performClick()
         lastTab.assertIsSelected().assertIsDisplayed()
         compose.onNodeWithText("Check for updates automatically").assertExists()
+    }
+
+    @Test
+    fun `opening settings fits measured tab strip and preserves later manual resize`() {
+        val services = mockk<ComposePanelServices>(relaxed = true)
+        val navigation = SettingsNavigationState()
+        every { services.settingsNavigation } returns navigation
+        every { services.updateState } returns mutableStateOf(UpdatePresentationState())
+        coEvery { services.settings.snapshotAsync() } returns SettingsSnapshot()
+        every { services.settings.snapshot() } returns SettingsSnapshot()
+        every { services.providers.listProviders() } returns emptyList()
+        var panelWidth by mutableStateOf(160)
+        var measuredCount by mutableStateOf(0)
+        var measuredWidth = 0
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.width(panelWidth.dp).height(480.dp)) {
+                    SettingsWorkspacePanel(services) { width ->
+                        measuredCount++
+                        measuredWidth = width
+                        panelWidth = width
+                    }
+                }
+            }
+        }
+
+        compose.waitUntil(timeoutMillis = 5_000) { measuredCount == 1 && measuredWidth > 160 }
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose
+                .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+                .fetchSemanticsNodes()
+                .single()
+                .config[SemanticsProperties.HorizontalScrollAxisRange]
+                .maxValue() == 0f
+        }
+        SettingsDestination.entries.forEach { destination ->
+            val bounds =
+                compose
+                    .onAllNodesWithText(destination.label)
+                    .fetchSemanticsNodes()
+                    .first()
+                    .boundsInRoot
+            val panelWidthPx = with(compose.density) { panelWidth.dp.toPx() }
+            assertTrue(bounds.left >= 0f && bounds.right <= panelWidthPx && bounds.width > 0f)
+        }
+        compose.runOnIdle { assertEquals(measuredWidth, panelWidth) }
+
+        compose.runOnIdle { panelWidth = 160 }
+        compose.runOnIdle {
+            assertEquals(160, panelWidth)
+            assertEquals(1, measuredCount)
+        }
     }
 
     @Test fun `switching destinations preserves unsaved agent instructions and memory while hiding unrelated controls`() {

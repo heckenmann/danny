@@ -17,22 +17,23 @@ Desktop user.
 
 1. The user opens a panel from the left navigation rail.
 2. The panel appears as a card in the horizontal workspace row. By default, the row scrolls only far enough to reveal it; if it is wider than the viewport, the row reveals its leading edge.
-3. The Compose shell lays out visible panels in the user-defined order, each panel using its own stored preferred width.
-4. All visible panels are placed side by side in the user-defined order, each using its own stored preferred width.
-5. The user drags a panel by its header to reorder the row.
-6. The user drags the resizer on the right edge of any panel, including the rightmost one, to change the panel's width; its edge follows the pointer directly during the drag, then the final width is committed once. All panels to the right shift right, and the row becomes scrollable if needed. The resizer shows a visible three-bar grip.
+3. When a newly opened panel contains a scrollable tab strip, its initial preferred width expands to the measured width of the full tab content when it fits within normal panel limits. Later manual resizing remains in effect.
+4. The Compose shell lays out visible panels in the user-defined order, each panel using its own stored preferred width.
+5. All visible panels are placed side by side in the user-defined order, each using its own stored preferred width.
+6. The user drags a panel by its header to reorder the row.
+7. The user drags the resizer on the right edge of any panel, including the rightmost one, to change the panel's width; its edge follows the pointer directly during the drag, then the final width is committed once. All panels to the right shift right, and the row becomes scrollable if needed. The resizer shows a visible three-bar grip.
    Preview widths activate overflow immediately, and the workspace follows the active resizer only when its edge would leave the viewport; cancelling restores the original width without persisting it.
-7. The user long-presses or right-clicks a rail button and chooses "Set width…" to adjust a panel's preferred width with a slider.
-8. The user drags the inset grip on a rail button vertically to reorder panels. The grip has a wider pointer target than the visible bars and remains accessible beside the panel icon when labels are hidden. The dragged button shows a smooth preview, the other buttons animate out of the way, and the workspace row animates to the same order on release.
-9. The user drags any workspace panel header horizontally to reorder the row; the rail buttons animate to the same order on release.
-10. The user can hide a panel from either the left rail or the panel header close icon button.
-11. Panel width changes interpolate smoothly to the new preferred width instead of jumping to the target size.
-12. Opening or hiding a panel animates its horizontal expansion or collapse and fades the panel content in or out.
-13. When the combined panel widths exceed the viewport, the user can scroll horizontally with a horizontal wheel or trackpad, or use the horizontal scrollbar. With edge scrolling enabled, hovering near either edge also scrolls continuously. The arrows are visual cues, not buttons.
-14. Scrollable panel bodies use a shared vertical scrollbar in the common panel chrome; the canvas remains free of a generic vertical scrollbar because it has direct surface interactions.
-15. Panel cards use consistent spacing, rounded chrome, subtle borders, and compact headers whose identity and action icons use the active theme's secondary accent.
-16. Both the rail and the workspace row call the same reorder callback so the user-defined order stays synchronized.
-17. The Compose shell exposes panel order, visibility, and preferred width through the workspace layout service.
+8. The user long-presses or right-clicks a rail button and chooses "Set width…" to adjust a panel's preferred width with a slider.
+9. The user drags the inset grip on a rail button vertically to reorder panels. The grip has a wider pointer target than the visible bars and remains accessible beside the panel icon when labels are hidden. The dragged button shows a smooth preview, the other buttons animate out of the way, and the workspace row animates to the same order on release.
+10. The user drags any workspace panel header horizontally to reorder the row; the rail buttons animate to the same order on release.
+11. The user can hide a panel from either the left rail or the panel header close icon button.
+12. Panel width changes interpolate smoothly to the new preferred width instead of jumping to the target size.
+13. Opening or hiding a panel animates its horizontal expansion or collapse and fades the panel content in or out.
+14. When the combined panel widths exceed the viewport, the user can scroll horizontally with a horizontal wheel or trackpad, or use the horizontal scrollbar. With edge scrolling enabled, hovering near either edge also scrolls continuously. The arrows are visual cues, not buttons.
+15. Scrollable panel bodies use a shared vertical scrollbar in the common panel chrome; the canvas remains free of a generic vertical scrollbar because it has direct surface interactions.
+16. Panel cards use consistent spacing, rounded chrome, subtle borders, and compact headers whose identity and action icons use the active theme's secondary accent.
+17. Both the rail and the workspace row call the same reorder callback so the user-defined order stays synchronized.
+18. The Compose shell exposes panel order, visibility, and preferred width through the workspace layout service.
 
 ## Scroll Near Workspace Edges
 
