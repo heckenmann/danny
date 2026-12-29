@@ -41,6 +41,7 @@ internal class WorkspaceResultFileActions(
     val saveAs: ((WorkspaceFile) -> Unit)?,
     val openWith: ((WorkspaceFile) -> Unit)?,
     val previewPdf: ((WorkspaceFile) -> Unit)?,
+    val previewImage: ((WorkspaceFile) -> Unit)?,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -79,6 +80,7 @@ internal fun WorkspaceResultFileRow(
             setStatus = actions.status,
             saveAs = actions.saveAs?.let { callback -> { callback(file) } },
             openWith = actions.openWith?.let { callback -> { callback(file) } },
+            previewImage = actions.previewImage?.takeIf { file.isPreviewableRasterImage() }?.let { callback -> { callback(file) } },
             selected = rowKey in selection.value.keys,
             showRelativePath = showRelativePath,
             onSelect = { gesture -> selection.value = selection.value.select(rowKey, actionable, gesture) },
@@ -104,6 +106,9 @@ private fun workspaceFileContextItems(
             }
             if (file.isPreviewablePdf()) {
                 actions.previewPdf?.let { preview -> add(ContextMenuItem("Preview PDF") { preview(file) }) }
+            }
+            if (file.isPreviewableRasterImage()) {
+                actions.previewImage?.let { preview -> add(ContextMenuItem("Preview image") { preview(file) }) }
             }
             if (workspaceTextEditorFormat(file.relativePath, file.mimeType) != null) {
                 add(

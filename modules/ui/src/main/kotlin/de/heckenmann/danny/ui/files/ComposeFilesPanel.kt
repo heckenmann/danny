@@ -299,6 +299,7 @@ internal fun FilesPanel(
                 onSaveAs = saveAs.open,
                 onOpenWith = rememberWorkspaceOpenWith(workspaceFileService, modalRequester) { status = it },
                 onPreviewPdf = workspacePdfPreviewAction(pdfViewer, modalRequester),
+                onPreviewImage = workspaceImagePreviewAction(workspaceFileService, modalRequester),
                 modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
             saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }

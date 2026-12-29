@@ -25,10 +25,11 @@ Desktop user.
 6. Rename opens an internal dialog instead of showing inline rename fields on every row.
 7. Copy metadata places path, MIME type, size, and the SHA-256 when calculated on the clipboard. The panel marks files whose content type and digest have not yet been checked.
 8. For canvas files, the user can open the document into the current editable canvas.
-9. For delete actions, the UI shows an internal confirmation modal before removing the managed file.
-10. The file service deletes the physical file when it still exists and always removes its metadata, including stale metadata for an already-missing file.
-11. The panel refreshes its view.
-12. Workspace mutations are added as passive system messages in the conversation; they
+9. For PNG, JPEG, and GIF files, the user can open a bounded in-app image preview. The UI reads the managed file through a revision-bound range session and decodes it off the UI thread; unsupported, malformed, or oversized images show a retryable error. Text and Markdown use the existing read-only text editor preview, and PDFs use the PDF preview.
+10. For delete actions, the UI shows an internal confirmation modal before removing the managed file.
+11. The file service deletes the physical file when it still exists and always removes its metadata, including stale metadata for an already-missing file.
+12. The panel refreshes its view.
+13. Workspace mutations are added as passive system messages in the conversation; they
     do not start the main agent. Lifecycle noise is retained for audit but classified
     as `AUDIT_ONLY`; compact completions and failures can contribute to the next
     provider context.
@@ -62,6 +63,7 @@ Workspace files can be managed without leaving the application.
 - Rename selects the file name stem so typing preserves its extension by default. For folders, the complete name is selected.
 - With a workspace file row selected and focused, F2 opens its rename dialog and Delete (or Command+Backspace) opens its deletion confirmation. These shortcuts do not act on locked rows or while focus is in search or another control.
 - Canvas documents can be reopened from the files panel.
+- PNG, JPEG, and GIF previews read no more than 16 MiB, reject decoded dimensions above 8,192 pixels per side or 16,777,216 pixels total, and scale the result to at most 1,536 pixels per side. The preview action is absent for unsupported formats; failed reads and decodes do not prevent using Open With.
 - Delete removes both managed file and metadata after internal modal confirmation, or removes stale metadata when the physical file is already absent. Directory deletion rejects non-empty directories unless `recursive=true` is explicit and never accepts the workspace root.
 - File properties show the stored name, type, size, and timestamps without reading contents or exposing the original source path.
 - Copy actions never expose raw secret values.

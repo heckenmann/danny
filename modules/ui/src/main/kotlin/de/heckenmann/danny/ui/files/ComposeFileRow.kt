@@ -77,6 +77,7 @@ internal fun WorkspaceFileRow(
     onSelect: (WorkspaceSelectionGesture) -> Unit = {},
     singleSelection: Boolean = true,
     previewPdf: (() -> Unit)? = null,
+    previewImage: (() -> Unit)? = null,
     dragSource: Modifier = Modifier,
 ) {
     val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
@@ -103,14 +104,16 @@ internal fun WorkspaceFileRow(
                         .then(dragSource)
                         .semantics { this.selected = selected }
                         .onPreviewKeyEvent { event ->
-                            if (selected && singleSelection && !locked && event.dispatchWorkspaceMutation(rename, delete)) {
-                                true
-                            } else if (canOpen && event.isOpenKey()) {
-                                openCanvas()
-                                true
-                            } else {
-                                false
-                            }
+                            workspaceFileRowKeyAction(
+                                event,
+                                selected && singleSelection,
+                                locked,
+                                canOpen,
+                                previewImage,
+                                openCanvas,
+                                rename,
+                                delete,
+                            )
                         }.workspaceSelectionClickable(onSelect, if (canOpen) openCanvas else null)
                         .padding(start = 8.dp, end = 4.dp),
             ) {
@@ -162,9 +165,32 @@ internal fun WorkspaceFileRow(
                 rename,
                 delete,
                 previewPdf,
+                previewImage,
             )
         }
     }
+}
+
+private fun workspaceFileRowKeyAction(
+    event: androidx.compose.ui.input.key.KeyEvent,
+    selectedSingle: Boolean,
+    locked: Boolean,
+    canOpenCanvas: Boolean,
+    previewImage: (() -> Unit)?,
+    openCanvas: () -> Unit,
+    rename: () -> Unit,
+    delete: () -> Unit,
+): Boolean {
+    if (selectedSingle && !locked && event.dispatchWorkspaceMutation(rename, delete)) return true
+    if (selectedSingle && !locked && previewImage != null && event.isOpenKey()) {
+        previewImage()
+        return true
+    }
+    if (canOpenCanvas && event.isOpenKey()) {
+        openCanvas()
+        return true
+    }
+    return false
 }
 
 private fun androidx.compose.ui.input.key.KeyEvent.isOpenKey(): Boolean = key == Key.Enter && type == KeyEventType.KeyDown
@@ -195,6 +221,7 @@ private fun WorkspaceFileActionsMenu(
     rename: () -> Unit,
     delete: () -> Unit,
     previewPdf: (() -> Unit)?,
+    previewImage: (() -> Unit)?,
 ) {
     var expanded by remember(file.id) { mutableStateOf(false) }
 
@@ -215,6 +242,9 @@ private fun WorkspaceFileActionsMenu(
             }
             if (previewPdf != null && file.mimeType == "application/pdf" && file.sha256 != null) {
                 FileMenuItem("Preview PDF", enabled = !locked) { perform(previewPdf) }
+            }
+            if (previewImage != null) {
+                FileMenuItem("Preview image", enabled = !locked) { perform(previewImage) }
             }
             saveAs?.let { save ->
                 FileMenuItem("Save workspace file as", enabled = !locked) { perform(save) }
