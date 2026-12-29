@@ -33,6 +33,8 @@ For release smoke tests only, the opt-in system property `danny.startup.auto-sta
 
 The desktop host logs UI exception and responsiveness diagnostics separately from server readiness. It observes the splash, automatic onboarding when shown, and the first main window. Startup and smoke signals leave visual integrity unknown. See [desktop rendering diagnostics](../desktop-rendering-diagnostics.md) for the opt-in capture check and reproduction steps.
 
+On macOS, the desktop launcher enables Skiko's synchronous Metal live-resize rendering by default before Compose initializes. An explicit `skiko.rendering.macos.metalSynchronousLiveResize` JVM property is preserved so users can opt out if needed.
+
 ## Result
 
 The user sees the Danny main window and can interact with chat, session settings, todos, sub-agents, files, and canvas panels.
