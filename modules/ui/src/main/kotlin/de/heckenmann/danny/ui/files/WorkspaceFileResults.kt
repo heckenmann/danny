@@ -287,16 +287,23 @@ private fun rememberResultSelection(
 }
 
 @Composable
-private fun rememberResultCounts(
+internal fun rememberResultCounts(
     selectedKeys: Set<String>,
     roots: List<WorkspaceMutationSource>,
     allFiles: List<WorkspaceFile>,
     rows: List<WorkspaceTransferRow>,
 ): WorkspaceResultByteCounts {
-    val byteCounts by androidx.compose.runtime.produceState(WorkspaceResultByteCounts(0, 0), selectedKeys, roots, allFiles, rows) {
+    val sizes = remember(allFiles) { lazy { workspaceSourceSizes(allFiles) } }
+    val managedBytes by androidx.compose.runtime.produceState(0L, sizes, roots) {
         value =
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                workspaceResultByteCounts(selectedKeys, roots, allFiles, rows)
+                roots.sumOf { sizes.value[it] ?: 0L }
+            }
+    }
+    val byteCounts by androidx.compose.runtime.produceState(WorkspaceResultByteCounts(0, 0), selectedKeys, managedBytes, rows) {
+        value =
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                workspaceResultByteCounts(selectedKeys, managedBytes, rows)
             }
     }
 

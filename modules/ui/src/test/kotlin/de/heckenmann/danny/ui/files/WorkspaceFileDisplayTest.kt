@@ -45,7 +45,8 @@ class WorkspaceFileDisplayTest {
             }
         val roots = workspaceSelectionRoots(sources, sources.keys)
         assertEquals(listOf(WorkspaceMutationSource.Directory("reports"), WorkspaceMutationSource.Directory("reports-old")), roots)
-        assertEquals(1500L, workspaceResultByteCounts(sources.keys, sources.values.toList(), files, emptyList()).selected)
+        val sizes = workspaceSourceSizes(files)
+        assertEquals(1500L, roots.sumOf { sizes[it] ?: 0L })
     }
 
     @Test

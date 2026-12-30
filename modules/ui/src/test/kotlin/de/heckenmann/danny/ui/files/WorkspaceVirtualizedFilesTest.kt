@@ -9,6 +9,7 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,6 +33,8 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.CanvasPort
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutation
@@ -46,12 +50,57 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Checks that large real panel listings are lazily composed and do not request the host's workspace path. */
 class WorkspaceVirtualizedFilesTest {
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @Test
+    fun `select all indexes metadata once while progress remains responsive`() {
+        val reads = AtomicInteger()
+        val release = CountDownLatch(1)
+        val files =
+            object : AbstractList<WorkspaceFile>() {
+                override val size = 10_000
+
+                override fun get(index: Int): WorkspaceFile {
+                    if (reads.incrementAndGet() == 1) assertTrue(release.await(10, TimeUnit.SECONDS))
+                    return WorkspaceFile("$index", "$index.txt", "$index.txt", "text/plain", 5, null, "", "")
+                }
+            }
+        val sources = files.indices.associate { workspaceFileSelectionKey("$it.txt") to WorkspaceMutationSource.File("$it") }
+        val selected = WorkspaceBrowserSelection.all(sources.keys.toList()).keys
+        val roots = workspaceSelectionRoots(sources, selected)
+        val progress = mutableStateOf(1L)
+        try {
+            composeTestRule.setContent {
+                val job = WorkspaceDownload("job", "new.txt", WorkspaceDownloadState.DOWNLOADING, progress.value)
+                val counts = rememberResultCounts(selected, roots, files, listOf(WorkspaceTransferRow("new.txt", null, job)))
+                Text("Selected ${counts.selected}, visible ${counts.visible}")
+            }
+            composeTestRule.waitUntil(5_000) { reads.get() == 1 }
+            composeTestRule.runOnIdle { progress.value = 42L }
+            composeTestRule.waitUntil(5_000) {
+                composeTestRule.onAllNodesWithText("Selected 0, visible 42").fetchSemanticsNodes().isNotEmpty()
+            }
+        } finally {
+            release.countDown()
+        }
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onAllNodesWithText("Selected 50000, visible 42").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.runOnIdle { progress.value = 99L }
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onAllNodesWithText("Selected 50000, visible 99").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(files.size, reads.get())
+    }
 
     @Test
     fun `a long folder exposes distant rows only after scrolling to them`() {

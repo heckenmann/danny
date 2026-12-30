@@ -45,18 +45,26 @@ internal data class WorkspaceResultByteCounts(
     val visible: Long,
 )
 
+/** Indexed once per listing. Selection roots already exclude descendants of selected folders. */
+internal fun workspaceSourceSizes(files: List<WorkspaceFile>): Map<WorkspaceMutationSource, Long> =
+    buildMap {
+        for (file in files) {
+            put(WorkspaceMutationSource.File(file.id), file.sizeBytes)
+            val path = file.relativePath.replace('\\', '/')
+            var slash = path.indexOf('/')
+            while (slash >= 0) {
+                val folder = WorkspaceMutationSource.Directory(path.substring(0, slash))
+                put(folder, (get(folder) ?: 0L) + file.sizeBytes)
+                slash = path.indexOf('/', slash + 1)
+            }
+        }
+    }
+
 internal fun workspaceResultByteCounts(
     selectedKeys: Set<String>,
-    selectedSources: List<WorkspaceMutationSource>,
-    allFiles: List<WorkspaceFile>,
+    selectedManagedBytes: Long,
     rows: List<WorkspaceTransferRow>,
 ): WorkspaceResultByteCounts {
-    val ids = selectedSources.filterIsInstance<WorkspaceMutationSource.File>().mapTo(hashSetOf()) { it.id }
-    val folders = selectedSources.filterIsInstance<WorkspaceMutationSource.Directory>().mapTo(hashSetOf()) { it.relativePath.trimEnd('/') }
-    val selectedManagedBytes =
-        allFiles.sumOf { file ->
-            if (file.id in ids || hasSelectedParent(file.relativePath, folders)) file.sizeBytes else 0L
-        }
     val selectedTransferBytes =
         rows.sumOf { if (it.key in selectedKeys) it.download?.downloadedBytes ?: 0L else 0L }
     return WorkspaceResultByteCounts(
