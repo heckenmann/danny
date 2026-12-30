@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +30,7 @@ import de.heckenmann.danny.protocol.PdfViewerPort
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 
 /** Verifies visible paging and cleanup with deterministic raster data instead of a native parser. */
@@ -83,6 +85,73 @@ class ComposePdfPreviewTest {
         assertPaintedPage(1, Color.Red)
         compose.runOnIdle { visible.value = false }
         compose.waitUntil(5_000) { closed.get() }
+    }
+
+    @Test
+    fun `failed render closes the document before retry opens a new session`() {
+        val attempts = AtomicInteger()
+        val closed = AtomicInteger()
+        val port =
+            PdfViewerPort {
+                val attempt = attempts.incrementAndGet()
+                check(closed.get() == attempt - 1)
+                object : PdfViewerDocument {
+                    override val pages = listOf(PdfPageSize(300f, 300f))
+
+                    override fun render(request: PdfTileRequest): ByteArray {
+                        if (attempt == 1) error("unreadable page")
+                        return ByteArray(request.byteCount)
+                    }
+
+                    override fun close() {
+                        closed.incrementAndGet()
+                    }
+                }
+            }
+        compose.setContent {
+            MaterialTheme { ComposePdfPreview(port, "retry", Modifier.size(480.dp, 400.dp)) }
+        }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Retry")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Check that the file is a readable PDF, then try again.").assertExists()
+        assertEquals(1, closed.get())
+        compose.onNodeWithText("Retry").performClick()
+        assertPaintedPage(1, Color.Black)
+        assertEquals(2, attempts.get())
+        assertEquals(1, closed.get())
+    }
+
+    @Test
+    fun `both zoom directions follow the current fit after a previous manual zoom`() {
+        val renderedWidth = AtomicInteger()
+        val document =
+            object : PdfViewerDocument {
+                override val pages = listOf(PdfPageSize(600f, 800f))
+
+                override fun render(request: PdfTileRequest): ByteArray {
+                    renderedWidth.set(request.pageWidth)
+                    return ByteArray(request.byteCount)
+                }
+
+                override fun close() = Unit
+            }
+        val port = PdfViewerPort { document }
+        compose.setContent {
+            MaterialTheme { ComposePdfPreview(port, "zoom", Modifier.size(480.dp, 420.dp)) }
+        }
+        assertPaintedPage(1, Color.Black)
+        val pageWidth = renderedWidth.get()
+        val fullWidth = with(compose.density) { 480.dp.roundToPx() }
+        for ((fit, expected) in listOf("Fit width" to fullWidth, "Fit page" to pageWidth)) {
+            for (increase in listOf(true, false)) {
+                compose.onNodeWithText(fit).performClick()
+                compose.waitUntil(5_000) { renderedWidth.get() == expected }
+                assertPaintedPage(1, Color.Black)
+                compose.onNodeWithText(if (increase) "Zoom in" else "Zoom out").performClick()
+                compose.waitUntil(5_000) {
+                    if (increase) renderedWidth.get() > expected else renderedWidth.get() < expected
+                }
+            }
+        }
     }
 
     private fun assertPaintedPage(
