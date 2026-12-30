@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -18,12 +20,20 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
+import de.heckenmann.danny.ui.CompletionIdlingResource
 import de.heckenmann.danny.ui.modal.ComposeModal
 import de.heckenmann.danny.ui.modal.ComposeModalHost
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -45,6 +55,8 @@ class ComposeWorkspaceSearchTest {
         val modal = mutableStateOf<ComposeModal?>(null)
         every { workspace.listFiles() } returns listOf(file(".note.txt"), file(".archive/note.txt"), file("note.txt"))
         every { workspace.listDirectories() } returns listOf(".archive")
+        every { workspace.activeDownloads() } returns
+            listOf(WorkspaceDownload("hidden", ".archive/note-new.txt", WorkspaceDownloadState.PAUSED, 20, 100))
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.size(920.dp, 740.dp)) {
@@ -66,6 +78,8 @@ class ComposeWorkspaceSearchTest {
         compose.onNodeWithText("Search files").performTextReplacement("note")
         compose.onNodeWithText("note.txt").assertIsDisplayed()
         compose.onNodeWithText(".archive/note.txt").assertDoesNotExist()
+        compose.onNodeWithText(".archive/note-new.txt").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Resume download").assertDoesNotExist()
         verify(exactly = 1) { workspace.listFiles() }
     }
 
@@ -109,6 +123,78 @@ class ComposeWorkspaceSearchTest {
         compose.onNodeWithText("1 file").assertIsDisplayed()
         compose.onNodeWithText("readme.txt").assertIsDisplayed()
         verify(exactly = 1) { workspace.listFiles() }
+    }
+
+    @Test
+    fun `opening either same named folder restores the actual search on back and the children on forward`() {
+        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
+        every { workspace.listDirectories() } returns listOf("east", "east/reports", "west", "west/reports")
+        every { workspace.listFiles() } returns listOf(file("east/reports/a.txt"), file("west/reports/b.txt"))
+        every { workspace.activeDownloads() } returns emptyList()
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.size(920.dp, 740.dp)) {
+                    FilesPanel(workspace, mockk(relaxed = true), ComposeModalRequester {}, mockk(relaxed = true))
+                }
+            }
+        }
+        awaitText("east")
+        compose.onNodeWithContentDescription("Search all folders").performClick()
+        compose.onNodeWithText("Search files").performTextReplacement("reports")
+        val back = compose.onNodeWithContentDescription("Previous workspace folder")
+        val forward = compose.onNodeWithContentDescription("Next workspace folder")
+        for ((parent, child) in listOf("east" to "a.txt", "west" to "b.txt")) {
+            compose.onNodeWithContentDescription("Open folder $parent/reports").performClick()
+            compose.onNodeWithText(child).assertIsDisplayed()
+            compose.onNodeWithText(parent).assertIsDisplayed()
+            back.performClick()
+            compose.onNodeWithContentDescription("Search all folders").assertIsSelected()
+            compose.onNodeWithText("east/reports").assertIsDisplayed()
+            compose.onNodeWithText("west/reports").assertIsDisplayed()
+            forward.performClick()
+            compose.onNodeWithText(child).assertIsDisplayed()
+            compose.onNodeWithText(parent).performClick()
+            compose.onNodeWithContentDescription("Open folder reports").assertIsDisplayed()
+            compose.onNodeWithText(child).assertDoesNotExist()
+            back.performClick()
+            back.performClick()
+        }
+        verify(exactly = 1) { workspace.listFiles() }
+    }
+
+    @Test
+    fun `cutting a recursive selection normalizes descendants before the request limit`() {
+        val port = mockk<WorkspaceFilePort>(relaxed = true)
+        val moved = CompletionIdlingResource("recursive cut")
+        every { port.listDirectories() } returns listOf("reports", "reports/nested", "archive")
+        every { port.listFiles() } returns List(101) { file("reports/nested/$it.txt") }
+        every { port.activeDownloads() } returns emptyList()
+        val transfer = WorkspaceMutation.Transfer(WorkspaceMutationSource.Directory("reports"), "archive", move = true)
+        every { port.applyMutations(any()) } answers {
+            moved.complete()
+            listOf(WorkspaceMutationOutcome.Applied("archive/reports"))
+        }
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.size(920.dp, 740.dp)) {
+                    FilesPanel(port, mockk(relaxed = true), ComposeModalRequester {}, mockk(relaxed = true))
+                }
+            }
+        }
+        awaitText("reports")
+        compose.onNodeWithContentDescription("Search all folders").performClick()
+        compose.onNodeWithText("Search files").performTextReplacement("report")
+        val folder = compose.onNodeWithText("reports")
+        folder.performSemanticsAction(SemanticsActions.RequestFocus)
+        folder.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.A) } }
+        compose.onNodeWithText("Actions (1)").assertIsDisplayed()
+        folder.performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.X) } }
+        compose.onNodeWithText("Search files").performTextReplacement("")
+        compose.onNodeWithContentDescription("Open folder archive").performClick()
+        compose.onNodeWithText("Paste here").assertIsDisplayed().performClick()
+        compose.waitUntil(5_000) { moved.isIdleNow }
+        verify(exactly = 1) { port.applyMutations(listOf(transfer)) }
+        verify(exactly = 1) { port.applyMutations(any()) }
     }
 
     private fun awaitText(text: String) {

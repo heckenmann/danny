@@ -8,6 +8,9 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.protocol.WorkspaceMutation
+import de.heckenmann.danny.protocol.WorkspaceMutationOutcome
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
@@ -21,6 +24,29 @@ import kotlin.test.assertTrue
 class WorkspaceDirectoryMovesTest {
     @TempDir
     lateinit var root: Path
+
+    @Test
+    fun `moving a normalized recursive selection keeps every nested ID and no flat siblings`() {
+        val store = FakeWorkspaceFileStore()
+        val files = WorkspaceFileService(store, root)
+        val nested = Files.createDirectories(files.workspaceRoot().resolve("reports/nested"))
+        val originals =
+            List(101) { index ->
+                Files.writeString(nested.resolve("$index.txt"), "content-$index")
+                files.requireFileWithoutContent(null, "reports/nested/$index.txt")
+            }
+        files.createDirectory("", "archive")
+        val transfer = WorkspaceMutation.Transfer(WorkspaceMutationSource.Directory("reports"), "archive", move = true)
+        val outcomes = WorkspaceBatchMutations(files).apply(listOf(transfer))
+        assertEquals(listOf(WorkspaceMutationOutcome.Applied("archive/reports")), outcomes)
+        val archive = files.workspaceRoot().resolve("archive")
+        assertEquals(listOf("reports"), Files.list(archive).use { it.map { path -> path.fileName.toString() }.toList() })
+        assertFalse(Files.exists(files.workspaceRoot().resolve("reports")))
+        for ((index, record) in originals.withIndex()) {
+            assertEquals("archive/reports/nested/$index.txt", store.getWorkspaceFile(record.id)?.relativePath)
+            assertEquals("content-$index", Files.readString(archive.resolve("reports/nested/$index.txt")))
+        }
+    }
 
     @Test
     fun `move preserves nested records and empty directories without clobbering`() {

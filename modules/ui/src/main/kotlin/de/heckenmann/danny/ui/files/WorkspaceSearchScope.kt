@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
@@ -66,24 +67,26 @@ internal data class WorkspaceFileSearchScope(
     fun visibleDownloads(
         active: List<WorkspaceDownload>,
         showDotFiles: Boolean,
-        visibleFiles: List<WorkspaceFile>,
-    ): List<WorkspaceDownload> =
-        androidx.compose.runtime.remember(active, this, showDotFiles, visibleFiles) {
-            val paths = visibleFiles.mapTo(hashSetOf()) { it.relativePath.replace('\\', '/') }
+        matchingFiles: List<WorkspaceFile>,
+    ): List<WorkspaceDownload> {
+        val paths =
+            remember(matchingFiles, query.isBlank()) {
+                if (query.isBlank()) emptySet() else matchingFiles.mapTo(hashSetOf()) { it.relativePath.replace('\\', '/') }
+            }
+        return remember(active, this, showDotFiles, paths) {
             downloads(workspaceVisiblePaths(active, showDotFiles) { it.relativePath }, paths)
         }
+    }
 
     fun downloads(
         active: List<WorkspaceDownload>,
         matchingPaths: Set<String> = emptySet(),
-    ): List<WorkspaceDownload> =
-        if (crossFolder) {
-            active.filter {
-                val path = it.relativePath.replace('\\', '/')
-                path in matchingPaths ||
-                    path.contains(query.trim(), ignoreCase = true)
-            }
-        } else {
-            active
+    ): List<WorkspaceDownload> {
+        val needle = query.trim()
+        if (needle.isEmpty()) return active
+        return active.filter {
+            val path = it.relativePath.replace('\\', '/')
+            path in matchingPaths || path.contains(needle, ignoreCase = true)
         }
+    }
 }

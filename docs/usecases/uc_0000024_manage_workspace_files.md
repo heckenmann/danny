@@ -71,6 +71,8 @@ Workspace files can be managed without leaving the application.
 - The metadata filter combines an extension, inclusive byte bounds, and an earliest filesystem modification date.
   Active transfers and folder navigation remain available while these file filters are applied.
 - The same dialog controls visibility of dot-prefixed files and folders, including their contents in recursive search.
+- In either search scope, a match on the stored path, original name, or digest keeps the associated transfer controls visible. Hidden ancestor folders hide both files and transfers.
+- A retry keeps the same download ID and starts a fresh attempt. Cleanup of the previous attempt cannot remove the retry.
 - Each download has separate controls even when several jobs request the same name. Completion reports the stored path. Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
 - Files dropped from the desktop are streamed into the current folder, the targeted folder row, or the targeted breadcrumb.
   Pending imports show progress and cancellation in the destination listing.

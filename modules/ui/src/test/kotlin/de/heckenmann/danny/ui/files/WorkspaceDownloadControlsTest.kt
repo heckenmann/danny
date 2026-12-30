@@ -7,12 +7,18 @@
 package de.heckenmann.danny.ui.files
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMultiModalInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.rightClick
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
@@ -154,6 +160,43 @@ class WorkspaceDownloadControlsTest {
         composeTestRule.waitUntil(5_000) { runCatching { fileActions.assertExists() }.isSuccess }
         composeTestRule.onNodeWithContentDescription("Pause download").assertDoesNotExist()
         composeTestRule.onNodeWithText("report.bin").assertIsSelected()
+    }
+
+    @Test
+    fun `search keeps paused transfers in control of matching destinations in both scopes`() {
+        val port = mockk<WorkspaceFilePort>(relaxed = true)
+        val file = WorkspaceFile("id", "report.bin", "invoice.bin", "application/octet-stream", 100, "abcdef123", "", "")
+        val paused = WorkspaceDownload("job", file.relativePath, WorkspaceDownloadState.PAUSED, 50, 100)
+        val unrelated = paused.copy(id = "other", relativePath = "unrelated.bin")
+        every { port.listFiles() } returns listOf(file)
+        every { port.listDirectories() } returns emptyList()
+        every { port.activeDownloads() } returns listOf(paused, unrelated)
+        val dialogs = mutableListOf<Any>()
+        composeTestRule.setContent {
+            MaterialTheme {
+                FilesPanel(port, mockk(relaxed = true), ComposeModalRequester { dialogs += it }, mockk(relaxed = true))
+            }
+        }
+        val row = composeTestRule.onNodeWithText("report.bin")
+        composeTestRule.waitUntil(5_000) { runCatching { row.assertExists() }.isSuccess }
+        for (recursive in listOf(false, true)) {
+            if (recursive) composeTestRule.onNodeWithContentDescription("Search all folders").performClick()
+            for (query in listOf(" report ", "INVOICE", "cdef12")) {
+                composeTestRule.onNodeWithText("Search files").performTextReplacement(query)
+                composeTestRule.onNodeWithText("unrelated.bin").assertDoesNotExist()
+                composeTestRule.onNodeWithContentDescription("Resume download").assertExists()
+                composeTestRule.onNodeWithContentDescription("File actions for report.bin").assertDoesNotExist()
+                row.performClick().performKeyInput {
+                    pressKey(Key.F2)
+                    pressKey(Key.Delete)
+                }
+                row.performMultiModalInput { mouse { rightClick() } }
+                composeTestRule.onNodeWithText("Rename").assertDoesNotExist()
+                composeTestRule.onNodeWithText("Delete").assertDoesNotExist()
+                composeTestRule.runOnIdle { assertTrue(dialogs.isEmpty()) }
+            }
+        }
+        verify(exactly = 0) { port.deleteFile(any()) }
     }
 
     private fun checkBlockedControl(

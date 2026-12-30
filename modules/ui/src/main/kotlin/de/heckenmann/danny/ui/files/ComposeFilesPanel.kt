@@ -148,11 +148,9 @@ internal fun FilesPanel(
         }
     val search = WorkspaceFileSearchScope(query, searchAllFolders)
     val candidates = search.candidates(browseableFiles, listing.files)
-    val visibleFiles =
-        remember(candidates, query, metadataFilters) {
-            metadataFilters.applyTo(filterWorkspaceFiles(candidates, query))
-        }
-    val matchingDownloads = search.visibleDownloads(downloads, showDotFiles, visibleFiles)
+    val matchingFiles = remember(candidates, query) { filterWorkspaceFiles(candidates, query) }
+    val visibleFiles = remember(matchingFiles, metadataFilters) { metadataFilters.applyTo(matchingFiles) }
+    val matchingDownloads = search.visibleDownloads(downloads, showDotFiles, matchingFiles)
 
     var importing by remember { mutableStateOf(false) }
     var importJob by remember { mutableStateOf<Job?>(null) }
