@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,17 +59,17 @@ private fun SelectedWorkspaceActions(
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             val directory = selection.singleOrNull() as? WorkspaceMutationSource.Directory
             if (directory != null) {
-                DropdownMenuItem(text = { Text("Rename") }, onClick = {
+                FileMenuItem("Rename", Icons.Filled.DriveFileRenameOutline, onClick = {
                     if (commands.renameDirectory(directory)) open = false
                 })
             }
-            DropdownMenuItem(text = { Text("Copy") }, onClick = {
+            FileMenuItem("Copy", Icons.Filled.ContentCopy, onClick = {
                 if (commands.capture(selection, false)) open = false
             })
-            DropdownMenuItem(text = { Text("Cut") }, onClick = {
+            FileMenuItem("Cut", Icons.Filled.ContentCut, onClick = {
                 if (commands.capture(selection, true)) open = false
             })
-            DropdownMenuItem(text = { Text("Delete") }, onClick = {
+            FileMenuItem("Delete", Icons.Filled.DeleteOutline, onClick = {
                 if (commands.delete(selection)) open = false
             })
         }

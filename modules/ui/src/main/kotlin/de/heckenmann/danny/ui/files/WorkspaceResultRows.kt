@@ -6,20 +6,28 @@
 
 package de.heckenmann.danny.ui.files
 
-import androidx.compose.foundation.ContextMenuArea
-import androidx.compose.foundation.ContextMenuItem
-import androidx.compose.foundation.DefaultContextMenuRepresentation
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.LocalContextMenuRepresentation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileCopy
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
@@ -99,35 +107,35 @@ private fun workspaceFileContextItems(
     commands: WorkspaceBatchCommands,
     editorAvailable: Boolean,
     rename: () -> Unit,
-): List<ContextMenuItem> =
+): List<FileContextAction> =
     buildList {
         if (targets.size == 1) {
-            if (file.mimeType == CANVAS_MIME_TYPE) add(ContextMenuItem("Open canvas") { actions.openCanvas(file) })
+            if (file.mimeType == CANVAS_MIME_TYPE) add(FileContextAction("Open canvas", Icons.Filled.Brush) { actions.openCanvas(file) })
             if (file.isSvg()) {
-                add(ContextMenuItem("Import SVG into canvas") { actions.importSvg(file) })
+                add(FileContextAction("Import SVG into canvas", Icons.Filled.AddPhotoAlternate) { actions.importSvg(file) })
             }
             if (file.isPreviewablePdf()) {
-                actions.previewPdf?.let { preview -> add(ContextMenuItem("Preview PDF") { preview(file) }) }
+                actions.previewPdf?.let { preview -> add(FileContextAction("Preview PDF", Icons.Filled.PictureAsPdf) { preview(file) }) }
             }
             if (file.isPreviewableRasterImage()) {
-                actions.previewImage?.let { preview -> add(ContextMenuItem("Preview image") { preview(file) }) }
+                actions.previewImage?.let { preview -> add(FileContextAction("Preview image", Icons.Filled.Image) { preview(file) }) }
             }
             if (editorAvailable) {
                 add(
-                    ContextMenuItem("Open in text editor") {
+                    FileContextAction("Open in text editor", Icons.Filled.Edit) {
                         requestWorkspaceTextEditor(file, actions.files, actions.modal, actions.refresh, actions.status)
                     },
                 )
             }
-            actions.openWith?.let { open -> add(ContextMenuItem("Open with…") { open(file) }) }
-            actions.saveAs?.let { save -> add(ContextMenuItem("Save as…") { save(file) }) }
+            actions.openWith?.let { open -> add(FileContextAction("Open with…", Icons.AutoMirrored.Filled.OpenInNew) { open(file) }) }
+            actions.saveAs?.let { save -> add(FileContextAction("Save as…", Icons.Filled.Save) { save(file) }) }
             add(
-                ContextMenuItem("Properties") {
+                FileContextAction("Properties", Icons.Filled.Info) {
                     actions.modal.request(workspaceFileProperties(file, file.relativePath.substringAfterLast('/')))
                 },
             )
             add(
-                ContextMenuItem("Copy metadata") {
+                FileContextAction("Copy metadata", Icons.Filled.ContentCopy) {
                     copyToClipboard(file.toClipboardMetadata())
                     actions.status("Copied metadata for ${file.relativePath}")
                 },
@@ -137,24 +145,24 @@ private fun workspaceFileContextItems(
     }
 
 @OptIn(ExperimentalFoundationApi::class)
-private fun MutableList<ContextMenuItem>.addWorkspaceMutationItems(
+private fun MutableList<FileContextAction>.addWorkspaceMutationItems(
     file: WorkspaceFile,
     targets: List<WorkspaceMutationSource>,
     commands: WorkspaceBatchCommands,
     rename: () -> Unit,
 ) {
     if (commands.enabled) {
-        add(ContextMenuItem("Copy") { if (!commands.capture(targets, false)) return@ContextMenuItem })
-        add(ContextMenuItem("Cut") { if (!commands.capture(targets, true)) return@ContextMenuItem })
+        add(FileContextAction("Copy", Icons.Filled.ContentCopy) { if (!commands.capture(targets, false)) return@FileContextAction })
+        add(FileContextAction("Cut", Icons.Filled.ContentCut) { if (!commands.capture(targets, true)) return@FileContextAction })
         if (targets.size == 1) {
-            add(ContextMenuItem("Rename", rename))
+            add(FileContextAction("Rename", Icons.Filled.DriveFileRenameOutline, rename))
             add(
-                ContextMenuItem("Duplicate") {
-                    if (!commands.duplicate(WorkspaceMutationSource.File(file.id), file.relativePath)) return@ContextMenuItem
+                FileContextAction("Duplicate", Icons.Filled.FileCopy) {
+                    if (!commands.duplicate(WorkspaceMutationSource.File(file.id), file.relativePath)) return@FileContextAction
                 },
             )
         }
-        add(ContextMenuItem("Delete") { if (!commands.delete(targets)) return@ContextMenuItem })
+        add(FileContextAction("Delete", Icons.Filled.DeleteOutline) { if (!commands.delete(targets)) return@FileContextAction })
     }
 }
 
@@ -216,56 +224,40 @@ internal fun LazyListScope.workspaceDirectoryResults(
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun WorkspaceContextMenu(
-    items: () -> List<ContextMenuItem>,
-    content: @Composable () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    val representation =
-        remember(colors.surfaceContainerHigh, colors.onSurface, colors.surfaceContainerHighest) {
-            DefaultContextMenuRepresentation(colors.surfaceContainerHigh, colors.onSurface, colors.surfaceContainerHighest)
-        }
-    CompositionLocalProvider(LocalContextMenuRepresentation provides representation) {
-        ContextMenuArea(items = items, content = content)
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
 private fun workspaceDirectoryContextItems(
     source: WorkspaceMutationSource.Directory,
     targets: List<WorkspaceMutationSource>,
     commands: WorkspaceBatchCommands,
     onOpen: () -> Unit,
-): List<ContextMenuItem> =
+): List<FileContextAction> =
     buildList {
-        add(ContextMenuItem("Open") { onOpen() })
+        add(FileContextAction("Open", Icons.Filled.FolderOpen) { onOpen() })
         if (commands.enabled) {
             add(
-                ContextMenuItem("Copy") {
-                    if (!commands.capture(targets, false)) return@ContextMenuItem
+                FileContextAction("Copy", Icons.Filled.ContentCopy) {
+                    if (!commands.capture(targets, false)) return@FileContextAction
                 },
             )
             add(
-                ContextMenuItem("Cut") {
-                    if (!commands.capture(targets, true)) return@ContextMenuItem
+                FileContextAction("Cut", Icons.Filled.ContentCut) {
+                    if (!commands.capture(targets, true)) return@FileContextAction
                 },
             )
             if (targets.size == 1) {
                 add(
-                    ContextMenuItem("Rename") {
-                        if (!commands.renameDirectory(source)) return@ContextMenuItem
+                    FileContextAction("Rename", Icons.Filled.DriveFileRenameOutline) {
+                        if (!commands.renameDirectory(source)) return@FileContextAction
                     },
                 )
                 add(
-                    ContextMenuItem("Duplicate") {
-                        if (!commands.duplicate(source, source.relativePath)) return@ContextMenuItem
+                    FileContextAction("Duplicate", Icons.Filled.FileCopy) {
+                        if (!commands.duplicate(source, source.relativePath)) return@FileContextAction
                     },
                 )
             }
             add(
-                ContextMenuItem("Delete") {
-                    if (!commands.delete(targets)) return@ContextMenuItem
+                FileContextAction("Delete", Icons.Filled.DeleteOutline) {
+                    if (!commands.delete(targets)) return@FileContextAction
                 },
             )
         }
