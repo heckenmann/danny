@@ -8,10 +8,18 @@ package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
 import de.heckenmann.danny.knowledge.WorkspaceFileStore
+import de.heckenmann.danny.protocol.DownloadActivity
 import de.heckenmann.danny.protocol.DownloadActivityStatus
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
+import org.junit.jupiter.api.io.TempDir
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.writeBytes
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,6 +65,86 @@ class WorkspaceDownloadRetryTest {
         )
         assertEquals(2, attempts)
         assertEquals("downloads/file.bin", files.listFiles().single().relativePath)
+    }
+
+    @Test
+    fun `failed cleanup cannot remove a running retry beside an equal name download`(
+        @TempDir root: Path,
+    ) {
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), root)
+        val original = files.createManagedFile("downloads", "same.bin", byteArrayOf(9), "application/octet-stream")
+        val failed = CountDownLatch(1)
+        val allowCleanup = CountDownLatch(1)
+        val bothRunning = CountDownLatch(2)
+        val release = CountDownLatch(1)
+        val attempts = AtomicInteger()
+        val events = CopyOnWriteArrayList<DownloadActivity>()
+        val bus = WorkspaceDownloadEventBus()
+        bus.addListener(events::add)
+        val transfer =
+            WorkspaceDownloadTransfer { _, destination, control ->
+                if (attempts.incrementAndGet() == 1) throw IOException("first attempt failed")
+                bothRunning.countDown()
+                check(release.await(15, TimeUnit.SECONDS))
+                control.awaitReady()
+                destination.writeBytes(byteArrayOf(1, 2, 3))
+            }
+        val service = WorkspaceDownloadService(files, transfer, eventBus = bus)
+        val request = WorkspaceDownloadRequest("https://example.org/same.bin")
+        val executor = Executors.newFixedThreadPool(3)
+        try {
+            val first =
+                executor.submit {
+                    assertFailsWith<RuntimeException> {
+                        service.download(request, { _, _ -> }) { status ->
+                            if (status == DownloadActivityStatus.FAILED) {
+                                failed.countDown()
+                                check(allowCleanup.await(15, TimeUnit.SECONDS))
+                            }
+                        }
+                    }
+                }
+            assertTrue(failed.await(10, TimeUnit.SECONDS))
+            val id = service.activeDownloads().single().id
+            val other = executor.submit { assertFailsWith<RuntimeException> { service.download(request) } }
+            val retry = executor.submit { service.retryDownload(id) }
+            assertTrue(bothRunning.await(10, TimeUnit.SECONDS))
+            val otherId = service.activeDownloads().single { it.id != id }.id
+            allowCleanup.countDown()
+            first.get(10, TimeUnit.SECONDS)
+            service.cancelDownload(otherId)
+            assertEquals(listOf(id), service.activeDownloads().map { it.id })
+            release.countDown()
+            other.get(10, TimeUnit.SECONDS)
+            retry.get(10, TimeUnit.SECONDS)
+            assertTrue(service.activeDownloads().isEmpty())
+            assertRetryEvents(events, id)
+            assertEquals(DownloadActivityStatus.CANCELLED, events.last { it.id == otherId }.status)
+            assertEquals(listOf(9.toByte()), Files.readAllBytes(files.resolveManagedPath(original.relativePath)).toList())
+        } finally {
+            allowCleanup.countDown()
+            release.countDown()
+            executor.shutdownNow()
+        }
+    }
+
+    private fun assertRetryEvents(
+        events: List<DownloadActivity>,
+        id: String,
+    ) {
+        assertEquals(
+            "downloads/same-1.bin",
+            events.single { it.id == id && it.status == DownloadActivityStatus.COMPLETED }.relativePath,
+        )
+        assertEquals(
+            listOf(
+                DownloadActivityStatus.STARTED,
+                DownloadActivityStatus.FAILED,
+                DownloadActivityStatus.STARTED,
+                DownloadActivityStatus.COMPLETED,
+            ),
+            events.filter { it.id == id }.map { it.status },
+        )
     }
 
     private class RetryWorkspaceFileStore : WorkspaceFileStore {

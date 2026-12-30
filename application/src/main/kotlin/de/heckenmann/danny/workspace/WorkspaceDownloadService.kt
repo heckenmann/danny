@@ -81,20 +81,12 @@ class WorkspaceDownloadService(
         val target = requestValidator.normalize(request)
         val id = retryJob?.id ?: UUID.randomUUID().toString()
         val control = newDownloadControl(target.directory, onProgress)
-        val job = retryJob ?: WorkspaceDownloadJob(id, relativePath(target), request, control, onStatus)
-        synchronized(job) {
-            if (retryJob != null &&
-                jobs[id] !== job
-            ) {
-                throw WorkspaceFileException("Download cancelled", "The download is no longer available.", true)
-            }
-            job.control = control
-            job.paused = false
-            job.finalizing = false
-            job.failed = false
-            job.retrying = false
-            job.failureMessage = null
+        // Keep the row ID but isolate attempts. A previous finally block must never retire a retry.
+        val job = WorkspaceDownloadJob(id, relativePath(target), request, control, onStatus)
+        if (retryJob == null) {
             jobs[id] = job
+        } else if (!jobs.replace(id, retryJob, job)) {
+            throw WorkspaceFileException("Download cancelled", "The download is no longer available.", true)
         }
         publishStatus(job, DownloadActivityStatus.STARTED)
         notifyListeners()
@@ -154,9 +146,9 @@ class WorkspaceDownloadService(
         job: WorkspaceDownloadJob,
         failure: String,
     ) {
-        job.failed = true
-        job.finalizing = false
         job.failureMessage = failure
+        job.finalizing = false
+        job.failed = true
         publishStatus(job, DownloadActivityStatus.FAILED, failure)
     }
 
@@ -266,7 +258,6 @@ class WorkspaceDownloadService(
         status: DownloadActivityStatus,
         detail: String? = null,
     ) {
-        notifyObserver { job.onStatus(status) }
         eventBus.publish(
             DownloadActivity(
                 id = job.id,
@@ -281,6 +272,7 @@ class WorkspaceDownloadService(
                 validationResult = job.validationResult,
             ),
         )
+        notifyObserver { job.onStatus(status) }
     }
 
     private fun notifyObserver(observer: () -> Unit) {
