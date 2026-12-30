@@ -14,6 +14,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -148,6 +149,8 @@ class WorkspaceFileRowKeyboardTest {
         // Exercise the real rendered dialog, not the captured onConfirm callback.
         val row = compose.onNodeWithText("original.txt")
         row.performMouseInput { click() }
+        // A single click is dispatched after the double-click window for previewable files.
+        compose.waitUntil(5_000) { isFocused().matches(row.fetchSemanticsNode()) }
         row.assertIsFocused().performKeyInput { pressKey(Key.Delete) }
         compose.onNodeWithText("Delete workspace file?").assertExists()
         compose.onNodeWithText("Cancel").performClick()
