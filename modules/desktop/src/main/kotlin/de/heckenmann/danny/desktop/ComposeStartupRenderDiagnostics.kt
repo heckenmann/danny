@@ -13,10 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.awt.SwingWindow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.awt.toAwtColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.LocalWindowExceptionHandlerFactory
-import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowExceptionHandler
 import androidx.compose.ui.window.WindowExceptionHandlerFactory
@@ -38,10 +40,13 @@ internal fun StartupWindow(
     decoration: WindowDecoration = WindowDecoration.SystemDefault,
     resizable: Boolean = true,
     observeStartup: Boolean = true,
+    initialBackground: Color? = null,
     content: @Composable FrameWindowScope.() -> Unit,
 ) {
     val launchWindow: @Composable () -> Unit = {
-        Window(
+        SwingWindow(
+            // Native resize can expose the original window background before Compose draws the next frame.
+            init = { frame -> initialBackground?.let { frame.background = it.toAwtColor() } },
             onCloseRequest = onCloseRequest,
             title = title,
             icon = icon,

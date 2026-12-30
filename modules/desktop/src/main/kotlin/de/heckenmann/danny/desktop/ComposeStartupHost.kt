@@ -224,6 +224,7 @@ private fun ComposeStartupHost(
             val observeStartup = remember { !mainWindowStarted }
             SideEffect { mainWindowStarted = true }
             ComposeMainWindow(
+                themeMode = startupThemeMode,
                 observeStartup = observeStartup,
                 dependencies = checkNotNull(readyDependencies),
                 persistedLayout = checkNotNull(persistedLayout),
