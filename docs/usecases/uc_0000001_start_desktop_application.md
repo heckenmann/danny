@@ -35,6 +35,7 @@ The desktop host logs UI exception and responsiveness diagnostics separately fro
 
 On macOS, the desktop launcher enables Skiko's synchronous Metal live-resize rendering by default before Compose initializes. An explicit `skiko.rendering.macos.metalSynchronousLiveResize` JVM property is preserved so users can opt out if needed.
 On Windows, the launcher enables synchronous Direct3D live resize unless `skiko.rendering.windows.direct3DSynchronousLiveResize` is already set. All platforms, including Linux, size panels from the current host constraints and apply viewport-limited Canvas widths without starting a new animation for each resize step.
+The desktop distribution extracts the Skiko base, platform and Ganesh libraries for the current host from one version. A second all-platform bundle would overwrite the host library during extraction.
 Before the native main window is created, Danny sets its background to the startup theme background. Newly exposed edges then match that theme while Compose draws the next frame.
 
 ## Result

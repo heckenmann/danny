@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.skiko.GraphicsApi
+import org.jetbrains.skiko.hostId
 import java.lang.reflect.InvocationTargetException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,6 +24,15 @@ import kotlin.test.assertTrue
 /** Exercises startup heartbeats and observation lifetime independently of wall-clock time. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StartupRenderDiagnosticsTest {
+    @Test
+    fun `each native renderer library has one source before packaging`() {
+        for (module in listOf("skiko", "skiko-platform", "skiko-ganesh")) {
+            val name = System.mapLibraryName("$module-$hostId")
+            val resources = javaClass.classLoader.getResources(name).toList()
+            assertEquals(1, resources.size, "Expected a unique native resource for $name")
+        }
+    }
+
     @Test
     fun `native backend exhaustion is recognized even through a startup wrapper`() {
         val renderException = Class.forName("org.jetbrains.skiko.RenderException").getConstructor()

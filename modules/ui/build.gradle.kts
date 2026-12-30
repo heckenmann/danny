@@ -20,7 +20,7 @@ repositories {
     mavenCentral()
 }
 
-// Compose currentOs chooses the base Skiko runtime. Skiko 0.158 publishes the additional native pieces separately.
+// Keep all three native libraries on the same host and Skiko version.
 val skikoHostOs =
     providers.systemProperty("os.name").map { name ->
         when {
@@ -46,6 +46,7 @@ dependencies {
     runtimeOnly(libs.skiko.platform.awt)
     runtimeOnly(libs.skiko.ganesh.awt)
     val skikoRuntimeSuffix = skikoHostOs.get() + "-" + skikoHostArch.get() + ":" + libs.versions.skiko.get()
+    runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-" + skikoRuntimeSuffix)
     runtimeOnly("org.jetbrains.skiko:skiko-platform-awt-runtime-" + skikoRuntimeSuffix)
     runtimeOnly("org.jetbrains.skiko:skiko-ganesh-awt-runtime-" + skikoRuntimeSuffix)
     implementation(libs.compose.components.resources)
