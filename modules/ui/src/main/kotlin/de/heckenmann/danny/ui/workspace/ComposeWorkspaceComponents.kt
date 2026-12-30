@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -210,7 +211,12 @@ internal fun ComposeSplitWorkspace(
                     ) {
                         LazyRow(
                             state = horizontalScrollState,
-                            modifier = Modifier.fillMaxSize().testTag("workspace-horizontal-list"),
+                            modifier =
+                                Modifier
+                                    .heightIn(
+                                        max = viewport.height.coerceAtLeast(0).dp,
+                                    ).fillMaxSize()
+                                    .testTag("workspace-horizontal-list"),
                             contentPadding = PaddingValues(start = WORKSPACE_PANEL_GAP.dp),
                         ) {
                             items(
