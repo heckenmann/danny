@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.OutputTransformation
@@ -223,7 +224,13 @@ private fun EditorDocumentBody(
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
         )
     } else {
-        Box(Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 480.dp).verticalScroll(rememberScrollState())) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 200.dp, max = 480.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+        ) {
             SelectionContainer {
                 if (snapshot.format == WorkspaceTextEditorFormat.MARKDOWN) {
                     ComposeMarkdown(session.draft, conversationPort = null, clientImagePort = null)
