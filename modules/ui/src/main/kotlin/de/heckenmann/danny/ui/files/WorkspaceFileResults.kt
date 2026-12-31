@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import de.heckenmann.danny.protocol.ActivityPort
 import de.heckenmann.danny.protocol.DownloadActivityStatus
 import de.heckenmann.danny.protocol.WorkspaceDownload
-import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
@@ -158,13 +157,11 @@ private fun WorkspaceFileResultContent(
             modifier.workspaceResultShortcuts(selectionState, actionable, currentDirectory, commands) { roots },
             toolbar = { WorkspaceBatchToolbar(roots, currentDirectory, commands) },
             summary = {
-                WorkspaceResultSummary(
+                WorkspaceTransferSummary(
                     itemCount = shownDirectories.size + rows.size + pendingImports.count { it.directory == currentDirectory },
                     selectedCount = selectedKeys.size,
-                    selectedBytes = byteCounts.selected,
-                    visibleBytes = byteCounts.visible,
-                    activeDownloadCount = currentDownloads.count { it.state != WorkspaceDownloadState.FAILED },
-                    failedDownloadCount = currentDownloads.count { it.state == WorkspaceDownloadState.FAILED },
+                    byteCounts = byteCounts,
+                    downloads = currentDownloads,
                 )
             },
         ) {
@@ -210,7 +207,6 @@ private fun WorkspaceFileResultContent(
     }
 }
 
-/** Summarizes the managed and transferred bytes represented by the result list. */
 private fun LazyListScope.workspaceFileRows(
     byId: Map<String, WorkspaceDownload>,
     rows: List<WorkspaceTransferRow>,

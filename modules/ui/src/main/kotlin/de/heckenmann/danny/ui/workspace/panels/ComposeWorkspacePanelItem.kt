@@ -110,18 +110,7 @@ internal fun LazyItemScope.splitPanelItem(
             ).value
         }
     val renderedWidthUnits = renderedWidth.value.roundToInt()
-    // LazyRow may reuse the previous item composition while measuring the new viewport.
-    val fit =
-        if (canvasLimit != null) {
-            Modifier.layout { measurable, constraints ->
-                val preferred = if (isResizing) window.preferredWidth.coerceAtLeast(minPanelWidth) else renderedWidthUnits
-                val px = minOf(canvasLimit.value, preferred).dp.roundToPx()
-                val panel = measurable.measure(constraints.copy(minWidth = px, maxWidth = px))
-                layout(panel.width, panel.height) { panel.placeRelative(0, 0) }
-            }
-        } else {
-            Modifier
-        }
+    val preferred = if (isResizing) window.preferredWidth.coerceAtLeast(minPanelWidth) else renderedWidthUnits
     ReorderableItem(
         state = state,
         key = window.id,
@@ -148,7 +137,7 @@ internal fun LazyItemScope.splitPanelItem(
                     modifier =
                         Modifier
                             .fillMaxHeight()
-                            .then(fit)
+                            .fitCanvasWidth(canvasLimit, preferred)
                             .testTag("workspace-panel-content-${window.id}"),
                 )
                 panelResizer(
@@ -164,5 +153,18 @@ internal fun LazyItemScope.splitPanelItem(
                 }
             }
         }
+    }
+}
+
+// Read the live limit during measurement because LazyRow can reuse the previous composition.
+private fun Modifier.fitCanvasWidth(
+    limit: State<Int>?,
+    preferred: Int,
+): Modifier {
+    if (limit == null) return this
+    return layout { measurable, constraints ->
+        val px = minOf(limit.value, preferred).dp.roundToPx()
+        val panel = measurable.measure(constraints.copy(minWidth = px, maxWidth = px))
+        layout(panel.width, panel.height) { panel.placeRelative(0, 0) }
     }
 }

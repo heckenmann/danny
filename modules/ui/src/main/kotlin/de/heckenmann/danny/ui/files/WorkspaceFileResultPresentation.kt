@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
@@ -281,4 +282,23 @@ internal fun rememberResultCounts(
         if (row.file == null) visible += bytes
     }
     return WorkspaceResultByteCounts(selected, visible)
+}
+
+/** Summarizes the managed and transferred bytes represented by the result list. */
+@Composable
+internal fun WorkspaceTransferSummary(
+    itemCount: Int,
+    selectedCount: Int,
+    byteCounts: WorkspaceResultByteCounts,
+    downloads: List<WorkspaceDownload>,
+) {
+    val failed = downloads.count { it.state == WorkspaceDownloadState.FAILED }
+    WorkspaceResultSummary(
+        itemCount = itemCount,
+        selectedCount = selectedCount,
+        selectedBytes = byteCounts.selected,
+        visibleBytes = byteCounts.visible,
+        activeDownloadCount = downloads.size - failed,
+        failedDownloadCount = failed,
+    )
 }
