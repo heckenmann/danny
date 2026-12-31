@@ -35,12 +35,12 @@ class ComposeStreamingMarkdownTest {
             }
         }
 
-        updateMarkdown { markdown = "# Heading\n\n" }
+        updateMarkdown("Heading") { markdown = "# Heading\n\n" }
 
         composeTestRule.onNode(hasText("Heading", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasText("# Heading", substring = true), useUnmergedTree = true).assertDoesNotExist()
 
-        updateMarkdown { markdown += "- first item\n" }
+        updateMarkdown("first item") { markdown += "- first item\n" }
 
         composeTestRule.onNode(hasText("first item", substring = true), useUnmergedTree = true).assertExists()
     }
@@ -58,7 +58,7 @@ class ComposeStreamingMarkdownTest {
             }
         }
 
-        updateMarkdown { markdown += "\n\n## Tool result\n\n- final item" }
+        updateMarkdown("final item") { markdown += "\n\n## Tool result\n\n- final item" }
 
         composeTestRule.onNode(hasText("Tool result", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasText("## Tool result", substring = true), useUnmergedTree = true).assertDoesNotExist()
@@ -78,11 +78,11 @@ class ComposeStreamingMarkdownTest {
             }
         }
 
-        updateMarkdown { markdown = "```kotlin\nval first = 1\n" }
+        updateMarkdown("val first = 1") { markdown = "```kotlin\nval first = 1\n" }
 
         composeTestRule.onNode(hasText("val first = 1", substring = true), useUnmergedTree = true).assertExists()
 
-        updateMarkdown { markdown += "val second = 2\n```" }
+        updateMarkdown("val second = 2") { markdown += "val second = 2\n```" }
 
         composeTestRule.onNode(hasText("val first = 1", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasText("val second = 2", substring = true), useUnmergedTree = true).assertExists()
@@ -101,9 +101,9 @@ class ComposeStreamingMarkdownTest {
                 )
             }
         }
-        composeTestRule.waitForIdle()
+        composeTestRule.awaitStreamingText("First response")
 
-        updateMarkdown {
+        updateMarkdown("Second response") {
             streamKey = "second-response"
             markdown = "## Second response\n"
         }
@@ -112,8 +112,11 @@ class ComposeStreamingMarkdownTest {
         composeTestRule.onNode(hasText("First response", substring = true), useUnmergedTree = true).assertDoesNotExist()
     }
 
-    private fun updateMarkdown(update: () -> Unit) {
+    private fun updateMarkdown(
+        expected: String,
+        update: () -> Unit,
+    ) {
         composeTestRule.runOnIdle(update)
-        composeTestRule.waitForIdle()
+        composeTestRule.awaitStreamingText(expected)
     }
 }

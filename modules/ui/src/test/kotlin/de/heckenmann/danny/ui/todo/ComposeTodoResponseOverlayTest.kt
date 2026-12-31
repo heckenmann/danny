@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.TodoItem
 import de.heckenmann.danny.ui.components.ImmediateMarkdownComposeRule
+import de.heckenmann.danny.ui.components.awaitStreamingText
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertTrue
@@ -80,7 +81,7 @@ class ComposeTodoResponseOverlayTest {
             }
         }
 
-        composeTestRule.waitForIdle()
+        composeTestRule.awaitStreamingText("first result")
 
         composeTestRule.onNodeWithText("Progress", substring = true).assertExists()
         composeTestRule.onNodeWithText("first result", substring = true).assertExists()
