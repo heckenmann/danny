@@ -7,6 +7,7 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
@@ -57,16 +58,17 @@ internal class WorkspaceFileTransferOperations(
         // Claim the directory entry once. A subsequent writer owns any new entry at source.
         val staging = Files.createTempDirectory(source.parent, ".move-")
         val claimed = staging.resolve(source.fileName)
-        val moved =
+        val (moved, copiedRevision) =
             try {
                 Files.move(source, claimed, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                 try {
                     if (local) {
-                        moveWithinVolume(sourceRecord, claimed, target)
+                        moveWithinVolume(sourceRecord, claimed, target) to null
                     } else {
+                        val revision = LocalFileRangeSource { claimed }.stat()
                         copyLocalFileStaged({ claimed }, { prepareTarget(targetPath) }) { path, size, digest ->
                             updateRecord(sourceRecord, path, size, HexFormat.of().formatHex(digest)).also(persist)
-                        }
+                        } to revision
                     }
                 } catch (failure: Exception) {
                     try {
@@ -86,16 +88,39 @@ internal class WorkspaceFileTransferOperations(
                 }
                 throw failure
             }
-        Files.delete(claimed)
-        Files.delete(staging)
+        val recovery = retireClaim(source, claimed, copiedRevision)
         recordActivity(
-            "Workspace file moved: ${sourceRecord.relativePath} to ${moved.relativePath}.",
+            "Workspace file moved: ${sourceRecord.relativePath} to ${moved.relativePath}.$recovery",
             moved.relativePath,
             "move",
             moved.mimeType,
             moved.sizeBytes,
         )
         return moved
+    }
+
+    /** Publication is committed. Never overwrite another writer's entry or turn cleanup into a failed transfer. */
+    private fun retireClaim(
+        source: Path,
+        claimed: Path,
+        copiedRevision: LocalFileRevision?,
+    ): String {
+        val retained = " Check the source folder's ${claimed.parent.fileName} directory for recovery."
+        return try {
+            // An editor can still write through a handle opened before the rename. On the same
+            // volume the destination already shares that inode; a staged copy does not.
+            val edited = copiedRevision != null && LocalFileRangeSource { claimed }.stat() != copiedRevision
+            if (edited) Files.createLink(source, claimed)
+            Files.delete(claimed)
+            Files.delete(claimed.parent)
+            if (edited) " A later edit was preserved at the source." else ""
+        } catch (_: IOException) {
+            retained
+        } catch (_: UnsupportedOperationException) {
+            retained
+        } catch (_: IllegalArgumentException) {
+            retained
+        }
     }
 
     /** Reuses the same inode on one volume and never replaces an existing destination. */

@@ -78,6 +78,10 @@ Workspace files can be managed without leaving the application.
   Pending imports show progress and cancellation in the destination listing.
 - Drag a workspace file or folder to a folder row or breadcrumb to move it. Dragging a selected item carries the selection.
   Holding over an eligible destination opens it after a delay. Escape cancels the gesture.
+- For a move to a new name across filesystems, the destination receives the copied revision. If Danny detects
+  a later write through an open handle before cleanup, it preserves that version at the old name or, if occupied,
+  in the recovery folder named in the activity. Close other editors before moving a file: writes after the final
+  revision check cannot be guaranteed to survive.
 - When a copy or move meets an occupied file name, the dialog offers Keep both, Skip, and Cancel remaining.
   Replace is available for a verified managed file or directory and requires confirmation for the displayed revision.
   Directory replacement verifies the complete bounded tree without following links. Copy replacement and move replacement
