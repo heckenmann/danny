@@ -23,11 +23,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.ui.application.ComposeBrandingSvg
@@ -82,6 +84,7 @@ internal fun LazyItemScope.splitPanelItem(
     window: ComposeWorkspaceWindow,
     visibility: Transition<Set<String>>,
     animatePlacement: Boolean,
+    canvasLimit: State<Int>?,
     panelServices: ComposePanelServices,
     canvasWorkspace: CanvasWorkspace,
     width: Int,
@@ -107,6 +110,18 @@ internal fun LazyItemScope.splitPanelItem(
             ).value
         }
     val renderedWidthUnits = renderedWidth.value.roundToInt()
+    // LazyRow may reuse the previous item composition while measuring the new viewport.
+    val fit =
+        if (canvasLimit != null) {
+            Modifier.layout { measurable, constraints ->
+                val preferred = if (isResizing) window.preferredWidth.coerceAtLeast(minPanelWidth) else renderedWidthUnits
+                val px = minOf(canvasLimit.value, preferred).dp.roundToPx()
+                val panel = measurable.measure(constraints.copy(minWidth = px, maxWidth = px))
+                layout(panel.width, panel.height) { panel.placeRelative(0, 0) }
+            }
+        } else {
+            Modifier
+        }
     ReorderableItem(
         state = state,
         key = window.id,
@@ -133,6 +148,7 @@ internal fun LazyItemScope.splitPanelItem(
                     modifier =
                         Modifier
                             .fillMaxHeight()
+                            .then(fit)
                             .testTag("workspace-panel-content-${window.id}"),
                 )
                 panelResizer(

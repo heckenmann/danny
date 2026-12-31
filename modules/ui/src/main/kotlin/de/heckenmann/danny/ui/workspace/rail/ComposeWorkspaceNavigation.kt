@@ -248,12 +248,13 @@ private fun navigationRailWidth(
     showPanelLabels: Boolean,
 ): Dp {
     if (!showPanelLabels) return CompactRailWidth
-    val textMeasurer = rememberTextMeasurer()
+    val labels = windows.map(ComposeWorkspaceWindow::title) + listOf(HIDE_PANEL_LABELS, CLOSE_APPLICATION)
+    // Cache all labels so measuring the first does not evict the next on every resize.
+    val textMeasurer = rememberTextMeasurer(cacheSize = labels.size)
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.labelLarge
     val widestLabel =
-        (windows.map(ComposeWorkspaceWindow::title) + listOf(HIDE_PANEL_LABELS, CLOSE_APPLICATION))
-            .maxOf { label -> textMeasurer.measure(AnnotatedString(label), style = labelStyle).size.width }
+        labels.maxOf { label -> textMeasurer.measure(AnnotatedString(label), style = labelStyle).size.width }
     val fixedContentWidth =
         18.dp +
             ButtonDefaults.IconSpacing +

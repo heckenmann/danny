@@ -28,6 +28,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,7 @@ fun DannyComposeApp(
     onRunOnboarding: () -> Unit = {},
     layoutPersistence: WorkspaceLayoutPersistenceCoordinator =
         remember(deps.applicationPort.layout) { WorkspaceLayoutPersistenceCoordinator(deps.applicationPort.layout) },
+    onWindowBackgroundChanged: (Color) -> Unit = {},
 ) {
     var windows by remember { mutableStateOf(restoreWorkspaceWindows(defaultWindows(), persistedWindows)) }
     var modal by remember { mutableStateOf<ComposeModal?>(null) }
@@ -180,6 +182,11 @@ fun DannyComposeApp(
     val darkTheme = isSystemInDarkTheme(settings.uiThemeMode)
     ApplyDannyUiScale(settings.uiScalePercent) {
         DannyTheme(darkTheme, settings.fontSize) {
+            // Keep the host's startup color until the actual workspace settings arrive.
+            if (settingsLoaded) {
+                val background = MaterialTheme.colorScheme.background
+                LaunchedEffect(background) { onWindowBackgroundChanged(background) }
+            }
             WorkspaceArtifactNavigation(activateWindow, darkTheme) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     ComposerEscapeTracking(Modifier.fillMaxSize()) {
@@ -230,6 +237,7 @@ fun DannyComposeApp(
                                             .testTag("workspace-content-slot")
                                             .padding(14.dp),
                                 ) {
+                                    val viewportWidthPx = constraints.maxWidth
                                     val viewport =
                                         ComposeWorkspaceViewport(
                                             width = maxWidth.value.roundToInt(),
@@ -270,6 +278,7 @@ fun DannyComposeApp(
                                             onResizeWindow = resizeWindow,
                                             minPanelWidth = minPanelWidth,
                                             viewport = viewport,
+                                            viewportWidthPx = viewportWidthPx,
                                             autoRevealWorkspacePanels = settings.autoRevealWorkspacePanels,
                                             workspaceEdgeScrollingEnabled = settings.workspaceEdgeScrollingEnabled,
                                             modifier =

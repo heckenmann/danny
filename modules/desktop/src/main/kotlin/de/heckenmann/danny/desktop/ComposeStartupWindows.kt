@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.awt.toAwtColor
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -235,6 +236,10 @@ internal fun ComposeMainWindow(
                     persistedWindows = persistedWindows,
                     onRunOnboarding = onRunOnboarding,
                     layoutPersistence = layoutPersistence,
+                    onWindowBackgroundChanged = { color ->
+                        val background = color.toAwtColor()
+                        if (window.background != background) window.background = background
+                    },
                 )
             }
         }
