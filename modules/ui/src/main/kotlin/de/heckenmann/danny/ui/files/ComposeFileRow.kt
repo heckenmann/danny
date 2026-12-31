@@ -128,9 +128,7 @@ internal fun WorkspaceFileRow(
                                 event,
                                 selected && singleSelection,
                                 locked,
-                                canOpen,
                                 activate,
-                                openCanvas,
                                 rename,
                                 delete,
                             )
@@ -196,19 +194,13 @@ private fun workspaceFileRowKeyAction(
     event: androidx.compose.ui.input.key.KeyEvent,
     selectedSingle: Boolean,
     locked: Boolean,
-    canOpenCanvas: Boolean,
-    previewImage: (() -> Unit)?,
-    openCanvas: () -> Unit,
+    activate: (() -> Unit)?,
     rename: () -> Unit,
     delete: () -> Unit,
 ): Boolean {
     if (selectedSingle && !locked && event.dispatchWorkspaceMutation(rename, delete)) return true
-    if (selectedSingle && !locked && previewImage != null && event.isOpenKey()) {
-        previewImage()
-        return true
-    }
-    if (canOpenCanvas && event.isOpenKey()) {
-        openCanvas()
+    if (selectedSingle && !locked && activate != null && event.isOpenKey()) {
+        activate()
         return true
     }
     return false

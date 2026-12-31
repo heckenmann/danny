@@ -20,10 +20,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performMultiModalInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.ui.modal.ComposeConfirmationModal
@@ -44,6 +46,52 @@ import kotlin.test.assertTrue
 class WorkspaceFileRowKeyboardTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `modifier clicks select and Enter cannot open a canvas in a multi selection`() {
+        val workspace = mockk<WorkspaceFilePort>(relaxed = true)
+        val gestures = mutableListOf<WorkspaceSelectionGesture>()
+        var opens = 0
+        compose.setContent {
+            MaterialTheme {
+                WorkspaceFileRow(
+                    WorkspaceFile("id", "drawing.canvas", "drawing.canvas", CANVAS_MIME_TYPE, 10, "abc", "", ""),
+                    workspace,
+                    { opens++ },
+                    {},
+                    ComposeModalRequester {},
+                    {},
+                    {},
+                    selected = true,
+                    singleSelection = false,
+                    onSelect = { gestures += it },
+                    editorAvailable = false,
+                )
+            }
+        }
+        val row = compose.onNodeWithText("drawing.canvas")
+        row.performMouseInput { click() }
+        compose.waitUntil(5_000) { gestures.isNotEmpty() }
+        compose.runOnIdle { assertEquals(listOf(WorkspaceSelectionGesture.REPLACE), gestures) }
+        for ((key, expected) in listOf(
+            Key.CtrlLeft to WorkspaceSelectionGesture.TOGGLE,
+            Key.ShiftLeft to WorkspaceSelectionGesture.RANGE,
+        )) {
+            row.performMultiModalInput {
+                key { keyDown(key) }
+                mouse {
+                    click()
+                    advanceEventTime(80)
+                    click()
+                }
+                key { keyUp(key) }
+            }
+            compose.runOnIdle { assertEquals(expected, gestures.last()) }
+        }
+        row.performSemanticsAction(SemanticsActions.RequestFocus)
+        row.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        compose.runOnIdle { assertEquals(0, opens) }
+    }
 
     @Test
     fun `selected focused row opens existing rename and exact deletion confirmation`() {

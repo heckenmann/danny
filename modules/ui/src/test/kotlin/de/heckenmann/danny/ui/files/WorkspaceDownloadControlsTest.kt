@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -141,8 +142,8 @@ class WorkspaceDownloadControlsTest {
         val activity = mockk<ActivityPort>(relaxed = true)
         val event = slot<(DownloadActivity) -> Unit>()
         every { activity.addDownloadListener(capture(event)) } returns AutoCloseable {}
-        val download = WorkspaceDownload("report", "report.bin", WorkspaceDownloadState.DOWNLOADING, 50, 100)
-        val file = WorkspaceFile("file-id", "report.bin", "report.bin", "application/octet-stream", 100, "", "", "")
+        val download = WorkspaceDownload("report", "report.png", WorkspaceDownloadState.DOWNLOADING, 50, 100)
+        val file = WorkspaceFile("file-id", "report.png", "report.png", "image/png", 100, "", "", "")
         val downloads = AtomicReference(listOf(download))
         every { workspace.activeDownloads() } answers { downloads.get() }
         every { workspace.listFiles() } returns listOf(file)
@@ -152,21 +153,35 @@ class WorkspaceDownloadControlsTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                FilesPanel(workspace, mockk(relaxed = true), ComposeModalRequester {}, activity)
+                FilesPanel(
+                    workspace,
+                    mockk(relaxed = true),
+                    ComposeModalRequester { error("Unexpected preview during transfer") },
+                    activity,
+                )
             }
         }
-        val pendingRow = composeTestRule.onNodeWithText("report.bin")
-        val fileActions = composeTestRule.onNodeWithContentDescription("File actions for report.bin")
+        val pendingRow = composeTestRule.onNodeWithText("report.png")
+        val fileActions = composeTestRule.onNodeWithContentDescription("File actions for report.png")
         composeTestRule.waitUntil(5_000) { runCatching { pendingRow.assertExists() }.isSuccess }
         fileActions.assertDoesNotExist()
         pendingRow.performClick().assertIsSelected()
+        pendingRow.performKeyInput { pressKey(Key.Enter) }
+        pendingRow.performMultiModalInput {
+            mouse {
+                click()
+                advanceEventTime(80)
+                click()
+            }
+        }
+        composeTestRule.runOnIdle { verify(exactly = 0) { workspace.openFileRead(any()) } }
 
         event.captured(DownloadActivity(download.id, file.relativePath, DownloadActivityStatus.COMPLETED, 100))
         downloads.set(emptyList())
         listener.captured()
         composeTestRule.waitUntil(5_000) { runCatching { fileActions.assertExists() }.isSuccess }
         composeTestRule.onNodeWithContentDescription("Pause download").assertDoesNotExist()
-        composeTestRule.onNodeWithText("report.bin").assertIsSelected()
+        composeTestRule.onNodeWithText("report.png").assertIsSelected()
     }
 
     @Test
