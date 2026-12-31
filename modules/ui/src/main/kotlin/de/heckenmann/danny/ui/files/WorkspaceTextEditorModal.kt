@@ -9,12 +9,12 @@ package de.heckenmann.danny.ui.files
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -26,8 +26,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -45,6 +48,8 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -164,19 +169,25 @@ private fun WorkspaceTextEditor(
     }
     val snapshot = session.snapshot
     Column(
-        modifier = Modifier.widthIn(max = 900.dp).fillMaxWidth().workspaceEditorKeys(session, close, save),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+            Modifier
+                .widthIn(
+                    max = 900.dp,
+                ).fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 16.dp)
+                .workspaceEditorKeys(session, close, save),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(file.relativePath, style = MaterialTheme.typography.titleSmall)
+        EditorFileHeading(file.relativePath, session.dirty)
         session.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (snapshot == null) {
             Text(if (session.busy) "Loading file…" else "The file could not be opened.")
-            Row {
+            EditorActionRow {
                 TextButton(onClick = { loadAttempt++ }, enabled = !session.busy) { ButtonLabel(Icons.Filled.Refresh, "Retry") }
-                TextButton(onClick = close, enabled = !session.busy) { ButtonLabel(Icons.Filled.Close, "Close") }
             }
         } else {
-            EditorDocumentBody(snapshot, session)
+            if (snapshot.revision == null) Text("This file is large. Showing a read-only preview.")
+            EditorDocumentSurface(session.editing) { EditorDocumentBody(snapshot, session) }
             EditorActions(snapshot, session, save, close, dismiss)
         }
     }
@@ -204,7 +215,6 @@ private fun EditorDocumentBody(
     snapshot: WorkspaceEditorText,
     session: WorkspaceTextEditorSession,
 ) {
-    if (snapshot.revision == null) Text("This file is large. Showing a read-only preview.")
     val accent = MaterialTheme.colorScheme.primary
     val highlighted =
         remember(snapshot.format, accent) {
@@ -215,21 +225,30 @@ private fun EditorDocumentBody(
             }
         }
     if (session.editing) {
-        OutlinedTextField(
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(focus) { focus.requestFocus() }
+        BasicTextField(
             state = session.draftField,
             enabled = !session.busy && !session.discard && session.conflict == null,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 480.dp),
-            label = { Text("File contents") },
+            modifier =
+                Modifier.focusRequester(focus).fillMaxWidth().heightIn(min = 200.dp, max = 420.dp).semantics {
+                    contentDescription =
+                        "File contents"
+                },
+            cursorBrush = SolidColor(accent),
             outputTransformation = highlighted,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            textStyle =
+                MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
         )
     } else {
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 200.dp, max = 480.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .heightIn(min = 200.dp, max = 420.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
             SelectionContainer {
                 if (snapshot.format == WorkspaceTextEditorFormat.MARKDOWN) {
@@ -239,7 +258,7 @@ private fun EditorDocumentBody(
                         remember(session.draft, snapshot.format, accent) {
                             highlightWorkspaceEditorText(session.draft, snapshot.format, accent)
                         }
-                    Text(display, fontFamily = FontFamily.Monospace)
+                    Text(display, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
                 }
             }
         }
@@ -258,7 +277,7 @@ private fun EditorActions(
     when {
         session.discard -> {
             Text("Discard your unsaved changes?")
-            Row {
+            EditorActionRow {
                 TextButton(onClick = { session.discard = false }) { ButtonLabel(Icons.Filled.Edit, "Keep editing") }
                 TextButton(onClick = {
                     session.load(snapshot)
@@ -268,7 +287,7 @@ private fun EditorActions(
         }
         conflict != null -> {
             Text("The file changed on disk. Your draft is still here.", color = MaterialTheme.colorScheme.error)
-            Row {
+            EditorActionRow {
                 TextButton(onClick = close) { ButtonLabel(Icons.Filled.Close, "Cancel") }
                 TextButton(
                     onClick = { session.load(conflict) },
@@ -279,20 +298,22 @@ private fun EditorActions(
             }
         }
         else -> {
-            if (session.dirty) Text("Modified", style = MaterialTheme.typography.labelSmall)
-            Row {
-                TextButton(
-                    onClick = close,
-                    enabled = !session.busy,
-                ) { ButtonLabel(Icons.Filled.Close, if (session.editing) "Cancel" else "Close") }
-                TextButton(
-                    onClick = { session.editing = true },
-                    enabled = !session.editing && !session.busy && snapshot.revision != null,
-                ) { ButtonLabel(Icons.Filled.Edit, "Edit") }
-                TextButton(
-                    onClick = { snapshot.revision?.let(save) },
-                    enabled = session.editing && session.dirty && !session.busy,
-                ) { ButtonLabel(Icons.Filled.Save, "Save") }
+            EditorActionRow {
+                if (session.editing) {
+                    TextButton(onClick = close, enabled = !session.busy) { ButtonLabel(Icons.Filled.Close, "Cancel") }
+                }
+                if (!session.editing && snapshot.revision != null) {
+                    Button(
+                        onClick = { session.editing = true },
+                        enabled = !session.busy,
+                    ) { ButtonLabel(Icons.Filled.Edit, "Edit") }
+                }
+                if (session.editing) {
+                    Button(
+                        onClick = { snapshot.revision?.let(save) },
+                        enabled = session.dirty && !session.busy,
+                    ) { ButtonLabel(Icons.Filled.Save, "Save") }
+                }
             }
         }
     }

@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -54,7 +54,7 @@ class WorkspaceTextEditorModalTest {
         showRow()
         open()
         awaitText("initial")
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Save").assertDoesNotExist()
         editToDraft()
         compose.onNodeWithText("Save").performClick()
         awaitText("Overwrite disk version")
@@ -62,7 +62,7 @@ class WorkspaceTextEditorModalTest {
         compose.onNodeWithText("Overwrite disk version").performClick()
         awaitText("draft")
         compose.runOnIdle { assertEquals(updated, saved) }
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Save").assertDoesNotExist()
     }
 
     @Test
@@ -86,8 +86,8 @@ class WorkspaceTextEditorModalTest {
         showRow()
         open()
         awaitText("This file is large. Showing a read-only preview.")
-        compose.onNodeWithText("Edit").assertIsNotEnabled()
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+        compose.onNodeWithText("Save").assertDoesNotExist()
     }
 
     @Test
@@ -140,8 +140,8 @@ class WorkspaceTextEditorModalTest {
 
     private fun editToDraft() {
         compose.onNodeWithText("Edit").performClick()
-        compose.onNodeWithText("File contents").performTextClearance()
-        compose.onNodeWithText("File contents").performTextInput("draft")
+        compose.onNodeWithContentDescription("File contents").assertIsFocused().performTextClearance()
+        compose.onNodeWithContentDescription("File contents").performTextInput("draft")
     }
 
     private fun awaitText(text: String) {
