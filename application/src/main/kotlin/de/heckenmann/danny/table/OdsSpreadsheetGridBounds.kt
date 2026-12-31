@@ -61,7 +61,12 @@ internal object OdsSpreadsheetGridBounds {
                 "The selected worksheet exceeds the Tables panel limit of $limit columns."
             }
         }
-        return (if (inferFromRows) maxOf(columnCount, maxRowWidth(worksheet, limit)) else columnCount).toInt()
+        val rowWidth = maxRowWidth(worksheet, limit)
+        // In-place edits must preserve the declared grid. Only imports can widen the copy.
+        require(inferFromRows || rowWidth <= columnCount) {
+            "Worksheet cells extend beyond the declared columns. Import a copy instead of editing in place."
+        }
+        return maxOf(columnCount, rowWidth).toInt()
     }
 
     private fun maxRowWidth(

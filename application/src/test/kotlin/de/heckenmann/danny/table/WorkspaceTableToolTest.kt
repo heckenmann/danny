@@ -33,6 +33,17 @@ internal class WorkspaceTableToolTest {
     lateinit var root: Path
 
     @Test
+    fun `list exposes the real filenames of duplicate worksheet titles`() {
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), root)
+        val tables = WorkspaceTableService(files)
+        val tool = WorkspaceTableTool(tables)
+        listOf("A", "B").forEach { tables.createOds(TableDocument("Budget", listOf(TableColumn("A")), listOf(listOf(it)))) }
+        val entries = parseSuccess(tool, """{"action":"list"}""").getValue("tables").jsonArray.map { it.jsonObject }
+        assertEquals(setOf("Budget.ods", "Budget-1.ods"), entries.map { it.getValue("fileName").jsonPrimitive.content }.toSet())
+        assertEquals(listOf("Budget", "Budget"), entries.map { it.getValue("name").jsonPrimitive.content })
+    }
+
+    @Test
     fun `table list returns paged current metadata without cells and isolates corrupt files`() {
         val files = WorkspaceFileService(FakeWorkspaceFileStore(), root)
         val tables = WorkspaceTableService(files)

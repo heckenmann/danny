@@ -17,6 +17,24 @@ import kotlin.test.assertTrue
 
 class OdsTableImportTest {
     @Test
+    fun `native editor cannot silently omit extra populated columns`() {
+        val bytes =
+            workbook { document ->
+                val sheet = document.spreadsheetTables.first()
+                sheet.getCellByPosition(0, 0).setStringValue("First")
+                sheet.getCellByPosition(3, 0).setStringValue("Last")
+                val table = sheet.odfElement
+                // Keep a populated fourth cell, but declare only a single column.
+                val columns = table.getElementsByTagNameNS(ODF_TABLE_NAMESPACE, "table-column")
+                while (columns.length > 1) table.removeChild(columns.item(1))
+                (columns.item(0) as Element).setAttributeNS(ODF_TABLE_NAMESPACE, "table:number-columns-repeated", "1")
+            }
+        assertEquals("Last", OdsTableImport.read(bytes, null).table.rows[0][3])
+        val failure = assertFailsWith<IllegalArgumentException> { OdsSpreadsheetDocumentCodec.decode(bytes) }
+        assertTrue(failure.message.orEmpty().contains("declared columns"))
+    }
+
+    @Test
     fun `covered cells occupy the merged span only once`() {
         val bytes = checkNotNull(javaClass.getResourceAsStream("/ods/ods-libreoffice-fixture.ods")).use { it.readBytes() }
         assertEquals(
@@ -144,6 +162,12 @@ class OdsTableImportTest {
                 row.appendChild(anchor)
                 row.appendChild(dom.createElementNS(ODF_TABLE_NAMESPACE, "table:covered-table-cell"))
             }
+        assertEquals(
+            64,
+            OdsSpreadsheetDocumentCodec
+                .decode(bytes)
+                .table.columns.size,
+        )
         assertEquals(
             64,
             OdsTableImport
