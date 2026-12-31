@@ -19,6 +19,7 @@ import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
 import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.components.awaitStreamingText
 import de.heckenmann.danny.ui.conversation.*
 import de.heckenmann.danny.ui.files.*
 import de.heckenmann.danny.ui.modal.*
@@ -224,6 +225,7 @@ class MessageRowsTest {
             }
         }
         composeTestRule.onNodeWithText("Thinking…").assertExists()
+        composeTestRule.awaitStreamingText("answer")
         composeTestRule.onNodeWithText("answer").assertExists()
         composeTestRule.onNodeWithText("planning").assertExists()
         composeTestRule.onNodeWithContentDescription("Expand thinking").performClick()

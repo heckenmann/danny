@@ -43,7 +43,7 @@ class ComposeMarkdownRenderTest {
     val composeTestRule: ComposeContentTestRule = ImmediateMarkdownComposeRule()
 
     /**
-     * The test rule configures synchronous Markdown parsing, so Compose idling is sufficient.
+     * Only static Markdown parses synchronously. Streams wait for their rendered text.
      */
     private fun waitForMarkdownParsing() {
         composeTestRule.waitForIdle()
@@ -259,9 +259,9 @@ class ComposeMarkdownRenderTest {
                 )
             }
         }
-        waitForMarkdownParsing()
+        composeTestRule.awaitStreamingText("val first = 1")
         composeTestRule.runOnIdle { markdown.value = completed }
-        waitForMarkdownParsing()
+        composeTestRule.awaitStreamingText("val last = 3")
         composeTestRule.onNode(hasText("val first = 1", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasText("val middle = 2", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasText("val last = 3", substring = true), useUnmergedTree = true).assertExists()
@@ -281,7 +281,7 @@ class ComposeMarkdownRenderTest {
                 )
             }
         }
-        composeTestRule.waitForIdle()
+        composeTestRule.awaitStreamingText("first item")
         composeTestRule.onNode(hasText("Status", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasText("first item", substring = true), useUnmergedTree = true).assertExists()
         composeTestRule.runOnIdle {
