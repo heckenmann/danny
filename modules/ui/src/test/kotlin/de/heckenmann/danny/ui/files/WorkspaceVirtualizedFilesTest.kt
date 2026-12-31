@@ -81,7 +81,16 @@ class WorkspaceVirtualizedFilesTest {
         try {
             composeTestRule.setContent {
                 val job = WorkspaceDownload("job", "new.txt", WorkspaceDownloadState.DOWNLOADING, progress.value)
-                val counts = rememberResultCounts(selected, roots, files, listOf(WorkspaceTransferRow("new.txt", null, job)))
+                val counts =
+                    rememberResultCounts(
+                        selected,
+                        roots,
+                        files,
+                        listOf(WorkspaceTransferRow("new.txt", null, job.id)),
+                        mapOf(
+                            job.id to job,
+                        ),
+                    )
                 Text("Selected ${counts.selected}, visible ${counts.visible}")
             }
             composeTestRule.waitUntil(5_000) { reads.get() == 1 }

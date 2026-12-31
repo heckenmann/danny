@@ -259,6 +259,7 @@ internal fun FilesPanel(
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
+                activityPort = activityPort,
                 listing = listing.matchingDirectories(query, search.crossFolder, browseableDirectories, sort),
                 visibleFiles = visibleFiles,
                 allFiles = browseableFiles,

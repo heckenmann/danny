@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -59,19 +61,6 @@ internal fun workspaceSourceSizes(files: List<WorkspaceFile>): Map<WorkspaceMuta
             }
         }
     }
-
-internal fun workspaceResultByteCounts(
-    selectedKeys: Set<String>,
-    selectedManagedBytes: Long,
-    rows: List<WorkspaceTransferRow>,
-): WorkspaceResultByteCounts {
-    val selectedTransferBytes =
-        rows.sumOf { if (it.key in selectedKeys) it.download?.downloadedBytes ?: 0L else 0L }
-    return WorkspaceResultByteCounts(
-        selectedManagedBytes + selectedTransferBytes,
-        rows.sumOf { it.file?.sizeBytes ?: it.download?.downloadedBytes ?: 0L },
-    )
-}
 
 @Composable
 internal fun WorkspaceResultSummary(
@@ -194,7 +183,7 @@ internal fun workspaceResultSources(
     buildMap {
         directories.forEach { put("directory:${it.relativePath}", WorkspaceMutationSource.Directory(it.relativePath)) }
         rows.forEach { entry ->
-            entry.file?.takeIf { entry.download == null }?.let {
+            entry.file?.takeIf { entry.downloadId == null }?.let {
                 put(workspaceFileSelectionKey(entry.path), WorkspaceMutationSource.File(it.id))
             }
         }
@@ -263,4 +252,33 @@ internal fun workspaceSelectionRoots(
 ): List<WorkspaceMutationSource> {
     val folders = keys.mapNotNullTo(hashSetOf()) { (sources[it] as? WorkspaceMutationSource.Directory)?.relativePath }
     return sources.mapNotNull { (key, source) -> source.takeIf { key in keys && !hasSelectedParent(key.substringAfter(':'), folders) } }
+}
+
+@Composable
+internal fun rememberResultCounts(
+    selectedKeys: Set<String>,
+    roots: List<WorkspaceMutationSource>,
+    allFiles: List<WorkspaceFile>,
+    rows: List<WorkspaceTransferRow>,
+    byId: Map<String, WorkspaceDownload>,
+): WorkspaceResultByteCounts {
+    val sizes = remember(allFiles) { lazy { workspaceSourceSizes(allFiles) } }
+    val managedBytes by androidx.compose.runtime.produceState(0L, sizes, roots) {
+        value =
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                roots.sumOf { sizes.value[it] ?: 0L }
+            }
+    }
+    val visibleFileBytes by androidx.compose.runtime.produceState(0L, rows) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { rows.sumOf { it.file?.sizeBytes ?: 0L } }
+    }
+    val transfers = remember(rows) { rows.filter { it.downloadId != null } }
+    var selected = managedBytes
+    var visible = visibleFileBytes
+    for (row in transfers) {
+        val bytes = byId.getValue(checkNotNull(row.downloadId)).downloadedBytes
+        if (row.key in selectedKeys) selected += bytes
+        if (row.file == null) visible += bytes
+    }
+    return WorkspaceResultByteCounts(selected, visible)
 }

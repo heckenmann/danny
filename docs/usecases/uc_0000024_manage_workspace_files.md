@@ -73,7 +73,7 @@ Workspace files can be managed without leaving the application.
 - The same dialog controls visibility of dot-prefixed files and folders, including their contents in recursive search.
 - In either search scope, a match on the stored path, original name, or digest keeps the associated transfer controls visible. Hidden ancestor folders hide both files and transfers.
 - A retry keeps the same download ID and starts a fresh attempt. Cleanup of the previous attempt cannot remove the retry.
-- Each download has separate controls even when several jobs request the same name. Completion reports the stored path. Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
+- Each download has separate controls even when several jobs request the same name. Completion reports the stored path. Selection follows a download only when its completion identifies a visible file. Cancelling a download never selects a pre-existing file of the same name. Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. A delayed pause cannot block a finalizing download. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
 - Files dropped from the desktop are streamed into the current folder, the targeted folder row, or the targeted breadcrumb.
   Pending imports show progress and cancellation in the destination listing.
 - Drag a workspace file or folder to a folder row or breadcrumb to move it. Dragging a selected item carries the selection.

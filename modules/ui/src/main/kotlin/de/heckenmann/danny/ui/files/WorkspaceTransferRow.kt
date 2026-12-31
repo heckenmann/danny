@@ -16,10 +16,12 @@ internal data class WorkspaceTransferRow(
     /** File metadata, if the destination currently has a registered file. */
     val file: WorkspaceFile?,
     /** Active download, which replaces file actions until it leaves the active list. */
-    val download: WorkspaceDownload?,
+    val downloadId: String?,
+    /** Optional size for ordering; live progress is resolved separately by ID. */
+    val totalBytes: Long? = null,
 ) {
     /** Stable lazy list and selection identity. */
-    val key get() = download?.let { "download:${it.id}" } ?: workspaceFileSelectionKey(path)
+    val key get() = downloadId?.let { "download:$it" } ?: workspaceFileSelectionKey(path)
 
     /** Basename used for sorting independently of the transfer state. */
     val name: String get() = path.substringAfterLast('/')
@@ -37,7 +39,7 @@ internal fun workspaceTransferRows(
     val primary =
         when (sort.column) {
             WorkspaceSortColumn.NAME -> names
-            WorkspaceSortColumn.SIZE -> compareBy { it.download?.totalBytes ?: it.file?.sizeBytes }
+            WorkspaceSortColumn.SIZE -> compareBy { it.totalBytes ?: it.file?.sizeBytes }
             WorkspaceSortColumn.TYPE -> compareBy { it.file?.mimeType?.lowercase() }
             WorkspaceSortColumn.MODIFIED -> compareBy { it.file?.let { file -> workspaceFileTimestamp(file.modifiedAt) } }
         }
@@ -50,7 +52,8 @@ internal fun workspaceTransferRows(
                     WorkspaceTransferRow(
                         path,
                         if (index == 0) registered[path] else null,
-                        job,
+                        job.id,
+                        job.totalBytes,
                     ),
                 )
             }

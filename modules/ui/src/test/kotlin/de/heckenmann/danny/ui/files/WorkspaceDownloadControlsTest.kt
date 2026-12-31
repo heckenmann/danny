@@ -19,6 +19,9 @@ import androidx.compose.ui.test.performMultiModalInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.rightClick
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.DownloadActivity
+import de.heckenmann.danny.protocol.DownloadActivityStatus
 import de.heckenmann.danny.protocol.WorkspaceDownload
 import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
@@ -135,6 +138,9 @@ class WorkspaceDownloadControlsTest {
     fun `active transfer replaces existing file actions and preserves selection on completion`() {
         val workspace = mockk<WorkspaceFilePort>(relaxed = true)
         val listener = slot<() -> Unit>()
+        val activity = mockk<ActivityPort>(relaxed = true)
+        val event = slot<(DownloadActivity) -> Unit>()
+        every { activity.addDownloadListener(capture(event)) } returns AutoCloseable {}
         val download = WorkspaceDownload("report", "report.bin", WorkspaceDownloadState.DOWNLOADING, 50, 100)
         val file = WorkspaceFile("file-id", "report.bin", "report.bin", "application/octet-stream", 100, "", "", "")
         val downloads = AtomicReference(listOf(download))
@@ -146,7 +152,7 @@ class WorkspaceDownloadControlsTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                FilesPanel(workspace, mockk(relaxed = true), ComposeModalRequester {}, mockk(relaxed = true))
+                FilesPanel(workspace, mockk(relaxed = true), ComposeModalRequester {}, activity)
             }
         }
         val pendingRow = composeTestRule.onNodeWithText("report.bin")
@@ -155,6 +161,7 @@ class WorkspaceDownloadControlsTest {
         fileActions.assertDoesNotExist()
         pendingRow.performClick().assertIsSelected()
 
+        event.captured(DownloadActivity(download.id, file.relativePath, DownloadActivityStatus.COMPLETED, 100))
         downloads.set(emptyList())
         listener.captured()
         composeTestRule.waitUntil(5_000) { runCatching { fileActions.assertExists() }.isSuccess }

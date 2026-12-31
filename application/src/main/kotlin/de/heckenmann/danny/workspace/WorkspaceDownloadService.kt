@@ -175,9 +175,11 @@ class WorkspaceDownloadService(
     /** Pauses one active download. */
     fun pauseDownload(id: String) {
         jobs[id]?.let { job ->
-            if (job.paused) return@let
-            job.paused = true
-            job.control.pause()
+            synchronized(job) {
+                if (job.paused || job.finalizing || job.failed || job.control.isCancelled()) return
+                job.paused = true
+                job.control.pause()
+            }
             publishStatus(job, DownloadActivityStatus.PAUSED)
             notifyListeners()
         }
@@ -186,9 +188,11 @@ class WorkspaceDownloadService(
     /** Resumes one paused download. */
     fun resumeDownload(id: String) {
         jobs[id]?.let { job ->
-            if (!job.paused || job.failed || job.finalizing) return@let
-            job.paused = false
-            job.control.resume()
+            synchronized(job) {
+                if (!job.paused || job.failed || job.finalizing || job.control.isCancelled()) return
+                job.paused = false
+                job.control.resume()
+            }
             publishStatus(job, DownloadActivityStatus.RESUMED)
             notifyListeners()
         }

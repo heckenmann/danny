@@ -28,6 +28,39 @@ import kotlin.test.assertTrue
 
 class WorkspaceDownloadRetryTest {
     @Test
+    fun `a late pause cannot strand a finalizing transfer`(
+        @TempDir root: Path,
+    ) {
+        val files = WorkspaceFileService(FakeWorkspaceFileStore(), root)
+        val service = WorkspaceDownloadService(files, WorkspaceDownloadTransfer { _, path, _ -> path.writeBytes(byteArrayOf(1)) })
+        val finalizing = CountDownLatch(1)
+        val statuses = CopyOnWriteArrayList<DownloadActivityStatus>()
+        // Deliver a delayed click exactly after the state changes but before registration.
+        service.addListener {
+            val current = service.activeDownloads().singleOrNull() ?: return@addListener
+            if (current.state == WorkspaceDownloadState.FINALIZING && finalizing.count > 0) {
+                finalizing.countDown()
+                service.pauseDownload(current.id)
+                service.resumeDownload(current.id)
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            val finished =
+                executor.submit {
+                    service.download(WorkspaceDownloadRequest("https://example.org/report.bin"), { _, _ -> }) { statuses += it }
+                }
+            assertTrue(finalizing.await(10, TimeUnit.SECONDS))
+            finished.get(5, TimeUnit.SECONDS)
+            assertEquals(listOf(DownloadActivityStatus.STARTED, DownloadActivityStatus.COMPLETED), statuses.toList())
+            assertEquals("downloads/report.bin", files.listFiles().single().relativePath)
+        } finally {
+            service.activeDownloads().forEach { service.cancelDownload(it.id) }
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
     fun `failed download remains visible and can be retried`() {
         val store = RetryWorkspaceFileStore()
         val files = WorkspaceFileService(store, Files.createTempDirectory("danny-download-retry").resolve("db.h2").toString())
