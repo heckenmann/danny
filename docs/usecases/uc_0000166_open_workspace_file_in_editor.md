@@ -38,5 +38,6 @@ The user can inspect the selected document while staying in the Files panel.
 ## Acceptance Criteria
 
 - Eligible text files have an editor action; specialized documents and non-text files retain their existing actions.
+- Both menus check the bounded UTF-8 snapshot off the UI thread when a visible file revision changes. A text MIME type or digest alone does not establish eligibility. Previewing a large document must not hash it in full.
 - The editor starts read-only, does not expose host paths, and does not display malformed UTF-8 as editable text.
 - The default maximum complete document size is 1 MiB. A preview never has a write revision.

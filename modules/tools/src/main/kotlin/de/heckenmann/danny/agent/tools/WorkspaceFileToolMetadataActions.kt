@@ -68,7 +68,7 @@ internal class WorkspaceFileToolMetadataActions(
         require(root == null || root == WorkspaceGrantedDirectoryActions.WORKSPACE_ROOT_ID) {
             "The text editor requires a managed workspace file ID"
         }
-        val record = workspaceFiles.requireFile(input.requiredString("id"), null)
+        val record = workspaceFiles.requireFileWithoutContent(input.requiredString("id"), null)
         val editor = workspaceFiles.editorMetadata(record)
         return success(
             TOOL_ID,

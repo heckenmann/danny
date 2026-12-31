@@ -48,7 +48,7 @@ class WorkspaceTextEditorModalTest {
     @Test
     fun `opens read only and confirms saving against the newly observed revision`() {
         val updated = file.copy(sha256 = "c".repeat(64), sizeBytes = 5)
-        every { files.readEditorText(file.id) } returnsMany listOf(first, newer)
+        every { files.readEditorText(file.id) } returnsMany listOf(first, first, newer)
         every { files.saveEditorText(file.id, "draft", first.revision!!) } returns WorkspaceEditorSaveResult.Conflict
         every { files.saveEditorText(file.id, "draft", newer.revision!!) } returns WorkspaceEditorSaveResult.Saved(updated)
         showRow()
@@ -134,6 +134,7 @@ class WorkspaceTextEditorModalTest {
     private fun open() {
         // Exercise the file browser entry point, not just the editor modal.
         compose.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        awaitText("Open in text editor")
         compose.onNodeWithText("Open in text editor").performClick()
     }
 

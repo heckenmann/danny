@@ -20,6 +20,22 @@ class WorkspaceEditorReadTest {
     lateinit var directory: Path
 
     @Test
+    fun `opening a bounded preview does not upgrade metadata by hashing the entire file`() {
+        val store = FakeWorkspaceFileStore()
+        val service = WorkspaceFileService(store, directory)
+        val file = service.importFile("", "note.txt", "start".encodeToByteArray())
+        val path = service.resolveManagedPath(file.relativePath)
+        java.nio.file.Files
+            .writeString(path, "longer than preview")
+        val limited = service.requireFileWithoutContent(file.id, null)
+        assertNull(limited.sha256)
+        val preview = service.readForEditor(file.id, maximumBytes = 6)
+        assertEquals("longer", preview.text)
+        assertNull(preview.revision)
+        assertNull(store.getWorkspaceFile(file.id)?.sha256)
+    }
+
+    @Test
     fun `a complete UTF-8 snapshot has an exact revision`() {
         val service = WorkspaceFileService(FakeWorkspaceFileStore(), directory.resolve("danny.db").toString())
         val bytes = "a🙂".encodeToByteArray()

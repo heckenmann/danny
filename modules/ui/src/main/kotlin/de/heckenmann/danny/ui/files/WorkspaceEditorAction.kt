@@ -27,14 +27,13 @@ internal fun requestWorkspaceTextEditor(
     )
 }
 
-/** Verify ambiguous extensions only for visible rows, using the same bounded reader as the tool. */
+/** Verify visible candidates, including text MIME hints, using the same bounded reader as the tool. */
 @Composable
 internal fun rememberEditorAvailability(
     file: WorkspaceFile,
     files: WorkspaceFilePort,
 ): Boolean {
     if (workspaceTextEditorFormat(file.relativePath, file.mimeType) == null) return false
-    if (file.mimeType.startsWith("text/") && file.sha256 != null) return true
     return androidx.compose.runtime.key(file, files) {
         androidx.compose.runtime
             .produceState(false) {
