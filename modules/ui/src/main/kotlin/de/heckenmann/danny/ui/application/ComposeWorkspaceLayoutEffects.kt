@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import de.heckenmann.danny.protocol.LayoutSize
 import de.heckenmann.danny.protocol.LayoutWindowState
 import de.heckenmann.danny.protocol.WorkspaceLayoutPort
-import kotlinx.coroutines.flow.filterNotNull
 
 /** Publishes geometry and persists panel changes sequentially without blocking composition. */
 @Composable
@@ -27,7 +26,7 @@ internal fun WorkspaceLayoutEffects(
     SideEffect { coordinator.update(stage, desktop, windows) }
     LaunchedEffect(coordinator) {
         try {
-            coordinator.updates.filterNotNull().collect { coordinator.publishLatest() }
+            coordinator.publishUpdates()
         } finally {
             coordinator.flush()
         }

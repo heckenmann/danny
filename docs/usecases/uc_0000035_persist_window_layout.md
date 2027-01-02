@@ -18,9 +18,11 @@ Desktop user.
 1. The user opens, hides, reorders, manually resizes, or fits a workspace panel, or resizes the main application window.
 2. The main window size, panel visibility, user-defined order, and preferred panel widths are captured.
 3. Layout state is persisted through the workspace layout service on a background
-   dispatcher. Updates are processed sequentially; geometry-only updates do not
-   rewrite panel preferences, and intermediate updates may be coalesced while a
-   previous operation is still running.
+   dispatcher. The coordinator sends the first size after idle immediately.
+   During continuous resizing, it collects geometry-only updates for up to
+   50 ms after each write and sends the latest size. This does not throttle
+   drawing or rewrite panel preferences. A panel change ends the wait early.
+   Writes remain sequential even when an earlier operation is still running.
 4. When the application exits, the desktop awaits the shared layout coordinator's
    final background write before closing the server. It saves the main window size
    and position off the UI thread and ignores duplicate close requests.
