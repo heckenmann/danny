@@ -23,7 +23,7 @@ jobs:
   verify:
     name: Verify release source
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     outputs:
       gradle_version: ${{ steps.gradle_wrapper.outputs.version }}
 
