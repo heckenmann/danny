@@ -51,5 +51,7 @@ OpenDocument spreadsheets are stored as `.ods` files and edited in place with OD
 
 - Edits while sorted modify the corresponding original row.
 - Reordering columns moves their data with their headers.
+- Cell text retains the editor’s horizontal inset when switching between display and edit mode.
+- Save, import and conflict messages use a fixed two-line footer below the grid. Scroll the footer to read longer messages without shifting the active row.
 - Previewing, cancelling, or rejecting an invalid import leaves the source and current table unchanged.
 - A confirmed import creates a separate managed table without replacing an existing table.

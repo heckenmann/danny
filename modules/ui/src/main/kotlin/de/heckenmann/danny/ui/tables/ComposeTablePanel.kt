@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,22 +82,13 @@ internal fun TablePanel(
                 }
             }
         }
-        if (state.remoteChange) {
-            Text(
-                "This table changed elsewhere. Your draft has not been overwritten.",
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        if (state.status.isNotEmpty()) Text(state.status)
         val draft = state.draft
         if (draft == null) {
-            Text("Create a table or open one already in the workspace.")
-            return@Column
+            Text("Create a table or open one already in the workspace.", modifier = Modifier.weight(1f))
+        } else {
+            TablePanelEditor(state, draft)
         }
-        if (draft.format == WorkspaceTableFormat.ODS && draft.readOnlyCells.isNotEmpty()) {
-            Text("Formula cells and merged-cell placeholders are read-only to preserve the spreadsheet.")
-        }
-        TablePanelEditor(state, draft)
+        TableStatus(state)
     }
 }
 

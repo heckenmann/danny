@@ -9,6 +9,7 @@ package de.heckenmann.danny.ui.tables
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -40,6 +41,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import ua.wwind.table.EditableTable
 import ua.wwind.table.component.TableCellTextField
+import ua.wwind.table.component.TableTextFieldDefaults
 import ua.wwind.table.config.TableSettings
 import ua.wwind.table.data.SortOrder
 import ua.wwind.table.editableTableColumns
@@ -128,7 +130,11 @@ private fun buildTableGridColumns(
             width(min = 124.dp, pref = 156.dp)
             sortable()
             headerClickToSort(false)
-            cell { row, table -> Text(table.rows[row][index], maxLines = 1) }
+            cell { row, table ->
+                // Keep the text aligned with WWind's editor while leaving vertical alignment to the row.
+                val padding = TableTextFieldDefaults.reducedContentPadding(top = 0.dp, bottom = 0.dp)
+                Text(table.rows[row][index], modifier = Modifier.padding(padding), maxLines = 1)
+            }
             editCell(canEdit = { row, _ -> enabled && WorkspaceTableCellPosition(row, index) !in readOnlyCells }) { row, table, _ ->
                 TableCellTextField(
                     value = table.rows[row][index],
