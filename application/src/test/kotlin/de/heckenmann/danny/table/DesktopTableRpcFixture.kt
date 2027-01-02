@@ -15,6 +15,7 @@ import de.heckenmann.danny.testsupport.KnowledgeDbTestFactory
 import de.heckenmann.danny.workspace.ClientDirectoryCapabilityRegistry
 import de.heckenmann.danny.workspace.DannyProtectedDirectoryPolicy
 import de.heckenmann.danny.workspace.DirectoryGrantService
+import de.heckenmann.danny.workspace.WorkspaceFileActivityEventBus
 import de.heckenmann.danny.workspace.WorkspaceFileService
 import io.grpc.inprocess.InProcessChannelBuilder
 import io.grpc.inprocess.InProcessServerBuilder
@@ -29,6 +30,7 @@ internal fun withTableRpc(
 
 internal fun withTableRpcAndGrants(
     root: Path,
+    events: WorkspaceFileActivityEventBus? = null,
     exercise: (
         DesktopTableServiceGrpc.DesktopTableServiceBlockingStub,
         WorkspaceFileService,
@@ -39,7 +41,7 @@ internal fun withTableRpcAndGrants(
 ) {
     val databasePath = Files.createDirectory(root.resolve("profile")).resolve("tables.db").toString()
     KnowledgeDbTestFactory.create(databasePath).use { database ->
-        val files = WorkspaceFileService(database.workspaceFileStore, databasePath)
+        val files = WorkspaceFileService(database.workspaceFileStore, databasePath, activityEvents = events)
         val tables = WorkspaceTableService(files)
         val imports = NativeTableImports(root, tables)
         val capabilities = ClientDirectoryCapabilityRegistry { "local-desktop" }

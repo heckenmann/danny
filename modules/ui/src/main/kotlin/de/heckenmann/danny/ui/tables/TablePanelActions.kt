@@ -6,25 +6,18 @@
 
 package de.heckenmann.danny.ui.tables
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceTableImportPort
 import de.heckenmann.danny.protocol.WorkspaceTableImportPreview
 import de.heckenmann.danny.protocol.WorkspaceTablePort
-import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import de.heckenmann.danny.ui.modal.ModalDialogLayout
+import de.heckenmann.danny.ui.modal.modalSaveButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,25 +82,34 @@ internal class TablePanelActions(
         }
         modalRequester.request(
             ComposeContentModal(title = "Unsaved table changes") { dismiss ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Save your changes before switching tables?")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
+                ModalDialogLayout(
+                    body = { Text("Save your changes before switching tables?") },
+                    footer = {
+                        modalSaveButton("Save and switch") {
                             dismiss()
-                            perform("Could not save and switch. Reopen the table if it was changed elsewhere.") {
-                                save()
-                                action()
-                            }
-                        }) { ButtonLabel(Icons.Filled.Save, "Save and switch") }
-                        TextButton(onClick = {
+                            perform("Could not save. Reopen the table if it was changed elsewhere.") { saveAndSwitch(action) }
+                        }
+                        modalSecondaryButton("Discard and switch", Icons.Filled.DeleteOutline) {
                             dismiss()
                             perform("Could not switch tables.", action)
-                        }) { ButtonLabel(Icons.Filled.DeleteOutline, "Discard and switch") }
-                        TextButton(onClick = dismiss) { ButtonLabel(Icons.Filled.Close, "Cancel") }
-                    }
-                }
+                        }
+                        modalSecondaryButton("Cancel", onClick = dismiss)
+                    },
+                )
             },
         )
+    }
+
+    private suspend fun saveAndSwitch(action: suspend () -> Unit) {
+        save()
+        try {
+            action()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // The first table has already been saved. Do not retry its write or report it as failed.
+            state.status = "Table saved. Could not open the selected table."
+        }
     }
 
     fun requestDelete() {
@@ -115,11 +117,11 @@ internal class TablePanelActions(
         if (state.busy || state.dirty || state.remoteChange) return
         modalRequester.request(
             ComposeContentModal(title = "Delete table?") { dismiss ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Permanently delete \"${selected.content.name}\" from this workspace?")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = dismiss) { ButtonLabel(Icons.Filled.Close, "Cancel") }
-                        TextButton(onClick = {
+                ModalDialogLayout(
+                    body = { Text("Permanently delete \"${selected.content.name}\" from this workspace?") },
+                    footer = {
+                        modalSecondaryButton("Cancel", onClick = dismiss)
+                        modalSecondaryButton("Delete table", Icons.Filled.Delete) {
                             dismiss()
                             if (state.saved == selected && !state.dirty && !state.remoteChange) {
                                 perform("Could not delete the table. Reopen it and try again.") {
@@ -127,9 +129,9 @@ internal class TablePanelActions(
                                     state.clearDeleted(selected)
                                 }
                             }
-                        }) { ButtonLabel(Icons.Filled.Delete, "Delete table", color = MaterialTheme.colorScheme.error) }
-                    }
-                }
+                        }
+                    },
+                )
             },
         )
     }

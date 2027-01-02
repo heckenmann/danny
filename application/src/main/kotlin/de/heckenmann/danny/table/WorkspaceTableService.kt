@@ -49,7 +49,7 @@ internal class WorkspaceTableService(
 
     /** Loads a complete bounded revision, computed from the exact persisted bytes that are decoded. */
     fun snapshot(id: String): WorkspaceTableSnapshot {
-        val record = files.requireFile(id, null)
+        val record = requireTableRecord(id)
         require(isTable(record)) { "Workspace file is not a table." }
         val content =
             files.rangeSource(id).openFileRead().use { source ->
@@ -65,7 +65,7 @@ internal class WorkspaceTableService(
                     }
                 }
             }
-        require(files.requireFile(id, null) == record) { "WRITE_CONFLICT: workspace record changed" }
+        require(requireTableRecord(id) == record) { "WRITE_CONFLICT: workspace record changed" }
         val revision = textContentDigest(content)
         return if (isOds(record)) {
             val ods = OdsSpreadsheetDocumentCodec.decode(content)
@@ -74,6 +74,10 @@ internal class WorkspaceTableService(
             WorkspaceTableSnapshot(record, TableDocumentCodec.decode(content), revision, null, emptySet())
         }
     }
+
+    // A listener can be reconciling the previous save when the desktop opens the next table.
+    // Wait interruptibly only for the two metadata lookups, not while reading or decoding the workbook.
+    private fun requireTableRecord(id: String): WorkspaceFileRecord = files.syncOperations.managedMutation { files.requireFile(id, null) }
 
     /** Identifies an existing managed import source without reading or hashing its contents. */
     fun requireImportSource(id: String): WorkspaceFileRecord = files.requireFileWithoutContent(id, null)
@@ -118,29 +122,40 @@ internal class WorkspaceTableService(
         id: String,
         expectedRevision: String,
         transform: (TableDocument) -> TableDocument,
-    ): String {
+    ): String = editAndSnapshot(id, expectedRevision, transform).revision
+
+    /** Build the save receipt from this publication, never from a second potentially competing read. */
+    fun editAndSnapshot(
+        id: String,
+        expectedRevision: String,
+        transform: (TableDocument) -> TableDocument,
+    ): WorkspaceTableSnapshot {
         val current = snapshot(id)
         if (current.revision != expectedRevision) throw StaleWorkspaceTableException()
         val updated = transform(current.document)
         val validatedTableBytes = TableDocumentCodec.encode(updated)
-        val saved =
-            if (current.ods != null) {
+        val revision = TextFileWriteIntent.Replace(expectedRevision)
+        if (current.ods != null) {
+            val bytes = OdsSpreadsheetDocumentCodec.replaceCells(current.ods.originalBytes, current.ods, updated)
+            val ods = OdsSpreadsheetDocumentCodec.decode(bytes)
+            val saved =
                 files.writeOperations.saveStructuredBinary(
                     current.record,
-                    OdsSpreadsheetDocumentCodec.replaceCells(current.ods.originalBytes, current.ods, updated),
+                    bytes,
                     OdsSpreadsheetDocumentCodec.MAX_COMPRESSED_BYTES,
                     ODS_MIME_TYPE,
-                    TextFileWriteIntent.Replace(expectedRevision),
+                    revision,
                 )
-            } else {
-                files.saveStructuredDocument(
-                    current.record,
-                    validatedTableBytes.decodeToString(),
-                    TableDocumentCodec.MAX_BYTES,
-                    TextFileWriteIntent.Replace(expectedRevision),
-                )
-            }
-        return checkNotNull(saved.sha256)
+            return WorkspaceTableSnapshot(saved, ods.table, checkNotNull(saved.sha256), ods, ods.readOnlyCells)
+        }
+        val saved =
+            files.saveStructuredDocument(
+                current.record,
+                validatedTableBytes.decodeToString(),
+                TableDocumentCodec.MAX_BYTES,
+                revision,
+            )
+        return WorkspaceTableSnapshot(saved, updated, checkNotNull(saved.sha256), null, emptySet())
     }
 
     /** Deletes only a valid table at the revision the caller explicitly selected. */

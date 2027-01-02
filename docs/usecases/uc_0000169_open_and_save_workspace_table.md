@@ -38,4 +38,6 @@ ODS edits replace only changed literal cells in the selected worksheet. Formula 
 
 - The panel has at most one open table and opening another never silently discards a draft.
 - A stale revision cannot overwrite a newer save.
+- **Save and switch** waits for ongoing metadata reconciliation when opening the next table. If that table is missing, the current one stays saved and the error identifies the open step.
+- A successful save returns the exact committed revision, even if another writer changes the file before the response arrives.
 - An update to a different table does not replace the open table.

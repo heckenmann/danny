@@ -110,8 +110,7 @@ internal class GrpcDesktopTableService(
                 encode(created.id, checkNotNull(created.sha256), draft, WorkspaceTableFormat.DANNY)
             }
         } else {
-            tables.edit(id, request.expectedRevision) { draft }
-            encode(tables.snapshot(id))
+            encode(tables.editAndSnapshot(id, request.expectedRevision) { draft })
         }
     }
 
