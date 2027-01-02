@@ -62,6 +62,7 @@ data class ComposeInfoModal(
  * @property title Heading displayed above the custom content.
  * @property onDismiss Action invoked when dismissal is requested.
  * @property canDismiss Whether the current modal state permits dismissal.
+ * @property confirmDismiss Called only on a dismissal attempt; return false to request confirmation first.
  * @property initialFocus Optional focus target requested when the modal opens.
  * @property content Compose content rendered inside the modal with its dismiss callback.
  */
@@ -70,6 +71,7 @@ data class ComposeContentModal(
     val onDismiss: () -> Unit = {},
     val canDismiss: () -> Boolean = { true },
     val initialFocus: FocusRequester? = null,
+    val confirmDismiss: () -> Boolean = { true },
     val content: @Composable (dismiss: () -> Unit) -> Unit,
 ) : ComposeModal
 

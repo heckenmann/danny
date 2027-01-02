@@ -12,9 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -72,11 +74,40 @@ class WorkspaceTextEditorModalTest {
         open()
         awaitText("initial")
         editToDraft()
+        val frame = compose.onNodeWithTag("Internal modal")
+        val before = frame.getUnclippedBoundsInRoot()
         compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Discard your unsaved changes?").assertExists()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
         compose.onNodeWithText("Keep editing").performClick()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
         compose.onNodeWithText("Save").assertIsEnabled()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Discard changes").performClick()
+        // Cancel ends editing without dismissing the file reader.
+        compose.onNodeWithText("initial").assertExists()
+        compose.onNodeWithText("Edit").assertIsEnabled()
+        verify(exactly = 0) { files.saveEditorText(any(), any(), any()) }
+    }
+
+    @Test
+    fun `header close must ask before dismissing a dirty editor`() {
+        every { files.readEditorText(file.id) } returns first
+        showRow()
+        open()
+        awaitText("initial")
+        editToDraft()
+        val frame = compose.onNodeWithTag("Internal modal")
+        val before = frame.getUnclippedBoundsInRoot()
+        compose.onNodeWithText("Close").assertIsEnabled().performClick()
+        compose.onNodeWithText("Discard your unsaved changes?").assertExists()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
+        compose.onNodeWithText("Keep editing").performClick()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
+        compose.onNodeWithText("Save").assertIsEnabled()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("Discard changes").performClick()
+        compose.onNodeWithText("Workspace text editor").assertDoesNotExist()
         verify(exactly = 0) { files.saveEditorText(any(), any(), any()) }
     }
 

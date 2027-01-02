@@ -20,13 +20,11 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +60,9 @@ import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.components.ComposeMarkdown
 import de.heckenmann.danny.ui.components.toUiErrorMessage
 import de.heckenmann.danny.ui.modal.ComposeContentModal
+import de.heckenmann.danny.ui.modal.modalPrimaryButton
+import de.heckenmann.danny.ui.modal.modalSaveButton
+import de.heckenmann.danny.ui.modal.modalSecondaryButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -76,11 +77,14 @@ internal fun workspaceTextEditorModal(
     val session = WorkspaceTextEditorSession()
     return ComposeContentModal(
         title = "Workspace text editor",
-        canDismiss = { !session.dirty && !session.busy },
+        canDismiss = { !session.busy },
+        confirmDismiss = { session.confirmExit(EditorExit.CLOSE) },
     ) { dismiss ->
         WorkspaceTextEditor(file, files, session, onSaved, dismiss)
     }
 }
+
+private enum class EditorExit { CANCEL, CLOSE }
 
 private class WorkspaceTextEditorSession {
     var snapshot by mutableStateOf<WorkspaceEditorText?>(null)
@@ -88,7 +92,7 @@ private class WorkspaceTextEditorSession {
     val draft: String get() = draftField.text.toString()
     var editing by mutableStateOf(false)
     var busy by mutableStateOf(true)
-    var discard by mutableStateOf(false)
+    var discard by mutableStateOf<EditorExit?>(null)
     var conflict by mutableStateOf<WorkspaceEditorText?>(null)
     var error by mutableStateOf<String?>(null)
     val dirty: Boolean get() = snapshot?.text?.let { it != draft } == true
@@ -99,13 +103,16 @@ private class WorkspaceTextEditorSession {
             replace(0, length, value.text)
             selection = TextRange(length)
         }
+        error = null
         conflict = null
         editing = false
     }
 
-    fun requestClose(dismiss: () -> Unit) {
-        if (busy) return
-        if (dirty) discard = true else dismiss()
+    fun confirmExit(exit: EditorExit): Boolean {
+        if (busy) return false
+        if (!dirty) return true
+        if (discard == null) discard = exit
+        return false
     }
 
     fun beginSave(): Boolean {
@@ -163,7 +170,6 @@ private fun WorkspaceTextEditor(
         session.operation { session.load(withContext(Dispatchers.IO) { files.readEditorText(file.id) }) }
     }
 
-    val close = { session.requestClose(dismiss) }
     val save: (String) -> Unit = { revision ->
         if (session.beginSave()) scope.launch { session.save(files, file.id, revision, onSaved) }
     }
@@ -175,12 +181,12 @@ private fun WorkspaceTextEditor(
                     max = 900.dp,
                 ).fillMaxWidth()
                 .padding(horizontal = 22.dp, vertical = 16.dp)
-                .workspaceEditorKeys(session, close, save),
+                .workspaceEditorKeys(session, save),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         EditorFileHeading(file.relativePath, session.dirty)
-        session.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (snapshot == null) {
+            session.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Text(if (session.busy) "Loading file…" else "The file could not be opened.")
             EditorActionRow {
                 TextButton(onClick = { loadAttempt++ }, enabled = !session.busy) { ButtonLabel(Icons.Filled.Refresh, "Retry") }
@@ -188,23 +194,21 @@ private fun WorkspaceTextEditor(
         } else {
             if (snapshot.revision == null) Text("This file is large. Showing a read-only preview.")
             EditorDocumentSurface(session.editing) { EditorDocumentBody(snapshot, session) }
-            EditorActions(snapshot, session, save, close, dismiss)
+            EditorActions(snapshot, session, save, dismiss)
         }
     }
 }
 
 private fun Modifier.workspaceEditorKeys(
     session: WorkspaceTextEditorSession,
-    close: () -> Unit,
     save: (String) -> Unit,
 ): Modifier =
     onPreviewKeyEvent { key ->
         if (key.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when {
-            key.key == Key.Escape && session.dirty -> true.also { close() }
             key.key == Key.S && (key.isCtrlPressed || key.isMetaPressed) ->
                 true.also {
-                    if (session.conflict == null && !session.discard) session.snapshot?.revision?.let(save)
+                    if (session.conflict == null && session.discard == null) session.snapshot?.revision?.let(save)
                 }
             else -> false
         }
@@ -229,7 +233,7 @@ private fun EditorDocumentBody(
         LaunchedEffect(focus) { focus.requestFocus() }
         BasicTextField(
             state = session.draftField,
-            enabled = !session.busy && !session.discard && session.conflict == null,
+            enabled = !session.busy && session.discard == null && session.conflict == null,
             modifier =
                 Modifier.focusRequester(focus).fillMaxWidth().heightIn(min = 200.dp, max = 420.dp).semantics {
                     contentDescription =
@@ -270,25 +274,26 @@ private fun EditorActions(
     snapshot: WorkspaceEditorText,
     session: WorkspaceTextEditorSession,
     save: (String) -> Unit,
-    close: () -> Unit,
     dismiss: () -> Unit,
 ) {
     val conflict = session.conflict
+    val exit = session.discard
+    val cancel = { if (session.confirmExit(EditorExit.CANCEL)) session.load(conflict ?: snapshot) }
+    EditorFeedback(exit != null, conflict != null, session.error)
     when {
-        session.discard -> {
-            Text("Discard your unsaved changes?")
+        exit != null -> {
             EditorActionRow {
-                TextButton(onClick = { session.discard = false }) { ButtonLabel(Icons.Filled.Edit, "Keep editing") }
-                TextButton(onClick = {
-                    session.load(snapshot)
-                    dismiss()
-                }) { ButtonLabel(Icons.Filled.DeleteOutline, "Discard changes") }
+                modalSecondaryButton("Keep editing", Icons.Filled.Edit) { session.discard = null }
+                modalSecondaryButton("Discard changes", Icons.Filled.DeleteOutline) {
+                    session.discard = null
+                    session.load(conflict ?: snapshot)
+                    if (exit == EditorExit.CLOSE) dismiss()
+                }
             }
         }
         conflict != null -> {
-            Text("The file changed on disk. Your draft is still here.", color = MaterialTheme.colorScheme.error)
             EditorActionRow {
-                TextButton(onClick = close) { ButtonLabel(Icons.Filled.Close, "Cancel") }
+                modalSecondaryButton("Cancel", enabled = !session.busy, onClick = cancel)
                 TextButton(
                     onClick = { session.load(conflict) },
                 ) { ButtonLabel(Icons.Filled.Restore, "Discard draft and load disk version") }
@@ -300,19 +305,13 @@ private fun EditorActions(
         else -> {
             EditorActionRow {
                 if (session.editing) {
-                    TextButton(onClick = close, enabled = !session.busy) { ButtonLabel(Icons.Filled.Close, "Cancel") }
+                    modalSecondaryButton("Cancel", enabled = !session.busy, onClick = cancel)
                 }
                 if (!session.editing && snapshot.revision != null) {
-                    Button(
-                        onClick = { session.editing = true },
-                        enabled = !session.busy,
-                    ) { ButtonLabel(Icons.Filled.Edit, "Edit") }
+                    modalPrimaryButton("Edit", Icons.Filled.Edit, enabled = !session.busy) { session.editing = true }
                 }
                 if (session.editing) {
-                    Button(
-                        onClick = { snapshot.revision?.let(save) },
-                        enabled = session.dirty && !session.busy,
-                    ) { ButtonLabel(Icons.Filled.Save, "Save") }
+                    modalSaveButton("Save", enabled = session.dirty && !session.busy) { snapshot.revision?.let(save) }
                 }
             }
         }

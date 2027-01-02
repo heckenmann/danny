@@ -89,7 +89,7 @@ fun ComposeModalHost(
         label = "modalScrimAlpha",
     )
     val dismiss = {
-        if (displayedModal !is ComposeContentModal || displayedModal.canDismiss()) {
+        if (displayedModal !is ComposeContentModal || (displayedModal.canDismiss() && displayedModal.confirmDismiss())) {
             if (displayedModal is ComposeContentModal) displayedModal.onDismiss()
             onDismiss()
         }

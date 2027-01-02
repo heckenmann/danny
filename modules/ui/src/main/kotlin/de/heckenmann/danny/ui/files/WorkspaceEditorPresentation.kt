@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -70,6 +72,24 @@ internal fun EditorDocumentSurface(
         border = BorderStroke(1.dp, if (editing) colors.primary else colors.outlineVariant),
     ) {
         Box(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** Keep the document and its controls still for one-line prompts, without exposing blank text to accessibility. */
+@Composable
+internal fun EditorFeedback(
+    discarding: Boolean,
+    conflict: Boolean,
+    error: String?,
+) {
+    val style = MaterialTheme.typography.bodyLarge
+    val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+    Box(Modifier.fillMaxWidth().heightIn(min = lineHeight)) {
+        when {
+            discarding -> Text("Discard your unsaved changes?", style = style)
+            error != null -> Text(error, style = style, color = MaterialTheme.colorScheme.error)
+            conflict -> Text("The file changed on disk. Your draft is still here.", style = style, color = MaterialTheme.colorScheme.error)
+        }
     }
 }
 
