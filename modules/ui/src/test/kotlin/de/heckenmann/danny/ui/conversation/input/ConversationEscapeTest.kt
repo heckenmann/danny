@@ -10,11 +10,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -56,6 +60,39 @@ import kotlin.test.assertTrue
 class ConversationEscapeTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `first Escape after release in another window is fresh`() {
+        // KeyUp goes to the other window, so the next Escape must not count as a repeat.
+        val focused = mutableStateOf(true)
+        val window =
+            object : WindowInfo {
+                override val isWindowFocused: Boolean get() = focused.value
+            }
+        lateinit var tracker: ComposerEscapeKey
+        compose.setContent {
+            CompositionLocalProvider(LocalWindowInfo provides window) {
+                ComposerEscapeTracking { tracker = checkNotNull(LocalComposerEscapeKey.current) }
+            }
+        }
+        var calls = 0
+        val press = {
+            tracker.observePress()
+            tracker.dispatchPress(false) {
+                calls++
+                true
+            }
+        }
+        compose.runOnIdle {
+            assertTrue(press())
+            focused.value = false
+        }
+        compose.runOnIdle { focused.value = true }
+        compose.runOnIdle {
+            assertTrue(press())
+            assertEquals(2, calls)
+        }
+    }
 
     @Test
     fun `inline composer cancels only the active stream and preserves the draft and partial result`() {

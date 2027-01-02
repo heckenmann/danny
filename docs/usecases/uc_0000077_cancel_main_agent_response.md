@@ -48,6 +48,7 @@ The user regains control immediately and the conversation keeps whatever the mod
 - A cancel button is visible while the main agent is streaming.
 - Clicking it or pressing Escape in the focused message input uses the same foreground cancellation path and clears only that request’s indicator.
 - Escape outside the composer, or without an active foreground request, does not cancel work. Held Escape does not cancel subsequent requests.
+- If Escape is released in another window, the first press after returning to Danny works without an extra key press.
 - The IME, focused modal/menu controls, and a visible composer suggestion retain Escape priority. The shortcut does not modify or send the draft.
 - The request stops while waiting for the provider, including before its first response.
 - The partial assistant message and cancellation entry remain visible in history.

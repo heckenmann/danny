@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalWindowInfo
 import de.heckenmann.danny.ui.conversation.input.ComposerEscapeKey
 import de.heckenmann.danny.ui.conversation.input.LocalComposerEscapeKey
 import de.heckenmann.danny.ui.workspace.*
@@ -24,7 +25,8 @@ internal fun ComposerEscapeTracking(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val key = remember { ComposerEscapeKey() }
+    // A release in another window never reaches this tracker.
+    val key = remember(LocalWindowInfo.current.isWindowFocused) { ComposerEscapeKey() }
     CompositionLocalProvider(LocalComposerEscapeKey provides key) {
         Box(
             modifier =
