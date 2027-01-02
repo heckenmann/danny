@@ -84,8 +84,12 @@ Workspace files can be managed without leaving the application.
   revision check cannot be guaranteed to survive.
 - When a copy or move meets an occupied file name, the dialog offers Keep both, Skip, and Cancel remaining.
   Replace is available for a verified managed file or directory and requires confirmation for the displayed revision.
-  Directory replacement verifies the complete bounded tree without following links. Copy replacement and move replacement
-  update the filesystem and file metadata transactionally; failed metadata updates restore the original destination and source.
+  A folder cannot replace itself or one of its parents. Use Keep both to choose a different name.
+  Directory replacement verifies the complete bounded tree without following links. If registration fails,
+  Danny only removes an unchanged copy. A changed copy stays at the destination or, when an original must
+  be restored, in the `recovery` subfolder of the server data directory’s `.danny-folder-copy-*` staging folder.
+  Moving with Replace also preserves detected late writes at the source name or, if occupied, as
+  `original` inside a sibling `.danny-workspace-staging-v1-*` folder.
 - **Open with…** hands a temporary copy of a completed document to an explicitly chosen desktop application.
   See [Open a Workspace File With a Desktop Application](uc_0000163_open_workspace_file_with_desktop_application.md).
 - Save As uses the native dialog for a new client-local destination. The workspace

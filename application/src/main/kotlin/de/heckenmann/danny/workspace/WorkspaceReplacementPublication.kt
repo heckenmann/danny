@@ -6,7 +6,6 @@
 
 package de.heckenmann.danny.workspace
 
-import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.AtomicMoveNotSupportedException
@@ -29,17 +28,26 @@ internal fun <T> withDisplacedWorkspaceFile(
     val original = stagingDirectory.resolve("original")
     recordRecoveryDestination(stagingDirectory, destination.fileName)
     displaceOriginal(destination, original)
+    val displaced = LocalFileRangeSource { original }
+    val before: LocalFileRevision
     val result =
         try {
+            before = displaced.stat()
             publish(original)
         } catch (failure: Exception) {
             restoreOriginal(resolveDestination, original, destination, failure)
         }
     // Recovery never treats "original" as a disposable transfer partial.
     try {
+        // An open writer can still modify the displaced inode during the metadata commit.
+        // Restore it only at a vacant name. Otherwise retain it and its recovery marker.
+        if (displaced.stat() != before) {
+            if (resolveDestination() != destination) return result
+            Files.createLink(destination, original)
+        }
         Files.delete(original)
-    } catch (_: IOException) {
-        // The publish callback already committed. Leave the recovery entry rather than reporting a failed publish.
+    } catch (_: Exception) {
+        // Already committed. A collision, invalid path or unsupported link leaves the recovery copy intact.
     }
     return result
 }
