@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
 import de.heckenmann.danny.ui.components.*
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.components.ScrollableColumn
 import de.heckenmann.danny.ui.conversation.*
 import de.heckenmann.danny.ui.files.*
@@ -75,8 +77,8 @@ internal fun FilesPanel(
     val currentDirectory = locations.current
     val openParent = { locations = locations.open(currentDirectory.substringBeforeLast('/', "")) }
     var sort by remember { mutableStateOf(WorkspaceBrowserSort()) }
-    var query by remember { mutableStateOf("") }
-    var searchAllFolders by remember { mutableStateOf(false) }
+    val query = locations.query
+    val searchAllFolders = locations.recursive
     var metadataFilters by remember { mutableStateOf(WorkspaceMetadataFilters()) }
     var status by remember { mutableStateOf("Loading workspace…") }
     var refreshFailed by remember { mutableStateOf(false) }
@@ -127,8 +129,7 @@ internal fun FilesPanel(
     LaunchedEffect(requestedArtifact) {
         requestedArtifact?.let { path ->
             locations = locations.open(path.replace('\\', '/').substringBeforeLast('/', ""))
-            query = path.substringAfterLast('/')
-            searchAllFolders = false
+            locations = locations.search(path.substringAfterLast('/'), false)
             metadataFilters = WorkspaceMetadataFilters()
             refreshWorkspace()
         }
@@ -147,11 +148,9 @@ internal fun FilesPanel(
         }
     val search = WorkspaceFileSearchScope(query, searchAllFolders)
     val candidates = search.candidates(browseableFiles, listing.files)
-    val visibleFiles =
-        remember(candidates, query, metadataFilters) {
-            metadataFilters.applyTo(filterWorkspaceFiles(candidates, query))
-        }
-    val matchingDownloads = remember(downloads, search) { search.downloads(downloads) }
+    val matchingFiles = remember(candidates, query) { filterWorkspaceFiles(candidates, query) }
+    val visibleFiles = remember(matchingFiles, metadataFilters) { metadataFilters.applyTo(matchingFiles) }
+    val matchingDownloads = search.visibleDownloads(downloads, showDotFiles, matchingFiles)
 
     var importing by remember { mutableStateOf(false) }
     var importJob by remember { mutableStateOf<Job?>(null) }
@@ -219,7 +218,7 @@ internal fun FilesPanel(
                     currentDirectory = currentDirectory,
                     query = query,
                     searchAllFolders = searchAllFolders,
-                    onSearchScopeChange = { searchAllFolders = it },
+                    onSearchScopeChange = { locations = locations.search(query, it) },
                     sort = sort,
                     onSort = { sort = sort.select(it) },
                     visibleFiles = visibleFiles.size,
@@ -254,12 +253,13 @@ internal fun FilesPanel(
                             refreshWorkspace()
                         }
                     },
-                    onQueryChange = { query = it },
+                    onQueryChange = { locations = locations.search(it, searchAllFolders) },
                 )
                 WorkspaceMetadataNotice(query, candidates)
             }
             val saveAs = rememberWorkspaceSaveAs(workspaceFileService) { status = it }
             WorkspaceFileResults(
+                activityPort = activityPort,
                 listing = listing.matchingDirectories(query, search.crossFolder, browseableDirectories, sort),
                 visibleFiles = visibleFiles,
                 allFiles = browseableFiles,
@@ -302,7 +302,7 @@ internal fun FilesPanel(
                 onPreviewImage = workspaceImagePreviewAction(workspaceFileService, modalRequester),
                 modifier = Modifier.weight(1f).workspaceParentShortcut(currentDirectory.isNotBlank(), openParent),
             )
-            saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { Text("Cancel export") } }
+            saveAs.cancel?.let { cancel -> TextButton(onClick = cancel) { ButtonLabel(Icons.Filled.Cancel, "Cancel export") } }
             WorkspaceCancelImport(importing, importJob)
             WorkspaceRefreshStatus(status, refreshFailed, refreshActive, refresh)
         }

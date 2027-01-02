@@ -587,6 +587,13 @@ tasks.named("check") {
 val clientModules = listOf(":ui", ":protocol")
 
 subprojects {
+    // Compose UI also requests the older all-platform Skiko bundle. Its native files
+    // overwrite the selected host runtime during Compose distribution extraction.
+    if (path == ":ui" || path == ":desktop") {
+        configurations.configureEach {
+            exclude(group = "org.jetbrains.skiko", module = "skiko-awt-runtime-all")
+        }
+    }
     pluginManager.apply("danny.test-conventions")
     pluginManager.apply("danny.detekt-conventions")
 }

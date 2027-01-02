@@ -7,6 +7,7 @@
 package de.heckenmann.danny.workspace
 
 import de.heckenmann.danny.knowledge.WorkspaceFileRecord
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
@@ -22,6 +23,7 @@ internal class WorkspaceFileTransferOperations(
     private val persist: (WorkspaceFileRecord) -> Unit,
     private val workspaceRoot: () -> Path,
     private val mimeDetector: WorkspaceMimeTypeDetector,
+    private val sameVolume: (Path, Path) -> Boolean = { a, b -> Files.getFileStore(a) == Files.getFileStore(b) },
     private val recordActivity: (String, String?, String?, String?, Long?) -> Unit,
 ) {
     fun copy(
@@ -51,22 +53,74 @@ internal class WorkspaceFileTransferOperations(
         val source = resolvePath(sourceRecord.relativePath)
         val target = prepareTarget(targetPath)
         val parent = requireNotNull(target.parent)
-        val moved =
-            if (Files.getFileStore(source) == Files.getFileStore(parent)) {
-                moveWithinVolume(sourceRecord, source, target)
-            } else {
-                copyLocalFileStaged({ resolvePath(sourceRecord.relativePath) }, { prepareTarget(targetPath) }) { path, size, digest ->
-                    persistMove(sourceRecord, updateRecord(sourceRecord, path, size, HexFormat.of().formatHex(digest)), source)
+        val local = sameVolume(source, parent)
+        checkLocalCopyCancellation()
+        // Claim the directory entry once. A subsequent writer owns any new entry at source.
+        val staging = Files.createTempDirectory(source.parent, ".move-")
+        val claimed = staging.resolve(source.fileName)
+        val (moved, copiedRevision) =
+            try {
+                Files.move(source, claimed, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                try {
+                    if (local) {
+                        moveWithinVolume(sourceRecord, claimed, target) to null
+                    } else {
+                        val revision = LocalFileRangeSource { claimed }.stat()
+                        copyLocalFileStaged({ claimed }, { prepareTarget(targetPath) }) { path, size, digest ->
+                            updateRecord(sourceRecord, path, size, HexFormat.of().formatHex(digest)).also(persist)
+                        } to revision
+                    }
+                } catch (failure: Exception) {
+                    try {
+                        Files.createLink(source, claimed)
+                        Files.delete(claimed)
+                    } catch (restore: Exception) {
+                        // A concurrent replacement wins. Leave the claimed version recoverable.
+                        failure.addSuppressed(restore)
+                    }
+                    throw failure
                 }
+            } catch (failure: Exception) {
+                try {
+                    Files.delete(staging)
+                } catch (cleanup: Exception) {
+                    failure.addSuppressed(cleanup)
+                }
+                throw failure
             }
+        val recovery = retireClaim(source, claimed, copiedRevision)
         recordActivity(
-            "Workspace file moved: ${sourceRecord.relativePath} to ${moved.relativePath}.",
+            "Workspace file moved: ${sourceRecord.relativePath} to ${moved.relativePath}.$recovery",
             moved.relativePath,
             "move",
             moved.mimeType,
             moved.sizeBytes,
         )
         return moved
+    }
+
+    /** Publication is committed. Never overwrite another writer's entry or turn cleanup into a failed transfer. */
+    private fun retireClaim(
+        source: Path,
+        claimed: Path,
+        copiedRevision: LocalFileRevision?,
+    ): String {
+        val retained = " Check the source folder's ${claimed.parent.fileName} directory for recovery."
+        return try {
+            // An editor can still write through a handle opened before the rename. On the same
+            // volume the destination already shares that inode; a staged copy does not.
+            val edited = copiedRevision != null && LocalFileRangeSource { claimed }.stat() != copiedRevision
+            if (edited) Files.createLink(source, claimed)
+            Files.delete(claimed)
+            Files.delete(claimed.parent)
+            if (edited) " A later edit was preserved at the source." else ""
+        } catch (_: IOException) {
+            retained
+        } catch (_: UnsupportedOperationException) {
+            retained
+        } catch (_: IllegalArgumentException) {
+            retained
+        }
     }
 
     /** Reuses the same inode on one volume and never replaces an existing destination. */
@@ -83,28 +137,8 @@ internal class WorkspaceFileTransferOperations(
                     originalName = published.name,
                     updatedAt = Instant.now(),
                 )
-            persistMove(sourceRecord, moved, source)
+            moved.also(persist)
         }
-    }
-
-    /** Keeps the original file if metadata cannot be saved, or restores its metadata if unlink fails. */
-    private fun persistMove(
-        original: WorkspaceFileRecord,
-        moved: WorkspaceFileRecord,
-        source: Path,
-    ): WorkspaceFileRecord {
-        persist(moved)
-        try {
-            Files.delete(source)
-        } catch (failure: Exception) {
-            try {
-                persist(original)
-            } catch (rollbackFailure: Exception) {
-                if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
-            }
-            throw failure
-        }
-        return moved
     }
 
     private fun updateRecord(

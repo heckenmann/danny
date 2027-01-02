@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -32,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
 import de.heckenmann.danny.ui.modal.ModalDialogLayout
@@ -171,7 +174,7 @@ internal fun WorkspaceApplicationChoices(
                 Text("Selected application", style = MaterialTheme.typography.labelLarge)
                 Text(it.path.toString(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            OutlinedButton(onClick = onBrowse, enabled = enabled) { Text("Browse for an application…") }
+            OutlinedButton(onClick = onBrowse, enabled = enabled) { ButtonLabel(Icons.Filled.FolderOpen, "Browse for an application…") }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         },
         footer = {

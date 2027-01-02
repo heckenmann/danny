@@ -14,6 +14,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.io.path.exists
@@ -68,13 +69,17 @@ class WorkspaceDownloadServiceTest {
         val dbPath = tempDir().resolve("data/danny.db").toString()
         val store = FakeWorkspaceFileStore()
         val files = WorkspaceFileService(store, dbPath)
-        val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)))
+        val events = mutableListOf<de.heckenmann.danny.protocol.DownloadActivity>()
+        val bus = WorkspaceDownloadEventBus()
+        bus.addListener(events::add)
+        val service = WorkspaceDownloadService(files, writingTransfer(byteArrayOf(1, 2, 3)), eventBus = bus)
 
         val first = service.download(WorkspaceDownloadRequest("ftp://example.org/archive.bin", "downloads/reports", "summary.bin"))
         val second = service.download(WorkspaceDownloadRequest("ftp://example.org/archive.bin", "downloads/reports", "summary.bin"))
 
         assertEquals("downloads/reports/summary.bin", first.relativePath)
         assertEquals("downloads/reports/summary-1.bin", second.relativePath)
+        assertEquals(second.relativePath, events.last().relativePath)
         assertTrue(files.resolveManagedPath(second.relativePath).readBytes().contentEquals(byteArrayOf(1, 2, 3)))
     }
 
@@ -212,7 +217,7 @@ class WorkspaceDownloadServiceTest {
                 destination.writeBytes(byteArrayOf(1))
                 control.recordProgress(1)
                 firstWriteCompleted.countDown()
-                continueTransfer.await()
+                check(continueTransfer.await(15, TimeUnit.SECONDS))
                 control.awaitReady()
                 destination.writeBytes(byteArrayOf(2))
                 control.recordProgress(1)
@@ -229,15 +234,15 @@ class WorkspaceDownloadServiceTest {
                 .also { downloadCompleted.countDown() }
         }
 
-        started.await()
-        firstWriteCompleted.await()
+        assertTrue(started.await(10, TimeUnit.SECONDS), "Timed out waiting for started")
+        assertTrue(firstWriteCompleted.await(10, TimeUnit.SECONDS), "Timed out waiting for firstWriteCompleted")
         val id = service.activeDownloads().single().id
         service.pauseDownload(id)
         assertEquals(WorkspaceDownloadState.PAUSED, service.activeDownloads().single().state)
         service.resumeDownload(id)
         assertEquals(WorkspaceDownloadState.DOWNLOADING, service.activeDownloads().single().state)
         continueTransfer.countDown()
-        downloadCompleted.await()
+        assertTrue(downloadCompleted.await(10, TimeUnit.SECONDS), "Timed out waiting for downloadCompleted")
         downloadFailure.get()?.let { throw it }
         assertTrue(store.records.isNotEmpty())
         assertEquals(
@@ -274,9 +279,9 @@ class WorkspaceDownloadServiceTest {
                 .also { downloadCompleted.countDown() }
         }
 
-        started.await()
+        assertTrue(started.await(10, TimeUnit.SECONDS), "Timed out waiting for started")
         service.cancelDownload(service.activeDownloads().single().id)
-        downloadCompleted.await()
+        assertTrue(downloadCompleted.await(10, TimeUnit.SECONDS), "Timed out waiting for downloadCompleted")
 
         assertTrue(service.activeDownloads().isEmpty())
         assertTrue(store.records.isEmpty())

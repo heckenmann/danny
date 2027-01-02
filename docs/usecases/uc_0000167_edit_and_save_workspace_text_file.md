@@ -19,7 +19,7 @@ Desktop user.
 3. On success the Files panel refreshes the same record, including the updated size and SHA-256, and the editor returns to read-only mode.
 4. If the file changed on disk, the user can retain their draft, discard it and load the disk version, or explicitly overwrite the newly observed revision.
 5. The server checks that revision again before any overwrite; if the file changed again the editor asks again.
-6. If the user cancels with unsaved edits, the editor asks before discarding them.
+6. **Cancel** returns to the reader; **Close** or Escape closes the dialog. Both paths ask before discarding unsaved edits.
 
 ## Result
 

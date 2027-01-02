@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -18,12 +19,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import de.heckenmann.danny.protocol.ActivityPort
+import de.heckenmann.danny.protocol.DownloadActivityStatus
 import de.heckenmann.danny.protocol.WorkspaceDownload
-import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
 import de.heckenmann.danny.protocol.WorkspaceMutationSource
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
+import java.util.concurrent.atomic.AtomicReference
 
 /** Renders the filtered folder contents and delegates each row action to the browser panel. */
 @Composable
@@ -58,11 +61,14 @@ internal fun WorkspaceFileResults(
     canDropFiles: Boolean = false,
     commands: WorkspaceBatchCommands = rememberWorkspaceBatchCommands(workspaceFileService, modalRequester, refresh, setStatus),
     internalDrag: WorkspaceInternalDrag? = null,
+    activityPort: ActivityPort? = null,
 ) {
     val downloadsByDirectory = downloads.groupBy { it.relativePath.replace('\\', '/').substringBeforeLast('/', "") }
     val currentDownloads = if (crossFolderSearch) downloads else downloadsByDirectory[currentDirectory].orEmpty()
     val shownDirectories = listing.directories
-    val rows = remember(visibleFiles, currentDownloads, sort) { workspaceTransferRows(visibleFiles, currentDownloads, sort) }
+    // Byte progress and pause state change the row content, not the order or selection index.
+    val order = currentDownloads.map { Triple(it.id, it.relativePath, it.totalBytes) }
+    val rows = remember(visibleFiles, order, sort) { workspaceTransferRows(visibleFiles, currentDownloads, sort) }
     val fileActions =
         WorkspaceResultFileActions(
             workspaceFileService,
@@ -76,9 +82,9 @@ internal fun WorkspaceFileResults(
             onPreviewPdf,
             onPreviewImage,
         )
-    val sources = workspaceResultSources(shownDirectories, rows)
-    val actionable = sources.keys.toList()
-    val visibleKeys = (actionable + rows.map { "file:${it.path}" }).toSet()
+    val sources = remember(shownDirectories, rows) { workspaceResultSources(shownDirectories, rows) }
+    val actionable = remember(shownDirectories, rows) { sources.keys.toList() }
+    val visibleKeys = remember(actionable, rows) { (actionable + rows.map { it.key }).toSet() }
     WorkspaceFileResultContent(
         listing = listing,
         allFiles = allFiles,
@@ -96,6 +102,7 @@ internal fun WorkspaceFileResults(
         sources = sources,
         actionable = actionable,
         visibleKeys = visibleKeys,
+        activityPort = activityPort,
         commands = commands,
         canDropFiles = canDropFiles,
         onDropFiles = onDropFiles,
@@ -127,6 +134,7 @@ private fun WorkspaceFileResultContent(
     sources: Map<String, WorkspaceMutationSource>,
     actionable: List<String>,
     visibleKeys: Set<String>,
+    activityPort: ActivityPort?,
     commands: WorkspaceBatchCommands,
     canDropFiles: Boolean,
     onDropFiles: (String, List<java.io.File>) -> Unit,
@@ -139,24 +147,21 @@ private fun WorkspaceFileResultContent(
     modifier: Modifier,
 ) {
     key(currentDirectory) {
-        val selectionState = remember { mutableStateOf(WorkspaceBrowserSelection()) }
-        var selection by selectionState
-        LaunchedEffect(visibleKeys) { selection = selection.retainVisible(visibleKeys) }
+        val selectionState = rememberResultSelection(visibleKeys, activityPort)
+        val selectedKeys = selectionState.value.keys
+        val roots = remember(sources, actionable, selectedKeys) { workspaceSelectionRoots(sources, selectedKeys) }
 
-        fun selectedSources() = sources.filterKeys { it in selection.keys }.values.toList()
-        val byteCounts = workspaceResultByteCounts(selection.keys, selectedSources(), allFiles, rows)
-        val selectionModifier = modifier.workspaceResultShortcuts(selectionState, actionable, currentDirectory, commands, ::selectedSources)
+        val byId = currentDownloads.associateBy { it.id }
+        val byteCounts = rememberResultCounts(selectedKeys, roots, allFiles, rows, byId)
         WorkspaceResultViewport(
-            selectionModifier,
-            toolbar = { WorkspaceBatchToolbar(selectedSources(), currentDirectory, commands) },
+            modifier.workspaceResultShortcuts(selectionState, actionable, currentDirectory, commands) { roots },
+            toolbar = { WorkspaceBatchToolbar(roots, currentDirectory, commands) },
             summary = {
-                WorkspaceResultSummary(
+                WorkspaceTransferSummary(
                     itemCount = shownDirectories.size + rows.size + pendingImports.count { it.directory == currentDirectory },
-                    selectedCount = selection.keys.size,
-                    selectedBytes = byteCounts.selected,
-                    visibleBytes = byteCounts.visible,
-                    activeDownloadCount = currentDownloads.count { it.state != WorkspaceDownloadState.FAILED },
-                    failedDownloadCount = currentDownloads.count { it.state == WorkspaceDownloadState.FAILED },
+                    selectedCount = selectedKeys.size,
+                    byteCounts = byteCounts,
+                    downloads = currentDownloads,
                 )
             },
         ) {
@@ -177,6 +182,8 @@ private fun WorkspaceFileResultContent(
                 downloadsByDirectory,
                 selectionState,
                 sources,
+                actionable,
+                roots,
                 commands,
                 onOpenDirectory,
                 canDropFiles,
@@ -184,11 +191,14 @@ private fun WorkspaceFileResultContent(
                 internalDrag,
             )
             workspaceFileRows(
+                byId,
                 rows,
                 downloadControls,
                 fileActions,
                 selectionState,
                 sources,
+                actionable,
+                roots,
                 commands,
                 crossFolderSearch,
                 internalDrag,
@@ -197,19 +207,21 @@ private fun WorkspaceFileResultContent(
     }
 }
 
-/** Summarizes the managed and transferred bytes represented by the result list. */
 private fun LazyListScope.workspaceFileRows(
+    byId: Map<String, WorkspaceDownload>,
     rows: List<WorkspaceTransferRow>,
     downloads: WorkspaceDownloadControls,
     actions: WorkspaceResultFileActions,
     selection: androidx.compose.runtime.MutableState<WorkspaceBrowserSelection>,
     sources: Map<String, WorkspaceMutationSource>,
+    orderedKeys: List<String>,
+    roots: List<WorkspaceMutationSource>,
     commands: WorkspaceBatchCommands,
     showRelativePath: Boolean,
     internalDrag: WorkspaceInternalDrag?,
 ) {
-    items(rows, key = { "file:${it.path}" }) { entry ->
-        val download = entry.download
+    items(rows, key = { it.key }) { entry ->
+        val download = entry.downloadId?.let(byId::getValue)
         val file = entry.file
         if (download != null) {
             WorkspaceResultTransferRow(download, downloads, actions.files, selection, showRelativePath)
@@ -219,7 +231,7 @@ private fun LazyListScope.workspaceFileRows(
                 if (rowKey in
                     selection.value.keys
                 ) {
-                    sources.filterKeys { it in selection.value.keys }.values.toList()
+                    roots
                 } else {
                     listOf(WorkspaceMutationSource.File(file.id))
                 }
@@ -229,7 +241,7 @@ private fun LazyListScope.workspaceFileRows(
                 targets,
                 commands,
                 selection,
-                sources.keys.toList(),
+                orderedKeys,
                 showRelativePath,
                 Modifier.workspaceInternalDragRegion(internalDrag) { workspaceDragEntries(sources, targets) },
             )
@@ -259,3 +271,39 @@ private fun LazyListScope.workspacePendingResults(
 }
 
 internal fun workspaceFileSelectionKey(path: String): String = "file:${path.replace('\\', '/')}"
+
+@Composable
+private fun rememberResultSelection(
+    visibleKeys: Set<String>,
+    activityPort: ActivityPort?,
+): androidx.compose.runtime.MutableState<WorkspaceBrowserSelection> {
+    val selectionState = remember { mutableStateOf(WorkspaceBrowserSelection()) }
+    var selection by selectionState
+    val selected = selection.keys.singleOrNull()?.takeIf { it.startsWith("download:") }
+    val completed = remember(selected, activityPort) { AtomicReference<String?>(null) }
+    DisposableEffect(selected, activityPort) {
+        // A disappearing job can also mean cancellation. Only trust its own published path.
+        val handle =
+            if (selected == null) {
+                null
+            } else {
+                activityPort?.addDownloadListener { event ->
+                    if (selected == "download:${event.id}" && event.status == DownloadActivityStatus.COMPLETED) {
+                        completed.set(workspaceFileSelectionKey(event.relativePath))
+                    }
+                }
+            }
+        onDispose { handle?.close() }
+    }
+    LaunchedEffect(visibleKeys) {
+        val destination = completed.get()
+        selection =
+            if (destination != null && destination in visibleKeys && selected !in visibleKeys && selection.anchor == selected) {
+                WorkspaceBrowserSelection(setOf(destination), destination)
+            } else {
+                selection.retainVisible(visibleKeys)
+            }
+    }
+
+    return selectionState
+}

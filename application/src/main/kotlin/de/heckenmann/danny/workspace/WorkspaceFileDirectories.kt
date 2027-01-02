@@ -47,6 +47,10 @@ internal object WorkspaceFileDirectories {
         WorkspaceFilePaths.requireUnmanagedSkillPath(target, root, allowSkillParent = false)
         val targetRelative = root.relativize(target).joinToString("/")
         if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            // Keep "Keep both" available, but never offer (or accept) replacing the source or its ancestor.
+            if (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS) && source.toRealPath().startsWith(target.toRealPath())) {
+                throw WorkspaceDestinationConflict(targetRelative)
+            }
             val revision = directoryReplacementRevision(root, target)
             if (expectedDestination == null || revision == null || revision != expectedDestination) {
                 throw WorkspaceDestinationConflict(targetRelative, directoryReplacement = revision)

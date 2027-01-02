@@ -11,6 +11,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableColumn
 import de.heckenmann.danny.protocol.WorkspaceTableContent
@@ -32,6 +34,31 @@ import kotlin.test.assertTrue
 class ComposeTableGridTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun `displayed cell text keeps the editor inset when switching columns`() {
+        val columns = listOf(WorkspaceTableColumn("A", null), WorkspaceTableColumn("B", null))
+        val row = listOf("Artikel", "Anzahl")
+        render(WorkspaceTableContent("Plan", columns, listOf(row)))
+        val left =
+            row.map {
+                compose
+                    .onAllNodesWithText(it, useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                    .single { node -> node.boundsInRoot.width > 0f }
+                    .boundsInRoot.left
+            }
+        // The editable text starts eight dp inside WWind's text field, not on its border.
+        row.forEachIndexed { column, text ->
+            compose.onNodeWithText(text).performMouseInput {
+                moveTo(center)
+                press()
+                release()
+            }
+            val field = compose.onNodeWithTag("table-cell-editor-0-$column").fetchSemanticsNode().boundsInRoot
+            assertEquals(field.left + with(compose.density) { 8.dp.roundToPx() }, left[column], text)
+        }
+    }
 
     @Test
     fun `editing a displayed cell changes only that draft cell`() {

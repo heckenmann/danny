@@ -75,7 +75,7 @@ internal class GrpcDesktopTableService(
                     DesktopTableEntry
                         .newBuilder()
                         .setId(it.id)
-                        .setFileName(it.originalName)
+                        .setFileName(it.relativePath.substringAfterLast('/'))
                         .build()
                 },
             ).apply { if (offset.toLong() + page.size < all.size) nextOffset = offset + page.size }
@@ -110,8 +110,7 @@ internal class GrpcDesktopTableService(
                 encode(created.id, checkNotNull(created.sha256), draft, WorkspaceTableFormat.DANNY)
             }
         } else {
-            tables.edit(id, request.expectedRevision) { draft }
-            encode(tables.snapshot(id))
+            encode(tables.editAndSnapshot(id, request.expectedRevision) { draft })
         }
     }
 
@@ -225,7 +224,7 @@ internal class GrpcDesktopTableService(
         DesktopTableEntry
             .newBuilder()
             .setId(record.id)
-            .setFileName(record.originalName)
+            .setFileName(record.relativePath.substringAfterLast('/'))
             .build()
     }
 

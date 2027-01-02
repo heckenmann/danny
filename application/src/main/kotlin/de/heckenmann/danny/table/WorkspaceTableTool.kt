@@ -103,7 +103,7 @@ internal class WorkspaceTableTool(
                         val current = readMetadata(record.id)
                         addJsonObject {
                             put("id", record.id)
-                            put("fileName", record.originalName)
+                            put("fileName", record.relativePath.substringAfterLast('/'))
                             put("lastModified", (current?.record ?: record).updatedAt.toString())
                             if (current == null) {
                                 put("unavailable", true)

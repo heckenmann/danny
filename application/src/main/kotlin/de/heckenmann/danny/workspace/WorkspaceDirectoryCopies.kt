@@ -61,10 +61,11 @@ internal class WorkspaceDirectoryCopies(
             }
             val parent = WorkspaceFileDirectories.existing(destinationDirectory, plan.root, asSource = false)
             require(parent == plan.target.parent) { "Workspace destination changed" }
+            val rollback = WorkspaceCopyRollback(plan, payload, copies)
             if (expectedDestination == null) {
-                publishCopies(plan, payload, copies)
+                publishCopies(plan, payload, copies, rollback)
             } else {
-                publishReplacement(plan, staging, payload, copies, expectedDestination, requireNotNull(sourceRevision))
+                publishReplacement(plan, payload, copies, expectedDestination, requireNotNull(sourceRevision), rollback)
             }
         } finally {
             created.asReversed().forEach { path ->
@@ -133,6 +134,7 @@ internal class WorkspaceDirectoryCopies(
         plan: WorkspaceDirectoryTransferPlan,
         payload: Path,
         copies: List<WorkspaceFileRecord>,
+        rollback: WorkspaceCopyRollback,
     ) {
         try {
             Files.move(payload, plan.target)
@@ -143,7 +145,7 @@ internal class WorkspaceDirectoryCopies(
             store.insertWorkspaceFiles(copies)
         } catch (failure: Exception) {
             try {
-                Files.move(plan.target, payload)
+                rollback.reclaim(restoringOriginal = false)
             } catch (rollbackFailure: Exception) {
                 if (rollbackFailure !== failure) failure.addSuppressed(rollbackFailure)
             }
@@ -153,12 +155,13 @@ internal class WorkspaceDirectoryCopies(
 
     private fun publishReplacement(
         plan: WorkspaceDirectoryTransferPlan,
-        staging: Path,
         payload: Path,
         copies: List<WorkspaceFileRecord>,
         expected: WorkspaceDirectoryReplacementRevision,
         expectedSource: WorkspaceDirectoryReplacementRevision,
+        rollback: WorkspaceCopyRollback,
     ) {
+        val staging = payload.parent
         val destination = plan.root.relativize(plan.target).joinToString("/")
         check(WorkspaceDirectoryReplacementRevisionReader.read(plan.root, plan.source) == expectedSource) {
             "Workspace source changed during replacement"
@@ -179,7 +182,7 @@ internal class WorkspaceDirectoryCopies(
             store.replaceWorkspaceDirectoryFiles(displaced, emptyList(), copies)
         } catch (failure: Exception) {
             try {
-                if (published) Files.move(plan.target, payload)
+                if (published) rollback.reclaim(restoringOriginal = true)
                 Files.move(backup, plan.target)
             } catch (recoveryFailure: Exception) {
                 if (recoveryFailure !== failure) failure.addSuppressed(recoveryFailure)

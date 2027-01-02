@@ -24,6 +24,48 @@ class WorkspacePdfCacheReconciliationTest {
     lateinit var temp: Path
 
     @Test
+    fun `a small PDF remains readable by ID when a bounded listing has no content budget`() {
+        val store = FakeWorkspaceFileStore()
+        val service = WorkspaceFileService(store, temp)
+        val root = service.workspaceRoot()
+        java.nio.file.Files
+            .createDirectories(root)
+        java.nio.file.Files
+            .writeString(root.resolve("notes.txt"), "Other workspace content")
+        writePdf(root.resolve("valid.pdf"), "Visible")
+        java.nio.file.Files
+            .writeString(root.resolve("wrong.pdf"), "This is not a PDF")
+        val limited =
+            WorkspaceFileSyncOperations(
+                store,
+                { root },
+                WorkspaceMimeTypeDetector(),
+                { _, _, _, _, _ -> },
+                automaticBudget = { WorkspaceReconciliationBudget(bytesRemaining = 1) },
+            )
+        val entries = limited.listFreshFiles().associateBy { it.relativePath }
+        assertEquals(3, entries.size)
+        assertTrue(entries.values.all { it.sha256 == null && it.mimeType == "application/octet-stream" })
+
+        fun read(path: String) =
+            service.rangeSource(entries.getValue(path).id).openFileRead().use { it.readCompleteBytes(32L * 1024 * 1024) }
+        // Exercise the same managed ranges before any manual sync; no tile renderer or UI is required.
+        org.apache.pdfbox.Loader
+            .loadPDF(read("valid.pdf"))
+            .use { assertEquals(1, it.numberOfPages) }
+        kotlin.test.assertFailsWith<java.io.IOException> {
+            org.apache.pdfbox.Loader
+                .loadPDF(read("wrong.pdf"))
+                .close()
+        }
+        assertTrue(store.listWorkspaceFiles().all { it.sha256 == null })
+        limited.syncMetadataWithFilesystem()
+        val refreshed = limited.listFreshFiles().associateBy { it.relativePath }
+        assertEquals("application/pdf", refreshed.getValue("valid.pdf").mimeType)
+        assertFalse(refreshed.getValue("wrong.pdf").mimeType == "application/pdf")
+    }
+
+    @Test
     fun `pdf text without a verified content revision is not cached`() {
         val store = FakeWorkspaceFileStore()
         val service = WorkspaceFileService(store, temp.resolve("data/danny.db").toString())

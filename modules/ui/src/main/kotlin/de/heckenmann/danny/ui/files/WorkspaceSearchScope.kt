@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceDownload
@@ -62,6 +63,30 @@ internal data class WorkspaceFileSearchScope(
         folder: List<WorkspaceFile>,
     ): List<WorkspaceFile> = if (crossFolder) workspace else folder
 
-    fun downloads(active: List<WorkspaceDownload>): List<WorkspaceDownload> =
-        if (crossFolder) active.filter { it.relativePath.replace('\\', '/').contains(query, ignoreCase = true) } else active
+    @Composable
+    fun visibleDownloads(
+        active: List<WorkspaceDownload>,
+        showDotFiles: Boolean,
+        matchingFiles: List<WorkspaceFile>,
+    ): List<WorkspaceDownload> {
+        val paths =
+            remember(matchingFiles, query.isBlank()) {
+                if (query.isBlank()) emptySet() else matchingFiles.mapTo(hashSetOf()) { it.relativePath.replace('\\', '/') }
+            }
+        return remember(active, this, showDotFiles, paths) {
+            downloads(workspaceVisiblePaths(active, showDotFiles) { it.relativePath }, paths)
+        }
+    }
+
+    fun downloads(
+        active: List<WorkspaceDownload>,
+        matchingPaths: Set<String> = emptySet(),
+    ): List<WorkspaceDownload> {
+        val needle = query.trim()
+        if (needle.isEmpty()) return active
+        return active.filter {
+            val path = it.relativePath.replace('\\', '/')
+            path in matchingPaths || path.contains(needle, ignoreCase = true)
+        }
+    }
 }

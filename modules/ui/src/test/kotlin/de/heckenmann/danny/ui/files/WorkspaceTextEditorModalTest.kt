@@ -11,10 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -48,13 +50,13 @@ class WorkspaceTextEditorModalTest {
     @Test
     fun `opens read only and confirms saving against the newly observed revision`() {
         val updated = file.copy(sha256 = "c".repeat(64), sizeBytes = 5)
-        every { files.readEditorText(file.id) } returnsMany listOf(first, newer)
+        every { files.readEditorText(file.id) } returnsMany listOf(first, first, newer)
         every { files.saveEditorText(file.id, "draft", first.revision!!) } returns WorkspaceEditorSaveResult.Conflict
         every { files.saveEditorText(file.id, "draft", newer.revision!!) } returns WorkspaceEditorSaveResult.Saved(updated)
         showRow()
         open()
         awaitText("initial")
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Save").assertDoesNotExist()
         editToDraft()
         compose.onNodeWithText("Save").performClick()
         awaitText("Overwrite disk version")
@@ -62,7 +64,7 @@ class WorkspaceTextEditorModalTest {
         compose.onNodeWithText("Overwrite disk version").performClick()
         awaitText("draft")
         compose.runOnIdle { assertEquals(updated, saved) }
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Save").assertDoesNotExist()
     }
 
     @Test
@@ -72,11 +74,40 @@ class WorkspaceTextEditorModalTest {
         open()
         awaitText("initial")
         editToDraft()
+        val frame = compose.onNodeWithTag("Internal modal")
+        val before = frame.getUnclippedBoundsInRoot()
         compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Discard your unsaved changes?").assertExists()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
         compose.onNodeWithText("Keep editing").performClick()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
         compose.onNodeWithText("Save").assertIsEnabled()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Discard changes").performClick()
+        // Cancel ends editing without dismissing the file reader.
+        compose.onNodeWithText("initial").assertExists()
+        compose.onNodeWithText("Edit").assertIsEnabled()
+        verify(exactly = 0) { files.saveEditorText(any(), any(), any()) }
+    }
+
+    @Test
+    fun `header close must ask before dismissing a dirty editor`() {
+        every { files.readEditorText(file.id) } returns first
+        showRow()
+        open()
+        awaitText("initial")
+        editToDraft()
+        val frame = compose.onNodeWithTag("Internal modal")
+        val before = frame.getUnclippedBoundsInRoot()
+        compose.onNodeWithText("Close").assertIsEnabled().performClick()
+        compose.onNodeWithText("Discard your unsaved changes?").assertExists()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
+        compose.onNodeWithText("Keep editing").performClick()
+        assertEquals(before, frame.getUnclippedBoundsInRoot())
+        compose.onNodeWithText("Save").assertIsEnabled()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("Discard changes").performClick()
+        compose.onNodeWithText("Workspace text editor").assertDoesNotExist()
         verify(exactly = 0) { files.saveEditorText(any(), any(), any()) }
     }
 
@@ -86,16 +117,39 @@ class WorkspaceTextEditorModalTest {
         showRow()
         open()
         awaitText("This file is large. Showing a read-only preview.")
-        compose.onNodeWithText("Edit").assertIsNotEnabled()
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+        compose.onNodeWithText("Save").assertDoesNotExist()
     }
 
-    private fun showRow() {
+    @Test
+    fun `binary content named txt has no editor action`() {
+        val checked =
+            java.util.concurrent.atomic
+                .AtomicBoolean()
+        every { files.readEditorText(file.id) } answers {
+            checked.set(true)
+            throw IllegalArgumentException("NOT_EDITABLE_TEXT")
+        }
+        showRow(file.copy(mimeType = "application/octet-stream"))
+        compose.waitUntil(5000) { checked.get() }
+        compose.onNodeWithContentDescription("File actions for note.txt").performClick()
+        compose.onNodeWithText("Open in text editor").assertDoesNotExist()
+    }
+
+    @Test
+    fun `generic metadata can still offer a bounded read only preview`() {
+        every { files.readEditorText(file.id) } returns first.copy(revision = null)
+        showRow(file.copy(mimeType = "application/octet-stream"))
+        compose.onNodeWithContentDescription("File actions for note.txt").performClick()
+        awaitText("Open in text editor")
+    }
+
+    private fun showRow(displayed: WorkspaceFile = file) {
         var modal by mutableStateOf<ComposeModal?>(null)
         compose.setContent {
             MaterialTheme {
                 WorkspaceFileRow(
-                    file = file,
+                    file = displayed,
                     workspaceFileService = files,
                     openCanvas = {},
                     importSvg = {},
@@ -111,13 +165,14 @@ class WorkspaceTextEditorModalTest {
     private fun open() {
         // Exercise the file browser entry point, not just the editor modal.
         compose.onNodeWithContentDescription("File actions for ${file.originalName}").performClick()
+        awaitText("Open in text editor")
         compose.onNodeWithText("Open in text editor").performClick()
     }
 
     private fun editToDraft() {
         compose.onNodeWithText("Edit").performClick()
-        compose.onNodeWithText("File contents").performTextClearance()
-        compose.onNodeWithText("File contents").performTextInput("draft")
+        compose.onNodeWithContentDescription("File contents").assertIsFocused().performTextClearance()
+        compose.onNodeWithContentDescription("File contents").performTextInput("draft")
     }
 
     private fun awaitText(text: String) {

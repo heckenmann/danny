@@ -17,6 +17,7 @@ on:
       - "docs/dependency-license-audit.md"
       - "docs/dependency-licenses-*.csv"
       - "docs/*plugin-dependencies-*.csv"
+      - "docs/licensing/*plugin-dependencies-*.csv"
   workflow_dispatch:
 
 permissions:

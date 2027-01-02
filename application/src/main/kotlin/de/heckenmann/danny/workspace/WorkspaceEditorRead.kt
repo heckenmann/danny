@@ -24,15 +24,16 @@ internal fun WorkspaceFileService.readForEditor(
     fileId: String,
     maximumBytes: Int,
 ): WorkspaceEditorRead {
-    val record = requireFile(fileId, null)
+    // Resolving full metadata here would hash the entire file before a bounded preview.
+    // The range source validates the managed path and file revision for every chunk.
+    val record = store.getWorkspaceFile(fileId) ?: throw FileRangeSourceChanged()
     val format =
         requireNotNull(workspaceTextEditorFormat(record.relativePath, record.mimeType)) {
             "NOT_EDITABLE_TEXT: file format is not supported by the text editor"
         }
     return rangeSource(fileId).openFileRead().use { source ->
         val bytes = source.readPrefix(maximumBytes)
-        val current = requireFile(fileId, null)
-        if (record.relativePath != current.relativePath || record.mimeType != current.mimeType) throw FileRangeSourceChanged()
+        if (store.getWorkspaceFile(fileId) != record) throw FileRangeSourceChanged()
         val truncated = source.sizeBytes > bytes.size
         WorkspaceEditorRead(
             format = format,

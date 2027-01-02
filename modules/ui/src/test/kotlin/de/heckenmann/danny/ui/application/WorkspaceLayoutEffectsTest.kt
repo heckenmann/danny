@@ -15,8 +15,14 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.CompletableFuture
@@ -30,6 +36,56 @@ import kotlin.test.assertNotEquals
 class WorkspaceLayoutEffectsTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `rapid geometry updates keep the latest size without delaying panel changes`() =
+        runTest {
+            val port = mockk<WorkspaceLayoutPort>()
+            val coordinator = WorkspaceLayoutPersistenceCoordinator(port)
+            val panels = listOf(LayoutWindowState("chat"))
+            val hidden = listOf(panels.single().copy(visible = false))
+            val sizes = mutableListOf<Double>()
+            val writes = mutableListOf<List<LayoutWindowState>>()
+            every { port.bind(any(), any(), any()) } answers { sizes.add(firstArg<LayoutSize>().width) }
+            every { port.applyWindowStates(any(), false) } answers { writes.add(firstArg()) }
+            backgroundScope.launch { coordinator.publishUpdates(StandardTestDispatcher(testScheduler)) }
+
+            fun resize(
+                width: Double,
+                windows: List<LayoutWindowState> = panels,
+            ) {
+                coordinator.update(LayoutSize(width, 800.0), LayoutSize(width - 100, 700.0), windows)
+                runCurrent()
+            }
+
+            // Continuous resizing must publish intermediate snapshots, not starve until the drag ends.
+            resize(1200.0)
+            for (step in 1..11) {
+                advanceTimeBy(10)
+                resize(1200.0 + step)
+            }
+            assertEquals(listOf(1200.0, 1205.0, 1210.0), sizes)
+            assertEquals(listOf(panels), writes)
+            resize(1212.0, hidden)
+            assertEquals(1212.0, sizes.last())
+            assertEquals(listOf(panels, hidden), writes)
+            resize(1213.0, hidden)
+            advanceTimeBy(500)
+            runCurrent()
+            assertEquals(listOf(1200.0, 1205.0, 1210.0, 1212.0, 1213.0), sizes)
+
+            // After idle, the first update is immediate. Closing flushes the trailing one exactly once.
+            resize(1300.0, hidden)
+            assertEquals(1300.0, sizes.last())
+            resize(1301.0, hidden)
+            coordinator.finish()
+            resize(1302.0, hidden)
+            advanceTimeBy(500)
+            runCurrent()
+            assertEquals(listOf(1300.0, 1301.0), sizes.takeLast(2))
+            assertEquals(listOf(panels, hidden), writes)
+        }
 
     @Test
     fun `recreated workspace continues persisting visibility order and widths`() {
@@ -51,13 +107,13 @@ class WorkspaceLayoutEffectsTest {
         compose.runOnIdle { mounted.value = false }
         compose.waitForIdle()
         // Await disposal's ordered flush before reusing the window-owned coordinator.
-        runBlocking { coordinator.publishLatest() }
+        runBlocking { coordinator.flush() }
         compose.runOnIdle {
             windows.value = changed
             mounted.value = true
         }
         compose.waitForIdle()
-        runBlocking { coordinator.publishLatest() }
+        runBlocking { coordinator.flush() }
         assertEquals(changed, writes.last())
     }
 
@@ -81,7 +137,7 @@ class WorkspaceLayoutEffectsTest {
                 writes.add(state)
             }
             coordinator.update(LayoutSize(1200.0, 800.0), LayoutSize(1000.0, 700.0), initial)
-            val writer = async(Dispatchers.IO) { coordinator.publishLatest() }
+            val writer = async(Dispatchers.IO) { coordinator.flush() }
             try {
                 started.await()
                 coordinator.update(LayoutSize(1200.0, 800.0), LayoutSize(1000.0, 700.0), reordered)
@@ -100,7 +156,7 @@ class WorkspaceLayoutEffectsTest {
 
                 every { port.bind(any(), any(), any()) } throws IllegalStateException("Server closed")
                 coordinator.update(LayoutSize(1200.0, 800.0), LayoutSize(1000.0, 700.0), initial)
-                coordinator.publishLatest()
+                coordinator.flush()
                 coordinator.finish()
                 assertEquals(listOf(initial, reordered), writes.toList())
             } finally {

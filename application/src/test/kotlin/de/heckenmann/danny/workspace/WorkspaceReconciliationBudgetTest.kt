@@ -27,6 +27,33 @@ class WorkspaceReconciliationBudgetTest {
     lateinit var root: Path
 
     @Test
+    fun `a direct path lookup cannot mix a new name into a recent complete listing`() {
+        val sync =
+            WorkspaceFileSyncOperations(
+                FakeWorkspaceFileStore(),
+                { root },
+                WorkspaceMimeTypeDetector(),
+                { _, _, _, _, _ -> },
+                automaticBudget = { WorkspaceReconciliationBudget(entriesRemaining = 1) },
+                nanoTime = { 0L },
+            )
+        val old = setOf("one.txt", "two.txt")
+        val renamed = setOf("three.txt", "four.txt")
+        old.forEach { Files.writeString(root.resolve(it), it) }
+        assertEquals(2, sync.syncMetadataWithFilesystem().total)
+        // Reading a known, unchanged file must not discard the complete snapshot.
+        assertEquals("one.txt", sync.resolveFile(null, "one.txt")?.relativePath)
+        assertEquals(old, sync.listFreshFiles().map { it.relativePath }.toSet())
+        old.zip(renamed).forEach { (from, to) -> Files.move(root.resolve(from), root.resolve(to)) }
+        assertEquals("three.txt", sync.resolveFileForRange("three.txt")?.relativePath)
+        // The range lookup registers one new file, but neither old name has been reconciled.
+        val failure = assertFailsWith<WorkspaceFileException> { sync.listFreshFiles() }
+        assertTrue(failure.detail.contains("workspace sync"))
+        assertEquals(2, sync.syncMetadataWithFilesystem().total)
+        assertEquals(renamed, sync.listFreshFiles().map { it.relativePath }.toSet())
+    }
+
+    @Test
     fun `existing oversized file remains listable after restarting the service`() {
         val store = FakeWorkspaceFileStore()
         val file = Files.writeString(root.resolve("large.txt"), "file exceeds the automatic hash budget")
@@ -79,8 +106,13 @@ class WorkspaceReconciliationBudgetTest {
         assertEquals(2, diagnosePlatformFailure { sync.syncMetadataWithFilesystem().total })
         assertEquals(setOf("one.txt", "two.txt"), diagnosePlatformFailure { sync.listFreshFiles().map { it.relativePath }.toSet() })
         assertEquals(1, notifications)
+        Files.move(root.resolve("one.txt"), root.resolve("three.txt"))
+        Files.move(root.resolve("two.txt"), root.resolve("four.txt"))
+        assertEquals(setOf("one.txt", "two.txt"), sync.listFreshFiles().map { it.relativePath }.toSet())
         now += 6_000_000_000L
         assertFailsWith<WorkspaceFileException> { sync.listFreshFiles() }
+        sync.syncMetadataWithFilesystem()
+        assertEquals(setOf("three.txt", "four.txt"), sync.listFreshFiles().map { it.relativePath }.toSet())
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.awt.toAwtColor
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -45,6 +46,8 @@ import de.heckenmann.danny.ui.application.WorkspaceLayoutPersistenceCoordinator
 import de.heckenmann.danny.ui.components.LocalManipulationPointerIcons
 import de.heckenmann.danny.ui.onboarding.ComposeOnboardingWizard
 import de.heckenmann.danny.ui.theme.DannyTheme
+import de.heckenmann.danny.ui.theme.dannyDarkColorScheme
+import de.heckenmann.danny.ui.theme.dannyLightColorScheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.slf4j.LoggerFactory
@@ -176,6 +179,7 @@ private fun NativeOnboardingWindow(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun ComposeMainWindow(
+    themeMode: ThemeMode,
     dependencies: ComposeApplicationDependencies,
     persistedLayout: WorkspaceLayoutSnapshot,
     persistedWindows: List<LayoutWindowState>,
@@ -203,6 +207,7 @@ internal fun ComposeMainWindow(
     val requestClose: () -> Unit = { scope.launch { onCloseApplication(windowState, layoutPersistence) } }
     StartupWindow(
         mode = StartupWindowMode.MAIN,
+        initialBackground = if (startupDarkTheme(themeMode)) dannyDarkColorScheme().background else dannyLightColorScheme().background,
         observeStartup = observeStartup,
         visible = geometryRestored,
         onCloseRequest = requestClose,
@@ -231,6 +236,10 @@ internal fun ComposeMainWindow(
                     persistedWindows = persistedWindows,
                     onRunOnboarding = onRunOnboarding,
                     layoutPersistence = layoutPersistence,
+                    onWindowBackgroundChanged = { color ->
+                        val background = color.toAwtColor()
+                        if (window.background != background) window.background = background
+                    },
                 )
             }
         }

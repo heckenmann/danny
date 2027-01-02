@@ -17,6 +17,35 @@ import kotlin.test.assertTrue
 
 class OdsTableImportTest {
     @Test
+    fun `native editor cannot silently omit extra populated columns`() {
+        val bytes =
+            workbook { document ->
+                val sheet = document.spreadsheetTables.first()
+                sheet.getCellByPosition(0, 0).setStringValue("First")
+                sheet.getCellByPosition(3, 0).setStringValue("Last")
+                val table = sheet.odfElement
+                // Keep a populated fourth cell, but declare only a single column.
+                val columns = table.getElementsByTagNameNS(ODF_TABLE_NAMESPACE, "table-column")
+                while (columns.length > 1) table.removeChild(columns.item(1))
+                (columns.item(0) as Element).setAttributeNS(ODF_TABLE_NAMESPACE, "table:number-columns-repeated", "1")
+            }
+        assertEquals("Last", OdsTableImport.read(bytes, null).table.rows[0][3])
+        val failure = assertFailsWith<IllegalArgumentException> { OdsSpreadsheetDocumentCodec.decode(bytes) }
+        assertTrue(failure.message.orEmpty().contains("declared columns"))
+    }
+
+    @Test
+    fun `covered cells occupy the merged span only once`() {
+        val bytes = checkNotNull(javaClass.getResourceAsStream("/ods/ods-libreoffice-fixture.ods")).use { it.readBytes() }
+        assertEquals(
+            4,
+            OdsTableImport
+                .read(bytes, "Data")
+                .table.columns.size,
+        )
+    }
+
+    @Test
     fun `Calc workbook switches sheets and retains the actual cached formula without evaluating`() {
         val bytes = checkNotNull(javaClass.getResourceAsStream("/fixtures/ods/inventory.ods")).use { it.readBytes() }
         val inventory = OdsTableImport.read(bytes, null)
@@ -92,6 +121,59 @@ class OdsTableImportTest {
         assertFailsWith<IllegalArgumentException> { previews.selectSheet("viewer", picker, "Sheet") }
         val selection = previews.selectSheet("viewer", picker, "Second")
         assertEquals(listOf(listOf("value")), previews.confirm("viewer", selection, "Copy") { it }.rows)
+    }
+
+    @Test
+    fun `grouped rows never silently remove the middle of a sheet`() {
+        for (container in listOf("table-row-group", "table-rows")) {
+            val bytes =
+                workbook { document ->
+                    val sheet = document.spreadsheetTables.first()
+                    repeat(3) { sheet.getCellByPosition(0, it).setStringValue("row $it") }
+                    val table = sheet.odfElement
+                    val middle = table.getElementsByTagNameNS(ODF_TABLE_NAMESPACE, "table-row").item(1)
+                    val group = table.ownerDocument.createElementNS(ODF_TABLE_NAMESPACE, "table:$container")
+                    table.insertBefore(group, middle)
+                    group.appendChild(middle)
+                }
+            assertFailsWith<IllegalArgumentException> { OdsTableImport.read(bytes, null) }
+            assertFailsWith<IllegalArgumentException> { OdsSpreadsheetDocumentCodec.decode(bytes) }
+        }
+    }
+
+    @Test
+    fun `merge ending at the last available column fits the grid`() {
+        val bytes =
+            workbook { document ->
+                val sheet = document.spreadsheetTables.first()
+                val table = sheet.odfElement
+                val dom = table.ownerDocument
+                val row = dom.createElementNS(ODF_TABLE_NAMESPACE, "table:table-row")
+                while (table.hasChildNodes()) table.removeChild(table.firstChild)
+                val columns = dom.createElementNS(ODF_TABLE_NAMESPACE, "table:table-column")
+                columns.setAttributeNS(ODF_TABLE_NAMESPACE, "table:number-columns-repeated", "64")
+                table.appendChild(columns)
+                table.appendChild(row)
+                val blanks = dom.createElementNS(ODF_TABLE_NAMESPACE, "table:table-cell")
+                blanks.setAttributeNS(ODF_TABLE_NAMESPACE, "table:number-columns-repeated", "62")
+                row.appendChild(blanks)
+                val anchor = dom.createElementNS(ODF_TABLE_NAMESPACE, "table:table-cell")
+                anchor.setAttributeNS(ODF_TABLE_NAMESPACE, "table:number-columns-spanned", "2")
+                row.appendChild(anchor)
+                row.appendChild(dom.createElementNS(ODF_TABLE_NAMESPACE, "table:covered-table-cell"))
+            }
+        assertEquals(
+            64,
+            OdsSpreadsheetDocumentCodec
+                .decode(bytes)
+                .table.columns.size,
+        )
+        assertEquals(
+            64,
+            OdsTableImport
+                .read(bytes, null)
+                .table.columns.size,
+        )
     }
 
     private fun workbook(prepare: (OdfSpreadsheetDocument) -> Unit): ByteArray {

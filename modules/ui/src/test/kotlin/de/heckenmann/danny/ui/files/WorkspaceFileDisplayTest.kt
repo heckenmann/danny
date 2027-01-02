@@ -6,7 +6,10 @@
 
 package de.heckenmann.danny.ui.files
 
+import de.heckenmann.danny.protocol.WorkspaceDownload
+import de.heckenmann.danny.protocol.WorkspaceDownloadState
 import de.heckenmann.danny.protocol.WorkspaceFile
+import de.heckenmann.danny.protocol.WorkspaceMutationSource
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
@@ -17,6 +20,53 @@ import kotlin.test.assertTrue
 
 /** Exercises ordering and size formatting used in the actual file browser rows. */
 class WorkspaceFileDisplayTest {
+    @Test
+    fun `unobserved PDF can be checked on demand without treating known invalid files as PDFs`() {
+        val file = WorkspaceFile("id", "sample.pdf", "sample.pdf", "application/octet-stream", 1024, null, "", "")
+        assertTrue(file.isPreviewablePdf())
+        assertFalse(file.copy(sha256 = "observed").isPreviewablePdf())
+        assertFalse(file.copy(sizeBytes = 33L * 1024 * 1024).isPreviewablePdf())
+        assertFalse(file.copy(relativePath = "notes.txt").isPreviewablePdf())
+    }
+
+    @Test
+    fun `recursive roots and totals ignore descendants across a batch boundary`() {
+        val files = List(300) { WorkspaceFile("$it", "reports/nested/$it", "$it", "text/plain", 5, null, "", "") }
+        val sources =
+            buildMap<String, WorkspaceMutationSource> {
+                for (file in files) put(workspaceFileSelectionKey(file.relativePath), WorkspaceMutationSource.File(file.id))
+                for (path in listOf(
+                    "reports/nested",
+                    "reports",
+                    "reports-old",
+                )) {
+                    put("directory:$path", WorkspaceMutationSource.Directory(path))
+                }
+            }
+        val roots = workspaceSelectionRoots(sources, sources.keys)
+        assertEquals(listOf(WorkspaceMutationSource.Directory("reports"), WorkspaceMutationSource.Directory("reports-old")), roots)
+        val sizes = workspaceSourceSizes(files)
+        assertEquals(1500L, roots.sumOf { sizes[it] ?: 0L })
+    }
+
+    @Test
+    fun `jobs at one destination keep independent controls under search`() {
+        val first = WorkspaceDownload("a", "report.txt", WorkspaceDownloadState.FAILED, 1)
+        val second = first.copy(id = "b", state = WorkspaceDownloadState.DOWNLOADING)
+        val matches = WorkspaceFileSearchScope(" report ", true).downloads(listOf(first, second))
+        val rows = workspaceTransferRows(emptyList(), matches, WorkspaceBrowserSort())
+        assertEquals(setOf("download:a", "download:b"), rows.map { it.key }.toSet())
+    }
+
+    @Test
+    fun `search history restores its scope without filtering a new visit`() {
+        val opened = WorkspaceLocationHistory().search("Reports", true).open("Reports")
+        assertEquals("", opened.query)
+        assertEquals("Reports", opened.back().query)
+        assertTrue(opened.back().recursive)
+        assertFalse(opened.back().forward().recursive)
+    }
+
     @Test
     fun `metadata filters intersect extension byte bounds and filesystem modification date`() {
         val date = LocalDate.of(2026, 12, 1)

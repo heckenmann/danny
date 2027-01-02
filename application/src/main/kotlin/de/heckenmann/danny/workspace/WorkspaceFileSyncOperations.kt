@@ -88,19 +88,23 @@ internal class WorkspaceFileSyncOperations(
             if (attributes == null) {
                 observations.forget(expected?.relativePath ?: relative)
                 if (expected != null && !store.deleteWorkspaceFileIfCurrent(expected)) throw reconciliationPending()
+                if (expected != null) lastExplicitSync = null
                 return@withReconciliation null
             }
-            reconcileEntry(root, relative, expected, attributes, budget = null, force = false, readContent = readContent)
+            val current = reconcileEntry(root, relative, expected, attributes, budget = null, force = false, readContent = readContent)
+            // A point lookup can publish one external change without reconciling its siblings.
+            if (current != expected) lastExplicitSync = null
+            current
         }
 
     /** Reconcile a bounded snapshot before a list or search; never return a silently truncated snapshot. */
     fun listFreshFiles(): List<WorkspaceFileRecord> =
         withReconciliation {
+            if (lastExplicitSync?.let { nanoTime() - it <= 5_000_000_000L } == true) return@withReconciliation store.listWorkspaceFiles()
             try {
                 reconcileAll(automaticBudget())
             } catch (_: WorkspaceReconciliationLimitException) {
-                // A just-completed explicit sync is a full snapshot, not an incomplete implicit scan.
-                if (lastExplicitSync?.let { nanoTime() - it <= 5_000_000_000L } != true) throw explicitSyncRequired()
+                throw explicitSyncRequired()
             }
             store.listWorkspaceFiles()
         }
@@ -108,6 +112,7 @@ internal class WorkspaceFileSyncOperations(
     /** A user-requested full sync always verifies content, even when the file attributes appear unchanged. */
     fun syncMetadataWithFilesystem(): WorkspaceSyncResult =
         withReconciliation {
+            lastExplicitSync = null
             reconcileAll(null).also {
                 lastExplicitSync = nanoTime()
                 recordActivity(

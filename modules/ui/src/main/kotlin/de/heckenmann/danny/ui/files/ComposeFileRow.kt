@@ -16,10 +16,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +54,6 @@ import com.mobilebytelabs.kmptoolkit.clipboard.copyToClipboard
 import de.heckenmann.danny.protocol.CANVAS_MIME_TYPE
 import de.heckenmann.danny.protocol.WorkspaceFile
 import de.heckenmann.danny.protocol.WorkspaceFilePort
-import de.heckenmann.danny.protocol.workspaceTextEditorFormat
 import de.heckenmann.danny.ui.agents.*
 import de.heckenmann.danny.ui.application.*
 import de.heckenmann.danny.ui.canvas.*
@@ -79,10 +88,21 @@ internal fun WorkspaceFileRow(
     previewPdf: (() -> Unit)? = null,
     previewImage: (() -> Unit)? = null,
     dragSource: Modifier = Modifier,
+    editorAvailable: Boolean = rememberEditorAvailability(file, workspaceFileService),
 ) {
     val name = workspaceFileRowDisplayName(file.relativePath, showRelativePath)
     val fileName = workspaceFileRowBaseName(file.relativePath)
     val canOpen = !locked && file.mimeType == CANVAS_MIME_TYPE
+    val activate: (() -> Unit)? =
+        when {
+            locked -> null
+            canOpen -> openCanvas
+            previewImage != null -> previewImage
+            file.isPreviewablePdf() -> previewPdf
+            editorAvailable ->
+                { -> requestWorkspaceTextEditor(file, workspaceFileService, modalRequester, refresh, setStatus) }
+            else -> null
+        }
     val rename = { requestWorkspaceRename(file, fileName, workspaceFileService, modalRequester, refresh, setStatus) }
     val delete = { requestWorkspaceFileDeletion(file, workspaceFileService, modalRequester, refresh, setStatus) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -108,13 +128,11 @@ internal fun WorkspaceFileRow(
                                 event,
                                 selected && singleSelection,
                                 locked,
-                                canOpen,
-                                previewImage,
-                                openCanvas,
+                                activate,
                                 rename,
                                 delete,
                             )
-                        }.workspaceSelectionClickable(onSelect, if (canOpen) openCanvas else null)
+                        }.workspaceSelectionClickable(onSelect, activate)
                         .padding(start = 8.dp, end = 4.dp),
             ) {
                 Icon(Icons.Filled.Description, contentDescription = null, tint = colors.onSurfaceVariant)
@@ -166,6 +184,7 @@ internal fun WorkspaceFileRow(
                 delete,
                 previewPdf,
                 previewImage,
+                editorAvailable,
             )
         }
     }
@@ -175,19 +194,13 @@ private fun workspaceFileRowKeyAction(
     event: androidx.compose.ui.input.key.KeyEvent,
     selectedSingle: Boolean,
     locked: Boolean,
-    canOpenCanvas: Boolean,
-    previewImage: (() -> Unit)?,
-    openCanvas: () -> Unit,
+    activate: (() -> Unit)?,
     rename: () -> Unit,
     delete: () -> Unit,
 ): Boolean {
     if (selectedSingle && !locked && event.dispatchWorkspaceMutation(rename, delete)) return true
-    if (selectedSingle && !locked && previewImage != null && event.isOpenKey()) {
-        previewImage()
-        return true
-    }
-    if (canOpenCanvas && event.isOpenKey()) {
-        openCanvas()
+    if (selectedSingle && !locked && activate != null && event.isOpenKey()) {
+        activate()
         return true
     }
     return false
@@ -222,6 +235,7 @@ private fun WorkspaceFileActionsMenu(
     delete: () -> Unit,
     previewPdf: (() -> Unit)?,
     previewImage: (() -> Unit)?,
+    editorAvailable: Boolean,
 ) {
     var expanded by remember(file.id) { mutableStateOf(false) }
 
@@ -235,56 +249,41 @@ private fun WorkspaceFileActionsMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             if (file.mimeType == CANVAS_MIME_TYPE) {
-                FileMenuItem("Open canvas document", enabled = !locked) { perform(openCanvas) }
+                FileMenuItem("Open canvas document", Icons.Filled.Brush, enabled = !locked) { perform(openCanvas) }
             }
             if (file.mimeType == "image/svg+xml" || name.endsWith(".svg", ignoreCase = true)) {
-                FileMenuItem("Import SVG into canvas", enabled = !locked) { perform(importSvg) }
+                FileMenuItem("Import SVG into canvas", Icons.Filled.AddPhotoAlternate, enabled = !locked) { perform(importSvg) }
             }
-            if (previewPdf != null && file.mimeType == "application/pdf" && file.sha256 != null) {
-                FileMenuItem("Preview PDF", enabled = !locked) { perform(previewPdf) }
+            if (previewPdf != null && file.isPreviewablePdf()) {
+                FileMenuItem("Preview PDF", Icons.Filled.PictureAsPdf, enabled = !locked) { perform(previewPdf) }
             }
             if (previewImage != null) {
-                FileMenuItem("Preview image", enabled = !locked) { perform(previewImage) }
+                FileMenuItem("Preview image", Icons.Filled.Image, enabled = !locked) { perform(previewImage) }
             }
             saveAs?.let { save ->
-                FileMenuItem("Save workspace file as", enabled = !locked) { perform(save) }
+                FileMenuItem("Save workspace file as", Icons.Filled.Save, enabled = !locked) { perform(save) }
             }
             openWith?.let { choose ->
-                FileMenuItem("Open with…", enabled = !locked) { perform(choose) }
+                FileMenuItem("Open with…", Icons.AutoMirrored.Filled.OpenInNew, enabled = !locked) { perform(choose) }
             }
-            FileMenuItem("File properties") {
+            FileMenuItem("File properties", Icons.Filled.Info) {
                 perform { modalRequester.request(workspaceFileProperties(file, name)) }
             }
-            FileMenuItem("Copy file metadata") {
+            FileMenuItem("Copy file metadata", Icons.Filled.ContentCopy) {
                 perform {
                     copyToClipboard(file.toClipboardMetadata())
                     setStatus("Copied metadata for ${file.relativePath}")
                 }
             }
-            if (workspaceTextEditorFormat(file.relativePath, file.mimeType) != null) {
-                FileMenuItem("Open in text editor", enabled = !locked) {
+            if (editorAvailable) {
+                FileMenuItem("Open in text editor", Icons.Filled.Edit, enabled = !locked) {
                     perform { requestWorkspaceTextEditor(file, workspaceFileService, modalRequester, refresh, setStatus) }
                 }
             }
-            FileMenuItem("Rename workspace file", enabled = !locked) { perform(rename) }
-            FileMenuItem("Delete workspace file", enabled = !locked) { perform(delete) }
+            FileMenuItem("Rename workspace file", Icons.Filled.DriveFileRenameOutline, enabled = !locked) { perform(rename) }
+            FileMenuItem("Delete workspace file", Icons.Filled.DeleteOutline, enabled = !locked) { perform(delete) }
         }
     }
-}
-
-internal fun requestWorkspaceTextEditor(
-    file: WorkspaceFile,
-    workspaceFileService: WorkspaceFilePort,
-    modalRequester: ComposeModalRequester,
-    refresh: () -> Unit,
-    setStatus: (String) -> Unit,
-) {
-    modalRequester.request(
-        workspaceTextEditorModal(file, workspaceFileService) { saved ->
-            setStatus("Saved ${saved.relativePath}")
-            refresh()
-        },
-    )
 }
 
 internal fun requestWorkspaceRename(
@@ -305,13 +304,4 @@ internal fun requestWorkspaceRename(
                 }.onFailure { setStatus(it.toUiErrorMessage()) }
         },
     )
-}
-
-@Composable
-private fun FileMenuItem(
-    title: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(text = { Text(title) }, enabled = enabled, onClick = onClick)
 }

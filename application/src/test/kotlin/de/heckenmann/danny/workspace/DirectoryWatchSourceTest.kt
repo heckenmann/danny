@@ -14,6 +14,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DirectoryWatchSourceTest {
@@ -42,6 +43,78 @@ class DirectoryWatchSourceTest {
         DirectoryWatchSource("grant", root, { true }, registrationLimit = 1).use { source ->
             assertTrue(source.awaitChange(null, DirectoryChangeKind.OVERFLOW))
         }
+    }
+
+    @Test
+    fun `index consumer applies changes and reconciles after overflow until unsubscribed`() {
+        val root = temp.toRealPath()
+        val index = linkedMapOf<String, String>()
+        val file = root.resolve("notes.txt")
+        val source = DirectoryWatchSource("grant", root, { true }, registrationLimit = 1)
+
+        fun reconcile() {
+            val paths = Files.walk(root)
+            val current =
+                try {
+                    paths
+                        .iterator()
+                        .asSequence()
+                        .filter { path -> Files.isRegularFile(path) }
+                        .associate { path ->
+                            root.relativize(path).toString().replace('\\', '/') to Files.readString(path)
+                        }
+                } finally {
+                    paths.close()
+                }
+            index.clear()
+            index.putAll(current)
+        }
+
+        fun consumeChanges(): List<DirectoryChangeEvent> {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)
+            while (System.nanoTime() - deadline < 0) {
+                val events = source.poll()
+                if (events.isNotEmpty()) {
+                    events.forEach { event ->
+                        val path = event.relativePath
+                        if (event.kind == DirectoryChangeKind.OVERFLOW || path == null) {
+                            reconcile()
+                        } else if (event.kind == DirectoryChangeKind.DELETED) {
+                            index.remove(path)
+                        } else if (Files.isRegularFile(root.resolve(path))) {
+                            index[path] = Files.readString(root.resolve(path))
+                        }
+                    }
+                    return events
+                }
+            }
+            return emptyList()
+        }
+
+        try {
+            Files.writeString(file, "first")
+            assertTrue(consumeChanges().any { it.relativePath == "notes.txt" })
+            assertEquals(mapOf("notes.txt" to "first"), index)
+
+            Files.writeString(file, "updated")
+            assertTrue(consumeChanges().any { it.relativePath == "notes.txt" })
+            assertEquals(mapOf("notes.txt" to "updated"), index)
+
+            Files.delete(file)
+            assertTrue(consumeChanges().any { it.kind == DirectoryChangeKind.DELETED })
+            assertTrue(index.isEmpty())
+
+            val uncovered = Files.createDirectory(root.resolve("unwatched"))
+            Files.writeString(uncovered.resolve("nested.txt"), "recovered")
+            assertTrue(consumeChanges().any { it.kind == DirectoryChangeKind.OVERFLOW })
+            assertEquals(mapOf("unwatched/nested.txt" to "recovered"), index)
+        } finally {
+            source.close()
+        }
+
+        Files.writeString(root.resolve("after-unsubscribe.txt"), "ignored")
+        assertFalse(source.poll().isNotEmpty())
+        assertEquals(mapOf("unwatched/nested.txt" to "recovered"), index)
     }
 
     @Test

@@ -17,15 +17,15 @@ data class WorkspaceDownloadRequest(
 )
 
 /** Internal state for one active workspace download. */
-internal data class WorkspaceDownloadJob(
+internal class WorkspaceDownloadJob(
     /** Stable identifier used to control and report this download. */
     val id: String,
     /** Workspace-relative destination path for the downloaded file. */
-    val relativePath: String,
+    @Volatile var relativePath: String,
     /** Original request retained in server memory so the user can retry a failed transfer. */
     val request: WorkspaceDownloadRequest,
     /** Mutable control state for pausing, resuming, or cancelling the transfer. */
-    @Volatile var control: WorkspaceDownloadControl,
+    val control: WorkspaceDownloadControl,
     /** Callback that publishes transfer status changes. */
     val onStatus: (de.heckenmann.danny.protocol.DownloadActivityStatus) -> Unit = {},
     /** Whether the active transfer is currently paused. */

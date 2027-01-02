@@ -9,9 +9,13 @@ package de.heckenmann.danny.ui.tables
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -32,10 +36,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.WorkspaceTableCellPosition
 import de.heckenmann.danny.protocol.WorkspaceTableContent
+import de.heckenmann.danny.ui.components.ButtonLabel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import ua.wwind.table.EditableTable
 import ua.wwind.table.component.TableCellTextField
+import ua.wwind.table.component.TableTextFieldDefaults
 import ua.wwind.table.config.TableSettings
 import ua.wwind.table.data.SortOrder
 import ua.wwind.table.editableTableColumns
@@ -124,7 +130,11 @@ private fun buildTableGridColumns(
             width(min = 124.dp, pref = 156.dp)
             sortable()
             headerClickToSort(false)
-            cell { row, table -> Text(table.rows[row][index], maxLines = 1) }
+            cell { row, table ->
+                // Keep the text aligned with WWind's editor while leaving vertical alignment to the row.
+                val padding = TableTextFieldDefaults.reducedContentPadding(top = 0.dp, bottom = 0.dp)
+                Text(table.rows[row][index], modifier = Modifier.padding(padding), maxLines = 1)
+            }
             editCell(canEdit = { row, _ -> enabled && WorkspaceTableCellPosition(row, index) !in readOnlyCells }) { row, table, _ ->
                 TableCellTextField(
                     value = table.rows[row][index],
@@ -158,17 +168,17 @@ private fun TableGridActions(
             TextButton(
                 onClick = { if (state.editing.tryComplete()) onApplyOrder(draft, displayedOrder) },
                 enabled = enabled,
-            ) { Text("Apply column order") }
+            ) { ButtonLabel(Icons.Filled.Check, "Apply column order") }
         }
         TextButton(
             onClick = { if (sourceRow != null && state.editing.tryComplete()) onRemoveRow(draft, sourceRow) },
             enabled = enabled && sourceRow != null,
-        ) { Text(displayRow?.let { "Remove row ${it + 1}" } ?: "Remove selected row") }
+        ) { ButtonLabel(Icons.Filled.Remove, displayRow?.let { "Remove row ${it + 1}" } ?: "Remove selected row") }
         Box {
             TextButton(
                 onClick = { menuOpen = true },
                 enabled = enabled && (draft.columns.size > 1 || draft.rows.isEmpty()),
-            ) { Text("Remove column") }
+            ) { ButtonLabel(Icons.Filled.Remove, "Remove column") }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 displayedOrder.forEachIndexed { index, source ->
                     DropdownMenuItem(

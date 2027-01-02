@@ -47,6 +47,7 @@ class GrpcDesktopNativeTableImportTest {
                     .setName(created.content.name)
                     .build()
             val imported = rpc.confirmTableImport(confirm)
+            assertEquals("Plan-1.table", imported.fileName)
             assertNotEquals(created.id, imported.id)
             assertEquals(tables.get(created.id), tables.get(imported.id))
             assertEquals(created, rpc.openTable(open))

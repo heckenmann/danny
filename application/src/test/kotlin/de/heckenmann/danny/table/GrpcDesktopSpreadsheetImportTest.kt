@@ -152,15 +152,33 @@ class GrpcDesktopSpreadsheetImportTest {
 
     @Test
     fun `large first XLSX sheet cannot be confirmed but another worksheet can`() {
+        checkOversizedSheet { it.createRow(128).createCell(0).setCellValue("Outside supported area") }
+    }
+
+    @Test
+    fun `oversized converted row does not block the next sheet`() {
+        checkOversizedSheet { sheet ->
+            val row = sheet.createRow(0)
+            repeat(33) { row.createCell(it).setCellValue("x".repeat(1024)) }
+        }
+    }
+
+    @Test
+    fun `oversized encoded document does not block the next sheet`() {
+        checkOversizedSheet { sheet ->
+            repeat(32) { index ->
+                val row = sheet.createRow(index)
+                repeat(24) { row.createCell(it).setCellValue("森".repeat(1024)) }
+            }
+        }
+    }
+
+    private fun checkOversizedSheet(populate: (org.apache.poi.ss.usermodel.Sheet) -> Unit) {
         withTableRpc(root) { rpc, files, tables ->
             val bytes =
                 ByteArrayOutputStream().use { output ->
                     XSSFWorkbook().use { workbook ->
-                        workbook
-                            .createSheet("Large")
-                            .createRow(128)
-                            .createCell(0)
-                            .setCellValue("Outside supported area")
+                        populate(workbook.createSheet("Large"))
                         workbook
                             .createSheet("Small")
                             .createRow(0)

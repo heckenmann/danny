@@ -17,10 +17,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,8 +127,15 @@ private fun WorkspaceSortMenu(
                         sort.descending -> "${column.label}, descending"
                         else -> "${column.label}, ascending"
                     }
-                DropdownMenuItem(
-                    text = { Text(label) },
+                FileMenuItem(
+                    title = label,
+                    icon =
+                        when (column) {
+                            WorkspaceSortColumn.NAME -> Icons.Filled.Description
+                            WorkspaceSortColumn.SIZE -> Icons.Filled.Storage
+                            WorkspaceSortColumn.TYPE -> Icons.Filled.Category
+                            WorkspaceSortColumn.MODIFIED -> Icons.Filled.Schedule
+                        },
                     onClick = {
                         expanded = false
                         onSort(column)

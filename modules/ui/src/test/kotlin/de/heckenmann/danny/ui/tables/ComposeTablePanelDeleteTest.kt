@@ -12,11 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.protocol.DirectoryAccessMode
 import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantOrigin
@@ -43,6 +46,7 @@ import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Drives the real table panel and modal before allowing a destructive request to reach the port. */
 class ComposeTablePanelDeleteTest {
@@ -63,10 +67,33 @@ class ComposeTablePanelDeleteTest {
         }
 
     @Test
+    fun `unsaved changes prompt aligns its message and actions with the modal title`() {
+        render()
+        compose.onNodeWithText("Add row").performClick()
+        compose.onNodeWithText("New").performClick()
+        compose.onNodeWithText("Danny table").performClick()
+        assertGaps("Unsaved table changes", "Save your changes before switching tables?", "Save and switch", "Discard and switch", "Cancel")
+    }
+
+    private fun assertGaps(
+        title: String,
+        message: String,
+        vararg actions: String,
+    ) {
+        // Check the real content edges rather than the spacing between children.
+        val frame = compose.onNodeWithTag("Internal modal").getUnclippedBoundsInRoot()
+
+        fun bounds(label: String) = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
+        for (label in listOf(title, message)) assertEquals(frame.left + 22.dp, bounds(label).left)
+        val end = frame.right - 10.dp
+        assertTrue(actions.map(::bounds).all { it.left >= frame.left + 22.dp && it.right <= end && it.bottom <= frame.bottom - 8.dp })
+    }
+
+    @Test
     fun `cancel keeps the table while confirmation removes only the named revision`() {
         render()
         compose.onNodeWithText("Delete").performClick()
-        compose.onNodeWithText("Permanently delete \"Plan\" from this workspace?").assertExists()
+        assertGaps("Delete table?", "Permanently delete \"Plan\" from this workspace?", "Cancel", "Delete table")
         // Opening and cancelling the actual dialog must not call the destructive operation.
         verify(exactly = 0) { port.delete(any(), any()) }
         compose.onNodeWithText("Cancel").performClick()

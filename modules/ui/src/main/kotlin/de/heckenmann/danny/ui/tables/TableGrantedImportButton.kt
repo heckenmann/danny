@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +26,7 @@ import de.heckenmann.danny.protocol.DirectoryGrantAdministrationPort
 import de.heckenmann.danny.protocol.DirectoryGrantView
 import de.heckenmann.danny.protocol.GrantedDirectoryBrowserPort
 import de.heckenmann.danny.protocol.WorkspaceTableImportPort
+import de.heckenmann.danny.ui.components.ButtonLabel
 import de.heckenmann.danny.ui.directories.GrantedDirectoryBrowser
 import de.heckenmann.danny.ui.modal.ComposeContentModal
 import de.heckenmann.danny.ui.modal.ComposeModalRequester
@@ -62,7 +66,7 @@ internal fun TableGrantedImportButton(
             }
         },
         enabled = !state.busy,
-    ) { Text("Import shared file") }
+    ) { ButtonLabel(Icons.Filled.FolderOpen, "Import shared file") }
 }
 
 @Composable
@@ -87,7 +91,7 @@ private fun TableGrantPicker(
         else ->
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
                 items(grants, key = { it.id }) { candidate ->
-                    TextButton(onClick = { grant = candidate }) { Text(candidate.displayName) }
+                    TextButton(onClick = { grant = candidate }) { ButtonLabel(Icons.Filled.Folder, candidate.displayName) }
                 }
             }
     }

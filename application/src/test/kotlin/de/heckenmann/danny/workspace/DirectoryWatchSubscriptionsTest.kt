@@ -17,6 +17,50 @@ import kotlin.test.assertTrue
 /** Covers independent grant queues, subscriber limits, cancellation, and revocation. */
 class DirectoryWatchSubscriptionsTest {
     @Test
+    fun `index consumer updates removes reconciles and stops on close`() {
+        val subscriptions = DirectoryWatchSubscriptions()
+        val consumer = assertNotNull(subscriptions.subscribe("grant") { true })
+        val files = mutableMapOf<String, String>()
+        val index = mutableMapOf<String, String>()
+
+        fun change(
+            kind: DirectoryChangeKind,
+            path: String? = "notes/a",
+        ) {
+            val event = DirectoryChangeEvent("grant", path, kind)
+            subscriptions.publish(DirectoryWatchDelivery("grant", listOf(event)) { true })
+            consumer.poll().forEach { update ->
+                val name = update.relativePath
+                if (name == null) {
+                    index.clear()
+                    index.putAll(files)
+                } else if (name in files) {
+                    index[name] = files.getValue(name)
+                } else {
+                    index.remove(name)
+                }
+            }
+        }
+        consumer.poll()
+        files["notes/a"] = "first"
+        change(DirectoryChangeKind.CREATED)
+        assertEquals(files, index)
+        files["notes/a"] = "second"
+        change(DirectoryChangeKind.MODIFIED)
+        assertEquals(files, index)
+        files.clear()
+        change(DirectoryChangeKind.DELETED)
+        assertTrue(index.isEmpty())
+        files["notes/b"] = "recovered"
+        change(DirectoryChangeKind.OVERFLOW, null)
+        assertEquals(files, index)
+        consumer.close()
+        files.clear()
+        change(DirectoryChangeKind.OVERFLOW, null)
+        assertEquals(mapOf("notes/b" to "recovered"), index)
+    }
+
+    @Test
     fun `one slow subscriber reconciles without dropping another subscriber's detail`() {
         val subscriptions = DirectoryWatchSubscriptions()
         val fast = assertNotNull(subscriptions.subscribe("grant") { true })

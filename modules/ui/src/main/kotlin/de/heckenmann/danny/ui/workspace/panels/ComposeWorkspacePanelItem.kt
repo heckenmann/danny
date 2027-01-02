@@ -12,8 +12,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,11 +23,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import de.heckenmann.danny.ui.application.ComposeBrandingSvg
@@ -82,6 +84,7 @@ internal fun LazyItemScope.splitPanelItem(
     window: ComposeWorkspaceWindow,
     visibility: Transition<Set<String>>,
     animatePlacement: Boolean,
+    canvasLimit: State<Int>?,
     panelServices: ComposePanelServices,
     canvasWorkspace: CanvasWorkspace,
     width: Int,
@@ -94,16 +97,20 @@ internal fun LazyItemScope.splitPanelItem(
     onFitWindow: () -> Unit,
     onInitialTabWidthMeasured: (Int) -> Unit,
     minPanelWidth: Int,
-    rowHeight: Int,
 ) {
-    val animatedWidth by
-        animateDpAsState(
-            targetValue = width.coerceAtLeast(minPanelWidth).dp,
-            animationSpec = workspacePanelAnimationSpec(),
-            label = "workspace panel width",
-        )
-    val renderedWidth = if (isResizing) width.coerceAtLeast(minPanelWidth).dp else animatedWidth
+    val targetWidth = width.coerceAtLeast(minPanelWidth).dp
+    val renderedWidth =
+        if (isResizing) {
+            targetWidth
+        } else {
+            animateDpAsState(
+                targetValue = targetWidth,
+                animationSpec = workspacePanelAnimationSpec(),
+                label = "workspace panel width",
+            ).value
+        }
     val renderedWidthUnits = renderedWidth.value.roundToInt()
+    val preferred = if (isResizing) window.preferredWidth.coerceAtLeast(minPanelWidth) else renderedWidthUnits
     ReorderableItem(
         state = state,
         key = window.id,
@@ -115,7 +122,7 @@ internal fun LazyItemScope.splitPanelItem(
                 modifier =
                     Modifier
                         .padding(vertical = WORKSPACE_PANEL_GAP.dp)
-                        .height(rowHeight.dp),
+                        .fillMaxHeight(),
             ) {
                 SplitPanelContent(
                     window = window,
@@ -129,7 +136,8 @@ internal fun LazyItemScope.splitPanelItem(
                     minPanelWidth = minPanelWidth,
                     modifier =
                         Modifier
-                            .height(rowHeight.dp)
+                            .fillMaxHeight()
+                            .fitCanvasWidth(canvasLimit, preferred)
                             .testTag("workspace-panel-content-${window.id}"),
                 )
                 panelResizer(
@@ -145,5 +153,18 @@ internal fun LazyItemScope.splitPanelItem(
                 }
             }
         }
+    }
+}
+
+// Read the live limit during measurement because LazyRow can reuse the previous composition.
+private fun Modifier.fitCanvasWidth(
+    limit: State<Int>?,
+    preferred: Int,
+): Modifier {
+    if (limit == null) return this
+    return layout { measurable, constraints ->
+        val px = minOf(limit.value, preferred).dp.roundToPx()
+        val panel = measurable.measure(constraints.copy(minWidth = px, maxWidth = px))
+        layout(panel.width, panel.height) { panel.placeRelative(0, 0) }
     }
 }

@@ -6,20 +6,26 @@
 
 package de.heckenmann.danny.ui.files.pdf
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.FitScreen
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.WidthFull
+import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,28 +40,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import de.heckenmann.danny.protocol.PdfRasterSize
 import de.heckenmann.danny.protocol.PdfScaleMode
-import de.heckenmann.danny.protocol.PdfTileRequest
 import de.heckenmann.danny.protocol.PdfViewerPort
+import de.heckenmann.danny.ui.components.ButtonLabel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import org.jetbrains.skia.ColorAlphaType
-import org.jetbrains.skia.ColorType
-import org.jetbrains.skia.Image
-import org.jetbrains.skia.ImageInfo
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 /** Read-only, lazy page surface for one selected workspace PDF. */
 @Composable
@@ -63,6 +57,19 @@ internal fun ComposePdfPreview(
     viewer: PdfViewerPort,
     fileId: String,
     modifier: Modifier = Modifier,
+) {
+    var attempt by remember(fileId, viewer) { mutableIntStateOf(0) }
+    androidx.compose.runtime.key(fileId, viewer, attempt) {
+        PdfPreviewSessionContent(viewer, fileId, modifier) { attempt++ }
+    }
+}
+
+@Composable
+private fun PdfPreviewSessionContent(
+    viewer: PdfViewerPort,
+    fileId: String,
+    modifier: Modifier,
+    retry: () -> Unit,
 ) {
     var pageIndex by remember(fileId, viewer) { mutableIntStateOf(0) }
     var pageCount by remember(fileId, viewer) { mutableIntStateOf(0) }
@@ -72,15 +79,17 @@ internal fun ComposePdfPreview(
     var scaleMode by remember(fileId, viewer) { mutableStateOf(PdfScaleMode.FIT_PAGE) }
     var manualScale by remember(fileId, viewer) { mutableStateOf(1.0) }
     val scroll = rememberScrollState()
+    val horizontal = rememberScrollState()
     PdfPreviewLoader(
         viewer,
         fileId,
-        request = { PdfPreviewRequest(pageIndex, viewport.width, viewport.height, scaleMode, manualScale, scroll.value) },
+        request = {
+            PdfPreviewRequest(pageIndex, viewport.width, viewport.height, scaleMode, manualScale, scroll.value, horizontal.value)
+        },
         onPageCount = { pageCount = it },
         onFrame = { frame = it },
         onFailure = { failed = true },
     )
-
     PdfPreviewContent(
         pageIndex,
         pageCount,
@@ -89,18 +98,27 @@ internal fun ComposePdfPreview(
         frame,
         failed,
         scroll,
+        horizontal,
+        retry,
         modifier,
         onPageChange = { target ->
             pageIndex = target.coerceIn(0, pageCount - 1)
             scroll.scrollTo(0)
+            horizontal.scrollTo(0)
         },
         onScaleModeChange = { mode ->
+            if (scaleMode != mode) frame = null
             scaleMode = mode
             scroll.scrollTo(0)
+            horizontal.scrollTo(0)
         },
         onZoomChange = { factor ->
-            scaleMode = PdfScaleMode.MANUAL
-            manualScale = (manualScale * factor).coerceIn(0.1, 8.0)
+            val current = if (scaleMode == PdfScaleMode.MANUAL) manualScale else frame?.effectiveScale ?: return@PdfPreviewContent
+            val next = (current * factor).coerceIn(0.1, 8.0)
+            if ((next - current) * (factor - 1) > 0) {
+                scaleMode = PdfScaleMode.MANUAL
+                manualScale = next
+            }
         },
         onViewportChanged = { viewport = it },
     )
@@ -116,6 +134,8 @@ private fun PdfPreviewContent(
     frame: PdfPreviewImage?,
     failed: Boolean,
     scroll: androidx.compose.foundation.ScrollState,
+    horizontal: androidx.compose.foundation.ScrollState,
+    retry: () -> Unit,
     modifier: Modifier,
     onPageChange: suspend (Int) -> Unit,
     onScaleModeChange: suspend (PdfScaleMode) -> Unit,
@@ -129,13 +149,13 @@ private fun PdfPreviewContent(
                 pageCount = pageCount,
                 scaleMode = scaleMode,
                 manualScale = manualScale,
-                enabled = !failed,
+                enabled = !failed && frame?.pageIndex == pageIndex,
                 onPageChange = onPageChange,
                 onScaleModeChange = onScaleModeChange,
                 onZoomChange = onZoomChange,
             )
         }
-        PdfPreviewPageArea(pageIndex, scaleMode, frame, failed, scroll, onViewportChanged)
+        PdfPreviewPageArea(pageIndex, scaleMode, frame, failed, scroll, horizontal, retry, onViewportChanged)
     }
 }
 
@@ -147,6 +167,8 @@ private fun PdfPreviewPageArea(
     frame: PdfPreviewImage?,
     failed: Boolean,
     scroll: androidx.compose.foundation.ScrollState,
+    horizontal: androidx.compose.foundation.ScrollState,
+    retry: () -> Unit,
     onViewportChanged: (IntSize) -> Unit,
 ) {
     Box(
@@ -160,10 +182,15 @@ private fun PdfPreviewPageArea(
     ) {
         val current = frame?.takeIf { it.pageIndex == pageIndex }
         when {
-            failed -> Text("This PDF could not be previewed.")
+            failed ->
+                Column {
+                    Text("This PDF could not be previewed.")
+                    Text("Check that the file is a readable PDF, then try again.")
+                    TextButton(onClick = retry) { ButtonLabel(Icons.Filled.Refresh, "Retry") }
+                }
             current == null -> CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = "Loading PDF page" })
             scaleMode == PdfScaleMode.FIT_PAGE -> PdfPageSurface(current, Modifier.align(Alignment.Center), fitToContainer = true)
-            else -> PdfPageSurface(current, Modifier.align(Alignment.TopCenter).verticalScroll(scroll))
+            else -> PdfPageSurface(current, Modifier.align(Alignment.TopCenter).verticalScroll(scroll).horizontalScroll(horizontal))
         }
     }
 }
@@ -208,7 +235,7 @@ private fun PdfPreviewToolbar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = { scope.launch { onPageChange(pageIndex - 1) } }, enabled = enabled && pageIndex > 0) {
-                Text("Previous page")
+                ButtonLabel(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous page")
             }
             Text(
                 "${pageIndex + 1} of $pageCount",
@@ -229,82 +256,24 @@ private fun PdfPreviewToolbar(
             TextButton(
                 onClick = { pageInput.toIntOrNull()?.let { scope.launch { onPageChange(it - 1) } } },
                 enabled = enabled && pageInput.toIntOrNull()?.let { it in 1..pageCount } == true,
-            ) { Text("Go") }
+            ) { ButtonLabel(Icons.AutoMirrored.Filled.ArrowForward, "Go") }
             TextButton(onClick = { scope.launch { onPageChange(pageIndex + 1) } }, enabled = enabled && pageIndex < pageCount - 1) {
-                Text("Next page")
+                ButtonLabel(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next page")
             }
         }
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { onZoomChange(1 / 1.25) }, enabled = enabled && scaleMode != PdfScaleMode.FIT_PAGE) { Text("Zoom out") }
+            TextButton(onClick = { onZoomChange(1 / 1.25) }, enabled = enabled) { ButtonLabel(Icons.Filled.ZoomOut, "Zoom out") }
             Text(if (scaleMode == PdfScaleMode.MANUAL) "${(manualScale * 100).toInt()}%" else "Fit")
-            TextButton(onClick = { onZoomChange(1.25) }, enabled = enabled) { Text("Zoom in") }
-            TextButton(onClick = { scope.launch { onScaleModeChange(PdfScaleMode.FIT_PAGE) } }, enabled = enabled) { Text("Fit page") }
-            TextButton(onClick = { scope.launch { onScaleModeChange(PdfScaleMode.FIT_WIDTH) } }, enabled = enabled) { Text("Fit width") }
+            TextButton(onClick = { onZoomChange(1.25) }, enabled = enabled) { ButtonLabel(Icons.Filled.ZoomIn, "Zoom in") }
+            TextButton(onClick = {
+                scope.launch { onScaleModeChange(PdfScaleMode.FIT_PAGE) }
+            }, enabled = enabled) { ButtonLabel(Icons.Filled.FitScreen, "Fit page") }
+            TextButton(onClick = {
+                scope.launch { onScaleModeChange(PdfScaleMode.FIT_WIDTH) }
+            }, enabled = enabled) { ButtonLabel(Icons.Filled.WidthFull, "Fit width") }
         }
     }
 }
-
-/** Places one lazy tile set at its page-relative position without allocating a full page bitmap. */
-@Composable
-private fun PdfPageSurface(
-    frame: PdfPreviewImage,
-    modifier: Modifier = Modifier,
-    fitToContainer: Boolean = false,
-) {
-    if (fitToContainer) {
-        PdfPageCanvas(frame, modifier.fillMaxSize(), fitToContainer = true)
-        return
-    }
-    val density = LocalDensity.current
-    val width = with(density) { frame.size.width.toDp() }
-    val height = with(density) { frame.size.height.toDp() }
-    PdfPageCanvas(frame, modifier.requiredSize(width, height), fitToContainer = false)
-}
-
-/** Draws tiles at their exact raster scale without building a full-page backing image. */
-@Composable
-private fun PdfPageCanvas(
-    frame: PdfPreviewImage,
-    modifier: Modifier,
-    fitToContainer: Boolean,
-) {
-    Canvas(modifier.semantics { contentDescription = "PDF page ${frame.pageIndex + 1}" }) {
-        val scale = if (fitToContainer) minOf(size.width / frame.size.width, size.height / frame.size.height) else 1f
-        val left = (size.width - frame.size.width * scale) / 2
-        val top = (size.height - frame.size.height * scale) / 2
-        withTransform({
-            translate(left, top)
-            scale(scale, scale, Offset.Zero)
-        }) {
-            frame.tiles.forEach { (request, bitmap) ->
-                drawImage(bitmap, topLeft = Offset(request.left.toFloat(), request.top.toFloat()))
-            }
-        }
-    }
-}
-
-/** Owns the thumbnails for one page, replacing them together when the page changes. */
-internal data class PdfPreviewImage(
-    /** Prevents a completed render for an earlier navigation action from being displayed. */
-    val pageIndex: Int,
-    /** Page dimensions used to center its tiles in the available viewport. */
-    val size: PdfRasterSize,
-    /** Compose-backed raster tiles keyed by their exact position. */
-    val tiles: Map<PdfTileRequest, ImageBitmap>,
-)
-
-internal fun PdfPreviewFrame.toPreviewImage(pageIndex: Int): PdfPreviewImage =
-    PdfPreviewImage(
-        pageIndex,
-        size,
-        tiles.mapValues { (request, pixels) ->
-            // Packing explicitly makes the BGRA channel order independent of the host's endianness.
-            val bytes = ByteBuffer.allocate(request.byteCount).order(ByteOrder.LITTLE_ENDIAN)
-            bytes.asIntBuffer().put(pixels)
-            val info = ImageInfo(request.width, request.height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
-            Image.makeRaster(info, bytes.array(), request.width * 4).toComposeImageBitmap()
-        },
-    )

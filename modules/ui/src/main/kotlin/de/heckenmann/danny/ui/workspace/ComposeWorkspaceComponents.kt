@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -68,6 +69,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
  * @param onResizeWindow Callback that receives an updated preferred width for a panel
  * @param minPanelWidth Minimum width for each panel in density-independent units
  * @param viewport Available workspace dimensions used by resizer math
+ * @param viewportWidthPx Actual available width before rounding to whole density-independent units
  * @param autoRevealWorkspacePanels Whether to scroll newly opened panels into view
  * @param workspaceEdgeScrollingEnabled Whether hovering at an edge scrolls the workspace
  * @param modifier Modifier applied to the workspace root
@@ -87,6 +89,7 @@ internal fun ComposeSplitWorkspace(
     modifier: Modifier = Modifier,
     autoRevealWorkspacePanels: Boolean = true,
     workspaceEdgeScrollingEnabled: Boolean = true,
+    viewportWidthPx: Int = with(LocalDensity.current) { viewport.width.dp.roundToPx() },
 ) {
     val visibleWindows = windows.filter { it.visible }
     val panelVisibility = updateTransition(visibleWindows.map { it.id }.toSet(), label = "workspace panel visibility")
@@ -137,7 +140,7 @@ internal fun ComposeSplitWorkspace(
             val canvasLimit =
                 with(density) {
                     workspaceFitWidth(
-                        (viewport.width - WORKSPACE_PANEL_GAP).dp.roundToPx(),
+                        viewportWidthPx - WORKSPACE_PANEL_GAP.dp.roundToPx(),
                         visibleWindows.lastOrNull()?.id == "canvas",
                         minPanelWidth,
                     )
@@ -161,6 +164,7 @@ internal fun ComposeSplitWorkspace(
                                 }
                         )
                     }.toMap()
+            val liveCanvasLimit = rememberUpdatedState(canvasLimit)
             val rowWidth = workspaceRowWidth(visibleWindows.map { widthsById.getValue(it.id) })
             val canScroll = rowWidth > viewport.width
             val activePreviewWidth = activeResizePanelId?.let(previewWidths::get)
@@ -178,8 +182,6 @@ internal fun ComposeSplitWorkspace(
             val positioningOrDragging =
                 positioningPanel || activeResizePanelId != null || reorderableState.isAnyItemDragging
             PreserveWorkspaceReorderViewport(windows, widthsById, horizontalScrollState, positioningOrDragging)
-            val panelHeight =
-                (viewport.height - (2 * WORKSPACE_PANEL_GAP)).coerceAtLeast(0)
             WorkspaceResizeAutoScrollEffect(
                 activeResizePanelId = activeResizePanelId,
                 activePreviewWidth = activePreviewWidth,
@@ -212,7 +214,12 @@ internal fun ComposeSplitWorkspace(
                     ) {
                         LazyRow(
                             state = horizontalScrollState,
-                            modifier = Modifier.fillMaxSize().testTag("workspace-horizontal-list"),
+                            modifier =
+                                Modifier
+                                    .heightIn(
+                                        max = viewport.height.coerceAtLeast(0).dp,
+                                    ).fillMaxSize()
+                                    .testTag("workspace-horizontal-list"),
                             contentPadding = PaddingValues(start = WORKSPACE_PANEL_GAP.dp),
                         ) {
                             items(
@@ -224,10 +231,13 @@ internal fun ComposeSplitWorkspace(
                                     window = window,
                                     visibility = panelVisibility,
                                     animatePlacement = animatePanelPlacement,
+                                    canvasLimit = if (window.id == "canvas" && window.id !in previewWidths) liveCanvasLimit else null,
                                     panelServices = panelServices,
                                     canvasWorkspace = canvasWorkspace,
                                     width = widthsById[window.id] ?: window.preferredWidth.coerceAtLeast(minPanelWidth),
-                                    isResizing = window.id in previewWidths,
+                                    isResizing =
+                                        window.id in previewWidths ||
+                                            (window.id == "canvas" && canvasLimit <= window.preferredWidth),
                                     isLast = window.id == visibleWindows.lastOrNull()?.id,
                                     onPreviewWidthChanged = { next ->
                                         activeResizePanelId = window.id
@@ -274,7 +284,6 @@ internal fun ComposeSplitWorkspace(
                                         }
                                     },
                                     minPanelWidth = minPanelWidth,
-                                    rowHeight = panelHeight,
                                 )
                             }
                         }

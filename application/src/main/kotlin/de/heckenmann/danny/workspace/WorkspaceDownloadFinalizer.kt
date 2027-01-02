@@ -28,8 +28,11 @@ internal class WorkspaceDownloadFinalizer(
     ): WorkspaceFileRecord {
         val size = temporary.fileSize()
         require(size > 0) { "Downloaded file is empty" }
-        control.awaitReady()
-        job.finalizing = true
+        // Compete with pause under the same lock, but never block resume while waiting.
+        do {
+            control.awaitReady()
+            synchronized(job) { if (!job.paused) job.finalizing = true }
+        } while (!job.finalizing)
         onFinalizing()
         val mimeType = detectMimeType(temporary)
         val sha256 = WorkspaceFilePaths.sha256(temporary)
@@ -44,6 +47,7 @@ internal class WorkspaceDownloadFinalizer(
         job.sizeBytes = registered.sizeBytes
         job.sha256 = registered.sha256
         job.validationResult = "accepted"
+        job.relativePath = registered.relativePath
         onCompleted(job)
         return registered
     }

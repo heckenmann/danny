@@ -54,7 +54,19 @@ class PdfPreviewSessionTest {
                     .map { it.top }
                     .toSet(),
             )
-            assertEquals(4, zoomed.tiles.size)
+            assertEquals(
+                setOf(0, 512),
+                zoomed.tiles.keys
+                    .map { it.left }
+                    .toSet(),
+            )
+            val right = document.renderPageViewport(1, 800, 200, PdfScaleMode.MANUAL, 100.0, 600, 800)
+            assertEquals(
+                setOf(512, 1024, 1536),
+                right.tiles.keys
+                    .map { it.left }
+                    .toSet(),
+            )
         }
 
     @Test

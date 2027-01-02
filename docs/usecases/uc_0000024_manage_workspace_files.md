@@ -17,11 +17,11 @@ Desktop user.
 
 1. The user opens the files panel.
 2. The panel lists direct child folders and files in a virtualized list. Items have stable row IDs and retain their scroll position across ordinary metadata refreshes. Reconciliation runs off the UI thread; if it fails, the panel keeps the last visible snapshot and offers Retry refresh without running an explicit filesystem synchronization.
-3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or supported Canvas file.
+3. The user navigates with folders, breadcrumbs, the parent action, or Back/Forward. A click selects a file or folder; a double click or Enter opens a folder or activates the available in-app viewer for Canvas, images, PDFs and text. Opening a folder clears the search. Back restores the query and search scope.
 4. The user searches for file and folder names in the current folder.
    The search field's scope button includes matching relative folder paths from the workspace snapshot without changing the current folder.
    Cross-folder matches show workspace-relative paths, including matching active downloads. The sort menu orders by name, size, type or modification time; folders stay grouped above files.
-5. The user selects actions from the file or folder context menu. Copy and Cut capture the current selection for Paste, and Duplicate creates a copy with a different name. The toolbar provides synchronization.
+5. The user selects actions from the file or folder context menu. Selected folders include their descendants exactly once for copy, move, deletion and size totals. Copy and Cut capture the current selection for Paste, and Duplicate creates a copy with a different name. The toolbar provides synchronization.
 6. Rename opens an internal dialog instead of showing inline rename fields on every row.
 7. Copy metadata places path, MIME type, size, and the SHA-256 when calculated on the clipboard. The panel marks files whose content type and digest have not yet been checked.
 8. For canvas files, the user can open the document into the current editable canvas.
@@ -71,15 +71,25 @@ Workspace files can be managed without leaving the application.
 - The metadata filter combines an extension, inclusive byte bounds, and an earliest filesystem modification date.
   Active transfers and folder navigation remain available while these file filters are applied.
 - The same dialog controls visibility of dot-prefixed files and folders, including their contents in recursive search.
-- Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
+- In either search scope, a match on the stored path, original name, or digest keeps the associated transfer controls visible. Hidden ancestor folders hide both files and transfers.
+- A retry keeps the same download ID and starts a fresh attempt. Cleanup of the previous attempt cannot remove the retry.
+- Each download has separate controls even when several jobs request the same name. Completion reports the stored path. Selection follows a download only when its completion identifies a visible file. Cancelling a download never selects a pre-existing file of the same name. Downloads show Downloading, Paused, Finalizing, or Failed state in their containing row. A delayed pause cannot block a finalizing download. Active transfers expose pause, resume, and cancel; failed transfers expose Retry and Dismiss. Opening is unavailable until registration completes.
 - Files dropped from the desktop are streamed into the current folder, the targeted folder row, or the targeted breadcrumb.
   Pending imports show progress and cancellation in the destination listing.
 - Drag a workspace file or folder to a folder row or breadcrumb to move it. Dragging a selected item carries the selection.
   Holding over an eligible destination opens it after a delay. Escape cancels the gesture.
+- For a move to a new name across filesystems, the destination receives the copied revision. If Danny detects
+  a later write through an open handle before cleanup, it preserves that version at the old name or, if occupied,
+  in the recovery folder named in the activity. Close other editors before moving a file: writes after the final
+  revision check cannot be guaranteed to survive.
 - When a copy or move meets an occupied file name, the dialog offers Keep both, Skip, and Cancel remaining.
   Replace is available for a verified managed file or directory and requires confirmation for the displayed revision.
-  Directory replacement verifies the complete bounded tree without following links. Copy replacement and move replacement
-  update the filesystem and file metadata transactionally; failed metadata updates restore the original destination and source.
+  A folder cannot replace itself or one of its parents. Use Keep both to choose a different name.
+  Directory replacement verifies the complete bounded tree without following links. If registration fails,
+  Danny only removes an unchanged copy. A changed copy stays at the destination or, when an original must
+  be restored, in the `recovery` subfolder of the server data directory’s `.danny-folder-copy-*` staging folder.
+  Moving with Replace also preserves detected late writes at the source name or, if occupied, as
+  `original` inside a sibling `.danny-workspace-staging-v1-*` folder.
 - **Open with…** hands a temporary copy of a completed document to an explicitly chosen desktop application.
   See [Open a Workspace File With a Desktop Application](uc_0000163_open_workspace_file_with_desktop_application.md).
 - Save As uses the native dialog for a new client-local destination. The workspace

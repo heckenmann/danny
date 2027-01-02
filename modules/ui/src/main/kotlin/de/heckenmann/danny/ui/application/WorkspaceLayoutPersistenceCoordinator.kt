@@ -9,13 +9,16 @@ package de.heckenmann.danny.ui.application
 import de.heckenmann.danny.protocol.LayoutSize
 import de.heckenmann.danny.protocol.LayoutWindowState
 import de.heckenmann.danny.protocol.WorkspaceLayoutPort
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Owns pending presentation layout updates and their ordered shutdown flush. */
 class WorkspaceLayoutPersistenceCoordinator(
@@ -27,8 +30,6 @@ class WorkspaceLayoutPersistenceCoordinator(
     private var persistedWindows: List<LayoutWindowState>? = null
     private var finished = false
 
-    internal val updates: StateFlow<WorkspaceLayoutUpdate?> = pending
-
     /** Publishes presentation state without performing protocol or database work. */
     fun update(
         stage: LayoutSize,
@@ -38,19 +39,30 @@ class WorkspaceLayoutPersistenceCoordinator(
         pending.value = WorkspaceLayoutUpdate(stage, desktop, windows.toList())
     }
 
-    internal suspend fun publishLatest() =
-        withContext(Dispatchers.IO) {
-            writes.withLock {
-                if (!finished) publishPending()
+    /** Coalesce geometry for at most 50 ms, but never delay panel changes or poll while idle. */
+    internal suspend fun publishUpdates(ioDispatcher: CoroutineDispatcher = Dispatchers.IO) =
+        withContext(ioDispatcher) {
+            pending.first { it != null }
+            while (isActive) {
+                val sent = publishLatest() ?: return@withContext
+                withTimeoutOrNull(50L) {
+                    pending.first { it?.windows != sent.windows }
+                }
+                // Compare with what actually reached the port, including updates during a blocked bind.
+                pending.first { it != sent }
             }
         }
 
-    internal suspend fun flush() =
-        withContext(Dispatchers.IO + NonCancellable) {
-            writes.withLock {
-                if (!finished) publishPending()
-            }
+    private suspend fun publishLatest(): WorkspaceLayoutUpdate? =
+        writes.withLock {
+            if (finished) return@withLock null
+            publishPending()
+            published
         }
+
+    internal suspend fun flush() {
+        withContext(Dispatchers.IO + NonCancellable) { publishLatest() }
+    }
 
     /** Flushes the latest accepted state before closing protocol/server resources and stops future writes. */
     suspend fun finish() =

@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,7 +106,8 @@ internal fun workspaceEdgeScrollModifier(
     val focused = LocalWindowInfo.current.isWindowFocused
     val latestClosing by rememberUpdatedState(isClosing)
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
-    val width = viewportSize.width.toFloat()
+    // Only observe width while deciding an active hover. A resize must not invalidate an idle workspace.
+    val width by remember { derivedStateOf { viewportSize.width.toFloat() } }
     var pointerX by remember { mutableStateOf<Float?>(null) }
     var previousEdge by remember { mutableStateOf<WorkspaceEdge?>(null) }
     var suspendedEdge by remember { mutableStateOf<WorkspaceEdge?>(null) }
@@ -130,7 +132,7 @@ internal fun workspaceEdgeScrollModifier(
     }
 
     val x = pointerX ?: 0f
-    val distance = if (edge == WorkspaceEdge.LEFT) x else width - x
+    val distance = if (edge == WorkspaceEdge.RIGHT) width - x else x
     val speed by rememberUpdatedState(
         if (edge == null) 0f else workspaceEdgeSpeed(distance, zonePx.coerceAtMost(width / 4f)) * density.density,
     )
